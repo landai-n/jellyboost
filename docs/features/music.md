@@ -94,6 +94,28 @@ handover. Shuffle maps to `PlaybackOrder.SHUFFLE`; repeat maps to `RepeatMode.RE
 `REPEAT_ONE` / `REPEAT_NONE`. The same `UserDataRepository` write-through as every other playback
 path keeps Continue Listening correct offline.
 
+## Stop from outside the app, and a released player
+
+A stop the controller did not issue — a headset or notification stop, `media_session dispatch stop`
+— is a **pause that also released the decoders**: Media3's `stop()` parks the shared player in
+`STATE_IDLE` with its playlist and position kept, and there a bare `play()` silently does nothing.
+`ExoMusicPlayerAdapter` reports it as `MusicPlayerEvent.Stopped` (an `IDLE` with no player error);
+the controller keeps the queue `Active`, publishes it paused at the stopped position, clears
+`playWhenReady` (so a skip does not start playback on its own), and leaves the track's server
+session open as a paused one. The mini-player and NowPlaying stay, and their Play — both go through
+the one `MusicController.togglePlayPause()` — re-prepares the retained queue. Which revival a tap
+needs is read from the player's own state on every tap (`MusicPortSnapshot.idle` /
+`mediaItemCount`), not from a flag, because a session skip (`dispatch next`) moves an idle player
+without the controller being asked:
+
+| player state at the tap | Play | Previous / Next |
+|---|---|---|
+| playlist present, not idle | `play()` | the skip |
+| idle (outside stop, or an error) | `prepare()` + `play()` | `prepare()`, then the skip |
+| empty (the service released it after a long pause, or a rebuild) | the queue re-set at the published index and position, playing | the queue re-set paused, then the skip |
+
+A new queue (a track row, Shuffle, Start radio) always goes through `setQueue`, which prepares.
+
 ## Video ⇄ music handoff
 
 Starting a video while music plays claims the player for `PlaybackKind.VIDEO`; `PlaybackHandover`

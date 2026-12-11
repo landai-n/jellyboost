@@ -123,14 +123,18 @@ internal class MusicPlaybackController
         }
 
         /**
-         * Two cases where a bare `play()` silently no-ops: an errored player, and a player
-         * released and rebuilt underneath the queue (empty playlist while this state is `Active`).
+         * The single resume path for every in-app Play. A bare `play()` silently no-ops on a player
+         * released and rebuilt underneath the queue (empty playlist while this state is `Active`) and
+         * on one parked in `IDLE` by an error or an outside stop; the player's own state decides,
+         * since a transition fired by a session skip can arrive between the stop and the tap.
          * Guarded against SyncPlay like [startQueue] — resume is the other way into a group.
          */
         private suspend fun resumePlayback() {
             if (refuseInSyncPlayGroup()) return
+            val snapshot = onPlayer { snapshot() }
             when {
-                needsPrepare -> {
+                snapshot.mediaItemCount == 0 -> reprepareFromState()
+                needsPrepare || snapshot.idle -> {
                     needsPrepare = false
                     // The error handler closed the track's session; a successful retry re-opens it.
                     val reopened = if (openSession == null) markSessionOpen(currentIndex) else null
@@ -147,24 +151,24 @@ internal class MusicPlaybackController
                     startTicker()
                 }
 
-                onPlayer { snapshot() }.mediaItemCount == 0 -> reprepareFromState()
                 else -> onPlayer { play() }
             }
         }
 
-        private suspend fun reprepareFromState() {
+        private suspend fun reprepareFromState(playWhenReady: Boolean = true) {
             val resumeAt = _state.value.positionMsOrZero()
             Timber.i("The player lost the queue (rebuild); re-preparing %d entries", entries.size)
+            needsPrepare = false
             // Same track, same playSessionId: re-reporting a start would double the dashboard row.
             val reopened = if (openSession == null) markSessionOpen(currentIndex) else null
             onPlayer {
                 setShuffleEnabled(shuffleEnabled)
                 setRepeatMode(repeatMode)
-                setQueue(entries, currentIndex, startPositionMs = resumeAt, playWhenReady = true)
+                setQueue(entries, currentIndex, startPositionMs = resumeAt, playWhenReady = playWhenReady)
             }
-            publish(isPlaying = true, positionMs = resumeAt)
-            reportSessionStart(reopened, positionTicks = resumeAt.millisToTicks(), isPaused = false)
-            startTicker()
+            publish(isPlaying = playWhenReady, positionMs = resumeAt)
+            reportSessionStart(reopened, positionTicks = resumeAt.millisToTicks(), isPaused = !playWhenReady)
+            if (playWhenReady) startTicker()
         }
 
         private fun refuseInSyncPlayGroup(): Boolean {
@@ -419,8 +423,25 @@ internal class MusicPlaybackController
                 is MusicPlayerEvent.ItemTransition -> onTransition(event)
                 is MusicPlayerEvent.IsPlayingChanged -> onIsPlayingChanged(event.isPlaying)
                 MusicPlayerEvent.Ended -> onEnded()
+                MusicPlayerEvent.Stopped -> onStopped()
                 is MusicPlayerEvent.Error -> onError(event)
             }
+        }
+
+        /**
+         * A stop is a pause that also released the decoders: the queue, the position and the open
+         * session stay, and the next Play re-prepares. The snapshot check drops a stop processed
+         * after something already revived the player.
+         */
+        private suspend fun onStopped() {
+            if (_state.value !is MusicPlaybackState.Active || relinquished) return
+            val snapshot = onPlayer { snapshot() }
+            if (!snapshot.idle) return
+            stopTicker()
+            needsPrepare = true
+            // `stop()` keeps playWhenReady, so a revived skip would otherwise start playing.
+            onPlayer { pause() }
+            publish(isPlaying = false, positionMs = snapshot.positionMs)
         }
 
         /**
@@ -446,6 +467,8 @@ internal class MusicPlaybackController
 
         private suspend fun onIsPlayingChanged(isPlaying: Boolean) {
             if (_state.value !is MusicPlaybackState.Active) return
+            // Playing again means something prepared it — the notification's Play prepares on its own.
+            if (isPlaying) needsPrepare = false
             publish(isPlaying = isPlaying)
             if (isPlaying) startTicker() else stopTicker()
             // A pause should reach the dashboard without waiting for the next ten-second tick.
@@ -598,11 +621,15 @@ internal class MusicPlaybackController
                     return@launchOnSession
                 }
                 atQueueEnd = false
-                // A skip after an error must revive the IDLE player first, or the seek lands in a
+                // A skip into a rebuilt or IDLE player must revive it first, or the seek lands in a
                 // player that will never play it.
-                if (needsPrepare) {
-                    needsPrepare = false
-                    onPlayer { retryPrepare() }
+                val snapshot = onPlayer { snapshot() }
+                when {
+                    snapshot.mediaItemCount == 0 -> reprepareFromState(playWhenReady = false)
+                    needsPrepare || snapshot.idle -> {
+                        needsPrepare = false
+                        onPlayer { retryPrepare() }
+                    }
                 }
                 onPlayer(block)
             }

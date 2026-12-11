@@ -56,6 +56,7 @@ internal class FakeMusicPlayerPort : MusicPlayerPort {
                 currentItemIndex = startIndex,
                 positionMs = startPositionMs,
                 mediaItemCount = entries.size,
+                idle = false,
             )
         if (echoQueueTransitions) {
             _events.tryEmit(MusicPlayerEvent.ItemTransition(index = startIndex, mediaId = null, automatic = false))
@@ -114,6 +115,7 @@ internal class FakeMusicPlayerPort : MusicPlayerPort {
 
     override fun retryPrepare() {
         calls += "retryPrepare"
+        currentSnapshot = currentSnapshot.copy(idle = false)
     }
 
     override fun release() {

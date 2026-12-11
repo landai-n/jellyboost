@@ -74,7 +74,12 @@ internal class ExoMusicPlayerAdapter
                 }
 
                 override fun onPlaybackStateChanged(playbackState: Int) {
-                    if (playbackState == Player.STATE_ENDED) _events.tryEmit(MusicPlayerEvent.Ended)
+                    when (playbackState) {
+                        Player.STATE_ENDED -> _events.tryEmit(MusicPlayerEvent.Ended)
+                        // An error parks the player in IDLE too, and reports itself through onPlayerError.
+                        Player.STATE_IDLE ->
+                            if (player().playerError == null) _events.tryEmit(MusicPlayerEvent.Stopped)
+                    }
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
@@ -171,6 +176,7 @@ internal class ExoMusicPlayerAdapter
                     durationMs = duration.takeIf { it != C.TIME_UNSET }?.coerceAtLeast(0L) ?: 0L,
                     isPlaying = isPlaying,
                     mediaItemCount = mediaItemCount,
+                    idle = playbackState == Player.STATE_IDLE,
                 )
             }
 

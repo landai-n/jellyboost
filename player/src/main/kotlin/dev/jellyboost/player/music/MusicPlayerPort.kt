@@ -56,6 +56,7 @@ internal interface MusicPlayerPort {
 /**
  * @param mediaItemCount zero while the controller's state is `Active` means the shared player was released and
  *   rebuilt underneath the queue; re-prepare instead of issuing transport calls into it.
+ * @param idle `STATE_IDLE`: stopped or errored with the playlist kept, where `play()` is a silent no-op.
  */
 internal data class MusicPortSnapshot(
     val currentItemIndex: Int = 0,
@@ -64,6 +65,7 @@ internal data class MusicPortSnapshot(
     val durationMs: Long = 0L,
     val isPlaying: Boolean = false,
     val mediaItemCount: Int = 0,
+    val idle: Boolean = false,
 )
 
 internal sealed interface MusicPlayerEvent {
@@ -82,6 +84,9 @@ internal sealed interface MusicPlayerEvent {
     ) : MusicPlayerEvent
 
     data object Ended : MusicPlayerEvent
+
+    /** A stop the controller did not issue — headset, notification, a media-session client. */
+    data object Stopped : MusicPlayerEvent
 
     data class Error(
         val code: Int,

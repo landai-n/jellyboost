@@ -2068,7 +2068,12 @@ two-member group with jellyfin-web, Settings → Sign out with "delete downloads
 `POST /SyncPlay/Leave`, the server's `SyncPlayGroupLeftUpdate` frame, then `POST /Sessions/Logout`
 56 ms later, the presence service stopped, 329 browse-cache rows dropped. The server's group list
 then held only the jellyfin-web member and no tablet session; the downloaded files stayed on disk.
-**Still owed for M11:** the SyncPlay-disabled account check (needs the tablet signed back in).
+**PASS for the SyncPlay-disabled account**, same day: the account's SyncPlay access set to *None*
+on the server, the owner signed the tablet back in under it (no error on the way in), and the
+Groups screen answered the `/SyncPlay/List` 403 with "SyncPlay is disabled for your account." and
+a disabled Create-group button (a tap sends nothing). Access restored to *Create and join groups*:
+the open screen keeps the disabled copy (polling stops on a 403, by design); leaving and reopening
+it lists groups again. **M11's device DoD is complete.**
 **Dropped by the owner, 2026-12-11:** the minified-build repeats for M11–M13.
 
 **M13 walk caveat (item 10):** the server only keeps a resume point for items longer than its

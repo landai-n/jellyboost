@@ -479,7 +479,9 @@ says "with nothing else playing" in all 70 string files rather than "the next vi
 rebuilding the player would mean re-pointing the live `MediaSession`, which is not a change to make
 before the walk (DECISIONS 2026-08-28).
 
-## Planned milestone: M13 — Music (approved 2026-08-05; all 6 phases landed, code complete; device DoD owed)
+## Milestone: M13 — Music (**COMPLETE**, 2026-12-11, tag `m13`)
+
+**Closed 2026-12-11 by the owner** ("it's been all tested") on the walks recorded below (parts 1–2 and the F1–F7 fix re-walk). Not walked and dropped by the owner: Continue Listening with a >5 min track, artist downloads/partial delete, the landscape pass, R2/R3, the forced-transcode case, the minified subset, and re-provoking "Play dead after long pause". Known unfixed: after a playback error, Play from the notification revives the session without a start report.
 
 **2026-12-11 — findings F1–F7 from the M13 device walk, fixed on a worktree branch (gate green;
 device re-walk owed).**
@@ -2082,7 +2084,9 @@ it lists groups again. **M11's device DoD is complete.**
 `MinResumeDurationSeconds` (300 s by default), so ordinary tracks never enter Continue
 Listening — the item needs a long track or an audiobook.
 
-## Planned milestone: M12 — Chromecast (all 5 phases landed 2026-07-31; device DoD + tag owed, gated on M11)
+## Milestone: M12 — Chromecast (**COMPLETE**, 2026-12-11, tag `m12`)
+
+**Closed 2026-12-11 by the owner** on the walks recorded below (walks 1–9 and the C1/C2 fix re-walk). Not walked and dropped by the owner: the minified-build repeats, the GMS-less device check, walk 7 as written, and the system-output-switcher connect (not offered by this ROM). Instrumented suite: the 2026-12-11 M11 run, no code changed since.
 
 **M12 walk fix C1, 2026-12-11 (worktree branch; device re-walk owed): Cast and SyncPlay can no longer
 run together.** The walk connected to the Chromecast from the top bar while in a one-member group: no

@@ -2047,8 +2047,12 @@ media items — and is not addressed here.
 group, tapping the downloaded episode sent `SyncPlay/SetNewQueue`, the player opened from the
 server's answer and played from disk (one `PlaybackInfo`, no `/Videos/` request, `Buffering` →
 `Ready`). The Downloads launch offline with no group also PASSES (plays at once, one Close
-returns to Downloads). Still owed: the same tap with a second member watching in jellyfin-web,
-and the home hero's *Resume* in a group.
+returns to Downloads). Still owed: the same tap with a second member watching in jellyfin-web.
+
+**Re-walk, 2026-12-11 (build of `4b5a370a`): PASS for the home hero's *Resume*** — in a one-member
+group, *Resume* on a film sent `SyncPlay/SetNewQueue`; the player opened from the server's answer
+at the film's resume point (7:26), reported `Buffering` → `Ready`, and played on the group's
+`Unpause`. Leaving the group afterwards kept playback local as the dialog says.
 
 **M13 walk caveat (item 10):** the server only keeps a resume point for items longer than its
 `MinResumeDurationSeconds` (300 s by default), so ordinary tracks never enter Continue

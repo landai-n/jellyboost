@@ -26,6 +26,7 @@ internal class JellyboostCastOptionsProvider : OptionsProvider {
             CastMediaOptions
                 .Builder()
                 .setNotificationOptions(notificationOptions)
+                .setMediaIntentReceiverClassName(CastMediaIntentReceiver::class.java.name)
                 // No `setExpandedControllerActivityClassName`: PlayerScreen is the remote control,
                 // and the framework must not synthesise an ExpandedControllerActivity.
                 .build()

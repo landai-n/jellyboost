@@ -46,6 +46,16 @@
             android:taskAffinity="${applicationId}.castnotification"
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <!--
+          The Cast notification's action receiver (cast/CastMediaIntentReceiver.kt), named by
+          JellyboostCastOptionsProvider. The framework declares only its own base class; a subclass
+          it is told to use must be declared here. Not exported: the notification's PendingIntents
+          are created inside this app's own process.
+        -->
+        <receiver
+            android:name=".cast.CastMediaIntentReceiver"
+            android:exported="false" />
+
         <service
             android:name=".session.PlaybackService"
             android:exported="false"

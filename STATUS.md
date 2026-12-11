@@ -2072,6 +2072,29 @@ DECISIONS 2026-12-11, *Cast and SyncPlay are excluded where every session starts
   Groups screen → the session ends and the film comes home paused, one stop report; (5) with the
   server unreachable, a group play from a detail page says "Couldn't ask the group to play this."
 
+**M12 walk fix C2, 2026-12-11 (worktree branch; cause unconfirmed, device check owed): the Cast
+notification's ✕.** On the OEM ROM the ✕ did nothing; play/pause worked. From the pinned framework's
+code, the ✕ is `STOP_CASTING`, which both the notification button and the media session's custom
+action honour with `endCurrentSession(true)` — but the framework's media session ignores `stop()`, every
+media key but play/pause, and dismissal, so the ROM most likely sends one of those. The actions now go
+through `CastMediaIntentReceiver` (logs every action; a stop/close media key stops casting where the
+framework routes it there). If the ROM calls `stop()` on the active session, the remaining remedy is
+for the app to own the cast media session — deferred until the device says so. DECISIONS 2026-12-11,
+*The Cast notification's actions go through the app's own receiver*.
+- **Device checks owed (with a film cast and the ✕ visible):** (1) `adb logcat | grep -E "CastMediaIntentReceiver|CastSessionCoordinator"`
+  — tap ✕: a "Cast notification action received: …STOP_CASTING" line means the broadcast path ran
+  (then "Cast session ended" should follow; if it does not, the framework's `endCurrentSession` is at
+  fault); no line means the ROM used the session. (2) Before tapping, `adb shell setprop
+  log.tag.MediaSessionManager DEBUG` (the framework's logger tag; it may need the app restarted), then
+  look for its "onCustomAction with action = …" — present means the custom action path; absent with no
+  receiver line means `stop()`, a key, or a dismissal.
+  (3) `adb shell dumpsys media_session` while casting: the framework's session should list
+  `STOP_CASTING` among its custom actions and no `ACTION_STOP`; note which session the ROM's card
+  belongs to. (4) `adb shell cmd media_session dispatch stop`: expected to do nothing (the active
+  session drops it) — confirms the framework's session drops a stop key. (5) A pass
+  means: ✕ → one `Sessions/Playing/Stopped`, the television stops, and with the player open the film
+  comes home paused at the receiver's position (the in-app "Stop casting" outcome).
+
 User-approved scope extension (DECISIONS 2026-07-31): phone-orchestrated Google
 Cast via media3-cast `CastPlayer` + Google's default receiver (NOT the Jellyfin
 web receiver's undocumented protocol). Full plan: `docs/notes/chromecast-m12-plan.md`;

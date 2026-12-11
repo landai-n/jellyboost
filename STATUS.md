@@ -852,6 +852,26 @@ one that doesn't; SyncPlay⊕music refusal; favorites reflected in jellyfin-web;
 mid-playback; the minified build repeating the background/transcode/offline checks (items 3, 6, 9
 of the walk).
 
+### Device DoD walk, part 2 and fix re-walk — 2026-12-11 (debug build of `584d4300`, schema v15)
+
+| # | Check | Result |
+|---|---|---|
+| 2 | Multi-disc album, artist page | PASS — "Disc 1"/"Disc 2" headers with numbering restarting; artist page lists albums and top tracks. No playlists exist on the server (empty state shown correctly) |
+| 4 | Header Shuffle, dashboard flags | PASS after F7 — five Shuffle taps opened on five different tracks; the dashboard reports `Shuffle` and `RepeatAll`. Repeat wrap past the last track not waited for |
+| 6 | Direct play vs transcode | Direct half PASS — a 16-bit FLAC plays as DirectPlay. The library holds only mp3 and FLAC, so the transcode half (and R1's second half) needs a forced case |
+| 11 | Radio and lyrics | Album radio PASS (part 1). **Artist radio** shows "Couldn't start radio from …" — the server's InstantMix returns 0 items for that artist on both `/Items` and `/Artists` routes, so the copy is honest. Lyrics: 52 tracks have lyrics, none timestamped; Now Playing shows them as static text and hides the control on tracks with none — synced scrolling cannot be walked on this library |
+| 10 | Continue Listening | Not walked: needs a track over the server's 5-minute resume minimum (the library has 14) |
+
+Re-walk of the part-1 findings on `584d4300`:
+- **F1** PASS — after `media_session dispatch stop`, the mini-player's Play resumes from the stop position. The
+  "service released after a long pause" case was not re-provoked.
+- **F2** PASS — offline, the artist page lists the downloaded album and its tracks.
+- **F3** PASS — one `Sessions/Playing` per start (plus one `Stopped` for the replaced track).
+- **F4** PASS — queue row buttons read "More options for <track>".
+- **F6** PASS — offline with the image cache wiped, the mini-player shows the downloaded cover from its stored file.
+- **F7** PASS — see item 4.
+- The v14 → v15 upgrade ran on the tablet's install with no crash.
+
 ## Player: Up Next card during the ending (2026-08-21 — landed, gate green; device walk owed)
 
 The `:player` half of "Up Next button + episode detail shortcuts" (DECISIONS.md 2026-08-21).
@@ -2191,6 +2211,28 @@ aac-2ch transcode with video copied, the receiver reaches PLAYING and advances (
 past 80 s), pause from the phone round-trips (receiver PAUSED — the pre-fix "Invalid
 Request" symptom is gone), and ending the session fires the one final stop +
 `DELETE /Videos/ActiveEncodings` with zero sessions left on the dashboard.
+
+### Device DoD walk — 2026-12-11 (agent-driven: test tablet over adb, a Chromecast Ultra, jellyfin-web dashboard; debug build of `4a614c6d`)
+
+Walk numbers are `docs/notes/chromecast-m12-plan.md` § Verification.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Cast icon → chooser → connect; hardware volume | PASS — the receiver is logged and classified `ULTRA_4K`; volume keys move the receiver's volume (remote 6 → 7) |
+| 2 | Direct play (mp4/H.264/AAC) | PASS — dashboard DirectPlay, position advancing in real time; the phone shows the poster, "Casting to …" and controls |
+| 3 | Transcode (HEVC mkv) + quality change | PASS — HLS TS, H.264 + stereo AAC ~5.7 Mbps; Low — 3 Mbps sends `DELETE /Videos/ActiveEncodings` then a new `PlaybackInfo`, continues at ~3 Mbps from the same spot |
+| 4 | Transport from the phone and the Cast notification | PASS for pause/play — about 0.2 s each way from both. **FAIL: the notification's ✕ (stop casting) does nothing** (twice; no request, no log line) |
+| 5 | Text sub / image sub / audio switch | PASS — SRT switches with no restart (no new `PlaybackInfo`); PGS and an audio switch each restart (`DELETE ActiveEncodings` + `PlaybackInfo`) and the server reports the chosen indexes. Rendering on the TV not observed by the agent |
+| 6 | Connect mid-local playback; disconnect | PASS — the TV takes over near the phone position with audio and subtitle choices kept; "Stop casting" sends one stop, deletes the encoding and leaves the phone paused at the TV position, resumable locally |
+| 7 | Stop mid-film → resume position, no stray session | Not walked as written: the notification ✕ is broken (walk 4) and the agent cannot read the tablet account's resume point; the in-app stop left no transcode behind (walk 6) |
+| 8 | Background; kill | PASS — backgrounded, the dashboard keeps advancing; killed, the receiver keeps streaming and reporting stops (documented v1 limitation: no reattach after a restart) |
+| 9 | Edges | Downloaded episode casts as a server stream: PASS. **FAIL: in a SyncPlay group the top-bar cast button is still shown** (only the player's is guarded), connecting from it does not leave the group, and "Resume for <group>" then does nothing at all. GMS-less device and the minified-build repeats not walked |
+
+**Also seen:** the top-bar cast button carries no accessibility label in the view dump (TalkBack not
+checked). Once, after a mix of system media-key commands, the phone showed Pause with a running
+clock while the receiver sat paused; the clean taps never reproduced it.
+
+**Fixes in progress** (worktree agent): the in-group cast button and connect, and the notification ✕.
 
 ### What remains to close M12
 

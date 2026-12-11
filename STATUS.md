@@ -2124,6 +2124,41 @@ preselection and reopen flows (quality/track change, SyncPlay `loadItem`) too.
 owed with the next walk: default-subtitle item renders from first frame, and
 the sticky-"Off" regression (item A off → item B default renders).
 
+### Device DoD session #2 — 2026-12-11 (app on the test tablet + jellyfin-web in a desktop browser, agent-driven over adb)
+
+Build: `main` at `155a7914` (debug). Positions sampled from the tablet's media session and the
+browser's video element against one clock; adb round trip ~100 ms.
+
+| Check | Result |
+|---|---|
+| Create group on tablet, web joins, names listed in the group sheet | PASS |
+| Play-for-group from the detail screen starts the web member | PASS |
+| Pause from web → tablet (same position to the millisecond); play from tablet → web | PASS, single press both ways, 21 ms apart |
+| Seek from web, seek from tablet | PASS, 39–42 ms apart |
+| Queue: remove an entry, next item, previous item; header follows the item | PASS, no wedge after the item change (10–12 ms apart) |
+| Shuffle and repeat from the group sheet | Requests sent and `QueueChanged` received; playback undisturbed. Resulting order not compared with web |
+| Media-session pause (`media_session dispatch pause`) routes through the group | PASS, both members paused at the same position |
+| Commands while the app is backgrounded | PASS, 41 ms apart |
+| Downloaded episode played for the group | PASS — `LocalPlaybackResolver`, zero `/Videos/` requests, one `PlaybackInfo`, Direct play, 26 ms apart |
+| Join an already-playing group from the groups list | PASS — auto-launch from disk at the group position, 4 ms apart |
+| Leave group mid-playback | PASS — one `SyncPlay/Leave`, one `Sessions/Playing/Stopped`, solo playback carries on |
+| Wi-Fi off 14 s, app on screen | PASS — pause + "Left SyncPlay — connection lost" |
+| Rejoin on `ON_START` after the loss (was unit-tested only) | PASS — attempt 1, lockstep 11 ms |
+| Rejoin when Wi-Fi returns with the app still on screen | FAILED on `30d672c4` (stayed out until the app was reopened) → fixed in `155a7914` → re-walked PASS: rejoined ~7 s after Wi-Fi came back, 56 ms apart |
+| Drift over ~9.5 min of uninterrupted play | PASS — ~10 ms, no corrective seek, two `SyncPlay/Ready` posts in the whole session |
+
+**Bug found, fix in progress:** tapping a downloaded episode in the Downloads tab while in a
+group opens the player on the file without setting the group queue — the other member never
+starts, the player sits paused at 0:00 and Play only posts `SyncPlay/Unpause`. The detail
+screen's "Resume for <group>" path is unaffected.
+
+**Observation:** a browser tab left in the background did not load the group's new item until
+the tab was brought forward (browser throttling, not ours); the group waits for it meanwhile.
+
+**Still not walked:** sign-out leaves the group and the SyncPlay-disabled account (403) copy —
+both need the user (a password entry, an admin toggle); the WAITING overlay on a real peer
+stall and the B7 two-client Waiting deadlock retest — neither was provoked this session.
+
 ### Device DoD session #1 — 2026-07-31 (app + jellyfin-web in the tablet's Chrome)
 
 **Core PASSES:** group create/web join + badge; play-for-group of a downloaded

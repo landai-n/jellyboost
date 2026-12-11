@@ -481,6 +481,34 @@ before the walk (DECISIONS 2026-08-28).
 
 ## Planned milestone: M13 — Music (approved 2026-08-05; all 6 phases landed, code complete; device DoD owed)
 
+**2026-12-11 — findings F1–F5 from the M13 device walk, fixed on a worktree branch (gate green;
+device re-walk owed).**
+- **F1 (high): Play did nothing after a system stop.** The controller never learnt of an outside
+  `stop()` (player `STATE_IDLE`, playlist kept), so its Play was a bare `play()` on an idle
+  player — a no-op. The adapter now emits `Stopped`; the controller parks the queue paused where
+  it stopped, and Play / skips re-prepare first. A service that released the shared player during
+  a long pause rebuilds the queue from state (Play) or rebuilds it paused, then skips. The
+  mini-player and Now Playing already share `MusicController.togglePlayPause()`, so their
+  observed divergence is not explained by code — re-walk and capture logcat.
+- **F2 (high): the offline artist page was empty** for an artist whose album was downloaded. The
+  album byline links the album's first credited artist, but the offline queries matched only the
+  first *album* artist (`albumArtistId`). Room v15 adds `items.artistIds` (every credit); the
+  artist page and its top tracks match any credit, downloads cache every credited artist, and
+  the orphan prune keeps any artist a surviving track credits. Pre-v15 rows heal at the next
+  metadata refresh. DECISIONS 2026-12-11.
+- **F3 (medium): two `POST /Sessions/Playing` per music start.** Media3's synchronous playlist
+  echo was processed before the start path marked its session open. Every queue-loading path now
+  marks first, reports after.
+- **F4 (low, a11y): the queue row's overflow button read "Queue".** Now "More options for
+  <track>", 69 locales; `validate_i18n.py` had never covered `feature/music` and now does.
+- **F5 (medium): no `Stopped` at the music→video handover, no start on resume.** Not missing for
+  streamed tracks (pinned end to end); a downloaded queue reports nothing to the server by design,
+  which is the likely cause on the walk (the F2 album was downloaded). Confirm with logcat
+  "from local storage".
+- **Known, not fixed here:** the video twin of F1 (the service released the player, and Play then
+  builds an empty one — `PlayerViewModel` has no rebuild path); a music error closes the session
+  and a notification Play revives it without a new start report.
+
 ### Device DoD walk, part 1 — 2026-12-11 (debug build of `main` at `155a7914`, agent-driven over adb)
 
 Numbers refer to `docs/notes/music-m13-dod-walk.md`.

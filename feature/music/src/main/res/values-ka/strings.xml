@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">აწევა</string>
     <string name="music_now_playing_queue_move_down">ჩამოწევა</string>
     <string name="music_now_playing_queue_remove">რიგიდან წაშლა</string>
+    <string name="music_now_playing_queue_row_options">დამატებითი პარამეტრები: %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d ჩანაწერი</item>
         <item quantity="other">%1$d ჩანაწერი</item>

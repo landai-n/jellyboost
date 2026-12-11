@@ -79,6 +79,7 @@
     <string name="music_now_playing_queue_move_up">Skuif op</string>
     <string name="music_now_playing_queue_move_down">Skuif af</string>
     <string name="music_now_playing_queue_remove">Verwyder uit die wagtou</string>
+    <string name="music_now_playing_queue_row_options">Meer opsies vir %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d snit</item>
         <item quantity="other">%1$d snitte</item>

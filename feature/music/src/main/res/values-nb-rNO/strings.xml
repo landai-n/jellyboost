@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">Flytt opp</string>
     <string name="music_now_playing_queue_move_down">Flytt ned</string>
     <string name="music_now_playing_queue_remove">Fjern fra køen</string>
+    <string name="music_now_playing_queue_row_options">Flere alternativer for %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d spor</item>
         <item quantity="other">%1$d spor</item>

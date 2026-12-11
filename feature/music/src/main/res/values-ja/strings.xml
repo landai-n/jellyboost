@@ -71,6 +71,7 @@
     <string name="music_now_playing_queue_move_up">上へ移動</string>
     <string name="music_now_playing_queue_move_down">下へ移動</string>
     <string name="music_now_playing_queue_remove">キューから削除</string>
+    <string name="music_now_playing_queue_row_options">%1$s のその他のオプション</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="other">%1$d 曲</item>
     </plurals>

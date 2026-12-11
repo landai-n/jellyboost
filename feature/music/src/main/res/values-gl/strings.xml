@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">Subir</string>
     <string name="music_now_playing_queue_move_down">Baixar</string>
     <string name="music_now_playing_queue_remove">Quitar da cola</string>
+    <string name="music_now_playing_queue_row_options">Máis opcións para %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d pista</item>
         <item quantity="other">%1$d pistas</item>

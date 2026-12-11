@@ -73,6 +73,7 @@
     <string name="music_now_playing_queue_move_up">Sposta su</string>
     <string name="music_now_playing_queue_move_down">Sposta giù</string>
     <string name="music_now_playing_queue_remove">Rimuovi dalla coda</string>
+    <string name="music_now_playing_queue_row_options">Altre opzioni per %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d brano</item>
         <item quantity="many">%1$d brani</item>

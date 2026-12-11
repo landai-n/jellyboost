@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">ಮೇಲಕ್ಕೆ ಸರಿಸಿ</string>
     <string name="music_now_playing_queue_move_down">ಕೆಳಕ್ಕೆ ಸರಿಸಿ</string>
     <string name="music_now_playing_queue_remove">ಸರತಿಯಿಂದ ತೆಗೆದುಹಾಕಿ</string>
+    <string name="music_now_playing_queue_row_options">%1$s ಗಾಗಿ ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳು</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d ಟ್ರ್ಯಾಕ್</item>
         <item quantity="other">%1$d ಟ್ರ್ಯಾಕ್‌ಗಳು</item>

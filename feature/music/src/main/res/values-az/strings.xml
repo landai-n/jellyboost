@@ -79,6 +79,7 @@
     <string name="music_now_playing_queue_move_up">Yuxarı köçür</string>
     <string name="music_now_playing_queue_move_down">Aşağı köçür</string>
     <string name="music_now_playing_queue_remove">Növbədən sil</string>
+    <string name="music_now_playing_queue_row_options">%1$s üçün digər seçimlər</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d trek</item>
         <item quantity="other">%1$d trek</item>

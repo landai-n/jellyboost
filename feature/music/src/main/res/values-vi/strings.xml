@@ -71,6 +71,7 @@
     <string name="music_now_playing_queue_move_up">Di chuyển lên</string>
     <string name="music_now_playing_queue_move_down">Di chuyển xuống</string>
     <string name="music_now_playing_queue_remove">Xóa khỏi hàng đợi</string>
+    <string name="music_now_playing_queue_row_options">Tùy chọn khác cho %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="other">%1$d bản nhạc</item>
     </plurals>

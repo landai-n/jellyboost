@@ -73,6 +73,7 @@
     <string name="music_now_playing_queue_move_up">Mută mai sus</string>
     <string name="music_now_playing_queue_move_down">Mută mai jos</string>
     <string name="music_now_playing_queue_remove">Elimină din coadă</string>
+    <string name="music_now_playing_queue_row_options">Mai multe opțiuni pentru %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d piesă</item>
         <item quantity="few">%1$d piese</item>

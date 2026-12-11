@@ -79,6 +79,7 @@
     <string name="music_now_playing_queue_move_up">މައްޗަށް ޖައްސާ</string>
     <string name="music_now_playing_queue_move_down">ދަށަށް ޖައްސާ</string>
     <string name="music_now_playing_queue_remove">ކިއޫއިން ނަގާ</string>
+    <string name="music_now_playing_queue_row_options">%1$s ގެ އިތުރު އޮޕްޝަންތައް</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d ޓްރެކް</item>
         <item quantity="other">%1$d ޓްރެކް</item>

@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">No uewen</string>
     <string name="music_now_playing_queue_move_down">No ënnen</string>
     <string name="music_now_playing_queue_remove">Aus der Warteschlaang ewechhuelen</string>
+    <string name="music_now_playing_queue_row_options">Méi Optiounen fir %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d Stéck</item>
         <item quantity="other">%1$d Stécker</item>

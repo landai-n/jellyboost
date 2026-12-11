@@ -71,6 +71,7 @@
     <string name="music_now_playing_queue_move_up">Naikkan</string>
     <string name="music_now_playing_queue_move_down">Turunkan</string>
     <string name="music_now_playing_queue_remove">Hapus dari antrean</string>
+    <string name="music_now_playing_queue_row_options">Opsi lainnya untuk %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="other">%1$d trek</item>
     </plurals>

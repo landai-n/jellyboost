@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">Yukarı taşı</string>
     <string name="music_now_playing_queue_move_down">Aşağı taşı</string>
     <string name="music_now_playing_queue_remove">Kuyruktan kaldır</string>
+    <string name="music_now_playing_queue_row_options">%1$s için diğer seçenekler</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d parça</item>
         <item quantity="other">%1$d parça</item>

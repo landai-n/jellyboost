@@ -269,6 +269,7 @@ private fun QueueTrackRow(
         }
 
         QueueRowActions(
+            trackName = track.name,
             canMoveUp = canMoveUp,
             canMoveDown = canMoveDown,
             onMoveUp = onMoveUp,
@@ -329,6 +330,7 @@ private fun QueueTrackLabels(
  */
 @Composable
 private fun QueueRowActions(
+    trackName: String,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     onMoveUp: () -> Unit,
@@ -343,8 +345,9 @@ private fun QueueRowActions(
         IconButton(onClick = { expanded = true }) {
             Icon(
                 imageVector = Icons.Filled.MoreVert,
-                // No "more options" string exists in this module; the sheet's own title stands in.
-                contentDescription = stringResource(R.string.music_now_playing_queue),
+                // Named per track, as the SyncPlay queue names its row buttons: every row's button
+                // otherwise reads the same.
+                contentDescription = stringResource(R.string.music_now_playing_queue_row_options, trackName),
                 tint = GlassIconTint,
             )
         }

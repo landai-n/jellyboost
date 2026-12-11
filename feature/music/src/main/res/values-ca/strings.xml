@@ -80,6 +80,7 @@
     <string name="music_now_playing_queue_move_up">Puja</string>
     <string name="music_now_playing_queue_move_down">Baixa</string>
     <string name="music_now_playing_queue_remove">Elimina de la cua</string>
+    <string name="music_now_playing_queue_row_options">Més opcions per a %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d pista</item>
         <item quantity="many">%1$d pistes</item>

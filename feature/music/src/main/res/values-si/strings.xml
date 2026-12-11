@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">ඉහළට ගෙන යන්න</string>
     <string name="music_now_playing_queue_move_down">පහළට ගෙන යන්න</string>
     <string name="music_now_playing_queue_remove">පෝලිමෙන් ඉවත් කරන්න</string>
+    <string name="music_now_playing_queue_row_options">%1$s සඳහා තවත් විකල්ප</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">ඛණ්ඩ %1$d</item>
         <item quantity="other">ඛණ්ඩ %1$d</item>

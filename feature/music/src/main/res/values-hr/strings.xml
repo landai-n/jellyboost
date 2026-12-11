@@ -73,6 +73,7 @@
     <string name="music_now_playing_queue_move_up">Pomakni gore</string>
     <string name="music_now_playing_queue_move_down">Pomakni dolje</string>
     <string name="music_now_playing_queue_remove">Ukloni iz reda čekanja</string>
+    <string name="music_now_playing_queue_row_options">Više opcija za %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d pjesma</item>
         <item quantity="few">%1$d pjesme</item>

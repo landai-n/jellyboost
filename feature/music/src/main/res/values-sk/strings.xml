@@ -74,6 +74,7 @@
     <string name="music_now_playing_queue_move_up">Posunúť vyššie</string>
     <string name="music_now_playing_queue_move_down">Posunúť nižšie</string>
     <string name="music_now_playing_queue_remove">Odstrániť z frontu</string>
+    <string name="music_now_playing_queue_row_options">Ďalšie možnosti pre %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d skladba</item>
         <item quantity="few">%1$d skladby</item>

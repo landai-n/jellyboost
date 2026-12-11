@@ -28,6 +28,7 @@ MODULES = [
     "feature/downloads/src/main/res",
     "feature/home/src/main/res",
     "feature/library/src/main/res",
+    "feature/music/src/main/res",
     "feature/search/src/main/res",
     "feature/settings/src/main/res",
     "player/src/main/res",

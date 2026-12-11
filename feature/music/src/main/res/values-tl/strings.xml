@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">Ilipat pataas</string>
     <string name="music_now_playing_queue_move_down">Ilipat pababa</string>
     <string name="music_now_playing_queue_remove">Alisin sa pila</string>
+    <string name="music_now_playing_queue_row_options">Higit pang opsyon para sa %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d track</item>
         <item quantity="other">%1$d na track</item>

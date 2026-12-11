@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">Flyt upp</string>
     <string name="music_now_playing_queue_move_down">Flyt niður</string>
     <string name="music_now_playing_queue_remove">Tak úr bíðirøðini</string>
+    <string name="music_now_playing_queue_row_options">Fleiri møguleikar fyri %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d lag</item>
         <item quantity="other">%1$d løg</item>

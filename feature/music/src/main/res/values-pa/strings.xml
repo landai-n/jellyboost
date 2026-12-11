@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">ਉੱਪਰ ਲਿਜਾਓ</string>
     <string name="music_now_playing_queue_move_down">ਹੇਠਾਂ ਲਿਜਾਓ</string>
     <string name="music_now_playing_queue_remove">ਕਤਾਰ ਵਿੱਚੋਂ ਹਟਾਓ</string>
+    <string name="music_now_playing_queue_row_options">%1$s ਲਈ ਹੋਰ ਵਿਕਲਪ</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d ਟਰੈਕ</item>
         <item quantity="other">%1$d ਟਰੈਕ</item>

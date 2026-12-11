@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">اوپر منتقل کریں</string>
     <string name="music_now_playing_queue_move_down">نیچے منتقل کریں</string>
     <string name="music_now_playing_queue_remove">قطار سے ہٹائیں</string>
+    <string name="music_now_playing_queue_row_options">%1$s کے لیے مزید اختیارات</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d ٹریک</item>
         <item quantity="other">%1$d ٹریکس</item>

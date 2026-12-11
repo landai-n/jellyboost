@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">Omhoog verplaatsen</string>
     <string name="music_now_playing_queue_move_down">Omlaag verplaatsen</string>
     <string name="music_now_playing_queue_remove">Verwijderen uit wachtrij</string>
+    <string name="music_now_playing_queue_row_options">Meer opties voor %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d nummer</item>
         <item quantity="other">%1$d nummers</item>

@@ -78,6 +78,7 @@
     <string name="music_now_playing_queue_move_up">上移</string>
     <string name="music_now_playing_queue_move_down">下移</string>
     <string name="music_now_playing_queue_remove">喺佇列度移除</string>
+    <string name="music_now_playing_queue_row_options">%1$s 嘅更多選項</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="other">%1$d 首歌曲</item>
     </plurals>

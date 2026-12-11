@@ -74,6 +74,7 @@
     <string name="music_now_playing_queue_move_up">Przesuń w górę</string>
     <string name="music_now_playing_queue_move_down">Przesuń w dół</string>
     <string name="music_now_playing_queue_remove">Usuń z kolejki</string>
+    <string name="music_now_playing_queue_row_options">Więcej opcji dla %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d utwór</item>
         <item quantity="few">%1$d utwory</item>

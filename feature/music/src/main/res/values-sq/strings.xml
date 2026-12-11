@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">Zhvendos lart</string>
     <string name="music_now_playing_queue_move_down">Zhvendos poshtë</string>
     <string name="music_now_playing_queue_remove">Hiq nga radha</string>
+    <string name="music_now_playing_queue_row_options">Më shumë opsione për %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d pjesë</item>
         <item quantity="other">%1$d pjesë</item>

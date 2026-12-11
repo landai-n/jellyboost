@@ -79,6 +79,7 @@
     <string name="music_now_playing_queue_move_up">Премести нагоре</string>
     <string name="music_now_playing_queue_move_down">Премести надолу</string>
     <string name="music_now_playing_queue_remove">Премахни от опашката</string>
+    <string name="music_now_playing_queue_row_options">Още опции за %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d запис</item>
         <item quantity="other">%1$d записа</item>

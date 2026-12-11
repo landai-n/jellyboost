@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">Siirrä ylemmäs</string>
     <string name="music_now_playing_queue_move_down">Siirrä alemmas</string>
     <string name="music_now_playing_queue_remove">Poista jonosta</string>
+    <string name="music_now_playing_queue_row_options">Lisää vaihtoehtoja: %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d kappale</item>
         <item quantity="other">%1$d kappaletta</item>

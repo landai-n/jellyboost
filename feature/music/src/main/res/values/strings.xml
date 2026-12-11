@@ -87,6 +87,7 @@
     <string name="music_now_playing_queue_move_up">Move up</string>
     <string name="music_now_playing_queue_move_down">Move down</string>
     <string name="music_now_playing_queue_remove">Remove from queue</string>
+    <string name="music_now_playing_queue_row_options">More options for %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d track</item>
         <item quantity="other">%1$d tracks</item>

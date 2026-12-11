@@ -79,6 +79,7 @@
     <string name="music_now_playing_queue_move_up">উপরে নিন</string>
     <string name="music_now_playing_queue_move_down">নিচে নিন</string>
     <string name="music_now_playing_queue_remove">সারি থেকে সরান</string>
+    <string name="music_now_playing_queue_row_options">%1$s-এর জন্য আরও বিকল্প</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$dটি ট্র্যাক</item>
         <item quantity="other">%1$dটি ট্র্যাক</item>

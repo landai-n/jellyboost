@@ -83,6 +83,7 @@
     <string name="music_now_playing_queue_move_up">تحريك للأعلى</string>
     <string name="music_now_playing_queue_move_down">تحريك للأسفل</string>
     <string name="music_now_playing_queue_remove">إزالة من قائمة الانتظار</string>
+    <string name="music_now_playing_queue_row_options">مزيد من الخيارات لـ %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="zero">لا مقطوعات</item>
         <item quantity="one">مقطوعة واحدة</item>

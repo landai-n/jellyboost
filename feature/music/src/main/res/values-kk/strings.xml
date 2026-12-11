@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">Жоғары жылжыту</string>
     <string name="music_now_playing_queue_move_down">Төмен жылжыту</string>
     <string name="music_now_playing_queue_remove">Кезектен жою</string>
+    <string name="music_now_playing_queue_row_options">%1$s үшін қосымша опциялар</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d трек</item>
         <item quantity="other">%1$d трек</item>

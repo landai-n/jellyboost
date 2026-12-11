@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">மேலே நகர்த்து</string>
     <string name="music_now_playing_queue_move_down">கீழே நகர்த்து</string>
     <string name="music_now_playing_queue_remove">வரிசையிலிருந்து அகற்று</string>
+    <string name="music_now_playing_queue_row_options">%1$s க்கான கூடுதல் விருப்பங்கள்</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d தடம்</item>
         <item quantity="other">%1$d தடங்கள்</item>

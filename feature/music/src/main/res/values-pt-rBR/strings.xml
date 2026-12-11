@@ -73,6 +73,7 @@
     <string name="music_now_playing_queue_move_up">Mover para cima</string>
     <string name="music_now_playing_queue_move_down">Mover para baixo</string>
     <string name="music_now_playing_queue_remove">Remover da fila</string>
+    <string name="music_now_playing_queue_row_options">Mais opções para %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d faixa</item>
         <item quantity="many">%1$d faixas</item>

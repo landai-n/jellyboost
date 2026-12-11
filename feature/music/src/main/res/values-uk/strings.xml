@@ -74,6 +74,7 @@
     <string name="music_now_playing_queue_move_up">Перемістити вгору</string>
     <string name="music_now_playing_queue_move_down">Перемістити вниз</string>
     <string name="music_now_playing_queue_remove">Видалити з черги</string>
+    <string name="music_now_playing_queue_row_options">Інші параметри для %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d трек</item>
         <item quantity="few">%1$d треки</item>

@@ -72,6 +72,7 @@
     <string name="music_now_playing_queue_move_up">Igo</string>
     <string name="music_now_playing_queue_move_down">Jaitsi</string>
     <string name="music_now_playing_queue_remove">Kendu ilaratik</string>
+    <string name="music_now_playing_queue_row_options">Aukera gehiago: %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">Pista %1$d</item>
         <item quantity="other">%1$d pista</item>

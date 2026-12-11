@@ -73,6 +73,7 @@
     <string name="music_now_playing_queue_move_up">Pārvietot augšup</string>
     <string name="music_now_playing_queue_move_down">Pārvietot lejup</string>
     <string name="music_now_playing_queue_remove">Noņemt no rindas</string>
+    <string name="music_now_playing_queue_row_options">Citas opcijas: %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="zero">%1$d ierakstu</item>
         <item quantity="one">%1$d ieraksts</item>

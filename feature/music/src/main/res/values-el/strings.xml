@@ -79,6 +79,7 @@
     <string name="music_now_playing_queue_move_up">Μετακίνηση επάνω</string>
     <string name="music_now_playing_queue_move_down">Μετακίνηση κάτω</string>
     <string name="music_now_playing_queue_remove">Αφαίρεση από την ουρά</string>
+    <string name="music_now_playing_queue_row_options">Περισσότερες επιλογές για %1$s</string>
     <plurals name="music_now_playing_queue_count">
         <item quantity="one">%1$d κομμάτι</item>
         <item quantity="other">%1$d κομμάτια</item>

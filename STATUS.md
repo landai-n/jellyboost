@@ -2047,7 +2047,16 @@ media items — and is not addressed here.
 group, tapping the downloaded episode sent `SyncPlay/SetNewQueue`, the player opened from the
 server's answer and played from disk (one `PlaybackInfo`, no `/Videos/` request, `Buffering` →
 `Ready`). The Downloads launch offline with no group also PASSES (plays at once, one Close
-returns to Downloads). Still owed: the same tap with a second member watching in jellyfin-web.
+returns to Downloads).
+
+**Re-walk, 2026-12-11 (build of `4b5a370a`): PASS for the Downloads row with a second member** —
+group created on the tablet, jellyfin-web joined it, then the downloaded episode was tapped on the
+Downloads tab: `SyncPlay/SetNewQueue`, jellyfin-web opened the same episode, the tablet played from
+disk (zero `/Videos/` requests; the dashboard shows both sessions DirectPlay, no transcode). Pause
+from the tablet landed in jellyfin-web at the identical position; Unpause from the tablet left the
+two about 0.1 s apart. One web-side wrinkle: jellyfin-web, still loading its player when the group's
+first `Unpause` went out, stayed paused while the tablet played — its own "local pause and notify"
+start path, not the app's; the next tablet command brought it back into step.
 
 **Re-walk, 2026-12-11 (build of `4b5a370a`): PASS for the home hero's *Resume*** — in a one-member
 group, *Resume* on a film sent `SyncPlay/SetNewQueue`; the player opened from the server's answer

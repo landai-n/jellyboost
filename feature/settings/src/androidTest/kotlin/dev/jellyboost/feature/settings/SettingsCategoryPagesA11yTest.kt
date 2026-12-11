@@ -2,6 +2,8 @@ package dev.jellyboost.feature.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -45,16 +47,18 @@ class SettingsCategoryPagesA11yTest {
 
     @Test
     fun everyCategoryPagePassesTheAccessibilityChecks() {
+        val shown = showPages(SettingsPane.entries.first())
         SettingsPane.entries.forEach { pane ->
-            rule.setContent { Page(pane) }
+            shown.value = pane
             checks.assertClean()
         }
     }
 
     @Test
     fun everyCategoryPageStillPassesAtDoubleTheFontScale() {
+        val shown = showPages(SettingsPane.entries.first(), fontScale = 2f)
         SettingsPane.entries.forEach { pane ->
-            rule.setContent { Page(pane, fontScale = 2f) }
+            shown.value = pane
             checks.assertClean()
         }
     }
@@ -188,9 +192,13 @@ class SettingsCategoryPagesA11yTest {
 
     @Test
     fun aSingleSectionPageDrawsNoEyebrowBecauseItsTitleAlreadySaysThat() {
-        listOf(SettingsPane.APPEARANCE, SettingsPane.NETWORK, SettingsPane.ACCOUNT, SettingsPane.ABOUT)
+        val singleSection =
+            listOf(SettingsPane.APPEARANCE, SettingsPane.NETWORK, SettingsPane.ACCOUNT, SettingsPane.ABOUT)
+        val shown = showPages(singleSection.first())
+        singleSection
             .forEach { pane ->
-                rule.setContent { Page(pane) }
+                shown.value = pane
+                rule.waitForIdle()
 
                 val headings =
                     rule
@@ -266,8 +274,11 @@ class SettingsCategoryPagesA11yTest {
 
     @Test
     fun everyCategoryPageHeaderCarriesBackAndNoHome() {
+        val shown = mutableStateOf(SettingsPane.entries.first())
+        rule.setContent { PageWithHeader(shown.value) }
         SettingsPane.entries.forEach { pane ->
-            rule.setContent { PageWithHeader(pane) }
+            shown.value = pane
+            rule.waitForIdle()
 
             rule
                 .onAllNodesWithContentDescription(rule.activity.getString(CoreUiR.string.action_back))
@@ -276,6 +287,19 @@ class SettingsCategoryPagesA11yTest {
                 .onAllNodesWithContentDescription(rule.activity.getString(CoreUiR.string.action_home))
                 .assertCountEquals(0)
         }
+    }
+
+    /**
+     * A test rule takes one `setContent`; a sweep over pages swaps the page through this state
+     * instead. Each assertion runs after `waitForIdle`, so it sees the page just set.
+     */
+    private fun showPages(
+        first: SettingsPane,
+        fontScale: Float = 1f,
+    ): MutableState<SettingsPane> {
+        val shown = mutableStateOf(first)
+        rule.setContent { Page(shown.value, fontScale) }
+        return shown
     }
 
     @Composable

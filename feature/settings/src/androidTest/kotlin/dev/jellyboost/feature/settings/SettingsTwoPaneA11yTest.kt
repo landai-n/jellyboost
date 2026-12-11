@@ -5,10 +5,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import dev.jellyboost.core.common.formatBytes
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -62,13 +64,36 @@ class SettingsTwoPaneA11yTest {
     fun thePaneOpensOnPlaybackAndTheRailSwapsItWithoutLeavingTheScreen() {
         rule.setContent { TwoPane() }
 
-        rule.onNodeWithText(rule.activity.getString(R.string.settings_skip_intro)).assertExists()
+        // The group caption is drawn with cleared semantics (SettingsChoiceGroup); a row of the group
+        // is what carries "Skip intro" for a reader.
+        rule
+            .onNodeWithContentDescription(
+                choiceRowDescription(
+                    groupLabel = rule.activity.getString(R.string.settings_skip_intro),
+                    label = rule.activity.getString(R.string.settings_skip_mode_auto),
+                    supportingText = null,
+                    actionHint = null,
+                ),
+            ).assertExists()
 
         rule
             .onNodeWithText(rule.activity.getString(R.string.settings_section_downloads), substring = true)
             .performClick()
 
-        rule.onNodeWithText(rule.activity.getString(R.string.settings_storage_picker)).assertExists()
+        val volume = TWO_VOLUMES.volumes.first()
+        rule
+            .onNodeWithContentDescription(
+                choiceRowDescription(
+                    groupLabel = rule.activity.getString(R.string.settings_storage_picker),
+                    label = volume.description.orEmpty(),
+                    supportingText =
+                        rule.activity.getString(
+                            R.string.settings_storage_volume_free,
+                            formatBytes(volume.availableBytes),
+                        ),
+                    actionHint = null,
+                ),
+            ).assertExists()
         rule
             .onNodeWithText(rule.activity.getString(R.string.settings_section_appearance), substring = true)
             .assertExists()

@@ -1985,7 +1985,9 @@ An About section closes the settings list with the installed version as an info 
 (build-time constant, not state). The new strings (`settings_section_about`,
 `settings_version`) were subsequently localized into all 69 locales (`1c76f72a`).
 
-## Current milestone: M11 — SyncPlay (IN PROGRESS: all 6 phases landed 2026-07-30, device DoD owed)
+## Milestone: M11 — SyncPlay (**COMPLETE**, 2026-12-11, tag `m11`)
+
+**Closed 2026-12-11.** Device DoD walked on the test tablet with jellyfin-web as the second member (entries below); minified-build repeats dropped by the owner. Instrumented suite on the tablet: `:app`, `:core:ui`, `:player`, `:feature:settings` (27/27 after three test-construction fixes, DECISIONS 2026-12-11) all green. The five modules with no `androidTest` sources (`:core:network`, `:core:datastore`, `:core:database`, `:data`, `:data:downloads`) still produce an empty test APK with no runner, which crashes at start — build hygiene, owed.
 
 Full plan: `docs/notes/syncplay-m11-plan.md`; feature doc `docs/features/syncplay.md`.
 All implementation phases committed same-day, each `/verify`-green

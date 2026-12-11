@@ -447,6 +447,40 @@ before the walk (DECISIONS 2026-08-28).
 
 ## Planned milestone: M13 — Music (approved 2026-08-05; all 6 phases landed, code complete; device DoD owed)
 
+### Device DoD walk, part 1 — 2026-12-11 (debug build of `main` at `155a7914`, agent-driven over adb)
+
+Numbers refer to `docs/notes/music-m13-dod-walk.md`.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Library tile → Albums / Artists / Playlists tabs, square cards | PASS (portrait; rotation not checked) |
+| 2 | Album track list, tap a track, album order continues | PASS for a single-disc album; multi-disc headers, artist top tracks and playlists not walked |
+| 3 | Background + screen off; next / previous / pause / play through the media session | PASS. Headset unplug not testable over adb |
+| 4 | Shuffle and repeat from Now Playing | Shuffle PASS (next jumps out of album order). Repeat toggles; loop/wrap not waited for; dashboard shuffle flag not checked |
+| 5 | Mini-player on other screens, opens Now Playing; queue remove / move up / jump | PASS |
+| 7 | Video takes over from music; music resumes at its position afterwards | Handover and resume PASS; **session reports look incomplete** (below) |
+| 8 | Search by artist and by album name, result opens the right screen | PASS |
+| 9 | Album download | PASS — 15 of 15 tracks stored as untouched originals (embedded cover intact); the factory's only audio route is `/Items/{id}/Download`. The download client does not log URLs, so the endpoint is confirmed from code plus the stored bytes, not from a request log |
+| 9 | Offline: album → tracks → play, next; Downloads tab groups the album under MUSIC | PASS, including a cold start offline |
+| 9 | Offline: artist page | **FAIL** — header only, no albums or tracks, from both the album byline and the Home artist card |
+| 11 | Start radio from an album | PASS (`/Items/{id}/InstantMix`, queue replaced). Artist / Now Playing radio and lyrics not walked |
+| 12 | Music refused while in a SyncPlay group | PASS — "Leave the SyncPlay group to play music on this device." |
+| 12 | Favourite an album | PASS (request sent, state toggles; not cross-checked in web) |
+| 12 | Kill the app while music plays, relaunch | PASS — clean relaunch, no crash |
+
+**Bugs found (fixes in progress on a worktree branch):**
+- After a media-session **stop**, the mini-player stays with a Play button that does nothing; the
+  session sits at `NONE`, the service stays in the foreground, and only a force-stop recovers.
+- The offline artist page is empty for an artist whose album is fully downloaded.
+- Two `POST /Sessions/Playing` in the same millisecond at music start.
+- At the music → video handover no `Sessions/Playing/Stopped` was seen for the track, and no
+  `Sessions/Playing` when music resumed afterwards.
+- The queue sheet's per-row overflow button is announced only as "Queue".
+
+**Not walked yet:** 6 (direct play vs transcode on the dashboard), 10 (Continue Listening
+resume, online and offline), lyrics, artist and playlist downloads, deleting part of a
+downloaded artist, landscape passes, the minified-build subset, review spot-checks R1–R3.
+
 **2026-08-29 — tracks no longer leak into the video resume surfaces (user-reported).**
 An in-progress track was appearing as the home hero, with a *Continue watching* eyebrow
 and an "S1 · E14" line built from its disc and track numbers, and its resume button opened

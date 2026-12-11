@@ -5,6 +5,7 @@ import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.StartOnce
 import dev.jellyboost.core.common.di.ApplicationScope
 import dev.jellyboost.core.common.di.IoDispatcher
+import dev.jellyboost.core.database.TransactionRunner
 import dev.jellyboost.core.database.dao.DownloadDao
 import dev.jellyboost.core.database.dao.ItemDao
 import dev.jellyboost.core.database.entities.ItemEntity
@@ -74,6 +75,7 @@ class DownloadedMetadataRefresher
         private val itemDao: ItemDao,
         private val mapper: ItemEntityMapper,
         private val sidecars: SubtitleSidecarTopUp,
+        private val transactionRunner: TransactionRunner,
         private val clock: Clock,
         @ApplicationScope private val scope: CoroutineScope,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
@@ -131,7 +133,7 @@ class DownloadedMetadataRefresher
                 Timber.i("The session moved during the metadata refresh; nothing was stored")
                 return
             }
-            store(identity, items + parents)
+            store(identity, items, parents)
             backfillGrouping(identity, items)
             // Deliberately after the metadata write and never gating it: a sidecar that could not be
             // fetched must not cost the whole table its refresh.
@@ -207,14 +209,41 @@ class DownloadedMetadataRefresher
          */
         private suspend fun store(
             identity: SessionIdentity,
-            dtos: List<BaseItemDto>,
+            items: List<BaseItemDto>,
+            parents: List<BaseItemDto>,
         ) {
-            val unique = dtos.distinctBy { it.id }
-            if (unique.isEmpty()) return
+            if (items.isEmpty()) return
 
             try {
+                transactionRunner.inTransaction { storeStillDownloaded(identity, items, parents) }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: SQLiteException) {
+                Timber.w(error, "Could not store the refreshed metadata of %d item(s)", items.size)
+            }
+        }
+
+        /**
+         * The fetch took seconds, and a download deleted meanwhile had its item row — and the parents only it
+         * needed — pruned by `DownloadDeleter`. Writing the fetched copy back would leave a `DOWNLOAD` row
+         * with no download behind it: listed offline, unplayable, and exempt from eviction. So the download
+         * rows are read again **inside** the transaction the upsert runs in, where the delete cascade cannot
+         * interleave, and only what they still need is written.
+         */
+        private suspend fun storeStillDownloaded(
+            identity: SessionIdentity,
+            items: List<BaseItemDto>,
+            parents: List<BaseItemDto>,
+        ) {
+            val serverId = identity.serverId
+            val stillDownloaded = downloadDao.itemIds(serverId).toSet()
+            val survivors = items.filter { it.id in stillDownloaded }
+            val needed = parentIdsOf(survivors, known = emptySet()).toSet()
+            val unique = (survivors + parents.filter { it.id in needed }).distinctBy { it.id }
+            if (unique.isEmpty()) return
+
+            run {
                 val now = clock.instant()
-                val serverId = identity.serverId
                 val existing = itemDao.getCacheKeys(serverId, unique.map { it.id }).associateBy { it.id }
                 val rows =
                     unique.map { dto ->
@@ -234,10 +263,6 @@ class DownloadedMetadataRefresher
 
                 itemDao.upsert(rows)
                 Timber.i("Refreshed the cached metadata of %d downloaded item(s) and parent(s)", rows.size)
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (error: SQLiteException) {
-                Timber.w(error, "Could not store the refreshed metadata of %d item(s)", unique.size)
             }
         }
 

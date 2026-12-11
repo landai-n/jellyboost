@@ -2,13 +2,16 @@ package dev.jellyboost.core.database
 
 import dev.jellyboost.core.database.DatabaseConstants.LEGACY_OWNER
 import dev.jellyboost.core.database.dao.LegacyClaimSql
+import dev.jellyboost.core.database.dao.ServerScopeDao
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.util.UUID
 
 /**
  * v13 → v14 is the first bump that is not purely additive: four primary keys gain a server id, so Room
@@ -204,6 +207,50 @@ class ServerScopeMigrationTest {
     }
 
     @Test
+    fun `a claim that follows a failed one converges over the rows the session wrote meanwhile`() {
+        download("film-b", USER_B)
+        item("film-b")
+        item("browsed", source = "BROWSE_CACHE")
+        libraryView("movies")
+        userData("film-b", USER_B)
+        migrate()
+        db.exec("PRAGMA foreign_keys = ON")
+        // The first claim failed and the session came up anyway: a home load and a re-tapped Download
+        // wrote the same ids under the session's own server.
+        sessionItem("film-b", source = "BROWSE_CACHE")
+        sessionItem("browsed", source = "BROWSE_CACHE")
+        db.exec(
+            "INSERT INTO library_views (id, serverId, userId, name, collectionType, sortIndex, cachedAt) " +
+                "VALUES ('movies', ?, ?, 'Films', 'MOVIES', 0, 2)",
+            SERVER_B,
+            USER_B,
+        )
+        db.exec(
+            "INSERT INTO downloads (itemId, serverId, userId, status, bytesDownloaded, bytesTotal, " +
+                "queuePosition, directoryName, itemName, createdAt, updatedAt) " +
+                "VALUES ('film-b', ?, ?, 'QUEUED', 0, 0, 2, 'film-b (2)', 'n', 2, 2)",
+            SERVER_B,
+            USER_B,
+        )
+
+        claim()
+
+        listOf("items", "downloads", "download_files", "user_data", "library_views").forEach { table ->
+            db.rows("SELECT COUNT(*) FROM $table WHERE serverId = ?", LEGACY_OWNER).flatten() shouldContainExactly
+                listOf(0)
+        }
+        // The complete download and its rich item row stand; the cache row and the re-queued twin are gone.
+        db.rows("SELECT status, directoryName FROM downloads") shouldContainExactly
+            listOf(listOf("DOWNLOADED", "film-b"))
+        db.rows("SELECT itemId FROM download_files").flatten() shouldContainExactly listOf("film-b")
+        db.rows("SELECT id, source, name FROM items ORDER BY id") shouldContainExactly
+            listOf(listOf("browsed", "BROWSE_CACHE", "written-since"), listOf("film-b", "DOWNLOAD", "n"))
+        db.rows("SELECT name FROM library_views").flatten() shouldContainExactly listOf("Films")
+        db.rows("SELECT serverId FROM user_data").flatten() shouldContainExactly listOf(SERVER_B)
+        db.rows("PRAGMA foreign_key_check").shouldBeEmpty()
+    }
+
+    @Test
     fun `claiming twice changes nothing the second time`() {
         download("episode-a", USER_A)
         item("episode-a")
@@ -232,25 +279,26 @@ class ServerScopeMigrationTest {
         db.exec("COMMIT")
     }
 
-    /** The statements in the order `ServerScopeDao.claimLegacyRows` runs them. */
+    /** The real `claimLegacyRows`, so the order of its statements is the one under test. */
     private fun claim(
         serverId: String = SERVER_B,
         userId: String = USER_B,
-    ) {
-        val args = mapOf("serverId" to serverId, "userId" to userId)
+    ) = runTest {
         db.exec("BEGIN")
-        listOf(
-            LegacyClaimSql.USER_DATA_FROM_USERS,
-            LegacyClaimSql.USER_DATA_OF_USER,
-            LegacyClaimSql.DOWNLOADS_FROM_USERS,
-            LegacyClaimSql.DOWNLOADS_REMAINING,
-            LegacyClaimSql.ITEMS_OF_FOREIGN_DOWNLOADS,
-            LegacyClaimSql.PARENTS_OF_FOREIGN_DOWNLOADS,
-            LegacyClaimSql.ITEMS_REMAINING,
-            LegacyClaimSql.LIBRARY_VIEWS_REMAINING,
-        ).forEach { db.execNamed(it, args) }
+        JdbcServerScopeDao(db).claimLegacyRows(UUID.fromString(serverId), UUID.fromString(userId))
         db.exec("COMMIT")
     }
+
+    private fun sessionItem(
+        id: String,
+        source: String,
+    ) = db.exec(
+        "INSERT INTO items (id, serverId, name, sortName, type, source, cachedAt, genres, dto) " +
+            "VALUES (?, ?, 'written-since', 'n', 'MOVIE', ?, 2, '', '{}')",
+        id,
+        SERVER_B,
+        source,
+    )
 
     private fun item(
         id: String,
@@ -310,4 +358,58 @@ class ServerScopeMigrationTest {
         const val USER_B = "bbbbbbbb-0000-0000-0000-000000000002"
         const val UNKNOWN_USER = "cccccccc-0000-0000-0000-000000000003"
     }
+}
+
+/** Each statement goes to SQLite as written; only [claimLegacyRows], inherited, decides the order. */
+private class JdbcServerScopeDao(
+    private val db: JdbcSqlite,
+) : ServerScopeDao {
+    private fun run(
+        sql: String,
+        serverId: UUID? = null,
+        userId: UUID? = null,
+    ) = db.execNamed(sql, mapOf("serverId" to serverId?.toString(), "userId" to userId?.toString()))
+
+    override suspend fun userDataFromUsers() = run(LegacyClaimSql.USER_DATA_FROM_USERS)
+
+    override suspend fun userDataOfUser(
+        serverId: UUID,
+        userId: UUID,
+    ) = run(LegacyClaimSql.USER_DATA_OF_USER, serverId, userId)
+
+    override suspend fun downloadsShadowingUsersRows() = run(LegacyClaimSql.DOWNLOADS_SHADOWING_USERS_ROWS)
+
+    override suspend fun downloadsFromUsers() = run(LegacyClaimSql.DOWNLOADS_FROM_USERS)
+
+    override suspend fun downloadsShadowingRemainingRows(serverId: UUID) =
+        run(LegacyClaimSql.DOWNLOADS_SHADOWING_REMAINING_ROWS, serverId)
+
+    override suspend fun downloadsRemaining(serverId: UUID) = run(LegacyClaimSql.DOWNLOADS_REMAINING, serverId)
+
+    override suspend fun itemsOfForeignDownloads(serverId: UUID) =
+        run(LegacyClaimSql.ITEMS_OF_FOREIGN_DOWNLOADS, serverId)
+
+    override suspend fun itemsOfForeignDownloadsAlreadyHeld(serverId: UUID) =
+        run(LegacyClaimSql.ITEMS_OF_FOREIGN_DOWNLOADS_ALREADY_HELD, serverId)
+
+    override suspend fun parentsOfForeignDownloads(serverId: UUID) =
+        run(LegacyClaimSql.PARENTS_OF_FOREIGN_DOWNLOADS, serverId)
+
+    override suspend fun itemsShadowingLegacyDownloads(serverId: UUID) =
+        run(LegacyClaimSql.ITEMS_SHADOWING_LEGACY_DOWNLOADS, serverId)
+
+    override suspend fun itemsShadowedBySession(serverId: UUID) =
+        run(LegacyClaimSql.ITEMS_SHADOWED_BY_SESSION, serverId)
+
+    override suspend fun itemsRemaining(serverId: UUID) = run(LegacyClaimSql.ITEMS_REMAINING, serverId)
+
+    override suspend fun libraryViewsShadowedBySession(
+        serverId: UUID,
+        userId: UUID,
+    ) = run(LegacyClaimSql.LIBRARY_VIEWS_SHADOWED_BY_SESSION, serverId, userId)
+
+    override suspend fun libraryViewsRemaining(
+        serverId: UUID,
+        userId: UUID,
+    ) = run(LegacyClaimSql.LIBRARY_VIEWS_REMAINING, serverId, userId)
 }

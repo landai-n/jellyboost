@@ -4,6 +4,7 @@ import android.database.sqlite.SQLiteException
 import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.ItemType
+import dev.jellyboost.core.database.TransactionRunner
 import dev.jellyboost.core.database.dao.DownloadDao
 import dev.jellyboost.core.database.dao.ItemDao
 import dev.jellyboost.core.database.entities.ItemCacheKey
@@ -220,6 +221,45 @@ class DownloadedMetadataRefresherTest {
 
             // The same bug gutted the parents, and they are what the offline walk-up-to-the-show reads.
             upserted.captured.map { it.id } shouldContainExactlyInAnyOrder listOf(uuid(2), uuid(10), uuid(11))
+        }
+
+    @Test
+    fun `a download deleted during the pass gets no item row back, nor the parents only it needed`() =
+        runTest {
+            val movie = uuid(1)
+            val episode = uuid(2)
+            // The first read lists both; by the time the answers are stored, the episode has been deleted.
+            every { downloadDao.observeServerCount() } returns flowOf(1)
+            coEvery { downloadDao.itemIds(SERVER_A) } returnsMany listOf(listOf(movie, episode), listOf(movie))
+            coEvery { api.getFullItems(listOf(movie, episode)) } returns
+                AppResult.Success(listOf(movie(id = movie), episode()))
+            coEvery { api.getFullItems(listOf(uuid(10), uuid(11))) } returns
+                AppResult.Success(listOf(series(), season()))
+
+            refresher().refresh()
+
+            // Written back, the episode and its show would be `DOWNLOAD` rows with no download behind them.
+            upserted.captured.map { it.id } shouldContainExactlyInAnyOrder listOf(movie)
+        }
+
+    @Test
+    fun `the download rows are re-read in the same transaction as the write`() =
+        runTest {
+            givenDownloads(uuid(1))
+            val transactions = DownloadFixtures.RecordingTransactionRunner()
+            var insideAtReRead = false
+            var insideAtWrite = false
+            coEvery { downloadDao.itemIds(SERVER_A) } coAnswers {
+                insideAtReRead = transactions.isOpen
+                listOf(uuid(1))
+            }
+            coEvery { itemDao.upsert(any()) } coAnswers { insideAtWrite = transactions.isOpen }
+
+            refresher(transactions).refresh()
+
+            insideAtReRead shouldBe true
+            insideAtWrite shouldBe true
+            transactions.count shouldBe 1
         }
 
     @Test
@@ -726,7 +766,7 @@ class DownloadedMetadataRefresherTest {
      * The refresher collects a never-completing `StateFlow`, so it is given [TestScope.backgroundScope]
      * — the application scope's stand-in, cancelled when the test ends.
      */
-    private fun TestScope.refresher() =
+    private fun TestScope.refresher(transactionRunner: TransactionRunner = DownloadFixtures.directTransactionRunner) =
         DownloadedMetadataRefresher(
             connectionState = connectionState,
             sessionGate = sessionGate,
@@ -735,6 +775,7 @@ class DownloadedMetadataRefresherTest {
             itemDao = itemDao,
             mapper = mapper,
             sidecars = sidecars,
+            transactionRunner = transactionRunner,
             clock = clock,
             scope = backgroundScope,
             ioDispatcher = UnconfinedTestDispatcher(testScheduler),

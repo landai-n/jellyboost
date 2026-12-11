@@ -43,7 +43,11 @@ the session is published:
    parent.
 3. Everything left goes to the session being established.
 
-It is idempotent and a failure is only logged: unclaimed rows stay held until the next session.
+A failure is only logged and the session still comes up: unclaimed rows stay held until the next
+session establishment runs the claim again. That later run has to converge over whatever the session
+wrote in between under its own id, so each re-homing statement is preceded by one that settles a key
+held twice: an unclaimed download and its rich item row win over a re-queued twin and a browse-cache
+row; in every other pairing the session's newer row stands.
 
 ## Identity
 
@@ -88,8 +92,10 @@ server.
 
 ## Tests
 
-- `ServerScopeMigrationTest` runs the generated 13 → 14 migration and the claim statements against a
-  real SQLite (`JdbcSqlite`, `org.xerial:sqlite-jdbc`, test-only).
+- `ServerScopeMigrationTest` runs the generated 13 → 14 migration and the real
+  `ServerScopeDao.claimLegacyRows` (its statements executed over JDBC) against a real SQLite
+  (`JdbcSqlite`, `org.xerial:sqlite-jdbc`, test-only), including a claim that follows a failed one.
+- `DownloadWithFilesTest` pins `ownFilesOnly()` and that each `DownloadDao` read goes through it.
 - `SchemaMigrationTest` pins the v14 columns, defaults and indices.
 - `SessionGateTest`, `SessionRepositoryTest`, `AuthRepositoryTest` cover the identity check, the
   scoped sign-out and the claim ordering.

@@ -72,6 +72,10 @@ object Routes {
     )
 
     /**
+     * A play the user picked must ask `VideoPlayLauncher` (`:feature:detail`) before navigating here: in a SyncPlay
+     * group the play is the group's, and a player opened for an item the group never queued has a Play
+     * button that does nothing. Only the group's own launch and a cast reattach navigate here directly.
+     *
      * @param mediaSourceId `null` lets the server pick the default one (see `PlaybackInfoResolver`'s dash-less
      *   media-source-id quirk).
      * @param startPositionTicks in Jellyfin ticks; `0` for Play from the beginning.

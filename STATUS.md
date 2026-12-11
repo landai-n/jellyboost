@@ -1934,6 +1934,23 @@ Backgrounded edges still wait for `ON_START`. DECISIONS 2026-12-11; 9 new
 `SyncPlayRejoinPolicyTest` cases + 1 coordinator case. **Next:** re-walk the Wi-Fi-off case on
 the test tablet with the app kept on screen.
 
+**Device-walk fix, 2026-12-11 — every play in a group is the group's (landed, gate green; device re-walk owed):**
+tapping a downloaded episode on the Downloads tab while in a group opened the player directly,
+in-group, for an item the group never queued: the other member stayed home and Play only sent an
+`Unpause` nobody answered. The detail page was right (unified group play, item 6 of the
+2026-07-31 wave); the Downloads rows and the home hero's *Resume* navigated straight to
+`Routes.Player`. Fix: one decision point, `VideoPlayLauncher` (`:feature:detail`), asked by every
+user-started video play — the detail VM directly, the home hero and Downloads through `:app`'s
+`VideoLaunchViewModel`. Outside a group it is unchanged and makes no network call (offline
+Downloads launches untouched). Entry-point table in `docs/features/syncplay.md`; DECISIONS
+2026-12-11. New `VideoPlayLauncherTest` (6) and `VideoLaunchViewModelTest` (3);
+`ItemDetailGroupActionsTest` unchanged and now runs through the real launcher. **Next:**
+re-walk on the test tablet — Downloads row and home hero *Resume* while in a group with
+jellyfin-web (other member follows, file plays from disk, lockstep), and a Downloads launch
+offline with no group. The "0:00 with a Play button that does nothing after a background
+teardown" known issue (offline bug wave, 2026-10-21) is a different cause — the player has no
+media items — and is not addressed here.
+
 ## Planned milestone: M12 — Chromecast (all 5 phases landed 2026-07-31; device DoD + tag owed, gated on M11)
 
 User-approved scope extension (DECISIONS 2026-07-31): phone-orchestrated Google

@@ -375,13 +375,35 @@ Resolution itself needs nothing new: the controller issues an ordinary `Playback
 ## Starting something with the group
 
 **In a group, the browse surfaces do everything as a group** (DECISIONS.md 2026-07-31, user
-decision). On the detail page that means:
+decision; widened to every entry point 2026-12-11).
 
-| affordance | in a group |
+**One decision point.** Every video play the user starts asks `VideoPlayLauncher` (`:feature:detail`,
+public so `:app` can reach it) before anything navigates to `Routes.Player`. Outside a group it
+answers `OPEN_PLAYER` without suspending or touching the network, and the caller navigates exactly as
+it always did (offline Downloads launches included). In a group it sends `SetNewQueue` — series tail
+and resume position included — and answers `SENT_TO_GROUP`: the caller does **not** navigate, and the
+player opens a moment later when the server's `PlayQueueUpdate` comes back as a `SyncPlayLaunchRequest`.
+A downloaded item is sent like any other; this device's player then resolves it from disk. Surfaces
+with a ViewModel of their own (the detail page) call it directly; the rest hand their tap to `:app`'s
+activity-scoped `VideoLaunchViewModel`, which navigates for a solo play and shows "Asked the group to
+play this." for a group one. `Routes.Player`'s KDoc carries the rule for the next entry point.
+
+The 2026-12-11 device walk found why this has to be one place: the Downloads row navigated straight
+to the player, which opened in-group (transport routed to the group) for an item the group never
+queued. The other member stayed home, and Play only ever sent an `Unpause` nobody answered.
+
+| entry point | in a group |
 |---|---|
-| Play / Resume (header) and each episode row's play button | `ItemDetailViewModel.onPlay` sends `SetNewQueue` with the resume position and **does not navigate**. The player opens a moment later, when the server's `PlayQueueUpdate` comes back as a `SyncPlayLaunchRequest`. The header button reads "Play for &lt;group&gt;" / "Resume for &lt;group&gt;", so the changed meaning is on screen |
-| *Play next* / *Add to queue* | unchanged — `syncPlayQueue` with `QueueNext` / `Queue`. They are additive and have no solo counterpart |
+| Detail header Play / Resume, each episode row's play button, the next-episode and season-sibling rows | `ItemDetailViewModel.onPlay` → `VideoPlayLauncher`. The header button reads "Play for &lt;group&gt;" / "Resume for &lt;group&gt;", so the changed meaning is on screen |
+| Downloads tab, a *Downloaded* video row | `VideoLaunchViewModel.play` → `VideoPlayLauncher`. A row whose cached item was wiped hands over the id alone; the launcher looks the item up (online, since a group needs the network) to expand an episode |
+| Home hero *Resume* | `VideoLaunchViewModel.play` → `VideoPlayLauncher` |
+| Home cards, library grid, search results | open the detail page, not the player |
+| *Play next* / *Add to queue* (detail) | unchanged — `syncPlayQueue` with `QueueNext` / `Queue`. They are additive and have no solo counterpart |
 | anything a group cannot play (`ItemType.isPlayable` is false) | plays here, solo, exactly as it does outside a group |
+| The group's own launch (`SyncPlayLaunchEffect`), *Open player* on the Groups screen | navigate directly: they open what the group is already playing |
+| Casting bar, Cast notification | navigate directly: they reattach a cast session, and casting leaves the group first |
+| In-player Up Next card, next-episode button, auto-advance | suppressed in a group; the group's queue moves the player |
+| Music (album, artist, playlist, Downloads audio rows, home album cards) | refused in a group (`MusicMessage.RefusedInSyncPlayGroup`) — music is not a group activity |
 
 There is no longer a separate *Play for group* button. Two buttons that both said "play" and meant
 different things is what left a member watching alone under a "Waiting for group" overlay while the
@@ -461,7 +483,9 @@ offline sessions do.
 | `api/SdkSyncPlayApiTest`, `socket/SdkSyncPlaySocketTest` | The facade's DTOs and the socket's mapping. |
 | `SyncPlayLocalSessionTest` | Mint once per in-group local item, mint on join-mid-playback, failure ⇒ null, closing stop on leave (once), no closing stop when the *item* changed, forgetting on screen close. |
 | `ControllerSyncPlaySessionTest` | The `:core:common` contract's mapping. |
-| `feature/detail/.../ItemDetailGroupActionsTest` | The browse surface: in a group a Play tap is `playForGroup` with the series tail and the resume position and emits **no** navigation, an episode row's play button goes the same way, solo plays still navigate, something a group cannot play still opens locally, and *Play next* / *Add to queue* reach the two queue modes. |
+| `feature/detail/.../ItemDetailGroupActionsTest` | The browse surface, through the real `VideoPlayLauncher`: in a group a Play tap is `playForGroup` with the series tail and the resume position and emits **no** navigation, an episode row's play button goes the same way, solo plays still navigate, something a group cannot play still opens locally, and *Play next* / *Add to queue* reach the two queue modes. |
+| `feature/detail/.../VideoPlayLauncherTest` | The shared decision: no group ⇒ open the player with no network call; a group ⇒ `playForGroup`; an id-only item looked up and expanded; a failed lookup still sent alone; the caller's own copy spares the lookup; an unplayable kind opens here even in a group. |
+| `app/.../VideoLaunchViewModelTest` | The Downloads/home funnel: a downloaded episode with no group opens `Routes.Player` exactly as before (and an id-only row does so without a server call); in a group it is played for the group with the series tail, the snackbar signal fires, and nothing opens here. |
 | `ui/SyncPlayGroupsViewModelTest`, `ui/SyncPlayQueueViewModelTest` | Polling, join/create/leave, 403 copy; queue titles, reorder/remove. |
 | `player/.../report/PlaybackReporterSyncPlayTest` | The reporting exception in all three terms, plus "never `stopTranscoding` for a local source" and the group-exit stop. |
 | `player/.../ui/PlayerSyncPlayTest`, `PlayerSyncPlayReportingTest` | In-group transport never touches `PlayerHandle`; speed and auto-skip suppressed; a session opened while in a group opens **paused** (and solo still opens playing); reconcile-before-start ordering and the three moments it runs. |

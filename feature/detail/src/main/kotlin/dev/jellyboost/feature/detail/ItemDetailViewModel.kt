@@ -68,6 +68,9 @@ class ItemDetailViewModel
                 scope = viewModelScope,
             )
 
+        /** Stateless, and both its collaborators are already this ViewModel's — so built, not injected. */
+        private val playLauncher = VideoPlayLauncher(repository, syncPlaySession)
+
         val uiState: StateFlow<ItemDetailUiState> = _uiState.asStateFlow()
 
         private val _selection = MutableStateFlow(ItemSelection())
@@ -172,43 +175,16 @@ class ItemDetailViewModel
             }
         }
 
-        /**
-         * In a group this deliberately **does not navigate**: nothing plays anywhere until the
-         * server broadcasts the queue, and opening a local player here would leave it under a
-         * "Waiting for group" overlay for ever, since the group knows nothing about it.
-         */
+        /** In a group this deliberately **does not navigate** — see [VideoLaunch.SENT_TO_GROUP]. */
         fun onPlay(target: JellyfinItem) {
             val startPositionTicks = playbackStartTicks(target)
-            if (syncPlaySession.activeGroup.value == null || !target.type.isPlayable) {
-                playRequestChannel.trySend(PlayRequest(target.id, startPositionTicks))
-                return
-            }
-
             viewModelScope.launch {
-                syncPlaySession.playForGroup(
-                    itemIds = groupPlayQueue(target),
-                    startPositionTicks = startPositionTicks,
-                )
-                _uiState.update { it.copy(userMessage = UserMessage.GroupPlayRequested) }
+                when (playLauncher.launch(target.id, startPositionTicks, target)) {
+                    VideoLaunch.OPEN_PLAYER -> playRequestChannel.send(PlayRequest(target.id, startPositionTicks))
+                    VideoLaunch.SENT_TO_GROUP ->
+                        _uiState.update { it.copy(userMessage = UserMessage.GroupPlayRequested) }
+                }
             }
-        }
-
-        /**
-         * The series-tail expansion is an **interop** requirement, not a UI choice: jellyfin-web's
-         * `translateItemsForPlayback` expands a one-episode group queue locally (with
-         * `EnableNextEpisodeAutoPlay`, the default), then `QueueCore` walks the server's playlist by
-         * that expanded length, reads past the end of a one-entry playlist, throws, and drops the
-         * update — so nobody's playback starts. Web never trips this on itself because it expands
-         * before calling `SetNewQueue`. Movies are untouched; a single-item movie queue is verified
-         * good.
-         */
-        private suspend fun groupPlayQueue(target: JellyfinItem): List<String> {
-            val seriesId = target.seriesId
-            if (target.type != ItemType.EPISODE || seriesId == null) return listOf(target.id)
-
-            val episodes = repository.getSeriesEpisodes(seriesId).getOrNull().orEmpty()
-            val index = episodes.indexOfFirst { it.id == target.id }
-            return if (index >= 0) episodes.drop(index).map { it.id } else listOf(target.id)
         }
 
         /**

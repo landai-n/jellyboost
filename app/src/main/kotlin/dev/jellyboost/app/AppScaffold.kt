@@ -73,6 +73,7 @@ import dev.jellyboost.player.cast.CastExitReason
 import dev.jellyboost.player.cast.CastingItem
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import dev.jellyboost.feature.detail.R as DetailR
 import dev.jellyboost.player.R as PlayerR
 
 /**
@@ -175,6 +176,7 @@ internal fun AppScaffold(
         )
 
     MusicMessageEffect(snackbarHostState = snackbarHostState)
+    GroupPlayMessageEffect(snackbarHostState = snackbarHostState)
     CastingStoppedEffect(
         casting = casting,
         onPlayer = onPlayer,
@@ -427,6 +429,23 @@ internal const val CHROME_BOTTOM_INDEX = 1f
  * The padding stays on the full clock — a faster collapse makes a list's content jump under the fade.
  */
 private const val CHROME_EXIT_DIVISOR = 2
+
+/**
+ * The detail page says the same thing in its own snackbar; this is for the plays [VideoLaunchViewModel]
+ * sends on behalf of surfaces with no snackbar of their own. Its copy is the detail page's, reused
+ * rather than re-translated into every locale.
+ */
+@Composable
+private fun GroupPlayMessageEffect(snackbarHostState: SnackbarHostState) {
+    val viewModel: VideoLaunchViewModel = hiltViewModel()
+    val requested = stringResource(DetailR.string.detail_message_group_play)
+
+    LaunchedEffect(viewModel, requested) {
+        viewModel.groupPlayRequested.collect {
+            snackbarHostState.showSnackbar(message = requested, duration = SnackbarDuration.Short)
+        }
+    }
+}
 
 /**
  * Shows the music queue's one-shot notices in the chrome's snackbar, at the scaffold's level because

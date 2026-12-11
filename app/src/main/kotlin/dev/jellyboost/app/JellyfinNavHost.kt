@@ -76,6 +76,8 @@ internal fun JellyfinNavHost(
 
     // Hoisted rather than resolved per destination: the queue behind it is a process-wide singleton.
     val music: MusicPlaybackViewModel = hiltViewModel()
+    val videoLaunch: VideoLaunchViewModel = hiltViewModel()
+    VideoLaunchEffect(navController = navController, viewModel = videoLaunch)
 
     NavHost(
         navController = navController,
@@ -109,12 +111,7 @@ internal fun JellyfinNavHost(
                             when (playbackRouteFor(item.type)) {
                                 PlaybackRoute.MUSIC_QUEUE -> music.playResumed(item)
                                 PlaybackRoute.VIDEO_PLAYER ->
-                                    navController.navigate(
-                                        Routes.Player(
-                                            itemId = item.id,
-                                            startPositionTicks = item.userData.playbackPositionTicks,
-                                        ),
-                                    )
+                                    videoLaunch.play(item.id, item.userData.playbackPositionTicks, item)
                             }
                         },
                         onLibraryClick = { library -> navController.navigateToLibrary(library) },
@@ -149,9 +146,7 @@ internal fun JellyfinNavHost(
                     if (item != null && route == PlaybackRoute.MUSIC_QUEUE) {
                         music.playDownloadedAudio(item, startPositionTicks)
                     } else {
-                        navController.navigate(
-                            Routes.Player(itemId = itemId, startPositionTicks = startPositionTicks),
-                        )
+                        videoLaunch.play(itemId, startPositionTicks, item)
                     }
                 },
             )
@@ -353,6 +348,17 @@ private fun SyncPlayLaunchEffect(navController: NavHostController) {
                 navOptions { launchSingleTop = true },
             )
         }
+    }
+}
+
+/** The solo half of [VideoLaunchViewModel]; the group half arrives through [SyncPlayLaunchEffect]. */
+@Composable
+private fun VideoLaunchEffect(
+    navController: NavHostController,
+    viewModel: VideoLaunchViewModel,
+) {
+    LaunchedEffect(viewModel) {
+        viewModel.openPlayer.collect { route -> navController.navigate(route) }
     }
 }
 

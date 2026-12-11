@@ -1951,6 +1951,16 @@ offline with no group. The "0:00 with a Play button that does nothing after a ba
 teardown" known issue (offline bug wave, 2026-10-21) is a different cause — the player has no
 media items — and is not addressed here.
 
+**Re-walk, 2026-12-11 (build of `ccd617a2`): PASS for the Downloads row** — in a one-member
+group, tapping the downloaded episode sent `SyncPlay/SetNewQueue`, the player opened from the
+server's answer and played from disk (one `PlaybackInfo`, no `/Videos/` request, `Buffering` →
+`Ready`). Still owed: the same tap with a second member watching in jellyfin-web, the home
+hero's *Resume* in a group, and the Downloads launch offline with no group.
+
+**M13 walk caveat (item 10):** the server only keeps a resume point for items longer than its
+`MinResumeDurationSeconds` (300 s by default), so ordinary tracks never enter Continue
+Listening — the item needs a long track or an audiobook.
+
 ## Planned milestone: M12 — Chromecast (all 5 phases landed 2026-07-31; device DoD + tag owed, gated on M11)
 
 User-approved scope extension (DECISIONS 2026-07-31): phone-orchestrated Google

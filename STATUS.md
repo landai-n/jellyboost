@@ -1954,8 +1954,9 @@ media items — and is not addressed here.
 **Re-walk, 2026-12-11 (build of `ccd617a2`): PASS for the Downloads row** — in a one-member
 group, tapping the downloaded episode sent `SyncPlay/SetNewQueue`, the player opened from the
 server's answer and played from disk (one `PlaybackInfo`, no `/Videos/` request, `Buffering` →
-`Ready`). Still owed: the same tap with a second member watching in jellyfin-web, the home
-hero's *Resume* in a group, and the Downloads launch offline with no group.
+`Ready`). The Downloads launch offline with no group also PASSES (plays at once, one Close
+returns to Downloads). Still owed: the same tap with a second member watching in jellyfin-web,
+and the home hero's *Resume* in a group.
 
 **M13 walk caveat (item 10):** the server only keeps a resume point for items longer than its
 `MinResumeDurationSeconds` (300 s by default), so ordinary tracks never enter Continue

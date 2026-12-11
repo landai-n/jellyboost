@@ -2271,7 +2271,22 @@ Walk numbers are `docs/notes/chromecast-m12-plan.md` § Verification.
 checked). Once, after a mix of system media-key commands, the phone showed Pause with a running
 clock while the receiver sat paused; the clean taps never reproduced it.
 
-**Fixes in progress** (worktree agent): the in-group cast button and connect, and the notification ✕.
+**Fixes landed and re-walked — 2026-12-11** (`7eceaf84`, `4b5a370a`; debug build of `4b5a370a`):
+- In a group, the top bar has no cast button: PASS.
+- Joining a group while casting ends the cast first: PASS — "A SyncPlay group was joined while casting;
+  ending the cast session", one `Sessions/Playing/Stopped`, playback routed back to the tablet, then
+  `SyncPlay/New`.
+- A group play that cannot reach the server says so: PASS — Wi-Fi cut just before the tap, the
+  `SetNewQueue` fails and the detail page shows "Couldn't ask the group to play this."
+- A connect from the system output switcher while in a group (the coordinator's leave path): not
+  walkable here — this ROM's switcher offers only Bluetooth devices, no Cast routes. Covered by
+  `CastSessionCoordinatorSyncPlayTest`.
+- Notification ✕: PASS on 3 of 4 taps, playing and paused alike — each sends one stop, deletes the
+  encoding and leaves the tablet paused at the receiver's position (137.8 s against 138.1 s). The ROM's
+  panel sends the Cast library's own stop-casting custom action (SystemUI log), so the new
+  `CastMediaIntentReceiver` path is not what this ROM uses; the one dropped tap never left the ROM's
+  panel (no request in any process). The walk-4 failure looks like the same panel drop, not app code.
+
 
 ### What remains to close M12
 

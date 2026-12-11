@@ -246,6 +246,38 @@ class DownloadDeleterTest {
             kept.captured shouldNotContain uuid(40)
         }
 
+    @Test
+    fun `a featured artist stays while any surviving track still credits them`() =
+        runTest {
+            // uuid(51) is featured on the surviving track 31 only; deleting track 30 must not take the
+            // artist page the album byline links to.
+            coEvery { downloadDao.itemIds(SERVER_A) } returns listOf(uuid(31))
+            coEvery { itemDao.getParentRefs(SERVER_A, listOf(uuid(31))) } returns
+                listOf(
+                    trackRefs(id = uuid(31), albumId = uuid(40), albumArtistId = uuid(50))
+                        .copy(artistIds = listOf(uuid(50).toString(), uuid(51).toString())),
+                )
+
+            deleter().delete(onA(uuid(30)))
+
+            kept.captured shouldContainExactlyInAnyOrder listOf(uuid(31), uuid(40), uuid(50), uuid(51))
+        }
+
+    @Test
+    fun `a featured artist no surviving track credits is pruned`() =
+        runTest {
+            coEvery { downloadDao.itemIds(SERVER_A) } returns listOf(uuid(31))
+            coEvery { itemDao.getParentRefs(SERVER_A, listOf(uuid(31))) } returns
+                listOf(
+                    trackRefs(id = uuid(31), albumId = uuid(40), albumArtistId = uuid(50))
+                        .copy(artistIds = listOf(uuid(50).toString())),
+                )
+
+            deleter().delete(onA(uuid(30)))
+
+            kept.captured shouldNotContain uuid(51)
+        }
+
     // ---- the batch cascade ------------------------------------------------------------------------
 
     @Test

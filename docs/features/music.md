@@ -75,6 +75,19 @@ nullable, indexed, **query-only** columns (`albumId`, `albumArtistId`) so offlin
 of this album" and "albums of this artist" — the domain item itself still rebuilds from the stored
 DTO blob, so the migration stayed a plain additive `@AutoMigration(8, 9)`.
 
+`albumArtistId` holds one id — the *first* album artist — and that alone cannot answer for any other
+credited artist. The album byline links `artistRefs.first()`, which for an album is its `ArtistItems`
+(the union of its tracks' artists, featured credits included), so an album artist's page worked
+offline while the byline's could be empty. DB v15 adds `artistIds` (`NOT NULL DEFAULT ''`, an
+additive `@AutoMigration(14, 15)`): every credited artist — album artists, then the item's own
+artists — newline-joined, written by `ItemEntityMapper` on every path that stores a row
+(`ItemEntityMapper.creditedArtistIds`). A download caches every credited artist as a `DOWNLOAD`
+parent (enqueue and metadata refresh alike), and the orphan prune keeps any artist a surviving
+download of the same server still credits, so deleting some of an album's tracks never takes an
+artist page while others remain. All of it is scoped to the active server like every other offline
+read. Rows written before v15 carry an empty `artistIds` until the next metadata refresh rewrites them;
+their album-artist path is unchanged. (DECISIONS.md, 2026-12-11.)
+
 ## Streaming: `/Audio/{id}/universal`, not `/Videos`
 
 `docs/ARCHITECTURE.md`'s "`/Videos` not `/Audio`" note (M4/M5) is about `audioStreamIndex` being
@@ -93,6 +106,19 @@ detached/attached split to worry about, unlike video), and a stop on transition,
 handover. Shuffle maps to `PlaybackOrder.SHUFFLE`; repeat maps to `RepeatMode.REPEAT_ALL` /
 `REPEAT_ONE` / `REPEAT_NONE`. The same `UserDataRepository` write-through as every other playback
 path keeps Continue Listening correct offline.
+
+**One start per track start.** Media3 fires the playlist-change transition synchronously inside
+`setMediaItems`, and the event collector can process it while the start path is still suspended on
+the main-thread hop. Every path that loads a queue (start, restart, reclaim, rebuild, error revival)
+therefore marks the session open *before* the player call and reports after it, so the echo is
+recognised as the controller's own (`MusicStartReportTest`, run with a separate main dispatcher
+and the synchronous echo, as on a device).
+
+**A downloaded track reports nothing to the server, online or not**, exactly like a downloaded film
+played alone: it has no `playSessionId` and no encoder. A downloaded queue therefore shows no
+`Sessions/Playing` start, progress, or `Stopped` around a handover — by design — while still writing
+its resume position locally (`MusicHandoverReportTest` pins both the streamed handover's single stop
+and single resume start, and the downloaded queue's silence).
 
 ## Stop from outside the app, and a released player
 
@@ -147,7 +173,9 @@ say so honestly rather than faking one:
 
 | member | online | offline |
 |---|---|---|
-| `getAlbumTracks` / `getArtistAlbums` / `getArtistTopTracks` | server query | `ItemDao` query over the `albumId`/`albumArtistId` columns; top tracks become a documented local-playcount approximation |
+| `getAlbumTracks` | server query | `ItemDao.tracksOfAlbum` over the `albumId` column |
+| `getArtistAlbums` | `albumArtistIds` query | `ItemDao.albumsOfArtist`: downloaded albums whose album artist is the artist, whose credits (`artistIds`) name them, or that hold a downloaded track crediting them — broader than online, which has no offline "appears on" to fall back to |
+| `getArtistTopTracks` | `artistIds` query by play count | the tracks of those albums (`tracksOfAlbum`, no new full-row read): all of the artist's own albums, only the crediting tracks of anyone else's; ranked by a documented local-playcount approximation |
 | `getPlaylistItems` | `/Playlists/{id}/Items` (order-preserving) | **always empty** — Room has no playlist-membership table; see "Deferred" |
 | `getResumeAudioItems` | `/Users/{id}/Items/Resume?mediaTypes=Audio` | downloaded audio with a local resume position |
 | `getInstantMix` | `InstantMixApi.getInstantMixFromItem`, capped at 200 | `AppError.Network` — the same "no network, no offline substitute" answer `PlaybackSourceResolver` gives for an undownloaded track with no connection |

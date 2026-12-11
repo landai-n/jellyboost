@@ -304,6 +304,33 @@ class SchemaMigrationTest {
         (before.keys - after.keys) shouldContainExactly setOf("index_items_source_type", "index_items_source_cachedAt")
     }
 
+    @Test
+    fun `v14 to v15 adds the artist credits column to items and touches nothing else`() {
+        tables(15) shouldContainExactly tables(14)
+        tables(14).forEach { table ->
+            val before = columns(14, table)
+            val after = columns(15, table)
+            (after.keys - before.keys) shouldBe if (table == "items") setOf("artistIds") else emptySet()
+            (before.keys - after.keys).shouldBeEmpty()
+            before.forEach { (name, column) -> after.getValue(name) shouldBe column }
+        }
+    }
+
+    @Test
+    fun `artistIds is NOT NULL with an empty default, which is what keeps the bump automatic`() {
+        val column = columns(15, "items").getValue("artistIds")
+
+        column.affinity shouldBe "TEXT"
+        column.notNull shouldBe true
+        // Empty = "no credits recorded yet": the album-artist column still answers for such a row.
+        column.defaultValue shouldBe "''"
+    }
+
+    @Test
+    fun `v15 adds no index`() {
+        indices(15, "items") shouldBe indices(14, "items")
+    }
+
     private data class Column(
         val affinity: String,
         val notNull: Boolean,

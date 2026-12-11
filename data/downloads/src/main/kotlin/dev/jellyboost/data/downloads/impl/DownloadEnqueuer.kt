@@ -222,9 +222,9 @@ internal class DownloadEnqueuer
             }
         }
 
-        /** `albumArtists`, not `artistItems`: that is the id `ItemEntityMapper` writes into `albumArtistId`. */
+        /** Every credited artist, not only the album artist: the album byline can link a featured one. */
         private fun BaseItemDto.parentIds(): List<UUID> =
-            listOfNotNull(seriesId, seasonId, albumId, albumArtists?.firstOrNull()?.id)
+            listOfNotNull(seriesId, seasonId, albumId) + ItemEntityMapper.creditedArtistIds(this)
 
         /**
          * The one write: metadata for [cache], a queue row for [targets]. The quality preference is

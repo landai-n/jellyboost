@@ -14,6 +14,31 @@ import dev.jellyboost.core.database.entities.LatestDownloadKey
 import java.time.Instant
 import java.util.UUID
 
+/** A constant rather than an inline string so the JVM test runs the very same SQL against a real SQLite. */
+internal object ItemArtistSql {
+    /**
+     * `artistIds` is newline-joined, so a credit is matched framed by newlines on both sides: a bare `LIKE`
+     * would let one id match inside a longer credit string.
+     */
+    const val ALBUMS_OF_ARTIST = """
+        SELECT * FROM items
+        WHERE serverId = :serverId
+          AND source = :source AND type = :albumType AND (
+            albumArtistId = :artistId
+            OR instr(char(10) || artistIds || char(10), char(10) || :artistId || char(10)) > 0
+            OR id IN (
+              SELECT albumId FROM items
+              WHERE serverId = :serverId
+                AND source = :source AND type = :audioType AND albumId IS NOT NULL AND (
+                  albumArtistId = :artistId
+                  OR instr(char(10) || artistIds || char(10), char(10) || :artistId || char(10)) > 0
+                )
+            )
+          )
+        ORDER BY productionYear DESC, sortName COLLATE NOCASE ASC
+        """
+}
+
 @Dao
 @Suppress(
     // One member per query — a DAO is wide by contract.
@@ -45,7 +70,7 @@ interface ItemDao {
 
     /** A projection, not [getItems]: the orphan prune must not materialise every survivor's `dto` blob. */
     @Query(
-        "SELECT id, parentId, seriesId, seasonId, albumId, albumArtistId FROM items " +
+        "SELECT id, parentId, seriesId, seasonId, albumId, albumArtistId, artistIds FROM items " +
             "WHERE serverId = :serverId AND id IN (:ids)",
     )
     suspend fun getParentRefs(
@@ -279,19 +304,14 @@ interface ItemDao {
         audioType: ItemType,
     ): List<ItemEntity>
 
-    @Query(
-        """
-        SELECT * FROM items
-        WHERE serverId = :serverId
-          AND source = :source AND type = :albumType AND albumArtistId = :artistId
-        ORDER BY productionYear DESC, sortName COLLATE NOCASE ASC
-        """,
-    )
+    /** The albums whose album artist is [artistId], whose credits name it, or that hold a track crediting it. */
+    @Query(ItemArtistSql.ALBUMS_OF_ARTIST)
     suspend fun albumsOfArtist(
         serverId: UUID,
         source: ItemSource,
         artistId: UUID,
         albumType: ItemType,
+        audioType: ItemType,
     ): List<ItemEntity>
 
     /**

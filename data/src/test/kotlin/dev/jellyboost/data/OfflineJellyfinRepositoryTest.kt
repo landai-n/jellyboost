@@ -57,6 +57,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import org.jellyfin.sdk.model.api.NameGuidPair
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.util.UUID
@@ -767,8 +768,9 @@ class OfflineJellyfinRepositoryTest {
     fun `getArtistAlbums reads the downloaded albums of that artist`() =
         runTest {
             val artistId = uuid(40)
-            coEvery { itemDao.albumsOfArtist(SERVER_A, ItemSource.DOWNLOAD, artistId, ItemType.MUSIC_ALBUM) } returns
-                listOf(entity(albumDto(uuid(41), "The Bends", albumArtistId = artistId)))
+            coEvery {
+                itemDao.albumsOfArtist(SERVER_A, ItemSource.DOWNLOAD, artistId, ItemType.MUSIC_ALBUM, ItemType.AUDIO)
+            } returns listOf(entity(albumDto(uuid(41), "The Bends", albumArtistId = artistId)))
 
             repository.getArtistAlbums(artistId.toString()).getOrNull()!! shouldHaveNames listOf("The Bends")
         }
@@ -779,8 +781,13 @@ class OfflineJellyfinRepositoryTest {
             val artistId = uuid(50)
             val albumOne = uuid(51)
             val albumTwo = uuid(52)
-            coEvery { itemDao.albumsOfArtist(SERVER_A, ItemSource.DOWNLOAD, artistId, ItemType.MUSIC_ALBUM) } returns
-                listOf(entity(albumDto(albumOne, "Album One")), entity(albumDto(albumTwo, "Album Two")))
+            coEvery {
+                itemDao.albumsOfArtist(SERVER_A, ItemSource.DOWNLOAD, artistId, ItemType.MUSIC_ALBUM, ItemType.AUDIO)
+            } returns
+                listOf(
+                    entity(albumDto(albumOne, "Album One", albumArtistId = artistId)),
+                    entity(albumDto(albumTwo, "Album Two", albumArtistId = artistId)),
+                )
             coEvery { itemDao.tracksOfAlbum(SERVER_A, ItemSource.DOWNLOAD, albumOne, ItemType.AUDIO) } returns
                 listOf(entity(audioDto(uuid(60), "Quiet Track", albumId = albumOne, playCount = 1)))
             coEvery { itemDao.tracksOfAlbum(SERVER_A, ItemSource.DOWNLOAD, albumTwo, ItemType.AUDIO) } returns
@@ -796,12 +803,38 @@ class OfflineJellyfinRepositoryTest {
     fun `getArtistTopTracks honours the limit`() =
         runTest {
             val artistId = uuid(70)
-            coEvery { itemDao.albumsOfArtist(SERVER_A, ItemSource.DOWNLOAD, artistId, ItemType.MUSIC_ALBUM) } returns
-                listOf(entity(albumDto(uuid(71), "Album")))
+            coEvery {
+                itemDao.albumsOfArtist(SERVER_A, ItemSource.DOWNLOAD, artistId, ItemType.MUSIC_ALBUM, ItemType.AUDIO)
+            } returns listOf(entity(albumDto(uuid(71), "Album", albumArtistId = artistId)))
             coEvery { itemDao.tracksOfAlbum(SERVER_A, ItemSource.DOWNLOAD, uuid(71), ItemType.AUDIO) } returns
                 (1..5).map { entity(audioDto(uuid(80 + it), "Track $it", albumId = uuid(71))) }
 
             repository.getArtistTopTracks(artistId.toString(), limit = 2).getOrNull()!! shouldHaveSize 2
+        }
+
+    @Test
+    fun `an artist credited only on a downloaded track gets that album and only that track offline`() =
+        runTest {
+            // The album byline links the album's first credited artist, which need not be its album
+            // artist: the offline page must answer for any credited id, not only `albumArtistId`.
+            val featured = uuid(72)
+            val album = uuid(73)
+            val owner = uuid(74)
+            coEvery {
+                itemDao.albumsOfArtist(SERVER_A, ItemSource.DOWNLOAD, featured, ItemType.MUSIC_ALBUM, ItemType.AUDIO)
+            } returns listOf(entity(albumDto(album, "Album", albumArtistId = owner)))
+            coEvery { itemDao.tracksOfAlbum(SERVER_A, ItemSource.DOWNLOAD, album, ItemType.AUDIO) } returns
+                listOf(
+                    entity(
+                        audioDto(uuid(75), "Duet", albumId = album, albumArtistId = owner)
+                            .copy(artistItems = listOf(NameGuidPair(name = "Artist B", id = featured))),
+                    ),
+                    entity(audioDto(uuid(76), "Solo", albumId = album, albumArtistId = owner)),
+                )
+
+            repository.getArtistAlbums(featured.toString()).getOrNull()!! shouldHaveNames listOf("Album")
+            repository.getArtistTopTracks(featured.toString(), limit = 10).getOrNull()!! shouldHaveNames
+                listOf("Duet")
         }
 
     @Test

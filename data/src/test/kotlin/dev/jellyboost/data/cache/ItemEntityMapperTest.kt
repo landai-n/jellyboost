@@ -117,11 +117,54 @@ class ItemEntityMapperTest {
     }
 
     @Test
+    fun `stores every credited artist, album artists first, each once`() {
+        val albumArtist = uuid(36)
+        val featured = uuid(37)
+        val dto =
+            BaseItemDto(
+                id = uuid(38),
+                type = BaseItemKind.AUDIO,
+                name = "Track",
+                albumArtists = listOf(NameGuidPair(name = "Artist A", id = albumArtist)),
+                artistItems =
+                    listOf(
+                        NameGuidPair(name = "Artist A", id = albumArtist),
+                        NameGuidPair(name = "Artist B", id = featured),
+                    ),
+            )
+
+        val row = mapper.toEntity(dto, SERVER_A, ItemSource.DOWNLOAD, NOW)
+
+        row.albumArtistId shouldBe albumArtist
+        row.artistIds shouldBe listOf(albumArtist.toString(), featured.toString())
+    }
+
+    @Test
+    fun `an album whose credits list a track artist first still records its album artist`() {
+        val albumArtist = uuid(39)
+        val combined = uuid(40)
+        val dto =
+            BaseItemDto(
+                id = uuid(41),
+                type = BaseItemKind.MUSIC_ALBUM,
+                name = "Album",
+                albumArtists = listOf(NameGuidPair(name = "Artist A", id = albumArtist)),
+                // The album's `ArtistItems` is the union of its tracks' artists, in track order.
+                artistItems = listOf(NameGuidPair(name = "Artist A, Artist B", id = combined)),
+            )
+
+        val row = mapper.toEntity(dto, SERVER_A, ItemSource.DOWNLOAD, NOW)
+
+        row.artistIds shouldBe listOf(albumArtist.toString(), combined.toString())
+    }
+
+    @Test
     fun `leaves the music query columns null for a non-music item`() {
         val row = mapper.toEntity(movieDto(movieId, "Arrival"), SERVER_A, ItemSource.DOWNLOAD, NOW)
 
         row.albumId.shouldBeNull()
         row.albumArtistId.shouldBeNull()
+        row.artistIds shouldBe emptyList()
     }
 
     @Test

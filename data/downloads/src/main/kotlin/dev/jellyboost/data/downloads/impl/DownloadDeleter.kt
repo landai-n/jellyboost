@@ -113,8 +113,8 @@ internal class DownloadDeleter
         /**
          * Drops every `DOWNLOAD`-sourced item row of [serverId] that no remaining download of that
          * server needs. The surviving set is the remaining downloads plus their parents — series and
-         * season for an episode, album and album artist for a track — which is exactly the set the
-         * offline read path walks.
+         * season for an episode, album and every credited artist for a track — which is exactly the set
+         * the offline read path walks.
          * [ItemDao.getParentRefs] is a projection without the `dto` blob: the prune needs the links only.
          *
          * Inside [deleteAll]'s transaction, because the read that computes the surviving set and the
@@ -131,11 +131,19 @@ internal class DownloadDeleter
                 itemDao
                     .getParentRefs(serverId, remaining)
                     .flatMap {
-                        listOfNotNull(it.seriesId, it.seasonId, it.parentId, it.albumId, it.albumArtistId)
+                        listOfNotNull(it.seriesId, it.seasonId, it.parentId, it.albumId, it.albumArtistId) +
+                            it.artistIds.mapNotNull(String::toUuidOrNull)
                     }
 
             val keep = (remaining + parents).distinct()
             val pruned = itemDao.deleteDownloadsNotIn(serverId, keep, ItemSource.DOWNLOAD)
             if (pruned > 0) Timber.d("Pruned %d orphaned downloaded item rows", pruned)
         }
+    }
+
+private fun String.toUuidOrNull(): UUID? =
+    try {
+        UUID.fromString(this)
+    } catch (_: IllegalArgumentException) {
+        null
     }

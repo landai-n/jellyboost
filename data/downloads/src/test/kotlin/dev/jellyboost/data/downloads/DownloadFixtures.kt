@@ -223,6 +223,8 @@ object DownloadFixtures {
         albumArtistId: UUID? = uuid(50),
         albumArtist: String? = "Fleetwood Mac",
         artists: List<String>? = null,
+        /** The track's own credited artists (`ArtistItems`), a featured one included. */
+        artistItemIds: List<UUID> = emptyList(),
         trackNumber: Int? = 4,
         discNumber: Int? = null,
         albumPrimaryImageTag: String? = "album-tag",
@@ -242,6 +244,7 @@ object DownloadFixtures {
             albumArtist = albumArtist,
             albumArtists = albumArtistId?.let { listOf(NameGuidPair(id = it, name = albumArtist)) },
             artists = artists,
+            artistItems = artistItemIds.takeIf { it.isNotEmpty() }?.map { NameGuidPair(id = it, name = "Artist") },
             albumPrimaryImageTag = albumPrimaryImageTag,
             indexNumber = trackNumber,
             parentIndexNumber = discNumber,

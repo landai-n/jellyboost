@@ -97,6 +97,14 @@ data class ItemEntity(
     val albumId: UUID? = null,
     /** The id of a track's album's artist, or an album's own artist. Query-only, see [albumId]. */
     val albumArtistId: UUID? = null,
+    /**
+     * Every artist the item is credited to — album artists, then its own artists — as canonical UUID
+     * strings, newline-joined. Query-only, see [albumId]: [albumArtistId] alone loses a featured credit,
+     * and an album's byline links its first *track* artist. Empty on a row written before v15 until it
+     * is next rewritten; the SQL default is what keeps the v14 → v15 bump an `@AutoMigration`.
+     */
+    @ColumnInfo(defaultValue = "")
+    val artistIds: List<String> = emptyList(),
     /** The complete `BaseItemDto` as JSON — the only thing a domain item is rebuilt from. */
     val dto: String,
 )
@@ -124,6 +132,8 @@ data class ItemParentRefs(
     val seasonId: UUID?,
     val albumId: UUID? = null,
     val albumArtistId: UUID? = null,
+    /** See [ItemEntity.artistIds]: a featured artist's row must outlive a sibling's deletion too. */
+    val artistIds: List<String> = emptyList(),
 )
 
 data class DownloadedItemKey(

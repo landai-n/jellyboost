@@ -278,6 +278,21 @@ class DownloadedMetadataRefresherTest {
         }
 
     @Test
+    fun `a downloaded track's featured artist is refreshed beside its album artist`() =
+        runTest {
+            givenDownloadedIds(listOf(uuid(30)))
+            coEvery { api.getFullItems(listOf(uuid(30))) } returns
+                AppResult.Success(listOf(track(artistItemIds = listOf(uuid(50), uuid(51)))))
+            coEvery { api.getFullItems(listOf(uuid(40), uuid(50), uuid(51))) } returns
+                AppResult.Success(listOf(album(), artist(), artist(id = uuid(51), name = "Artist B")))
+
+            refresher().refresh()
+
+            upserted.captured.map { it.id } shouldContainExactlyInAnyOrder
+                listOf(uuid(30), uuid(40), uuid(50), uuid(51))
+        }
+
+    @Test
     fun `a parent that is itself downloaded is not fetched twice`() =
         runTest {
             givenDownloadedIds(listOf(uuid(2), uuid(11)))

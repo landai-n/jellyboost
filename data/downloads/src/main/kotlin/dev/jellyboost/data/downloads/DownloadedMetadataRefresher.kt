@@ -15,6 +15,7 @@ import dev.jellyboost.core.network.connectivity.onEachOnlineStretch
 import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
+import dev.jellyboost.data.cache.ItemEntityMapper.Companion.creditedArtistIds
 import dev.jellyboost.data.downloads.engine.SubtitleSidecarTopUp
 import dev.jellyboost.data.mapper.toItemType
 import kotlinx.coroutines.CancellationException
@@ -179,7 +180,7 @@ class DownloadedMetadataRefresher
             known: Set<UUID>,
         ): List<UUID> =
             items
-                .flatMap { listOfNotNull(it.seriesId, it.seasonId, it.albumId, it.albumArtists?.firstOrNull()?.id) }
+                .flatMap { listOfNotNull(it.seriesId, it.seasonId, it.albumId) + creditedArtistIds(it) }
                 .filterNot { it in known }
                 .distinct()
 

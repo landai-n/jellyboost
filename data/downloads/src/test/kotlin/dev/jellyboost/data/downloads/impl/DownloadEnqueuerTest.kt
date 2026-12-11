@@ -232,6 +232,22 @@ class DownloadEnqueuerTest {
         }
 
     @Test
+    fun `a featured artist is cached as a parent beside the album artist`() =
+        runTest {
+            givenAlbum(trackIds = listOf(uuid(30)))
+            coEvery { api.getFullItems(listOf(uuid(30))) } returns
+                AppResult.Success(listOf(track(artistItemIds = listOf(uuid(50), uuid(51)))))
+            coEvery { api.getFullItems(listOf(uuid(50), uuid(51))) } returns
+                AppResult.Success(listOf(artist(), artist(id = uuid(51), name = "Artist B")))
+
+            enqueuer().enqueue(uuid(40), IDENTITY_A)
+
+            // The offline artist page the album byline opens must exist for every credited artist.
+            upserted.captured.map { it.id } shouldContainExactlyInAnyOrder
+                listOf(uuid(40), uuid(30), uuid(50), uuid(51))
+        }
+
+    @Test
     fun `a track with no album artist is credited to the artists it does name`() =
         runTest {
             givenAlbum(trackIds = listOf(uuid(30)))

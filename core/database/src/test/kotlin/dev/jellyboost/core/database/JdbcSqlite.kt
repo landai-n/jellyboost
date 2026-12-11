@@ -70,6 +70,20 @@ internal class JdbcSqlite : AutoCloseable {
         exec(sql, *names.map { args.getValue(it) }.toTypedArray())
     }
 
+    /** [rows] for a statement written with Room's `:name` parameters, bound as [execNamed] binds them. */
+    fun rowsNamed(
+        sql: String,
+        args: Map<String, Any?>,
+    ): List<List<Any?>> {
+        val names =
+            NAMED_PARAMETER
+                .findAll(sql)
+                .map { it.groupValues[1] }
+                .distinct()
+                .toList()
+        return rows(sql, *names.map { args.getValue(it) }.toTypedArray())
+    }
+
     fun rows(
         sql: String,
         vararg args: Any?,

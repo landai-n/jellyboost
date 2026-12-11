@@ -330,13 +330,14 @@ internal class OfflineJellyfinRepository
                 val owner = currentIdentity() ?: return@onIo emptyList()
                 val artist = artistId.toUuidOrNull() ?: return@onIo emptyList()
                 itemDao
-                    .albumsOfArtist(owner.serverId, ItemSource.DOWNLOAD, artist, ItemType.MUSIC_ALBUM)
+                    .albumsOfArtist(owner.serverId, ItemSource.DOWNLOAD, artist, ItemType.MUSIC_ALBUM, ItemType.AUDIO)
                     .withLocalUserData(owner)
             }
 
         /**
          * A local approximation, not the server's ranking. `UserDataMapper` does not persist
          * [UserData.playCount], so a track with local user-data ranks at `0` — below one never touched.
+         * Every track of the artist's own albums, plus the tracks crediting them on anyone else's.
          */
         override suspend fun getArtistTopTracks(
             artistId: String,
@@ -345,10 +346,24 @@ internal class OfflineJellyfinRepository
             onIo {
                 val owner = currentIdentity() ?: return@onIo emptyList()
                 val artist = artistId.toUuidOrNull() ?: return@onIo emptyList()
-                val albums = itemDao.albumsOfArtist(owner.serverId, ItemSource.DOWNLOAD, artist, ItemType.MUSIC_ALBUM)
+                val credit = artist.toString()
+                val albums =
+                    itemDao.albumsOfArtist(
+                        owner.serverId,
+                        ItemSource.DOWNLOAD,
+                        artist,
+                        ItemType.MUSIC_ALBUM,
+                        ItemType.AUDIO,
+                    )
                 val tracks =
                     albums.flatMap { album ->
-                        itemDao.tracksOfAlbum(owner.serverId, ItemSource.DOWNLOAD, album.id, ItemType.AUDIO)
+                        val ofAlbum =
+                            itemDao.tracksOfAlbum(owner.serverId, ItemSource.DOWNLOAD, album.id, ItemType.AUDIO)
+                        if (album.albumArtistId == artist) {
+                            ofAlbum
+                        } else {
+                            ofAlbum.filter { it.albumArtistId == artist || credit in it.artistIds }
+                        }
                     }
                 tracks
                     .withLocalUserData(owner)

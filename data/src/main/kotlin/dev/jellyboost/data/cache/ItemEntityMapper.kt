@@ -85,6 +85,7 @@ class ItemEntityMapper
                 primaryImageAspectRatio = dto.primaryImageAspectRatio,
                 albumId = dto.albumId,
                 albumArtistId = dto.albumArtists?.firstOrNull()?.id,
+                artistIds = creditedArtistIds(dto).map(UUID::toString),
                 dto = json.encodeToString(BaseItemDto.serializer(), dto),
             )
 
@@ -239,15 +240,24 @@ class ItemEntityMapper
                     ),
             )
 
-        private companion object {
+        companion object {
             /**
              * `ignoreUnknownKeys` lets a blob from an older build survive an SDK field rename;
              * `encodeDefaults = false` keeps it to what the server sent (`BaseItemDto` has 100+).
              */
-            val json =
+            private val json =
                 Json {
                     ignoreUnknownKeys = true
                     encodeDefaults = false
                 }
+
+            /**
+             * What [ItemEntity.artistIds] holds, and the artist parents a download caches: album artists
+             * first, then the item's own artists, each once. An album's `artistItems` is the union of its
+             * tracks' artists — featured credits included — so it can name an artist its album artists
+             * do not.
+             */
+            fun creditedArtistIds(dto: BaseItemDto): List<UUID> =
+                (dto.albumArtists.orEmpty() + dto.artistItems.orEmpty()).map { it.id }.distinct()
         }
     }

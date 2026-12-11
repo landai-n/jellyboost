@@ -2063,6 +2063,14 @@ group, *Resume* on a film sent `SyncPlay/SetNewQueue`; the player opened from th
 at the film's resume point (7:26), reported `Buffering` → `Ready`, and played on the group's
 `Unpause`. Leaving the group afterwards kept playback local as the dialog says.
 
+**M11 DoD walk, 2026-12-11 (build of `4b5a370a`): PASS for sign-out leaves the group** — tablet in a
+two-member group with jellyfin-web, Settings → Sign out with "delete downloads" unticked:
+`POST /SyncPlay/Leave`, the server's `SyncPlayGroupLeftUpdate` frame, then `POST /Sessions/Logout`
+56 ms later, the presence service stopped, 329 browse-cache rows dropped. The server's group list
+then held only the jellyfin-web member and no tablet session; the downloaded files stayed on disk.
+**Still owed for M11:** the SyncPlay-disabled account check (needs the tablet signed back in).
+**Dropped by the owner, 2026-12-11:** the minified-build repeats for M11–M13.
+
 **M13 walk caveat (item 10):** the server only keeps a resume point for items longer than its
 `MinResumeDurationSeconds` (300 s by default), so ordinary tracks never enter Continue
 Listening — the item needs a long track or an audiobook.

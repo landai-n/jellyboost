@@ -35,6 +35,9 @@ internal class FakeMusicPlayerPort : MusicPlayerPort {
     /** What [snapshot] answers; a test moves it to stand in for the player advancing. */
     var currentSnapshot = MusicPortSnapshot()
 
+    /** Media3 fires the playlist-change transition synchronously inside `setMediaItems`. */
+    var echoQueueTransitions = false
+
     suspend fun emit(event: MusicPlayerEvent) {
         _events.emit(event)
     }
@@ -54,6 +57,9 @@ internal class FakeMusicPlayerPort : MusicPlayerPort {
                 positionMs = startPositionMs,
                 mediaItemCount = entries.size,
             )
+        if (echoQueueTransitions) {
+            _events.tryEmit(MusicPlayerEvent.ItemTransition(index = startIndex, mediaId = null, automatic = false))
+        }
     }
 
     override fun play() {

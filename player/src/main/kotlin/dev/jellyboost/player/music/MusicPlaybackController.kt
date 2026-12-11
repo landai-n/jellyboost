@@ -132,19 +132,18 @@ internal class MusicPlaybackController
             when {
                 needsPrepare -> {
                     needsPrepare = false
+                    // The error handler closed the track's session; a successful retry re-opens it.
+                    val reopened = if (openSession == null) markSessionOpen(currentIndex) else null
                     onPlayer {
                         retryPrepare()
                         play()
                     }
                     publish(isPlaying = true)
-                    // The error handler closed the track's session; a successful retry re-opens it.
-                    if (openSession == null) {
-                        openSessionFor(
-                            currentIndex,
-                            positionTicks = _state.value.positionMsOrZero().millisToTicks(),
-                            isPaused = false,
-                        )
-                    }
+                    reportSessionStart(
+                        reopened,
+                        positionTicks = _state.value.positionMsOrZero().millisToTicks(),
+                        isPaused = false,
+                    )
                     startTicker()
                 }
 
@@ -156,16 +155,15 @@ internal class MusicPlaybackController
         private suspend fun reprepareFromState() {
             val resumeAt = _state.value.positionMsOrZero()
             Timber.i("The player lost the queue (rebuild); re-preparing %d entries", entries.size)
+            // Same track, same playSessionId: re-reporting a start would double the dashboard row.
+            val reopened = if (openSession == null) markSessionOpen(currentIndex) else null
             onPlayer {
                 setShuffleEnabled(shuffleEnabled)
                 setRepeatMode(repeatMode)
                 setQueue(entries, currentIndex, startPositionMs = resumeAt, playWhenReady = true)
             }
             publish(isPlaying = true, positionMs = resumeAt)
-            // Same track, same playSessionId: re-reporting a start would double the dashboard row.
-            if (openSession == null) {
-                openSessionFor(currentIndex, positionTicks = resumeAt.millisToTicks(), isPaused = false)
-            }
+            reportSessionStart(reopened, positionTicks = resumeAt.millisToTicks(), isPaused = false)
             startTicker()
         }
 
@@ -312,13 +310,14 @@ internal class MusicPlaybackController
             atQueueEnd = false
             needsPrepare = false
 
+            val opened = markSessionOpen(start)
             onPlayer {
                 setShuffleEnabled(shuffled)
                 setRepeatMode(repeatMode)
                 setQueue(entries, start, startPositionMs = startPositionMs, playWhenReady = true)
             }
             publish(index = start, isPlaying = true, positionMs = startPositionMs, durationMs = 0L)
-            openSessionFor(start, positionTicks = startPositionMs.millisToTicks(), isPaused = false)
+            reportSessionStart(opened, positionTicks = startPositionMs.millisToTicks(), isPaused = false)
             startTicker()
             return true
         }
@@ -339,9 +338,10 @@ internal class MusicPlaybackController
             atQueueEnd = false
             needsPrepare = false
             currentIndex = 0
+            val opened = markSessionOpen(0)
             onPlayer { setQueue(entries, 0, startPositionMs = 0L, playWhenReady = true) }
             publish(index = 0, isPlaying = true, positionMs = 0L)
-            openSessionFor(0, positionTicks = 0L, isPaused = false)
+            reportSessionStart(opened, positionTicks = 0L, isPaused = false)
             startTicker()
         }
 
@@ -353,13 +353,14 @@ internal class MusicPlaybackController
             relinquished = false
             atQueueEnd = false
             needsPrepare = false
+            val opened = markSessionOpen(currentIndex)
             onPlayer {
                 setShuffleEnabled(shuffleEnabled)
                 setRepeatMode(repeatMode)
                 setQueue(entries, currentIndex, startPositionMs = resumeAt, playWhenReady = true)
             }
             publish(isPlaying = true, positionMs = resumeAt)
-            openSessionFor(currentIndex, positionTicks = resumeAt.millisToTicks(), isPaused = false)
+            reportSessionStart(opened, positionTicks = resumeAt.millisToTicks(), isPaused = false)
             startTicker()
         }
 
@@ -475,11 +476,26 @@ internal class MusicPlaybackController
             index: Int,
             positionTicks: Long,
             isPaused: Boolean,
-        ) {
-            val entry = entries.getOrNull(index) ?: return
-            val target = entry.toReportTarget()
+        ) = reportSessionStart(markSessionOpen(index), positionTicks, isPaused)
+
+        /**
+         * Must run before the player call that loads [index]: Media3 fires that call's transition echo
+         * synchronously, and the collector can process it while the caller is still suspended on the
+         * main hop — with [openIndex] unset, the echo opens the session a second time.
+         */
+        private fun markSessionOpen(index: Int): MusicReportTarget? {
+            val target = entries.getOrNull(index)?.toReportTarget() ?: return null
             openSession = target
             openIndex = index
+            return target
+        }
+
+        private suspend fun reportSessionStart(
+            target: MusicReportTarget?,
+            positionTicks: Long,
+            isPaused: Boolean,
+        ) {
+            if (target == null) return
             reporter.reportMusicStart(
                 target = target,
                 positionTicks = positionTicks,

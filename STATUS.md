@@ -339,8 +339,8 @@ prerequisite before any switching UI ships. The Downloads tab keeps the shared-d
 union view; foreign-server rows stay playable, get a provenance label only once a second
 server's downloads exist, and unfinished ones hold as "Waiting for <server>".
 
-**Track 1 — server-scoping backend (2026-12-11, landed on `claude/vibrant-rubin-63992a`; gate green, no
-device run yet).** The prerequisite above is in: schema **v14** keys `items` by `(id, serverId)`,
+**Track 1 — server-scoping backend (2026-12-11, merged to `main` as `d407378d`; gate green on the merged
+tree, upgrade walked on the test tablet).** The prerequisite above is in: schema **v14** keys `items` by `(id, serverId)`,
 `library_views` by `(id, serverId, userId)`, `downloads` by `(itemId, serverId)` (files follow through a
 composite cascading key) and adds `serverId` to `user_data`. Every DAO takes the owner ids. Rows written
 before v14 are attributed when a session is established (`ServerScopeDao.claimLegacyRows`, run by both
@@ -367,6 +367,11 @@ stays the device-wide union and its row actions address `(serverId, itemId)`. DE
 - **Untested without a device:** the v13 → v14 upgrade of a real install. The generated migration and
   the claim statements run against a real SQLite in `ServerScopeMigrationTest`, but Room's own open path,
   the size of a real `items` rebuild, and the first post-upgrade restore have not run on hardware.
+- **Upgrade walk, 2026-12-11 (test tablet, build of `d407378d` installed over a v13 install holding one
+  downloaded episode and a 15-track album): PASS.** No crash and no migration error on first launch, the
+  session restored, Home loaded online, the Downloads tab lists the same rows and sizes, and with Wi-Fi off
+  the episode and a track both play from disk. Not exercised: an install holding downloads from two
+  servers, pending user-data rows at upgrade time, and an upgrade with nobody signed in.
 
 **Track 4 — light theme + dynamic colour (2026-08-28, landed on `m14/theme-subs`; device walk
 owed).** `JellyfinLightColors` beside `JellyfinColors`, `JellyfinTheme(themeMode, dynamicColor)`

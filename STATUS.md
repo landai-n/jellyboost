@@ -1890,6 +1890,16 @@ All implementation phases committed same-day, each `/verify`-green
    verified (50 SyncPlay SDK classes + serializers kept, zero new keep
    rules; REST polling exercised on-device minified, clean logcat).
 
+**Device-walk fix, 2026-12-11 — rejoin on connectivity restore (landed, gate green; device re-walk owed):**
+a ~14 s Wi-Fi drop with the app on screen remembered the lost group but nothing re-asked
+for it until the app was left and reopened (`ON_START` was the only trigger). Now an
+offline→online edge while foregrounded and `Idle` runs the same silent
+`resumeLostMembership()` — once per edge, same 10-min window and exclusions, single-flight
+with `ON_START`, stand-up identity-guarded against a sign-out/leave landing in between.
+Backgrounded edges still wait for `ON_START`. DECISIONS 2026-12-11; 9 new
+`SyncPlayRejoinPolicyTest` cases + 1 coordinator case. **Next:** re-walk the Wi-Fi-off case on
+the test tablet with the app kept on screen.
+
 ## Planned milestone: M12 — Chromecast (all 5 phases landed 2026-07-31; device DoD + tag owed, gated on M11)
 
 User-approved scope extension (DECISIONS 2026-07-31): phone-orchestrated Google

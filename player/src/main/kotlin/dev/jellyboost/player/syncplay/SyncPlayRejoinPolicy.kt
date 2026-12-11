@@ -45,8 +45,14 @@ internal class SyncPlayRejoinPolicy(
         /** `true` only if there was a group to stand down. */
         suspend fun standDownForRejoin(target: SyncPlayGroupSummary): Boolean
 
-        /** `true` only if the controller was idle. */
-        suspend fun standUpFromIdle(target: SyncPlayGroupSummary): Boolean
+        /**
+         * `true` only if the controller was idle and [stillWanted] held under the membership lock:
+         * a leave or sign-out can land between a trigger and the lock.
+         */
+        suspend fun standUpFromIdle(
+            target: SyncPlayGroupSummary,
+            stillWanted: () -> Boolean,
+        ): Boolean
 
         suspend fun attemptJoin(
             target: SyncPlayGroupSummary,
@@ -162,8 +168,9 @@ internal class SyncPlayRejoinPolicy(
     }
 
     /**
-     * At most one attempt per foreground, deliberately: a failure leaves the memory alone so the
-     * *next* foreground may try again inside the window.
+     * At most one attempt per trigger — a foreground, or connectivity returning while in the
+     * foreground — and single-flight across them: a failure leaves the memory alone so the *next*
+     * trigger may try again inside the window.
      */
     fun resumeLostMembership() {
         val lost = lostMembership ?: return
@@ -174,7 +181,7 @@ internal class SyncPlayRejoinPolicy(
             return
         }
         if (rejoinJob?.isActive == true) return
-        rejoinJob = scope.launch { rejoinFromIdle(lost.group) }
+        rejoinJob = scope.launch { rejoinFromIdle(lost) }
     }
 
     /**
@@ -187,9 +194,13 @@ internal class SyncPlayRejoinPolicy(
         runRejoinAttempts(target, quiet = false)
     }
 
-    private suspend fun rejoinFromIdle(target: SyncPlayGroupSummary) {
-        if (!driver.standUpFromIdle(target)) return
-        runRejoinAttempts(target, quiet = true)
+    /**
+     * By identity, not by group id: a sign-out's `forgetLoss` while this was queued must not be
+     * undone, and the sign-out watcher does not cancel a rejoin it finds the controller `Idle` for.
+     */
+    private suspend fun rejoinFromIdle(lost: LostMembership) {
+        if (!driver.standUpFromIdle(lost.group) { lostMembership === lost }) return
+        runRejoinAttempts(lost.group, quiet = true)
     }
 
     /**

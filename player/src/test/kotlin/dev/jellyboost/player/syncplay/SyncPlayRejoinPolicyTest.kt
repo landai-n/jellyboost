@@ -8,6 +8,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -525,4 +526,210 @@ internal class SyncPlayRejoinPolicyTest : SyncPlayControllerTestBase() {
             fixture.api.calls shouldBe emptyList()
             fixture.controller.state.value shouldBe SyncPlayState.Idle
         }
+
+    @Test
+    fun `connectivity coming back on screen takes a lost membership back, silently and without playing`() =
+        runTest {
+            val fixture = fixture()
+            fixture.api.groups = listOf(group())
+            val lost = lostWhileOnScreen(fixture)
+            fixture.player.resetCalls()
+            fixture.api.clearCalls()
+
+            fixture.connection.value = ConnectionState.ONLINE
+            runCurrent()
+
+            fixture.api.callsOf<SyncPlayCall.GetGroups>().size shouldBe 1
+            fixture.api
+                .callsOf<SyncPlayCall.JoinGroup>()
+                .single()
+                .groupId shouldBe group().id
+            fixture.controller.state.value
+                .shouldBeInstanceOf<SyncPlayState.InGroup>()
+            fixture.status.inGroup.value shouldBe true
+            fixture.messages shouldBe lost + SyncPlayMessage.Rejoined
+            fixture.player.playCount shouldBe 0
+        }
+
+    @Test
+    fun `connectivity coming back in the background leaves the lost membership to the next foreground`() =
+        runTest {
+            val fixture = fixture()
+            fixture.api.groups = listOf(group())
+            val lost = lostWhileOnScreen(fixture)
+            fixture.controller.onAppBackgrounded()
+            runCurrent()
+            fixture.api.clearCalls()
+
+            fixture.connection.value = ConnectionState.ONLINE
+            runCurrent()
+
+            fixture.api.calls shouldBe emptyList()
+            fixture.controller.state.value shouldBe SyncPlayState.Idle
+
+            fixture.controller.onAppForegrounded()
+            runCurrent()
+            fixture.controller.state.value
+                .shouldBeInstanceOf<SyncPlayState.InGroup>()
+            fixture.messages shouldBe lost + SyncPlayMessage.Rejoined
+        }
+
+    @Test
+    fun `connectivity coming back after the window has closed takes nothing back`() =
+        runTest {
+            val fixture = fixture()
+            fixture.api.groups = listOf(group())
+            val lost = lostWhileOnScreen(fixture)
+            fixture.api.clearCalls()
+
+            advanceTimeBy(SyncPlayRejoinPolicy.FOREGROUND_REJOIN_WINDOW_MS + 1)
+            fixture.connection.value = ConnectionState.ONLINE
+            runCurrent()
+
+            fixture.api.calls shouldBe emptyList()
+            fixture.controller.state.value shouldBe SyncPlayState.Idle
+            fixture.messages shouldBe lost
+        }
+
+    @Test
+    fun `connectivity coming back after a group was left on purpose takes nothing back`() =
+        runTest {
+            val fixture = fixture()
+            fixture.api.groups = listOf(group())
+            fixture.controller.onAppForegrounded()
+            runCurrent()
+            joinPlaying(fixture)
+            fixture.controller.leaveGroup()
+            runCurrent()
+            fixture.api.clearCalls()
+
+            fixture.connection.value = ConnectionState.OFFLINE_NO_NETWORK
+            runCurrent()
+            fixture.connection.value = ConnectionState.ONLINE
+            runCurrent()
+
+            fixture.api.calls shouldBe emptyList()
+            fixture.controller.state.value shouldBe SyncPlayState.Idle
+        }
+
+    @Test
+    fun `connectivity coming back after a sign-out takes nothing back`() =
+        runTest {
+            val fixture = fixture()
+            fixture.api.groups = listOf(group())
+            lostWhileOnScreen(fixture)
+            fixture.session.value = SessionState.LoggedOut
+            runCurrent()
+            fixture.api.clearCalls()
+
+            fixture.connection.value = ConnectionState.ONLINE
+            runCurrent()
+
+            fixture.api.calls shouldBe emptyList()
+            fixture.controller.state.value shouldBe SyncPlayState.Idle
+        }
+
+    @Test
+    fun `a sign-out landing on the same tick as the restore edge is not undone by it`() =
+        runTest {
+            val fixture = fixture()
+            fixture.api.groups = listOf(group())
+            lostWhileOnScreen(fixture)
+            fixture.api.clearCalls()
+
+            // The edge queues the re-check first; the sign-out watcher then finds the controller
+            // `Idle` and has no rejoin to cancel, so only the identity guard stands between them.
+            fixture.connection.value = ConnectionState.ONLINE
+            fixture.session.value = SessionState.LoggedOut
+            runCurrent()
+
+            fixture.api.calls shouldBe emptyList()
+            fixture.controller.state.value shouldBe SyncPlayState.Idle
+            fixture.status.inGroup.value shouldBe false
+        }
+
+    @Test
+    fun `the app coming back on the same tick as the connection, foreground first, rejoins once`() =
+        runTest {
+            val fixture = fixture()
+            fixture.api.groups = listOf(group())
+            val lost = lostWhileOnScreen(fixture)
+            fixture.controller.onAppBackgrounded()
+            runCurrent()
+            fixture.api.clearCalls()
+
+            fixture.controller.onAppForegrounded()
+            fixture.connection.value = ConnectionState.ONLINE
+            runCurrent()
+            advanceTimeBy(SyncPlayRejoinPolicy.REJOIN_RETRY_DELAY_MS * SyncPlayRejoinPolicy.REJOIN_MAX_ATTEMPTS)
+            runCurrent()
+
+            fixture.api.callsOf<SyncPlayCall.GetGroups>().size shouldBe 1
+            fixture.api.callsOf<SyncPlayCall.JoinGroup>().size shouldBe 1
+            fixture.controller.state.value
+                .shouldBeInstanceOf<SyncPlayState.InGroup>()
+            fixture.messages shouldBe lost + SyncPlayMessage.Rejoined
+        }
+
+    @Test
+    fun `the connection returning and the app coming back, edge first, still rejoin once`() =
+        runTest {
+            val fixture = fixture()
+            fixture.api.groups = listOf(group())
+            val lost = lostWhileOnScreen(fixture)
+            fixture.api.clearCalls()
+
+            fixture.connection.value = ConnectionState.ONLINE
+            fixture.controller.onAppForegrounded()
+            runCurrent()
+            advanceTimeBy(SyncPlayRejoinPolicy.REJOIN_RETRY_DELAY_MS * SyncPlayRejoinPolicy.REJOIN_MAX_ATTEMPTS)
+            runCurrent()
+
+            fixture.api.callsOf<SyncPlayCall.GetGroups>().size shouldBe 1
+            fixture.api.callsOf<SyncPlayCall.JoinGroup>().size shouldBe 1
+            fixture.controller.state.value
+                .shouldBeInstanceOf<SyncPlayState.InGroup>()
+            fixture.messages shouldBe lost + SyncPlayMessage.Rejoined
+        }
+
+    @Test
+    fun `a restore-edge re-check that fails is silent, does not loop, and the next edge tries again`() =
+        runTest {
+            val fixture = fixture()
+            fixture.api.groups = listOf(group())
+            val lost = lostWhileOnScreen(fixture)
+            fixture.api.getGroupsError = java.io.IOException("no route to host")
+            fixture.api.clearCalls()
+
+            fixture.connection.value = ConnectionState.ONLINE
+            runCurrent()
+            advanceTimeBy(SyncPlayRejoinPolicy.REJOIN_RETRY_DELAY_MS * SyncPlayRejoinPolicy.REJOIN_MAX_ATTEMPTS)
+            runCurrent()
+
+            fixture.api.callsOf<SyncPlayCall.GetGroups>().size shouldBe SyncPlayRejoinPolicy.REJOIN_MAX_ATTEMPTS
+            fixture.controller.state.value shouldBe SyncPlayState.Idle
+            fixture.messages shouldBe lost
+
+            fixture.api.clearCalls()
+            advanceTimeBy(60_000)
+            runCurrent()
+            fixture.api.calls shouldBe emptyList()
+
+            fixture.api.getGroupsError = null
+            fixture.connection.value = ConnectionState.OFFLINE_NO_NETWORK
+            runCurrent()
+            fixture.connection.value = ConnectionState.ONLINE
+            runCurrent()
+            fixture.controller.state.value
+                .shouldBeInstanceOf<SyncPlayState.InGroup>()
+            fixture.messages shouldBe lost + SyncPlayMessage.Rejoined
+        }
+
+    // The device walk's shape: the loss is confirmed while the radio is still down, with the app
+    // on screen throughout. Leaves the connection offline.
+    private suspend fun TestScope.lostWhileOnScreen(fixture: Fixture): List<SyncPlayMessage> {
+        fixture.controller.onAppForegrounded()
+        runCurrent()
+        return backgroundedUntilLost(fixture)
+    }
 }

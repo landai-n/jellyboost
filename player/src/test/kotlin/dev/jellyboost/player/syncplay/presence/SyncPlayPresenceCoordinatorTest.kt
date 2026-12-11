@@ -42,6 +42,7 @@ class SyncPlayPresenceCoordinatorTest {
         mockk<SyncPlayController> {
             every { state } returns stateFlow
             justRun { onAppForegrounded() }
+            justRun { onAppBackgrounded() }
         }
     private val playbackServiceState = PlaybackServiceState()
     private val context = mockk<Context>(relaxed = true)
@@ -157,6 +158,19 @@ class SyncPlayPresenceCoordinatorTest {
             coordinator.onStart(mockk())
 
             verify(exactly = 1) { controller.onAppForegrounded() }
+            verify(exactly = 0) { coordinator["startPresenceService"]() }
+            verify(exactly = 0) { coordinator["stopPresenceService"]() }
+        }
+
+    @Test
+    fun `leaving the foreground tells the controller and touches no service`() =
+        runTest {
+            stateFlow.value = inGroup()
+            val coordinator = coordinator()
+
+            coordinator.onStop(mockk())
+
+            verify(exactly = 1) { controller.onAppBackgrounded() }
             verify(exactly = 0) { coordinator["startPresenceService"]() }
             verify(exactly = 0) { coordinator["stopPresenceService"]() }
         }

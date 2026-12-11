@@ -43,6 +43,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -94,8 +96,9 @@ import javax.inject.Singleton
  * ordinary join flow rather than ending the group; a deliberate exit forgets the target first.
  * Exhausted attempts are terminal — there is no background retry loop.
  *
- * [onAppForegrounded] is the one moment a membership lost to a backgrounded process can be taken
- * back, and its rejoin is **silent**: opening the app must not put a message on screen.
+ * [onAppForegrounded], and connectivity returning while in the foreground, are the moments a
+ * remembered lost membership is taken back, and that rejoin is **silent**: opening the app must not
+ * put a message on screen.
  *
  * ### Threading: the confinement contract
  * Every field here — the [session] box, the collaborators' state, the scheduler's memory — is
@@ -250,10 +253,15 @@ class SyncPlayController
         private val recoveryNets =
             SyncPlayRecoveryNets(playerHandle, timeSync, mainDispatcher, NetsDriver())
 
+        /** `false` until the first `ON_START`: a process started by a service has no screen. */
+        private var appInForeground = false
+
         init {
             // On the singleton scope, not a group session: a rejoin attempt stands the session down,
             // and a sign-out during one has to be able to abort it.
             scope.launch { watchSignOut() }
+            // Singleton scope too: the edge it acts on arrives at `Idle`, with no session open.
+            scope.launch { watchConnectivityRestored() }
         }
 
         // Membership intents ------------------------------------------------------------------------
@@ -302,12 +310,35 @@ class SyncPlayController
          */
         internal fun onAppForegrounded() {
             scope.launch {
+                appInForeground = true
                 when (_state.value) {
                     is SyncPlayState.InGroup -> pinger.sampleNow()
                     SyncPlayState.Idle -> rejoinPolicy.resumeLostMembership()
                     else -> Unit
                 }
             }
+        }
+
+        /** `ProcessLifecycleOwner`, `ON_STOP`. */
+        internal fun onAppBackgrounded() {
+            scope.launch { appInForeground = false }
+        }
+
+        /**
+         * The foreground re-check again, on each offline→online edge while on screen: a loss
+         * confirmed while the radio was still down is otherwise only re-asked on the next `ON_START`.
+         * Backgrounded edges stay with `ON_START`: there, the group's next command would reach a
+         * player nobody is watching.
+         */
+        private suspend fun watchConnectivityRestored() {
+            connectionState.state
+                .map { it.isOnline }
+                .distinctUntilChanged()
+                .drop(1)
+                .filter { it }
+                .collect {
+                    if (appInForeground && _state.value is SyncPlayState.Idle) rejoinPolicy.resumeLostMembership()
+                }
         }
 
         // Transport intents — requests to the server, never local playback changes ------------------
@@ -801,10 +832,13 @@ class SyncPlayController
              * only the state is set. The ignore-wait is restored by hand — with no player attached
              * this member must not be why the whole group sits in WAITING.
              */
-            override suspend fun standUpFromIdle(target: SyncPlayGroupSummary): Boolean =
+            override suspend fun standUpFromIdle(
+                target: SyncPlayGroupSummary,
+                stillWanted: () -> Boolean,
+            ): Boolean =
                 sessionMutex.withLock {
-                    if (_state.value !is SyncPlayState.Idle) return@withLock false
-                    Timber.i("Back in the foreground; asking for the SyncPlay group %s back", target.id)
+                    if (_state.value !is SyncPlayState.Idle || !stillWanted()) return@withLock false
+                    Timber.i("Asking for the lost SyncPlay group %s back", target.id)
                     _state.value = SyncPlayState.Rejoining(target, attempt = 1)
                     session.ignoreWaitSent = host == null
                     true

@@ -53,7 +53,7 @@ All in `player/src/main/kotlin/dev/jellyboost/player/syncplay/` unless stated.
 | `SyncPlayCommandScheduler` | One pending-command slot; delays until the command's instant *in local time* and applies it on Main against `PlayerHandle`. Past-due unpause seeks to `position + (now − when)` first. A new command replaces the pending one; an **identical** one (same type, instant, position, slot) and one emitted **before** the last taken on are both dropped. |
 | `SyncPlayDriftMonitor` | 1 s tick while playing; a gap of more than 2 s between where the group's anchor says this player should be and where it is ⇒ corrective seek. The safety net under the scheduler. |
 | `SyncPlayStatusHolder` | Two facts anyone may read — `inGroup` and the minted play session id — so `PlaybackReporter` can consult SyncPlay without a DI cycle. |
-| `presence/SyncPlayPresenceCoordinator` | Started from `JellyboostApplication`. Holds `SyncPlayPresenceService` while the group needs it, and hands `ProcessLifecycleOwner`'s `ON_START` to `SyncPlayController.onAppForegrounded()`. See [Surviving the background](#surviving-the-background). |
+| `presence/SyncPlayPresenceCoordinator` | Started from `JellyboostApplication`. Holds `SyncPlayPresenceService` while the group needs it, and hands `ProcessLifecycleOwner`'s `ON_START` / `ON_STOP` to `SyncPlayController.onAppForegrounded()` / `onAppBackgrounded()`. See [Surviving the background](#surviving-the-background). |
 | `presence/SyncPlayPresenceService` + `SyncPlayPresenceReceiver` + `syncPlayPresenceDemanded` | The `specialUse` foreground service a group without playback runs behind, its **Leave** action, and the pure start/stop rule. |
 | `SyncPlayLocalSession` | The server-visible session of a **downloaded** item watched with a group: mints its play session id, and closes it when the group ends. See "Local files in a group". |
 | `SyncPlayPlaybackHost` | What the controller needs of a player: `loadItem(itemId, startTicks)` (opens paused) and `snapshot()`. Implemented by `PlayerViewModel`. |
@@ -301,6 +301,22 @@ does one of two things:
 | `InGroup` | `SyncPlayPinger.sampleNow()` — an immediate ping cycle, so a connection that died off screen starts its three-failure streak now instead of up to five seconds later |
 | `Idle` with a fresh `lostMembership` | the ordinary rejoin attempts, **once**, and **silently** |
 
+**The second trigger: connectivity returning on screen** (M11 device walk, 2026-12-11; DECISIONS
+same date). A Wi-Fi drop of ~14 s with the app in the foreground exhausts the in-group rejoin while
+the radio is still down, so the loss is remembered at `Idle` — and with no `ON_START` coming, nothing
+asked for it back until the viewer left and re-entered the app. So the controller also watches
+`ConnectionStateProvider` on its singleton scope, and each **offline→online edge** while the app is
+in the foreground (`ON_START` seen, no `ON_STOP` since — the coordinator reports both) and the
+controller is `Idle` calls the same `resumeLostMembership()`. Same window, same silence, same
+exclusions, and the player is not started. An edge while backgrounded still does nothing: that case
+stays with `ON_START`, where the group's next command would not reach a player nobody is watching.
+
+Both triggers share one single-flight `rejoinJob`, so an `ON_START` and an edge on the same tick
+rejoin once. The stand-up re-checks, *inside the membership lock*, that the remembered loss is still
+the very one the trigger launched for (by identity): the sign-out watcher does not cancel a rejoin it
+finds the controller `Idle` for, so a sign-out landing between a trigger and the stand-up would
+otherwise be undone by it.
+
 The memory is the piece that had to change: `lostMembership` (group + device-clock instant) is the
 one thing `teardown` deliberately does not clear, so the identity of an involuntarily lost group
 outlives the fall to `Idle`. It is bounded by `FOREGROUND_REJOIN_WINDOW_MS` (10 minutes) from the
@@ -313,8 +329,8 @@ the read.
 "Silently" means `runRejoinAttempts(quiet = true)`: no "connection lost", no "the group has ended" —
 a re-check that fails or finds the group gone must not put a message on screen every time the app is
 opened. A success still says "Rejoined SyncPlay group". A dissolved group clears the memory; a failed
-attempt keeps it, so the next foreground may try again inside the window. There is still no
-background retry loop.
+attempt keeps it, so the next foreground or restore edge may try again inside the window. There is
+still no retry loop: one attempt run per trigger, and a trigger is a real event, not a timer.
 
 **Known limits.** Process death is out of scope: the singleton and its memory go with it, and the
 service is `START_NOT_STICKY` so the system does not resurrect a notification with nothing behind it.
@@ -414,11 +430,12 @@ playback starts (DECISIONS.md 2026-07-31).
 
 **SyncPlay is online-only, and says so.** The Groups screen cannot list or create anything without a
 server; a connection loss mid-group pauses playback and leaves the group (above). Nothing about a
-group is *persisted*: there is no offline group state, no queued intents, and no rejoin on reconnect —
-by design, since a group's whole content is "where everyone is right now". The one exception is
-in-memory and bounded: a membership lost involuntarily is remembered for ten minutes so that
-returning to the app can ask for it back ([Surviving the background](#surviving-the-background)); it
-does not survive process death and is never written to disk.
+group is *persisted*: there is no offline group state and no queued intents — by design, since a
+group's whole content is "where everyone is right now". The one exception is in-memory and bounded:
+a membership lost involuntarily is remembered for ten minutes so that returning to the app, or the
+connection returning while the app is on screen, can ask for it back
+([Surviving the background](#surviving-the-background)); it does not survive process death and is
+never written to disk.
 
 What *does* survive offline is the item: a downloaded film keeps playing from disk after the group
 is gone, and its position keeps being written locally with `toBeSynced = true`, exactly as M8's
@@ -432,7 +449,7 @@ offline sessions do.
 |---|---|
 | `SyncPlayControllerTestBase` | The shared harness the three coordinator suites drive the real controller (and its real collaborators, wired to fakes) with — the extractions are deliberately covered through the controller's public surface. |
 | `SyncPlayControllerTest` (48) | Join handshake, WAITING (overlay *and* pause), intents → API calls with **zero** local playback calls, `GroupGone` / `AccessDenied` / `Left` → Idle, no pause on a transient flap, a connectivity blip that keeps the group and re-negotiates, ready owed vs. silence, sign-out teardown, ignoreWait on detach, a detached player the group still reaches (phase stays `Playing`, a later command still applies), buffering reports carrying the player's real `isPlaying` while a `ready` parks a running player and reports `false` (and touches an already-stopped one not at all), the clock sampled before the join call (and a failed sample not blocking it), queue reconciliation, an adopted item that reports buffering and owes its `ready` (answered by the player, or by the 1.5 s fallback when it never re-buffers), unopenable slots skipped once, and an immediate ping on foreground while still in a group. |
-| `SyncPlayRejoinPolicyTest` (21) | Connection loss and auto-rejoin, through the controller: a confirmed loss → paused + rejoin (and the ending message only once the attempts fail), connectivity loss vs. grace, ping-failure streak, a blip-then-`NotInGroup` and a `403` both taken back (join re-run, handshake re-entered, player never started, one "Rejoined" message), membership falling and rising for the local-session re-mint, a dissolved group asked after exactly once, exhaustion at exactly 3 attempts 2 s apart then one message and silence, aborts mid-rejoin from leave and sign-out, a removal over a healthy connection obeyed rather than undone, the exits that must never rejoin, and the foreground re-check family (asked again and got back, gone-in-the-meantime forgotten silently, a failed re-check silent/non-looping/retryable, the 10-minute window, deliberate exits never taken back). |
+| `SyncPlayRejoinPolicyTest` (30) | Connection loss and auto-rejoin, through the controller: a confirmed loss → paused + rejoin (and the ending message only once the attempts fail), connectivity loss vs. grace, ping-failure streak, a blip-then-`NotInGroup` and a `403` both taken back (join re-run, handshake re-entered, player never started, one "Rejoined" message), membership falling and rising for the local-session re-mint, a dissolved group asked after exactly once, exhaustion at exactly 3 attempts 2 s apart then one message and silence, aborts mid-rejoin from leave and sign-out, a removal over a healthy connection obeyed rather than undone, the exits that must never rejoin, and the foreground re-check family (asked again and got back, gone-in-the-meantime forgotten silently, a failed re-check silent/non-looping/retryable, the 10-minute window, deliberate exits never taken back), and the restore-edge family (connectivity returning on screen takes the loss back silently without playing; in the background it waits for `ON_START`; past the window, after a leave or a sign-out it takes nothing; a sign-out on the same tick as the edge is not undone; `ON_START` and the edge together rejoin once, in either order; a failed edge re-check is silent, does not loop, and the next edge tries again). |
 | `SyncPlayRecoveryNetsTest` (14) | The self-sync net and the pause net in both stages (a playing/paused group with no command is asked to repeat itself and the repeat lands through the scheduler, an elicit that goes unanswered leaving the local fallback to fire one window later, no second ask from the fallback window, a state flip inside the second window standing both stages down, the group's own pause standing the whole net down, nothing asked for or done to a player already stopped, a paused group at join, a self-sync cancelled when the group stops playing, a self-sync measured from the queue's `lastUpdate` rather than from now, a resume anchored on the parked player rather than the stale queue) — plus the two CPX-4 race regressions: a disarm landing while a net is suspended mid-hop cancels it, no stale fire (verified to fail against the old self-nulling bodies). The WAITING hold over a lying phase stays in the controller suite. |
 | `SyncPlayReconcilePlanTest` (7) | `decideReconcile`'s four outcomes, the adoption-only-before-first-load rule and the slot-not-item identity, as a pure function. |
 | `SyncPlayCommandSchedulerTest` | Future / past-due / replacement commands, seek epsilon, applied-once (identical re-send, repeated past-due, stale `emittedAt`). |

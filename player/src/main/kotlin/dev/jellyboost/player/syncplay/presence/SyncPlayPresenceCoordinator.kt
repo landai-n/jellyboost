@@ -65,6 +65,10 @@ class SyncPlayPresenceCoordinator
             }
         }
 
+        override fun onStop(owner: LifecycleOwner) {
+            controller.onAppBackgrounded()
+        }
+
         /**
          * Best effort: a foreground start from the background throws from API 31 onwards and the
          * demand can rise there. Losing it costs only the network hold; [onStart] tries again.

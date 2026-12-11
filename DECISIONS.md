@@ -4879,3 +4879,12 @@ Seeded from the approved plan; listed for traceability, no divergence:
 - **Plan said:** "We are building **Jellyboost**: a brand-new, 100% native Android app (zero WebView) with a UI similar to jellyfin-web".
 - **Done instead:** the server-side theme is kept outside the client repo entirely rather than under `extras/`.
 - **Reason:** user request. It brings the repo back to the plan's scope; the 2026-11-02 entry stays as the record of the theme's design and limits.
+
+## 2026-12-11 — M15 Jellyboost parity milestone approved (beyond plan v1 scope); stock compatibility becomes a gate
+- **Scope:** new milestone M15 in `docs/PLAN.md`, detailed plan `docs/notes/jellyboost-m15-plan.md`; new governance rule 7 in `CLAUDE.md`; new `scripts/check_stock_compat.py` wired into `/verify`, `.claude/hooks/pre-commit-gate.sh` and `.github/workflows/ci.yml`. No app module touched yet.
+- **Plan said:** "We are building **Jellyboost**: a brand-new, 100% native Android app (zero WebView) with a UI similar to jellyfin-web" — against a stock Jellyfin server, with no notion of server-specific features.
+- **Done instead:** the app gains viewer-side parity with the owner's Jellyfin server fork and web fork: Discover with requests, Leaving soon / Keep it / Keep forever, the Better version panel, Out of sync, per-user languages, missing seasons and episodes with Request, plain-language track pickers, seamless intro, trailer previews on touch. Fork-only routes are reached through one seam package behind a capability probe. Compatibility with an unmodified Jellyfin server is enforced mechanically: `check_stock_compat.py` fails on a fork-only route outside the seam, a `feature/*` or `player` import of the seam, or a route area with no `*StockServerTest.kt`.
+- **Reason:** user request (2026-12-11), with three user decisions: the app must stay compatible with stock Jellyfin and that compatibility must be a gate, not a convention; M11–M14 close and tag before any M15 feature code lands; Request / Find it controls mirror the server's own permission answer. The gate lands ahead of the features so the first fork-only call already has to pass it.
+- **Staying out of scope:** every admin surface (download queue, archive, pruning and Discover settings, services), the login redesign, Discover's websocket push (30 s polling instead), inline YouTube previews.
+- **Device walks:** run by the agent over adb on the test tablet, on both a Jellyboost server and a stock Jellyfin 10.11 server (user directive, same day).
+

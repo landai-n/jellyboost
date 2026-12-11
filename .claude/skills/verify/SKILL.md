@@ -26,8 +26,13 @@ declaring the task done.
    python3 scripts/check_docs.py && python3 scripts/check_identifiers.py && \
    python3 scripts/check_patterns.py && python3 scripts/check_redaction.py && \
    python3 scripts/check_a11y_scaffolding.py && python3 scripts/check_build_entrypoint.py && \
-   python3 scripts/check_schema_export.py
+   python3 scripts/check_schema_export.py && python3 scripts/check_stock_compat.py
    ```
+
+   `check_stock_compat.py` is the stock-Jellyfin gate (governance rule 7): a `Jellyboost/`
+   route outside the seam package, a UI-layer import of the seam, or a route area with no
+   `*StockServerTest.kt` fails it. Fix by routing the call through a capability-gated
+   repository and writing the stock-server test — the script has no allowlist.
 
    `check_patterns.py` is a ratchet: if it flags a file you changed, fix the code rather
    than updating the baseline; a baseline update is allowed only as a deliberate, explained

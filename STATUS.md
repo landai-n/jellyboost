@@ -35,6 +35,19 @@ Known issues:
   files under `build/` may carry future timestamps; nothing reads them (the commit gate
   compares only tracked `*.kt`/`*.kts`).
 
+## Planned milestone: M15 — Jellyboost parity (approved 2026-12-11; gate landed, feature code blocked on `m11`–`m14`)
+
+Plan: `docs/notes/jellyboost-m15-plan.md`; PLAN.md M15; DECISIONS 2026-12-11.
+- **Done:** stock-Jellyfin compatibility gate — `scripts/check_stock_compat.py` (governance
+  rule 7), wired into `/verify`, the pre-commit hook and CI; passes on today's tree, which
+  has no fork-only call yet.
+- **Next:** Phase 0 — close the backlog in order: M11 SyncPlay device DoD → `m11`; M12
+  Chromecast walks → `m12`; M13 Music DoD → `m13`; M14 open tracks 1/2/3/5 (designs in
+  `design/`) + track 6's owed checks → `m14`. Device walks are run by the agent over adb.
+- **Known prerequisites:** a stock Jellyfin 10.11 server for the two-server walks; M15
+  Claude Design canvases (Discover, Leaving soon / Keep forever, Better version, missing
+  episodes, Languages settings, trailer preview).
+
 ## jellyfin-web Branding theme + splash (moved out 2026-11-03)
 
 The jellyfin-web Branding theme (`jellyboost.css`, the 1920×1080 splash, its SVG source and

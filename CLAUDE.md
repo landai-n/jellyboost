@@ -22,6 +22,14 @@ scope, and milestones.
    `composed {}`, …). If it flags your change, fix the code; updating
    `scripts/pattern-baseline.json` is allowed only as a deliberate, explained act in the
    same commit. Never work around it.
+7. **Stock Jellyfin compatibility is a gate.** The app must work unchanged against an
+   unmodified Jellyfin server. Anything only a Jellyboost server answers (`/Jellyboost/*`
+   routes, its socket messages) lives in the single seam package
+   `core/network/.../jellyboost/`, is reached by `feature/*` and `player` only through
+   capability-gated repositories, and has a `*StockServerTest.kt` proving the surface is
+   absent — not broken — when the server answers 404. `scripts/check_stock_compat.py`
+   enforces all three and has no allowlist. A change to a stock code path made for the
+   fork's sake (track defaults, image tags, cache keys) must keep its stock-server test.
 
 ## Audit-derived review checklist (hazards no tool catches — check before finishing any change)
 Distilled from the 2026-07…2026-08 audits; the recidivist classes:

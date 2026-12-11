@@ -87,6 +87,12 @@ jobs:
       - name: a11y test scaffolding
         run: python3 scripts/check_a11y_scaffolding.py
 
+      # Stock-Jellyfin compatibility (governance rule 7): fork-only routes stay inside one seam,
+      # UI layers cannot import it, and every route area has a stock-server (404) test. The
+      # tests themselves run in testDebugUnitTest below; this step fails when one is missing.
+      - name: stock-server compatibility
+        run: python3 scripts/check_stock_compat.py
+
       # Java toolchain 21 — pinned in gradle/libs.versions.toml (javaToolchain) and set locally by
       # ../env.sh. Temurin is what the toolchain resolver would download anyway; providing it here
       # saves the auto-provisioning round trip.

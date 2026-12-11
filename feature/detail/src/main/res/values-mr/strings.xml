@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">पुढे प्ले करा</string>
     <string name="detail_group_add_to_queue">रांगेत जोडा</string>
     <string name="detail_message_group_play">गटाला हे प्ले करण्यास सांगितले.</string>
+    <string name="detail_message_group_play_failed">गटाला हे प्ले करण्याची विनंती करता आली नाही.</string>
     <string name="detail_message_group_play_next">गटासाठी पुढे रांगेत ठेवले.</string>
     <string name="detail_message_group_queued">गटाच्या रांगेत जोडले.</string>
 

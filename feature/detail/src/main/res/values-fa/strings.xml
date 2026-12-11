@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">پخش بعدی</string>
     <string name="detail_group_add_to_queue">افزودن به صف</string>
     <string name="detail_message_group_play">از گروه خواسته شد این را پخش کند.</string>
+    <string name="detail_message_group_play_failed">درخواست پخش این مورد از گروه ممکن نشد.</string>
     <string name="detail_message_group_play_next">برای پخش بعدی به صف گروه اضافه شد.</string>
     <string name="detail_message_group_queued">به صف گروه اضافه شد.</string>
 

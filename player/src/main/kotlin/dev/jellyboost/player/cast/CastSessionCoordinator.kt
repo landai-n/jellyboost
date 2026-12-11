@@ -15,9 +15,13 @@ import dev.jellyboost.player.session.togglePlayWhenReady
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -51,11 +55,15 @@ import kotlin.time.Duration.Companion.seconds
  * [CastPlaybackHost.castSource]: no report, the screen's ticker carries on under the same play session)
  * or replaces it on the receiver, in which case [attachHost] reports the orphan's stop before forgetting
  * it.
+ *
+ * **Cast and SyncPlay are mutually exclusive, and this is where that holds**: every session starts
+ * through [onCastStarted], whatever started it, and a new one leaves the group first
+ * ([CastGroupExclusion]); a group joined while a session is live ends the session.
  */
 @Singleton
 class CastSessionCoordinator
     @Inject
-    @Suppress("LongParameterList") // Six collaborators and the metadata the bar reads; each is a seam a test drives.
+    @Suppress("LongParameterList") // Seven collaborators and the metadata the bar reads; each is a seam a test drives.
     internal constructor(
         private val monitor: CastSessionMonitor,
         private val routing: RoutingPlayerHandle,
@@ -65,6 +73,7 @@ class CastSessionCoordinator
         @MainDispatcher mainDispatcher: CoroutineDispatcher,
         /** Read once per detach, so what the casting bar names cannot be replaced by a later item's fetch. */
         private val metadata: CastMetadataHolder = CastMetadataHolder(),
+        private val groups: CastGroupExclusion = NoCastGroupExclusion,
     ) : CastPlaybackCoordinator {
         internal val connection: StateFlow<CastConnection> = status.connection
 
@@ -122,6 +131,16 @@ class CastSessionCoordinator
          */
         internal val receiverBuffering: StateFlow<Boolean> = _receiverBuffering.asStateFlow()
 
+        @Suppress("ktlint:standard:backing-property-naming")
+        private val _notices =
+            MutableSharedFlow<CastNotice>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+        /**
+         * What a session start owes the user when no screen is attached to say it (an attached one
+         * says it itself). Hot and unreplayed: one emitted while nothing is composed is dropped.
+         */
+        internal val notices: SharedFlow<CastNotice> = _notices.asSharedFlow()
+
         private var tickerJob: Job? = null
 
         /** Running between a receiver dropping the item and the grace period deciding it is gone. */
@@ -153,6 +172,17 @@ class CastSessionCoordinator
         fun start() {
             monitor.start(sessionListener)
             tickerScope.launch { routing.events.collect(::onPlayerEvent) }
+            // Edges against the value at start, not the first one collected: a session already started by
+            // then would read a group it is about to leave as one just joined.
+            var wasInGroup = groups.isInGroup
+            val membership = groups.membership
+            tickerScope.launch {
+                membership.collect { inGroup ->
+                    val joined = inGroup && !wasInGroup
+                    wasInGroup = inGroup
+                    if (joined) onGroupJoined()
+                }
+            }
         }
 
         /**
@@ -314,6 +344,9 @@ class CastSessionCoordinator
                 modelName ?: "unknown",
                 receiver,
             )
+            val leftGroup = groups.isInGroup
+            if (leftGroup) Timber.i("A receiver connected while in a SyncPlay group; leaving the group")
+            groups.leaveForCast()
             val handover = routing.snapshot()
             // The intent, not `handover.isPlaying`: a phone buffering toward play is not playing, and the
             // receiver is loaded once, with whatever it is told.
@@ -322,7 +355,21 @@ class CastSessionCoordinator
             status.setConnection(CastConnection.Connected(deviceName, receiver))
             routing.setActive(PlaybackTarget.Cast)
             routing.stopInactive()
-            host?.onCastStarted(deviceName, handover, wasMeaningToPlay)
+            val attached = host
+            when {
+                attached != null -> attached.onCastStarted(deviceName, handover, wasMeaningToPlay, leftGroup)
+                leftGroup -> _notices.tryEmit(CastNotice.LeftSyncPlayGroup(deviceName))
+            }
+        }
+
+        /**
+         * The later choice wins: a group joined while casting ends the session, exactly as the cast
+         * dialog's "Stop casting" would, so the film comes home through [onCastEnded] like any other end.
+         */
+        private fun onGroupJoined() {
+            if (!isCasting) return
+            Timber.i("A SyncPlay group was joined while casting; ending the cast session")
+            monitor.endSession()
         }
 
         /**

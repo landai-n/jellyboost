@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">Afspil som det næste</string>
     <string name="detail_group_add_to_queue">Føj til kø</string>
     <string name="detail_message_group_play">Bad gruppen om at afspille dette.</string>
+    <string name="detail_message_group_play_failed">Kunne ikke bede gruppen om at afspille dette.</string>
     <string name="detail_message_group_play_next">Sat i kø som det næste for gruppen.</string>
     <string name="detail_message_group_queued">Føjet til gruppens kø.</string>
 

@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">ਅੱਗੇ ਚਲਾਓ</string>
     <string name="detail_group_add_to_queue">ਕਤਾਰ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰੋ</string>
     <string name="detail_message_group_play">ਗਰੁੱਪ ਨੂੰ ਇਹ ਚਲਾਉਣ ਲਈ ਕਿਹਾ ਗਿਆ।</string>
+    <string name="detail_message_group_play_failed">ਗਰੁੱਪ ਨੂੰ ਇਹ ਚਲਾਉਣ ਲਈ ਨਹੀਂ ਕਿਹਾ ਜਾ ਸਕਿਆ।</string>
     <string name="detail_message_group_play_next">ਗਰੁੱਪ ਲਈ ਅੱਗੇ ਕਤਾਰਬੱਧ ਕੀਤਾ ਗਿਆ।</string>
     <string name="detail_message_group_queued">ਗਰੁੱਪ ਦੀ ਕਤਾਰ ਵਿੱਚ ਸ਼ਾਮਲ ਕੀਤਾ ਗਿਆ।</string>
 

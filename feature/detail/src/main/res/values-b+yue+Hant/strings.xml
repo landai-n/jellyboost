@@ -61,6 +61,7 @@
     <string name="detail_group_play_next">接下嚟播放</string>
     <string name="detail_group_add_to_queue">加入佇列</string>
     <string name="detail_message_group_play">已經叫個群組播放呢個。</string>
+    <string name="detail_message_group_play_failed">無法要求群組播放呢個內容。</string>
     <string name="detail_message_group_play_next">已經排入群組嘅下一項播放。</string>
     <string name="detail_message_group_queued">已加入群組嘅佇列。</string>
 

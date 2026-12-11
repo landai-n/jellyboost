@@ -33,6 +33,7 @@ class VideoLaunchViewModelTest {
     private val session =
         mockk<SyncPlaySession>(relaxed = true) {
             every { activeGroup } returns this@VideoLaunchViewModelTest.activeGroup
+            coEvery { playForGroup(any(), any()) } returns true
         }
     private val repository = mockk<JellyfinRepository>()
     private val viewModel = VideoLaunchViewModel(VideoPlayLauncher(repository, session))
@@ -75,6 +76,22 @@ class VideoLaunchViewModelTest {
             }
             coVerify(exactly = 1) { session.playForGroup(listOf(EPISODE_2, EPISODE_3), RESUME_TICKS) }
             // The player is opened by the group's answer (`SyncPlayLaunchEffect`), not by this tap.
+            viewModel.openPlayer.test { expectNoEvents() }
+        }
+
+    @Test
+    fun `a group play the server never got says so, and opens nothing`() =
+        runTest {
+            activeGroup.value = SyncPlayGroupHandle(id = "group-1", name = "Film night", participantCount = 2)
+            coEvery { session.playForGroup(any(), any()) } returns false
+            coEvery { repository.getSeriesEpisodes(SERIES_ID) } returns AppResult.Success(listOf(episode(EPISODE_2)))
+
+            viewModel.groupPlayRefused.test {
+                viewModel.play(EPISODE_2, RESUME_TICKS, episode(EPISODE_2))
+
+                awaitItem()
+            }
+            viewModel.groupPlayRequested.test { expectNoEvents() }
             viewModel.openPlayer.test { expectNoEvents() }
         }
 

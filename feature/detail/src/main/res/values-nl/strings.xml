@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">Als volgende afspelen</string>
     <string name="detail_group_add_to_queue">Toevoegen aan wachtrij</string>
     <string name="detail_message_group_play">De groep gevraagd dit af te spelen.</string>
+    <string name="detail_message_group_play_failed">Kon de groep niet vragen dit af te spelen.</string>
     <string name="detail_message_group_play_next">Als volgende in de wachtrij gezet voor de groep.</string>
     <string name="detail_message_group_queued">Toegevoegd aan de wachtrij van de groep.</string>
 

@@ -60,6 +60,7 @@
     <string name="detail_group_play_next">Reproducir a seguir</string>
     <string name="detail_group_add_to_queue">Engadir á cola</string>
     <string name="detail_message_group_play">Pedíuselle ao grupo que reproducise isto.</string>
+    <string name="detail_message_group_play_failed">Non se puido pedir ao grupo que reproduza isto.</string>
     <string name="detail_message_group_play_next">Posto a seguir na cola do grupo.</string>
     <string name="detail_message_group_queued">Engadido á cola do grupo.</string>
     <string name="detail_delete_download_dialog_title">Eliminar descarga?</string>

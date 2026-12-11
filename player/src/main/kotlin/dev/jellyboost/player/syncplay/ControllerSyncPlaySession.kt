@@ -47,14 +47,10 @@ internal class ControllerSyncPlaySession
         override suspend fun playForGroup(
             itemIds: List<String>,
             startPositionTicks: Long,
-        ) {
-            if (itemIds.isEmpty()) return
-            val ids = itemIds.map { it.toItemIdOrNull() ?: return }
-            controller.setNewQueue(
-                itemIds = ids,
-                playingItemPosition = 0,
-                startPositionTicks = startPositionTicks,
-            )
+        ): Boolean {
+            if (itemIds.isEmpty()) return false
+            val ids = itemIds.map { it.toItemIdOrNull() ?: return false }
+            return controller.sendNewQueue(itemIds = ids, startPositionTicks = startPositionTicks)
         }
 
         override suspend fun addToGroupQueue(

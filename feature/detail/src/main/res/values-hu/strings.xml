@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">Lejátszás következőként</string>
     <string name="detail_group_add_to_queue">Hozzáadás a sorhoz</string>
     <string name="detail_message_group_play">Megkértük a csoportot, hogy játssza le ezt.</string>
+    <string name="detail_message_group_play_failed">Nem sikerült megkérni a csoportot ennek a lejátszására.</string>
     <string name="detail_message_group_play_next">Következőként besorolva a csoport számára.</string>
     <string name="detail_message_group_queued">Hozzáadva a csoport sorához.</string>
 

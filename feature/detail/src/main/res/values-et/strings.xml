@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">Esita järgmisena</string>
     <string name="detail_group_add_to_queue">Lisa järjekorda</string>
     <string name="detail_message_group_play">Grupil paluti seda esitada.</string>
+    <string name="detail_message_group_play_failed">Gruppi ei õnnestunud paluda seda esitada.</string>
     <string name="detail_message_group_play_next">Lisatud grupi järjekorda järgmisena.</string>
     <string name="detail_message_group_queued">Lisatud grupi järjekorda.</string>
 

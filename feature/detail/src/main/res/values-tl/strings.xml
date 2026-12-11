@@ -60,6 +60,7 @@
     <string name="detail_group_play_next">I-play sunod</string>
     <string name="detail_group_add_to_queue">Idagdag sa pila</string>
     <string name="detail_message_group_play">Hiniling sa grupo na i-play ito.</string>
+    <string name="detail_message_group_play_failed">Hindi mahiling sa grupo na i-play ito.</string>
     <string name="detail_message_group_play_next">Nakapila na susunod para sa grupo.</string>
     <string name="detail_message_group_queued">Idinagdag sa pila ng grupo.</string>
     <string name="detail_delete_download_dialog_title">Tanggalin ang download?</string>

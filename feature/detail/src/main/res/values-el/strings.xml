@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">Αναπαραγωγή επόμενου</string>
     <string name="detail_group_add_to_queue">Προσθήκη στην ουρά</string>
     <string name="detail_message_group_play">Ζητήθηκε από την ομάδα να το αναπαράγει.</string>
+    <string name="detail_message_group_play_failed">Δεν ήταν δυνατό να ζητηθεί από την ομάδα να το αναπαράγει.</string>
     <string name="detail_message_group_play_next">Μπήκε ως επόμενο για την ομάδα.</string>
     <string name="detail_message_group_queued">Προστέθηκε στην ουρά της ομάδας.</string>
 

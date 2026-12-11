@@ -61,6 +61,7 @@
     <string name="detail_group_play_next">接下来播放</string>
     <string name="detail_group_add_to_queue">添加到队列</string>
     <string name="detail_message_group_play">已请求群组播放此内容。</string>
+    <string name="detail_message_group_play_failed">无法请求群组播放此内容。</string>
     <string name="detail_message_group_play_next">已加入群组的下一项播放。</string>
     <string name="detail_message_group_queued">已添加到群组的队列。</string>
 

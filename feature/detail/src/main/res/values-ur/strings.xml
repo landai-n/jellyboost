@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">اگلا چلائیں</string>
     <string name="detail_group_add_to_queue">قطار میں شامل کریں</string>
     <string name="detail_message_group_play">گروپ سے یہ چلانے کے لیے کہا گیا۔</string>
+    <string name="detail_message_group_play_failed">گروپ سے اسے چلانے کی درخواست نہیں کی جا سکی۔</string>
     <string name="detail_message_group_play_next">اگلا چلانے کے لیے گروپ کی قطار میں شامل کر دیا گیا۔</string>
     <string name="detail_message_group_queued">گروپ کی قطار میں شامل کر دیا گیا۔</string>
 

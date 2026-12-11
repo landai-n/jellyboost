@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">Келесіде ойнату</string>
     <string name="detail_group_add_to_queue">Кезекке қосу</string>
     <string name="detail_message_group_play">Топтан мұны ойнатуды сұрадық.</string>
+    <string name="detail_message_group_play_failed">Топтан мұны ойнатуды сұрау мүмкін болмады.</string>
     <string name="detail_message_group_play_next">Топ үшін кезекке келесі етіп қойылды.</string>
     <string name="detail_message_group_queued">Топтың кезегіне қосылды.</string>
 

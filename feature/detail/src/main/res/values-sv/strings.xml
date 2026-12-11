@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">Spela upp härnäst</string>
     <string name="detail_group_add_to_queue">Lägg till i kö</string>
     <string name="detail_message_group_play">Bad gruppen spela upp det här.</string>
+    <string name="detail_message_group_play_failed">Det gick inte att be gruppen spela upp detta.</string>
     <string name="detail_message_group_play_next">Köade som nästa för gruppen.</string>
     <string name="detail_message_group_queued">Tillagt i gruppens kö.</string>
 

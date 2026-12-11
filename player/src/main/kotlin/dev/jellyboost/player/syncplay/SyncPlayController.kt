@@ -303,6 +303,14 @@ class SyncPlayController
             }
         }
 
+        /** With no group current, the deliberate-exit half of [leaveGroup]: a lost membership is not taken back. */
+        internal fun forgetLostMembership() {
+            scope.launch {
+                rejoinPolicy.forgetLoss()
+                rejoinPolicy.abandonRejoinAndAwait()
+            }
+        }
+
         /**
          * `ProcessLifecycleOwner`, `ON_START`. In a group, sample the ping immediately: the platform
          * may have cut this process's network while it was away, which the ordinary cadence would
@@ -362,6 +370,25 @@ class SyncPlayController
             playingItemPosition: Int = 0,
             startPositionTicks: Long = 0L,
         ) = request { api.setNewQueue(itemIds, playingItemPosition, startPositionTicks) }
+
+        /**
+         * [setNewQueue], awaited, for a play the user started and is waiting on: `false` when the
+         * request never reached the server — no group by the time it ran, or the call failed — so the
+         * caller can say so instead of claiming the group was asked.
+         */
+        internal suspend fun sendNewQueue(
+            itemIds: List<UUID>,
+            startPositionTicks: Long,
+        ): Boolean =
+            withContext(scope.coroutineContext) {
+                if (_state.value !is SyncPlayState.InGroup) {
+                    Timber.i("Refusing a SyncPlay queue: not in a group")
+                    return@withContext false
+                }
+                runCatchingUnlessCancelled { api.setNewQueue(itemIds, 0, startPositionTicks) }
+                    .onFailure { Timber.w(it, "The SyncPlay queue request failed") }
+                    .isSuccess
+            }
 
         internal fun addToQueue(
             itemIds: List<UUID>,

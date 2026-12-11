@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">ދެން ޕްލޭކުރޭ</string>
     <string name="detail_group_add_to_queue">ކިއޫއަށް އިތުރުކުރޭ</string>
     <string name="detail_message_group_play">މިއީ ޕްލޭކުރުމަށް ގްރޫޕަށް އެދިއްޖެ.</string>
+    <string name="detail_message_group_play_failed">މި ކުޅުވުމަށް ގްރޫޕަށް އެދެން ނުކުޅެދުނު.</string>
     <string name="detail_message_group_play_next">ދެން ޕްލޭކުރުމަށް ގްރޫޕްގެ ކިއޫއަށް އިތުރުކުރެވިއްޖެ.</string>
     <string name="detail_message_group_queued">ގްރޫޕްގެ ކިއޫއަށް އިތުރުކުރެވިއްޖެ.</string>
 

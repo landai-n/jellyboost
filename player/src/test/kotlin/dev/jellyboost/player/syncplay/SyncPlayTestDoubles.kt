@@ -136,6 +136,9 @@ internal class FakeSyncPlayApi(
     /** Thrown by the next [reportBuffering], then cleared — a one-shot refusal. */
     var failNextBuffering: Throwable? = null
 
+    /** Thrown by every [setNewQueue] while set, after it is recorded — a request the server refused. */
+    var setNewQueueError: Throwable? = null
+
     var serverOffsetMillis = 0L
 
     var roundTripMillis = 0L
@@ -231,6 +234,7 @@ internal class FakeSyncPlayApi(
         startPositionTicks: Long,
     ) {
         calls += SyncPlayCall.SetNewQueue(itemIds, playingItemPosition, startPositionTicks)
+        setNewQueueError?.let { throw it }
     }
 
     override suspend fun addToQueue(

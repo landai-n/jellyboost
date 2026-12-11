@@ -12,7 +12,8 @@ interface SyncPlaySession {
 
     /**
      * The group's answer, not this device's: nothing plays here until the server broadcasts the resulting
-     * queue. A no-op outside a group.
+     * queue. Returns once the request is answered: `false` when it never reached the server (no group,
+     * an id that is not an item's, a failed call), so the caller can say the play was not sent.
      *
      * A **list** rather than one id because the queue must be the shape jellyfin-web builds for itself: web
      * expands a single-episode queue locally into the rest of the series and then indexes the server's
@@ -22,7 +23,7 @@ interface SyncPlaySession {
     suspend fun playForGroup(
         itemIds: List<String>,
         startPositionTicks: Long = 0L,
-    )
+    ): Boolean
 
     /** @param next `true` inserts directly after whatever is playing, `false` appends. */
     suspend fun addToGroupQueue(

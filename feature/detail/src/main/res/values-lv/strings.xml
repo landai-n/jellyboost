@@ -67,6 +67,7 @@
     <string name="detail_group_play_next">Atskaņot nākamo</string>
     <string name="detail_group_add_to_queue">Pievienot rindai</string>
     <string name="detail_message_group_play">Grupai lūgts to atskaņot.</string>
+    <string name="detail_message_group_play_failed">Neizdevās lūgt grupai atskaņot šo.</string>
     <string name="detail_message_group_play_next">Pievienots grupas rindai kā nākamais.</string>
     <string name="detail_message_group_queued">Pievienots grupas rindai.</string>
 

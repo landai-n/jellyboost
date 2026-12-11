@@ -70,6 +70,7 @@
     <string name="detail_group_play_next">Воспроизвести следующим</string>
     <string name="detail_group_add_to_queue">Добавить в очередь</string>
     <string name="detail_message_group_play">Группе предложено воспроизвести это.</string>
+    <string name="detail_message_group_play_failed">Не удалось попросить группу воспроизвести это.</string>
     <string name="detail_message_group_play_next">Добавлено следующим в очередь группы.</string>
     <string name="detail_message_group_queued">Добавлено в очередь группы.</string>
 

@@ -60,6 +60,7 @@
     <string name="detail_group_play_next">Növbəti oynat</string>
     <string name="detail_group_add_to_queue">Növbəyə əlavə et</string>
     <string name="detail_message_group_play">Qrupdan bunu oynatması istənildi.</string>
+    <string name="detail_message_group_play_failed">Qrupdan bunu oynatmağı xahiş etmək mümkün olmadı.</string>
     <string name="detail_message_group_play_next">Qrup üçün növbəti olaraq növbəyə əlavə edildi.</string>
     <string name="detail_message_group_queued">Qrupun növbəsinə əlavə edildi.</string>
     <string name="detail_delete_download_dialog_title">Yükləmə silinsin?</string>

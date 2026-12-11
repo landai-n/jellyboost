@@ -15,11 +15,13 @@ import dev.jellyboost.player.api.PlayerApi
 import dev.jellyboost.player.api.SdkPlayerApi
 import dev.jellyboost.player.api.SdkStreamUrlFactory
 import dev.jellyboost.player.api.StreamUrlFactory
+import dev.jellyboost.player.cast.CastGroupExclusion
 import dev.jellyboost.player.cast.CastPlaybackCoordinator
 import dev.jellyboost.player.cast.CastPlayerHandle
 import dev.jellyboost.player.cast.CastSessionCoordinator
 import dev.jellyboost.player.cast.CastSessionMonitor
 import dev.jellyboost.player.cast.GmsCastSessionMonitor
+import dev.jellyboost.player.cast.SyncPlayCastExclusion
 import dev.jellyboost.player.deviceprofile.MediaCodecProbe
 import dev.jellyboost.player.deviceprofile.PlatformMediaCodecProbe
 import dev.jellyboost.player.session.ExoPlayerHandle
@@ -71,6 +73,10 @@ internal interface PlayerBindingsModule {
     @Binds
     @Singleton
     fun bindCastSessionMonitor(impl: GmsCastSessionMonitor): CastSessionMonitor
+
+    @Binds
+    @Singleton
+    fun bindCastGroupExclusion(impl: SyncPlayCastExclusion): CastGroupExclusion
 
     /**
      * The interface, not the coordinator: `PlayerViewModel` must stay constructible without one

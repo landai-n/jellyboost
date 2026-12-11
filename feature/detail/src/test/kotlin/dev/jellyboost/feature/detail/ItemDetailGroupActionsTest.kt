@@ -87,6 +87,25 @@ internal class ItemDetailGroupActionsTest : ItemDetailViewModelFixture() {
         }
 
     @Test
+    fun `a group play that never reached the server says so and opens nothing`() =
+        runTest(dispatcher) {
+            coEvery { repository.getItem(ITEM_ID) } returns AppResult.Success(movie)
+            coEvery { syncPlaySession.playForGroup(any(), any()) } returns false
+            inAGroup()
+            val model = viewModel()
+            advanceUntilIdle()
+
+            withNavigations(model) { navigations ->
+                model.onPlay(model.uiState.value.playTarget!!)
+                advanceUntilIdle()
+
+                // The 2026-12-11 walk: a tap that produced no request, no player and no word at all.
+                navigations.shouldBeEmpty()
+                model.uiState.value.userMessage shouldBe UserMessage.GroupPlayRefused
+            }
+        }
+
+    @Test
     fun `play next and add to queue reach the session as the two queue modes`() =
         runTest(dispatcher) {
             coEvery { repository.getItem(ITEM_ID) } returns AppResult.Success(movie)

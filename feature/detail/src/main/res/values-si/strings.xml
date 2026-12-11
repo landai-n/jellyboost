@@ -60,6 +60,7 @@
     <string name="detail_group_play_next">ඊළඟට වාදනය කරන්න</string>
     <string name="detail_group_add_to_queue">පෝලිමට එක් කරන්න</string>
     <string name="detail_message_group_play">මෙය වාදනය කරන ලෙස කණ්ඩායමෙන් ඉල්ලා සිටියි.</string>
+    <string name="detail_message_group_play_failed">මෙය වාදනය කිරීමට කණ්ඩායමෙන් ඉල්ලීමට නොහැකි විය.</string>
     <string name="detail_message_group_play_next">කණ්ඩායම සඳහා ඊළඟට පෝලිමට දමන ලදී.</string>
     <string name="detail_message_group_queued">කණ්ඩායමේ පෝලිමට එක් කරන ලදී.</string>
     <string name="detail_delete_download_dialog_title">බාගත කිරීම මකන්නද?</string>

@@ -388,6 +388,13 @@ with a ViewModel of their own (the detail page) call it directly; the rest hand 
 activity-scoped `VideoLaunchViewModel`, which navigates for a solo play and shows "Asked the group to
 play this." for a group one. `Routes.Player`'s KDoc carries the rule for the next entry point.
 
+**A group play that never reached the server says so.** `SyncPlaySession.playForGroup` returns once the
+request is answered, `false` when nothing was sent — no group by the time it ran, an id that is not an
+item's, or a failed `SetNewQueue` — and the launcher then answers `GROUP_REFUSED`: still no navigation
+(a solo player in a group is the bug above), and "Couldn't ask the group to play this." instead of a
+claim that it was asked (DECISIONS.md 2026-12-11, *Cast and SyncPlay are excluded where every session
+starts*).
+
 The 2026-12-11 device walk found why this has to be one place: the Downloads row navigated straight
 to the player, which opened in-group (transport routed to the group) for an item the group never
 queued. The other member stayed home, and Play only ever sent an `Unpause` nobody answered.
@@ -484,7 +491,8 @@ offline sessions do.
 | `SyncPlayLocalSessionTest` | Mint once per in-group local item, mint on join-mid-playback, failure ⇒ null, closing stop on leave (once), no closing stop when the *item* changed, forgetting on screen close. |
 | `ControllerSyncPlaySessionTest` | The `:core:common` contract's mapping. |
 | `feature/detail/.../ItemDetailGroupActionsTest` | The browse surface, through the real `VideoPlayLauncher`: in a group a Play tap is `playForGroup` with the series tail and the resume position and emits **no** navigation, an episode row's play button goes the same way, solo plays still navigate, something a group cannot play still opens locally, and *Play next* / *Add to queue* reach the two queue modes. |
-| `feature/detail/.../VideoPlayLauncherTest` | The shared decision: no group ⇒ open the player with no network call; a group ⇒ `playForGroup`; an id-only item looked up and expanded; a failed lookup still sent alone; the caller's own copy spares the lookup; an unplayable kind opens here even in a group. |
+| `feature/detail/.../VideoPlayLauncherTest` | The shared decision: no group ⇒ open the player with no network call; a group ⇒ `playForGroup`; a play the server never got ⇒ `GROUP_REFUSED`, not a request claimed sent; an id-only item looked up and expanded; a failed lookup still sent alone; the caller's own copy spares the lookup; an unplayable kind opens here even in a group. |
+| `player/.../syncplay/SyncPlayControllerCastTest` | `sendNewQueue` reaches the server and says so in a group, sends nothing and says so out of one, and reports a refused request; a lost membership forgotten for a cast session is not taken back on the next foreground. |
 | `app/.../VideoLaunchViewModelTest` | The Downloads/home funnel: a downloaded episode with no group opens `Routes.Player` exactly as before (and an id-only row does so without a server call); in a group it is played for the group with the series tail, the snackbar signal fires, and nothing opens here. |
 | `ui/SyncPlayGroupsViewModelTest`, `ui/SyncPlayQueueViewModelTest` | Polling, join/create/leave, 403 copy; queue titles, reorder/remove. |
 | `player/.../report/PlaybackReporterSyncPlayTest` | The reporting exception in all three terms, plus "never `stopTranscoding` for a local source" and the group-exit stop. |

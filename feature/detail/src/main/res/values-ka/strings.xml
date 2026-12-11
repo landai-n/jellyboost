@@ -60,6 +60,7 @@
     <string name="detail_group_play_next">შემდეგის დაკვრა</string>
     <string name="detail_group_add_to_queue">რიგში დამატება</string>
     <string name="detail_message_group_play">ჯგუფს სთხოვეთ ამის დაკვრა.</string>
+    <string name="detail_message_group_play_failed">ჯგუფისთვის ამის დაკვრის თხოვნა ვერ მოხერხდა.</string>
     <string name="detail_message_group_play_next">ჯგუფისთვის რიგში დამატებულია, როგორც შემდეგი.</string>
     <string name="detail_message_group_queued">დაემატა ჯგუფის რიგში.</string>
     <string name="detail_delete_download_dialog_title">წავშალოთ გადმოწერილი ფაილი?</string>

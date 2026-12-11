@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">తర్వాత ప్లే చేయండి</string>
     <string name="detail_group_add_to_queue">క్యూకు జోడించండి</string>
     <string name="detail_message_group_play">దీన్ని ప్లే చేయమని గ్రూప్‌ను అడిగాం.</string>
+    <string name="detail_message_group_play_failed">దీన్ని ప్లే చేయమని సమూహాన్ని అడగడం సాధ్యం కాలేదు.</string>
     <string name="detail_message_group_play_next">గ్రూప్ కోసం తర్వాతిదిగా క్యూలో పెట్టాం.</string>
     <string name="detail_message_group_queued">గ్రూప్ క్యూకు జోడించారు.</string>
 

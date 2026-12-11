@@ -60,6 +60,7 @@
     <string name="detail_group_play_next">Reproduzir a seguir</string>
     <string name="detail_group_add_to_queue">Adicionar à fila</string>
     <string name="detail_message_group_play">Pedido ao grupo para reproduzir isto.</string>
+    <string name="detail_message_group_play_failed">Não foi possível pedir ao grupo para reproduzir isto.</string>
     <string name="detail_message_group_play_next">Colocado a seguir na fila do grupo.</string>
     <string name="detail_message_group_queued">Adicionado à fila do grupo.</string>
     <string name="detail_delete_download_dialog_title">Eliminar transferência?</string>

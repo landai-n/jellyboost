@@ -19,6 +19,12 @@ enum class VideoLaunch {
      * ever sends an `Unpause` nobody answers.
      */
     SENT_TO_GROUP,
+
+    /**
+     * Do **not** navigate, and say so: the play was meant for the group but never reached the server.
+     * Opening a solo player instead would put an item in front of the group it knows nothing about.
+     */
+    GROUP_REFUSED,
 }
 
 /**
@@ -51,11 +57,12 @@ class VideoPlayLauncher
             // refused server-side and swallow the tap.
             if (target != null && !target.type.isPlayable) return VideoLaunch.OPEN_PLAYER
 
-            syncPlaySession.playForGroup(
-                itemIds = groupQueue(itemId, target),
-                startPositionTicks = startPositionTicks,
-            )
-            return VideoLaunch.SENT_TO_GROUP
+            val sent =
+                syncPlaySession.playForGroup(
+                    itemIds = groupQueue(itemId, target),
+                    startPositionTicks = startPositionTicks,
+                )
+            return if (sent) VideoLaunch.SENT_TO_GROUP else VideoLaunch.GROUP_REFUSED
         }
 
         /**

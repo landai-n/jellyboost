@@ -57,6 +57,7 @@
     <string name="detail_group_play_next">Phát tiếp theo</string>
     <string name="detail_group_add_to_queue">Thêm vào hàng đợi</string>
     <string name="detail_message_group_play">Đã yêu cầu nhóm phát nội dung này.</string>
+    <string name="detail_message_group_play_failed">Không thể yêu cầu nhóm phát nội dung này.</string>
     <string name="detail_message_group_play_next">Đã thêm vào hàng đợi tiếp theo cho nhóm.</string>
     <string name="detail_message_group_queued">Đã thêm vào hàng đợi của nhóm.</string>
     <string name="detail_delete_download_dialog_title">Xóa tải xuống?</string>

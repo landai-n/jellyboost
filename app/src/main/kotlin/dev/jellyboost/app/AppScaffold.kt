@@ -71,8 +71,10 @@ import dev.jellyboost.core.ui.theme.LocalAppChromePadding
 import dev.jellyboost.core.ui.theme.LocalChromeBackdrop
 import dev.jellyboost.core.ui.theme.LocalHazeState
 import dev.jellyboost.player.cast.CastExitReason
+import dev.jellyboost.player.cast.CastNotice
 import dev.jellyboost.player.cast.CastingItem
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import dev.jellyboost.feature.detail.R as DetailR
 import dev.jellyboost.player.R as PlayerR
@@ -178,6 +180,7 @@ internal fun AppScaffold(
 
     MusicMessageEffect(snackbarHostState = snackbarHostState)
     GroupPlayMessageEffect(snackbarHostState = snackbarHostState)
+    CastNoticeEffect(notices = castingViewModel.notices, snackbarHostState = snackbarHostState)
     CastingStoppedEffect(
         casting = casting,
         onPlayer = onPlayer,
@@ -441,10 +444,16 @@ private const val CHROME_EXIT_DIVISOR = 2
 private fun GroupPlayMessageEffect(snackbarHostState: SnackbarHostState) {
     val viewModel: VideoLaunchViewModel = hiltViewModel()
     val requested = stringResource(DetailR.string.detail_message_group_play)
+    val refused = stringResource(DetailR.string.detail_message_group_play_failed)
 
     LaunchedEffect(viewModel, requested) {
         viewModel.groupPlayRequested.collect {
             snackbarHostState.showSnackbar(message = requested, duration = SnackbarDuration.Short)
+        }
+    }
+    LaunchedEffect(viewModel, refused) {
+        viewModel.groupPlayRefused.collect {
+            snackbarHostState.showSnackbar(message = refused, duration = SnackbarDuration.Short)
         }
     }
 }
@@ -476,6 +485,28 @@ private fun MusicMessageEffect(snackbarHostState: SnackbarHostState) {
                     MusicMessage.QueueUnavailable -> queueUnavailable
                     is MusicMessage.PlaybackFailed -> playbackFailed.format(message.itemName)
                     is MusicMessage.RadioFailed -> radioFailed.format(message.itemName)
+                }
+            snackbarHostState.showSnackbar(message = text, duration = SnackbarDuration.Short)
+        }
+    }
+}
+
+/**
+ * A cast session that started with no player screen open has no screen of its own to say what it cost:
+ * leaving the SyncPlay group is said here, in the player's own words.
+ */
+@Composable
+private fun CastNoticeEffect(
+    notices: SharedFlow<CastNotice>,
+    snackbarHostState: SnackbarHostState,
+) {
+    val leftGroup = stringResource(PlayerR.string.player_message_cast_left_syncplay)
+    val unnamed = stringResource(PlayerR.string.player_cast_device_unnamed)
+    LaunchedEffect(notices, leftGroup, unnamed) {
+        notices.collect { notice ->
+            val text =
+                when (notice) {
+                    is CastNotice.LeftSyncPlayGroup -> leftGroup.format(notice.deviceName ?: unnamed)
                 }
             snackbarHostState.showSnackbar(message = text, duration = SnackbarDuration.Short)
         }

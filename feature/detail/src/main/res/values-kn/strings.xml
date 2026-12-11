@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">ಮುಂದೆ ಪ್ಲೇ ಮಾಡಿ</string>
     <string name="detail_group_add_to_queue">ಸರತಿಗೆ ಸೇರಿಸಿ</string>
     <string name="detail_message_group_play">ಇದನ್ನು ಪ್ಲೇ ಮಾಡಲು ಗುಂಪಿಗೆ ಕೇಳಲಾಗಿದೆ.</string>
+    <string name="detail_message_group_play_failed">ಇದನ್ನು ಪ್ಲೇ ಮಾಡಲು ಗುಂಪನ್ನು ಕೇಳಲಾಗಲಿಲ್ಲ.</string>
     <string name="detail_message_group_play_next">ಗುಂಪಿಗಾಗಿ ಮುಂದಿನದಾಗಿ ಸರತಿಯಲ್ಲಿ ಇರಿಸಲಾಗಿದೆ.</string>
     <string name="detail_message_group_queued">ಗುಂಪಿನ ಸರತಿಗೆ ಸೇರಿಸಲಾಗಿದೆ.</string>
 

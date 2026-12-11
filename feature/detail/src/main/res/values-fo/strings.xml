@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">Spæl næst</string>
     <string name="detail_group_add_to_queue">Legg til bíðirøð</string>
     <string name="detail_message_group_play">Bað bólkin um at spæla hetta.</string>
+    <string name="detail_message_group_play_failed">Tað bar ikki til at biðja bólkin um at spæla hetta.</string>
     <string name="detail_message_group_play_next">Sett sum næst í bíðirøð fyri bólkin.</string>
     <string name="detail_message_group_queued">Lagt til í bólksins bíðirøð.</string>
 

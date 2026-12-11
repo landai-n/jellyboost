@@ -604,6 +604,7 @@ private fun userMessageText(message: UserMessage): String =
         is UserMessage.BatchFinished -> batchOutcomeText(message.report.action, message.report.outcome)
 
         UserMessage.GroupPlayRequested -> stringResource(R.string.detail_message_group_play)
+        UserMessage.GroupPlayRefused -> stringResource(R.string.detail_message_group_play_failed)
 
         is UserMessage.GroupActionSent ->
             stringResource(

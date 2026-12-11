@@ -22,11 +22,14 @@ interface CastPlaybackHost {
      * @param from the **local** player's position before routing away: the resume point and the stop report's.
      * @param playWhenReady whether the local player meant to play (its intent, not `from.isPlaying`, which is
      *   `false` while it buffers): what the receiver is loaded with.
+     * @param leftSyncPlayGroup the coordinator has just left a SyncPlay group for this session; the host's
+     *   message to say so, never its own leave.
      */
     fun onCastStarted(
         deviceName: String?,
         from: PlaybackSnapshot,
         playWhenReady: Boolean,
+        leftSyncPlayGroup: Boolean,
     ): Unit = Unit
 
     /**

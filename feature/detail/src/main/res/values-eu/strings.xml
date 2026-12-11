@@ -60,6 +60,7 @@
     <string name="detail_group_play_next">Erreproduzitu hurrena</string>
     <string name="detail_group_add_to_queue">Gehitu ilarara</string>
     <string name="detail_message_group_play">Taldeari hau erreproduzitzeko eskatu zaio.</string>
+    <string name="detail_message_group_play_failed">Ezin izan zaio taldeari hau erreproduzitzeko eskatu.</string>
     <string name="detail_message_group_play_next">Taldearentzat hurrengo gisa ilaratuta.</string>
     <string name="detail_message_group_queued">Taldearen ilarara gehituta.</string>
     <string name="detail_delete_download_dialog_title">Deskarga ezabatu?</string>

@@ -2056,6 +2056,22 @@ Listening — the item needs a long track or an audiobook.
 
 ## Planned milestone: M12 — Chromecast (all 5 phases landed 2026-07-31; device DoD + tag owed, gated on M11)
 
+**M12 walk fix C1, 2026-12-11 (worktree branch; device re-walk owed): Cast and SyncPlay can no longer
+run together.** The walk connected to the Chromecast from the top bar while in a one-member group: no
+`SyncPlay/Leave`, the badge stayed, and "Resume for <group>" on a film's page then did nothing at all.
+The top-bar button is now composed out in a group like the player's; `CastSessionCoordinator` leaves
+the group for every session start (any button, the output switcher, a resumed saved session), with the
+existing "Left the SyncPlay group to cast to …" in the chrome when no player is open; a group joined
+while casting ends the session; and a group play that never reached the server says "Couldn't ask the
+group to play this." instead of nothing. Why the walk's tap was silent was not reproducible from code.
+DECISIONS 2026-12-11, *Cast and SyncPlay are excluded where every session starts*.
+- **Device re-walk owed:** (1) in a group, the top bar shows no cast button; (2) in a group, connect
+  from the system output switcher (quick settings) with nothing playing → `POST /SyncPlay/Leave`, the
+  snackbar "Left the SyncPlay group to cast to …", the groups icon back to no-group; (3) the same with a
+  film open on the player → the screen's own message, one Leave; (4) casting, join a group from the
+  Groups screen → the session ends and the film comes home paused, one stop report; (5) with the
+  server unreachable, a group play from a detail page says "Couldn't ask the group to play this."
+
 User-approved scope extension (DECISIONS 2026-07-31): phone-orchestrated Google
 Cast via media3-cast `CastPlayer` + Google's default receiver (NOT the Jellyfin
 web receiver's undocumented protocol). Full plan: `docs/notes/chromecast-m12-plan.md`;

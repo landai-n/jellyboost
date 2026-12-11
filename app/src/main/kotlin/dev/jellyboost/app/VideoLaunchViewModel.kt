@@ -35,6 +35,11 @@ class VideoLaunchViewModel
         /** One per play sent to the group, for the snackbar that says the ask went out. */
         val groupPlayRequested: Flow<Unit> = groupPlays.receiveAsFlow()
 
+        private val refusedGroupPlays = Channel<Unit>(Channel.CONFLATED)
+
+        /** One per group play that never reached the server: the tap opened nothing, and must say so. */
+        val groupPlayRefused: Flow<Unit> = refusedGroupPlays.receiveAsFlow()
+
         fun play(
             itemId: String,
             startPositionTicks: Long,
@@ -46,6 +51,8 @@ class VideoLaunchViewModel
                         playerRoutes.send(Routes.Player(itemId = itemId, startPositionTicks = startPositionTicks))
 
                     VideoLaunch.SENT_TO_GROUP -> groupPlays.send(Unit)
+
+                    VideoLaunch.GROUP_REFUSED -> refusedGroupPlays.send(Unit)
                 }
             }
         }

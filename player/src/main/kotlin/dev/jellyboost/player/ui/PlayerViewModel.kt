@@ -485,14 +485,14 @@ internal class PlayerViewModel
             deviceName: String?,
             from: PlaybackSnapshot,
             playWhenReady: Boolean,
+            leftGroup: Boolean,
         ) {
-            val active = session ?: return
-            val current = active.source
-            val leftGroup = syncPlay.isInGroup
-            if (leftGroup) {
-                Timber.i("A receiver connected while in a SyncPlay group; leaving the group")
-                syncPlay.leaveGroup()
+            val active = session
+            if (active == null) {
+                if (leftGroup) _uiState.update { it.copy(userMessage = PlayerMessage.CastLeftSyncPlayGroup) }
+                return
             }
+            val current = active.source
             Timber.i("Moving %s to %s at %d ms", current.itemId, deviceName ?: "a receiver", from.positionMs)
             openSession(
                 current.asRequest(active.forcedRemote, castTarget = true).copy(startPositionTicks = from.positionTicks),

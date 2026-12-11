@@ -57,6 +57,7 @@
     <string name="detail_group_play_next">เล่นต่อไป</string>
     <string name="detail_group_add_to_queue">เพิ่มในคิว</string>
     <string name="detail_message_group_play">ขอให้กลุ่มเล่นรายการนี้แล้ว</string>
+    <string name="detail_message_group_play_failed">ไม่สามารถขอให้กลุ่มเล่นรายการนี้ได้</string>
     <string name="detail_message_group_play_next">จัดคิวให้กลุ่มเล่นต่อไปแล้ว</string>
     <string name="detail_message_group_queued">เพิ่มลงในคิวของกลุ่มแล้ว</string>
     <string name="detail_delete_download_dialog_title">ลบดาวน์โหลดนี้หรือไม่?</string>

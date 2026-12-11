@@ -70,6 +70,7 @@
     <string name="detail_group_play_next">Prehrať ako ďalšie</string>
     <string name="detail_group_add_to_queue">Pridať do frontu</string>
     <string name="detail_message_group_play">Skupina bola požiadaná, aby toto prehrala.</string>
+    <string name="detail_message_group_play_failed">Skupinu sa nepodarilo požiadať o prehratie.</string>
     <string name="detail_message_group_play_next">Zaradené ako ďalšie pre skupinu.</string>
     <string name="detail_message_group_queued">Pridané do frontu skupiny.</string>
 

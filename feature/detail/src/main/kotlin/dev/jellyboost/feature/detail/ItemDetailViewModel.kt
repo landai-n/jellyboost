@@ -183,6 +183,9 @@ class ItemDetailViewModel
                     VideoLaunch.OPEN_PLAYER -> playRequestChannel.send(PlayRequest(target.id, startPositionTicks))
                     VideoLaunch.SENT_TO_GROUP ->
                         _uiState.update { it.copy(userMessage = UserMessage.GroupPlayRequested) }
+
+                    VideoLaunch.GROUP_REFUSED ->
+                        _uiState.update { it.copy(userMessage = UserMessage.GroupPlayRefused) }
                 }
             }
         }

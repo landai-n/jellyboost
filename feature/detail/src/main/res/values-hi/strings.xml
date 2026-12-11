@@ -68,6 +68,7 @@
     <string name="detail_group_play_next">आगे चलाएँ</string>
     <string name="detail_group_add_to_queue">कतार में जोड़ें</string>
     <string name="detail_message_group_play">समूह से इसे चलाने के लिए कहा गया।</string>
+    <string name="detail_message_group_play_failed">समूह से इसे चलाने का अनुरोध नहीं किया जा सका।</string>
     <string name="detail_message_group_play_next">समूह के लिए आगे कतार में जोड़ा गया।</string>
     <string name="detail_message_group_queued">समूह की कतार में जोड़ा गया।</string>
 

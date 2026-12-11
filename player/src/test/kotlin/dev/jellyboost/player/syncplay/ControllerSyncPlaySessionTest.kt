@@ -5,6 +5,8 @@ import dev.jellyboost.player.syncplay.model.SyncPlayGroupState
 import dev.jellyboost.player.syncplay.model.SyncPlayQueueMode
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -77,10 +79,9 @@ class ControllerSyncPlaySessionTest {
 
             fixture.session.playForGroup(listOf(itemId.toString()), startPositionTicks = 900_000_000L)
 
-            verify {
-                fixture.controller.setNewQueue(
+            coVerify {
+                fixture.controller.sendNewQueue(
                     itemIds = listOf(itemId),
-                    playingItemPosition = 0,
                     startPositionTicks = 900_000_000L,
                 )
             }
@@ -93,13 +94,27 @@ class ControllerSyncPlaySessionTest {
 
             fixture.session.playForGroup(listOf(itemId.toString(), nextItemId.toString()))
 
-            verify {
-                fixture.controller.setNewQueue(
+            coVerify {
+                fixture.controller.sendNewQueue(
                     itemIds = listOf(itemId, nextItemId),
-                    playingItemPosition = 0,
                     startPositionTicks = 0L,
                 )
             }
+        }
+
+    @Test
+    fun `the caller learns whether the group was asked at all`() =
+        runTest {
+            val fixture = fixture()
+            coEvery { fixture.controller.sendNewQueue(any(), any()) } returns false
+
+            fixture.session.playForGroup(listOf(itemId.toString())) shouldBe false
+            // Nothing that is not an item id ever reaches the controller, and is reported as not sent.
+            fixture.session.playForGroup(listOf("item-1")) shouldBe false
+            fixture.session.playForGroup(emptyList()) shouldBe false
+
+            coEvery { fixture.controller.sendNewQueue(any(), any()) } returns true
+            fixture.session.playForGroup(listOf(itemId.toString())) shouldBe true
         }
 
     @Test
@@ -122,7 +137,7 @@ class ControllerSyncPlaySessionTest {
             fixture.session.playForGroup(listOf("item-1"))
             fixture.session.addToGroupQueue("item-1", next = true)
 
-            verify(exactly = 0) { fixture.controller.setNewQueue(any(), any(), any()) }
+            coVerify(exactly = 0) { fixture.controller.sendNewQueue(any(), any()) }
             verify(exactly = 0) { fixture.controller.addToQueue(any(), any()) }
         }
 
@@ -134,7 +149,7 @@ class ControllerSyncPlaySessionTest {
             fixture.session.playForGroup(listOf(itemId.toString(), "item-2", nextItemId.toString()))
 
             // Dropping just the bad entry would leave a shorter playlist than the caller counted on.
-            verify(exactly = 0) { fixture.controller.setNewQueue(any(), any(), any()) }
+            coVerify(exactly = 0) { fixture.controller.sendNewQueue(any(), any()) }
         }
 
     @Test
@@ -144,7 +159,7 @@ class ControllerSyncPlaySessionTest {
 
             fixture.session.playForGroup(emptyList())
 
-            verify(exactly = 0) { fixture.controller.setNewQueue(any(), any(), any()) }
+            coVerify(exactly = 0) { fixture.controller.sendNewQueue(any(), any()) }
         }
 
     private class Fixture(

@@ -67,6 +67,7 @@
     <string name="detail_group_play_next">Reproduciraj sljedeće</string>
     <string name="detail_group_add_to_queue">Dodaj u red čekanja</string>
     <string name="detail_message_group_play">Zatraženo je od grupe da ovo reproducira.</string>
+    <string name="detail_message_group_play_failed">Nije moguće zatražiti od grupe da reproducira ovo.</string>
     <string name="detail_message_group_play_next">Postavljeno kao sljedeće za grupu.</string>
     <string name="detail_message_group_queued">Dodano u red čekanja grupe.</string>
 

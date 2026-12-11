@@ -7,6 +7,7 @@ import dev.jellyboost.player.cast.CastSessionCoordinator
 import dev.jellyboost.player.cast.CastSessionListener
 import dev.jellyboost.player.cast.CastSessionMonitor
 import dev.jellyboost.player.cast.CastStatusHolder
+import dev.jellyboost.player.cast.SyncPlayCastExclusion
 import dev.jellyboost.player.fallback.DecoderFallbackHandler
 import dev.jellyboost.player.resolve.PlaybackResolveRequest
 import dev.jellyboost.player.session.FakePlayerHandle
@@ -54,6 +55,8 @@ internal abstract class PlayerViewModelCastFixture : PlayerViewModelFixture() {
             status = castStatus,
             detachedScope = CoroutineScope(dispatcher),
             mainDispatcher = dispatcher,
+            // The real exclusion over the mocked controller: the group is left by the coordinator, once.
+            groups = SyncPlayCastExclusion { syncPlayController },
         ).also { it.start() }
     }
 

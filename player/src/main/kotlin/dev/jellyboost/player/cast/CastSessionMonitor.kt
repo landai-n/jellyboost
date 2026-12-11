@@ -20,6 +20,9 @@ internal interface CastSessionMonitor {
      * before opening an item would otherwise never route to the receiver.
      */
     fun start(listener: CastSessionListener)
+
+    /** Ends the current session and stops the receiver — the cast dialog's "Stop casting". */
+    fun endSession() = Unit
 }
 
 internal interface CastSessionListener {
@@ -72,6 +75,10 @@ internal class GmsCastSessionMonitor
                     ?.takeIf { it.isConnected }
                     ?.let { listener.onSessionStarted(it.deviceName(), it.deviceModel()) }
             }
+        }
+
+        override fun endSession() {
+            availability.castContext?.sessionManager?.endCurrentSession(true)
         }
 
         /**

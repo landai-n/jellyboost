@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">Als Nächst ofspillen</string>
     <string name="detail_group_add_to_queue">Zur Warteschlaang dobäisetzen</string>
     <string name="detail_message_group_play">D\'Grupp gefrot, dëst ofzespillen.</string>
+    <string name="detail_message_group_play_failed">D\'Grupp konnt net gefrot ginn, dëst ofzespillen.</string>
     <string name="detail_message_group_play_next">Fir d\'Grupp als Nächst an d\'Warteschlaang gesat.</string>
     <string name="detail_message_group_queued">Zur Warteschlaang vun der Grupp dobäigesat.</string>
 

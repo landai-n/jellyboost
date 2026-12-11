@@ -27,6 +27,7 @@ class VideoPlayLauncherTest {
     private val session =
         mockk<SyncPlaySession>(relaxed = true) {
             every { activeGroup } returns this@VideoPlayLauncherTest.activeGroup
+            coEvery { playForGroup(any(), any()) } returns true
         }
     private val repository = mockk<JellyfinRepository>()
     private val launcher = VideoPlayLauncher(repository, session)
@@ -49,6 +50,16 @@ class VideoPlayLauncherTest {
             launcher.launch(MOVIE, RESUME_TICKS, movie()) shouldBe VideoLaunch.SENT_TO_GROUP
 
             coVerify(exactly = 1) { session.playForGroup(listOf(MOVIE), RESUME_TICKS) }
+        }
+
+    @Test
+    fun `a group play that never reached the server is a refusal, not a request sent`() =
+        runTest {
+            inAGroup()
+            coEvery { session.playForGroup(any(), any()) } returns false
+
+            // Neither SENT_TO_GROUP (it was not) nor OPEN_PLAYER (a solo player in a group is the old bug).
+            launcher.launch(MOVIE, RESUME_TICKS, movie()) shouldBe VideoLaunch.GROUP_REFUSED
         }
 
     @Test

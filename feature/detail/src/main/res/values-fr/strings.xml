@@ -60,6 +60,7 @@
     <string name="detail_group_play_next">Lire ensuite</string>
     <string name="detail_group_add_to_queue">Ajouter à la file d\'attente</string>
     <string name="detail_message_group_play">Le groupe a été invité à lire ce contenu.</string>
+    <string name="detail_message_group_play_failed">Impossible de demander au groupe de lire ce contenu.</string>
     <string name="detail_message_group_play_next">Ajouté à la suite pour le groupe.</string>
     <string name="detail_message_group_queued">Ajouté à la file d\'attente du groupe.</string>
     <string name="detail_delete_download_dialog_title">Supprimer le téléchargement ?</string>

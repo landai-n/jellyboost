@@ -67,6 +67,7 @@
     <string name="detail_group_play_next">Пусти следеће</string>
     <string name="detail_group_add_to_queue">Додај у ред чекања</string>
     <string name="detail_message_group_play">Затражено је од групе да пусти ово.</string>
+    <string name="detail_message_group_play_failed">Није могуће затражити од групе да ово пусти.</string>
     <string name="detail_message_group_play_next">Постављено да буде следеће за групу.</string>
     <string name="detail_message_group_queued">Додато у ред чекања групе.</string>
 

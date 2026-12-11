@@ -70,6 +70,7 @@
     <string name="detail_group_play_next">הפעלה הבאה</string>
     <string name="detail_group_add_to_queue">הוספה לתור</string>
     <string name="detail_message_group_play">התבקשה מהקבוצה להפעיל את זה.</string>
+    <string name="detail_message_group_play_failed">לא ניתן היה לבקש מהקבוצה להפעיל את זה.</string>
     <string name="detail_message_group_play_next">נוסף לתור הקבוצה, לניגון הבא.</string>
     <string name="detail_message_group_queued">נוסף לתור הקבוצה.</string>
 

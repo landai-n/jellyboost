@@ -169,6 +169,9 @@ sealed interface UserMessage {
      */
     data object GroupPlayRequested : UserMessage
 
+    /** [GroupPlayRequested]'s refusal: nothing reached the group, and no player will open. */
+    data object GroupPlayRefused : UserMessage
+
     /** Counts travel resource-free; `batchOutcomeText` — shared with the library grid — words them. */
     data class BatchFinished(
         val report: BatchReport,

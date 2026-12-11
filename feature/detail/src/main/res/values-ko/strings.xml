@@ -61,6 +61,7 @@
     <string name="detail_group_play_next">다음에 재생</string>
     <string name="detail_group_add_to_queue">대기열에 추가</string>
     <string name="detail_message_group_play">그룹에 재생을 요청했습니다.</string>
+    <string name="detail_message_group_play_failed">그룹에 이 항목의 재생을 요청할 수 없습니다.</string>
     <string name="detail_message_group_play_next">그룹의 다음 재생 항목으로 추가했습니다.</string>
     <string name="detail_message_group_queued">그룹의 대기열에 추가했습니다.</string>
 

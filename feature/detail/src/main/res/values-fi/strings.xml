@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">Toista seuraavaksi</string>
     <string name="detail_group_add_to_queue">Lisää jonoon</string>
     <string name="detail_message_group_play">Pyydettiin ryhmää toistamaan tämän.</string>
+    <string name="detail_message_group_play_failed">Ryhmää ei voitu pyytää toistamaan tätä.</string>
     <string name="detail_message_group_play_next">Lisätty ryhmän jonoon seuraavaksi.</string>
     <string name="detail_message_group_queued">Lisätty ryhmän jonoon.</string>
 

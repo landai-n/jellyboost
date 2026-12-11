@@ -70,6 +70,7 @@
     <string name="detail_group_play_next">Predvajaj naslednje</string>
     <string name="detail_group_add_to_queue">Dodaj v čakalno vrsto</string>
     <string name="detail_message_group_play">Skupina je bila pozvana, naj to predvaja.</string>
+    <string name="detail_message_group_play_failed">Skupine ni bilo mogoče prositi, naj to predvaja.</string>
     <string name="detail_message_group_play_next">Uvrščeno kot naslednje za skupino.</string>
     <string name="detail_message_group_queued">Dodano v čakalno vrsto skupine.</string>
 

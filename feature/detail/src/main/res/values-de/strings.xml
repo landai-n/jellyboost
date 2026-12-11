@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">Als Nächstes abspielen</string>
     <string name="detail_group_add_to_queue">Zur Warteschlange hinzufügen</string>
     <string name="detail_message_group_play">Die Gruppe gebeten, dies abzuspielen.</string>
+    <string name="detail_message_group_play_failed">Die Gruppe konnte nicht gebeten werden, dies abzuspielen.</string>
     <string name="detail_message_group_play_next">Für die Gruppe als Nächstes eingereiht.</string>
     <string name="detail_message_group_queued">Zur Warteschlange der Gruppe hinzugefügt.</string>
 

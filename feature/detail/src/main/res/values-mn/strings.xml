@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">Дараа нь тоглуулах</string>
     <string name="detail_group_add_to_queue">Дараалалд нэмэх</string>
     <string name="detail_message_group_play">Бүлгээс үүнийг тоглуулахыг хүслээ.</string>
+    <string name="detail_message_group_play_failed">Бүлгээс үүнийг тоглуулахыг хүсэх боломжгүй байлаа.</string>
     <string name="detail_message_group_play_next">Бүлгийн дараалалд дараагийнх болгож нэмлээ.</string>
     <string name="detail_message_group_queued">Бүлгийн дараалалд нэмэгдлээ.</string>
 

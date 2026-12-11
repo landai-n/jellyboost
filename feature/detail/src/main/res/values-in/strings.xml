@@ -57,6 +57,7 @@
     <string name="detail_group_play_next">Putar berikutnya</string>
     <string name="detail_group_add_to_queue">Tambahkan ke antrean</string>
     <string name="detail_message_group_play">Meminta grup untuk memutar ini.</string>
+    <string name="detail_message_group_play_failed">Tidak dapat meminta grup memutar ini.</string>
     <string name="detail_message_group_play_next">Diantrekan berikutnya untuk grup.</string>
     <string name="detail_message_group_queued">Ditambahkan ke antrean grup.</string>
     <string name="detail_delete_download_dialog_title">Hapus unduhan?</string>

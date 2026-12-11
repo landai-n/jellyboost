@@ -60,6 +60,7 @@
     <string name="detail_group_play_next">Riproduci successivo</string>
     <string name="detail_group_add_to_queue">Aggiungi alla coda</string>
     <string name="detail_message_group_play">Al gruppo è stato chiesto di riprodurre questo contenuto.</string>
+    <string name="detail_message_group_play_failed">Impossibile chiedere al gruppo di riprodurre questo contenuto.</string>
     <string name="detail_message_group_play_next">Messo in coda come successivo per il gruppo.</string>
     <string name="detail_message_group_queued">Aggiunto alla coda del gruppo.</string>
     <string name="detail_delete_download_dialog_title">Eliminare il download?</string>

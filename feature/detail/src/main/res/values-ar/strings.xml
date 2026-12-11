@@ -76,6 +76,7 @@
     <string name="detail_group_play_next">تشغيل بعد ذلك</string>
     <string name="detail_group_add_to_queue">إضافة إلى قائمة الانتظار</string>
     <string name="detail_message_group_play">تم إرسال طلب إلى المجموعة لتشغيل هذا.</string>
+    <string name="detail_message_group_play_failed">تعذّر طلب تشغيل هذا من المجموعة.</string>
     <string name="detail_message_group_play_next">تمت الإضافة إلى قائمة انتظار المجموعة، لتشغيله بعد ذلك.</string>
     <string name="detail_message_group_queued">تمت الإضافة إلى قائمة انتظار المجموعة.</string>
 

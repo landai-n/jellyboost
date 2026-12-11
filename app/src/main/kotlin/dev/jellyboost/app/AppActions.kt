@@ -62,7 +62,8 @@ internal data class AppChromeActions(
 )
 
 /**
- * Bar order is fixed: connection status, Cast, SyncPlay groups, overflow.
+ * Bar order is fixed: connection status, Cast, SyncPlay groups, overflow. Cast is composed out while in
+ * a SyncPlay group, as on the player: the two never run together.
  *
  * @param ground how far the row has travelled from the page's glass to the artwork's — `0` on a
  *   page, `1` floating over full-bleed artwork, and in between only while the two grounds are
@@ -87,14 +88,16 @@ internal fun AppActions(
             onClick = actions.onConnectionStatusClick,
             glass = glass,
         )
-        CastRouteButton(
-            modifier = Modifier.size(Dimens.MinTouchTarget),
-            glassContainer = true,
-            size = Dimens.PillHeightSmall,
-            surfaceTint = glass.fill,
-            tint = glass.content,
-            borderColor = glass.border,
-        )
+        if (showsCastButton(chrome)) {
+            CastRouteButton(
+                modifier = Modifier.size(Dimens.MinTouchTarget),
+                glassContainer = true,
+                size = Dimens.PillHeightSmall,
+                surfaceTint = glass.fill,
+                tint = glass.content,
+                borderColor = glass.border,
+            )
+        }
         SyncPlayGroupsAction(
             hasActiveGroup = chrome.hasActiveSyncPlayGroup,
             onClick = actions.onOpenSyncPlayGroups,
@@ -108,6 +111,9 @@ internal fun AppActions(
         )
     }
 }
+
+/** The player's guard (`PlayerControls`) and this one must agree; extracted so a test pins it. */
+internal fun showsCastButton(chrome: AppChromeState): Boolean = !chrome.hasActiveSyncPlayGroup
 
 /**
  * The chrome's drawn colours at a given [ground]. One value rather than five call-site branches, so

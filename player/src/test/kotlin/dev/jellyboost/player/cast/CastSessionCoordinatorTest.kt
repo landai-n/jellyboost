@@ -258,6 +258,7 @@ class CastSessionCoordinatorTest {
             deviceName: String?,
             from: PlaybackSnapshot,
             playWhenReady: Boolean,
+            leftSyncPlayGroup: Boolean,
         ) {
             started += deviceName to from
             startedMeaningToPlay += playWhenReady

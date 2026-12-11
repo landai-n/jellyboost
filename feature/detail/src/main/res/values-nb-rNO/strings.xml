@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">Spill av neste</string>
     <string name="detail_group_add_to_queue">Legg til i køen</string>
     <string name="detail_message_group_play">Ba gruppen spille av dette.</string>
+    <string name="detail_message_group_play_failed">Kunne ikke be gruppen om å spille av dette.</string>
     <string name="detail_message_group_play_next">Lagt i kø som neste for gruppen.</string>
     <string name="detail_message_group_queued">Lagt til i gruppens kø.</string>
 

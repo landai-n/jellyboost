@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">Пусни следващото</string>
     <string name="detail_group_add_to_queue">Добави в опашката</string>
     <string name="detail_message_group_play">Групата беше помолена да пусне това.</string>
+    <string name="detail_message_group_play_failed">Групата не можа да бъде помолена да пусне това.</string>
     <string name="detail_message_group_play_next">Поставено да е следващо за групата.</string>
     <string name="detail_message_group_queued">Добавено в опашката на групата.</string>
 

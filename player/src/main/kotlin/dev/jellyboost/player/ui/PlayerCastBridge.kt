@@ -27,7 +27,12 @@ internal class PlayerCastBridge(
     private val coordinator: CastPlaybackCoordinator,
     private val currentSource: () -> PlaybackMediaSource?,
     private val currentReading: () -> PlaybackSnapshot? = { null },
-    private val onStarted: (deviceName: String?, from: PlaybackSnapshot, playWhenReady: Boolean) -> Unit,
+    private val onStarted: (
+        deviceName: String?,
+        from: PlaybackSnapshot,
+        playWhenReady: Boolean,
+        leftGroup: Boolean,
+    ) -> Unit,
     private val onEnded: (at: PlaybackSnapshot) -> Unit,
     private val onItemLost: (lastHeld: PlaybackSnapshot) -> Unit = {},
 ) : CastPlaybackHost {
@@ -45,7 +50,8 @@ internal class PlayerCastBridge(
         deviceName: String?,
         from: PlaybackSnapshot,
         playWhenReady: Boolean,
-    ) = onStarted(deviceName, from, playWhenReady)
+        leftSyncPlayGroup: Boolean,
+    ) = onStarted(deviceName, from, playWhenReady, leftSyncPlayGroup)
 
     override fun onCastEnded(at: PlaybackSnapshot) = onEnded(at)
 

@@ -60,6 +60,7 @@
     <string name="detail_group_play_next">Sonra oynat</string>
     <string name="detail_group_add_to_queue">Kuyruğa ekle</string>
     <string name="detail_message_group_play">Gruptan bunu oynatması istendi.</string>
+    <string name="detail_message_group_play_failed">Gruptan bunu oynatması istenemedi.</string>
     <string name="detail_message_group_play_next">Grup için sıradaki olarak kuyruğa eklendi.</string>
     <string name="detail_message_group_queued">Grubun kuyruğuna eklendi.</string>
     <string name="detail_delete_download_dialog_title">İndirme silinsin mi?</string>

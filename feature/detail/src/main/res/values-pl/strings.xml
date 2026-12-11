@@ -70,6 +70,7 @@
     <string name="detail_group_play_next">Odtwórz jako następne</string>
     <string name="detail_group_add_to_queue">Dodaj do kolejki</string>
     <string name="detail_message_group_play">Poproszono grupę o odtworzenie tego.</string>
+    <string name="detail_message_group_play_failed">Nie udało się poprosić grupy o odtworzenie tego.</string>
     <string name="detail_message_group_play_next">Dodano jako następne w kolejce grupy.</string>
     <string name="detail_message_group_queued">Dodano do kolejki grupy.</string>
 

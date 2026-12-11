@@ -70,6 +70,7 @@
     <string name="detail_group_play_next">Прайграць наступным</string>
     <string name="detail_group_add_to_queue">Дадаць у чаргу</string>
     <string name="detail_message_group_play">Групе прапанавана прайграць гэта.</string>
+    <string name="detail_message_group_play_failed">Не ўдалося папрасіць групу прайграць гэта.</string>
     <string name="detail_message_group_play_next">Дададзена наступным у чаргу групы.</string>
     <string name="detail_message_group_queued">Дададзена ў чаргу групы.</string>
 

@@ -63,6 +63,7 @@
     <string name="detail_group_play_next">Redă următorul</string>
     <string name="detail_group_add_to_queue">Adaugă la coadă</string>
     <string name="detail_message_group_play">Grupul a fost rugat să redea acest conținut.</string>
+    <string name="detail_message_group_play_failed">Nu s-a putut cere grupului să redea acest conținut.</string>
     <string name="detail_message_group_play_next">Adăugat ca următor pentru grup.</string>
     <string name="detail_message_group_queued">Adăugat la coada grupului.</string>
     <string name="detail_delete_download_dialog_title">Ștergeți descărcarea?</string>

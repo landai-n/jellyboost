@@ -12,6 +12,7 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -85,6 +86,9 @@ class CastNowPlaying
          * *most recent* clear, and nothing else writes it in between.
          */
         fun lastExitReason(): CastExitReason = coordinator.lastDetachExit
+
+        /** One-shot notices of session starts with no player screen open to tell the user itself. */
+        val notices: SharedFlow<CastNotice> get() = coordinator.notices
 
         /**
          * Pauses a receiver that means to play (buffering included), plays one that does not; does
@@ -169,6 +173,14 @@ data class CastingItem(
 ) {
     /** Where a player opened from the bar starts if the receiver has let go of the item by then. */
     val positionTicks: Long get() = Ticks.millisToTicks(positionMs)
+}
+
+/** What a session start says when no player screen is open to say it. */
+sealed interface CastNotice {
+    /** The SyncPlay group was left so this session could start: Cast and SyncPlay never run together. */
+    data class LeftSyncPlayGroup(
+        val deviceName: String?,
+    ) : CastNotice
 }
 
 /**

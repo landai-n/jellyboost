@@ -59,6 +59,7 @@ internal abstract class ItemDetailViewModelFixture {
     protected val syncPlaySession =
         mockk<SyncPlaySession>(relaxed = true) {
             every { activeGroup } returns this@ItemDetailViewModelFixture.activeGroup
+            coEvery { playForGroup(any(), any()) } returns true
         }
 
     protected val movie =

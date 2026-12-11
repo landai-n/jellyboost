@@ -60,6 +60,7 @@
     <string name="detail_group_play_next">পরে চালান</string>
     <string name="detail_group_add_to_queue">সারিতে যোগ করুন</string>
     <string name="detail_message_group_play">গ্রুপকে এটি চালাতে বলা হয়েছে।</string>
+    <string name="detail_message_group_play_failed">গ্রুপকে এটি চালানোর অনুরোধ করা যায়নি।</string>
     <string name="detail_message_group_play_next">গ্রুপের জন্য পরে চালাতে সারিবদ্ধ করা হয়েছে।</string>
     <string name="detail_message_group_queued">গ্রুপের সারিতে যোগ করা হয়েছে।</string>
     <string name="detail_delete_download_dialog_title">ডাউনলোড মুছবেন?</string>

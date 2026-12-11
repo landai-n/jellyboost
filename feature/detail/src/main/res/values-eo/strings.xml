@@ -60,6 +60,7 @@
     <string name="detail_group_play_next">Ludi sekve</string>
     <string name="detail_group_add_to_queue">Aldoni al atendovico</string>
     <string name="detail_message_group_play">Petis la grupon ludi ĉi tion.</string>
+    <string name="detail_message_group_play_failed">Ne eblis peti la grupon ludi ĉi tion.</string>
     <string name="detail_message_group_play_next">Envicigita sekve por la grupo.</string>
     <string name="detail_message_group_queued">Aldonita al la atendovico de la grupo.</string>
     <string name="detail_delete_download_dialog_title">Ĉu forigi la elŝuton?</string>

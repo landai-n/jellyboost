@@ -64,6 +64,7 @@
     <string name="detail_group_play_next">அடுத்ததாக இயக்கு</string>
     <string name="detail_group_add_to_queue">வரிசையில் சேர்</string>
     <string name="detail_message_group_play">இதை இயக்கக் குழுவிடம் கேட்கப்பட்டது.</string>
+    <string name="detail_message_group_play_failed">இதை இயக்குமாறு குழுவிடம் கேட்க முடியவில்லை.</string>
     <string name="detail_message_group_play_next">குழுவிற்காக அடுத்ததாக வரிசைப்படுத்தப்பட்டது.</string>
     <string name="detail_message_group_queued">குழுவின் வரிசையில் சேர்க்கப்பட்டது.</string>
 

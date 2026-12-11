@@ -86,6 +86,7 @@
     <string name="detail_group_play_next">Play next</string>
     <string name="detail_group_add_to_queue">Add to queue</string>
     <string name="detail_message_group_play">Asked the group to play this.</string>
+    <string name="detail_message_group_play_failed">Couldn\'t ask the group to play this.</string>
     <string name="detail_message_group_play_next">Queued next for the group.</string>
     <string name="detail_message_group_queued">Added to the group\'s queue.</string>
 

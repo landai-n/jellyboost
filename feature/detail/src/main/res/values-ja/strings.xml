@@ -61,6 +61,7 @@
     <string name="detail_group_play_next">次に再生</string>
     <string name="detail_group_add_to_queue">キューに追加</string>
     <string name="detail_message_group_play">グループにこれの再生をリクエストしました。</string>
+    <string name="detail_message_group_play_failed">グループにこれの再生をリクエストできませんでした。</string>
     <string name="detail_message_group_play_next">グループの次の再生としてキューに追加しました。</string>
     <string name="detail_message_group_queued">グループのキューに追加しました。</string>
 

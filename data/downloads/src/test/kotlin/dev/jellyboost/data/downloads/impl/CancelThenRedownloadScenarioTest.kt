@@ -15,13 +15,19 @@ import dev.jellyboost.core.datastore.AppPreferences
 import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.connectivity.ConnectivityMonitor
 import dev.jellyboost.core.network.model.SessionState
+import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadApi
 import dev.jellyboost.data.downloads.DownloadFixtures
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_A
 import dev.jellyboost.data.downloads.DownloadFixtures.NOW
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_B
+import dev.jellyboost.data.downloads.DownloadFixtures.USER_A
 import dev.jellyboost.data.downloads.DownloadFixtures.movie
 import dev.jellyboost.data.downloads.DownloadFixtures.uuid
 import dev.jellyboost.data.downloads.engine.SiblingSeeder
+import dev.jellyboost.data.downloads.model.DownloadKey
 import dev.jellyboost.data.downloads.storage.DownloadStorage
 import dev.jellyboost.data.downloads.storage.StorageLocationManager
 import dev.jellyboost.data.downloads.work.DownloadScheduler
@@ -63,8 +69,8 @@ import java.util.UUID
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CancelThenRedownloadScenarioTest {
-    private val downloads = linkedMapOf<UUID, DownloadEntity>()
-    private val items = linkedMapOf<UUID, ItemEntity>()
+    private val downloads = linkedMapOf<Pair<UUID, UUID>, DownloadEntity>()
+    private val items = linkedMapOf<Pair<UUID, UUID>, ItemEntity>()
     private val prunedItemIds = mutableListOf<UUID>()
 
     private val api = mockk<DownloadApi>()
@@ -77,6 +83,7 @@ class CancelThenRedownloadScenarioTest {
     private val connectivity = mockk<ConnectivityMonitor> { every { isMetered } returns flowOf(false) }
     private val sessionRepository = mockk<SessionRepository>()
     private val scheduler = mockk<DownloadScheduler>(relaxUnitFun = true)
+    private val sessionGate = mockk<SessionGate> { every { currentIdentity() } returns IDENTITY_A }
     private val clock = Clock.fixed(NOW, ZoneOffset.UTC)
 
     @BeforeEach
@@ -93,7 +100,7 @@ class CancelThenRedownloadScenarioTest {
     fun `a cancelled row reads as not-downloaded, which is what offers Download again`() =
         runTest {
             // Not decoration: this mapping is the reason the interleaving below is reachable at all.
-            DownloadProgress(ITEM, DownloadStatus.CANCELLED, 0L, 0L).toDownloadState() shouldBe
+            DownloadProgress(ITEM, SERVER_A, DownloadStatus.CANCELLED, 0L, 0L).toDownloadState() shouldBe
                 DownloadState.NotDownloaded
         }
 
@@ -105,15 +112,15 @@ class CancelThenRedownloadScenarioTest {
             // The user's second tap, landing while `stop()` is still waiting for the worker.
             coEvery { scheduler.stop() } coAnswers { repository.enqueue(ITEM.toString()) }
 
-            repository.delete(ITEM.toString()) shouldBe AppResult.Success(0L)
+            repository.delete(ROW) shouldBe AppResult.Success(0L)
 
             // The row the user asked for is still there, queued: the cascade recognised that the item
             // it had claimed is not the item it found.
-            downloads.getValue(ITEM).status shouldBe DownloadStatus.QUEUED
+            downloads.getValue(SERVER_A to ITEM).status shouldBe DownloadStatus.QUEUED
             verify(exactly = 0) { storage.deleteItemDirectory(any()) }
             // …and the metadata the new row's drain will need is untouched, so it cannot fail with
             // `MissingMetadataException`.
-            items[ITEM].shouldNotBeNull()
+            items[SERVER_A to ITEM].shouldNotBeNull()
             prunedItemIds shouldBe emptyList()
         }
 
@@ -123,9 +130,9 @@ class CancelThenRedownloadScenarioTest {
             // The other half of the guard: with no re-enqueue in the window the cascade is unchanged.
             givenTransferring()
 
-            repository().delete(ITEM.toString()) shouldBe AppResult.Success(FILE_BYTES)
+            repository().delete(ROW) shouldBe AppResult.Success(FILE_BYTES)
 
-            downloads[ITEM] shouldBe null
+            downloads[SERVER_A to ITEM] shouldBe null
             verify(exactly = 1) { storage.deleteItemDirectory(DIRECTORY) }
             prunedItemIds shouldBe listOf(ITEM)
         }
@@ -139,9 +146,30 @@ class CancelThenRedownloadScenarioTest {
             val repository = repository()
             coEvery { scheduler.stop() } coAnswers { repository.enqueue(ITEM.toString()) }
 
-            repository.delete(ITEM.toString())
+            repository.delete(ROW)
 
-            downloads.getValue(ITEM).bytesDownloaded shouldBe 900_000_000L
+            downloads.getValue(SERVER_A to ITEM).bytesDownloaded shouldBe 900_000_000L
+        }
+
+    @Test
+    fun `cancelling one server's download leaves the other server's copy of the same item whole`() =
+        runTest {
+            givenTransferring()
+            downloads[SERVER_B to ITEM] =
+                DownloadFixtures.download(
+                    itemId = ITEM,
+                    serverId = SERVER_B,
+                    status = DownloadStatus.DOWNLOADED,
+                    directoryName = "$DIRECTORY (2)",
+                )
+            items[SERVER_B to ITEM] = itemRow(ITEM, serverId = SERVER_B)
+
+            repository().delete(ROW) shouldBe AppResult.Success(FILE_BYTES)
+
+            downloads[SERVER_A to ITEM] shouldBe null
+            downloads.getValue(SERVER_B to ITEM).status shouldBe DownloadStatus.DOWNLOADED
+            items[SERVER_B to ITEM].shouldNotBeNull()
+            verify(exactly = 0) { storage.deleteItemDirectory("$DIRECTORY (2)") }
         }
 
     // ---- the world --------------------------------------------------------------------------------
@@ -151,58 +179,67 @@ class CancelThenRedownloadScenarioTest {
     }
 
     private fun givenTransferring(bytesDownloaded: Long = 0L) {
-        downloads[ITEM] =
+        downloads[SERVER_A to ITEM] =
             DownloadFixtures.download(
                 itemId = ITEM,
                 status = DownloadStatus.DOWNLOADING,
                 bytesDownloaded = bytesDownloaded,
                 directoryName = DIRECTORY,
             )
-        items[ITEM] = itemRow(ITEM)
+        items[SERVER_A to ITEM] = itemRow(ITEM)
     }
 
-    /** Room, as far as these three collaborators can tell. */
+    /** Room, as far as these three collaborators can tell. Every row is keyed by its server as well. */
     private fun givenTheDatabase() {
-        every { mapper.toEntity(any<BaseItemDto>(), any<ItemSource>(), any<Instant>()) } answers {
-            itemRow(firstArg<BaseItemDto>().id)
+        every { mapper.toEntity(any<BaseItemDto>(), any<UUID>(), any<ItemSource>(), any<Instant>()) } answers {
+            itemRow(firstArg<BaseItemDto>().id, serverId = secondArg())
         }
         coEvery { itemDao.upsert(any()) } answers {
-            firstArg<List<ItemEntity>>().forEach { items[it.id] = it }
+            firstArg<List<ItemEntity>>().forEach { items[it.serverId to it.id] = it }
         }
-        coEvery { itemDao.getParentRefs(any()) } returns emptyList()
-        coEvery { itemDao.deleteDownloadsNotIn(any(), any()) } answers {
-            val keep = firstArg<List<UUID>>().toSet()
-            val gone = items.keys.filterNot { it in keep }
-            prunedItemIds += gone
+        coEvery { itemDao.getParentRefs(any(), any()) } returns emptyList()
+        coEvery { itemDao.deleteDownloadsNotIn(any(), any(), any()) } answers {
+            val server = firstArg<UUID>()
+            val keep = secondArg<List<UUID>>().toSet()
+            val gone = items.keys.filter { (owner, id) -> owner == server && id !in keep }
+            prunedItemIds += gone.map { it.second }
             gone.forEach(items::remove)
             gone.size
         }
 
-        coEvery { downloadDao.upsert(any()) } answers { downloads[firstArg<DownloadEntity>().itemId] = firstArg() }
-        coEvery { downloadDao.get(any()) } answers { downloads[firstArg()] }
-        coEvery { downloadDao.getAll(any()) } answers { firstArg<List<UUID>>().mapNotNull { downloads[it] } }
-        coEvery { downloadDao.allItemIds() } answers { downloads.keys.toList() }
+        coEvery { downloadDao.upsert(any()) } answers {
+            val row = firstArg<DownloadEntity>()
+            downloads[row.serverId to row.itemId] = row
+        }
+        coEvery { downloadDao.get(any(), any()) } answers { downloads[firstArg<UUID>() to secondArg<UUID>()] }
+        coEvery { downloadDao.getAll(any(), any()) } answers {
+            secondArg<List<UUID>>().mapNotNull { downloads[firstArg<UUID>() to it] }
+        }
+        coEvery { downloadDao.itemIds(any()) } answers {
+            downloads.keys.filter { it.first == firstArg<UUID>() }.map { it.second }
+        }
+        coEvery { downloadDao.allDirectoryNames() } answers { downloads.values.map { it.directoryName } }
         coEvery { downloadDao.maxQueuePosition() } answers { downloads.values.maxOfOrNull { it.queuePosition } }
         coEvery { downloadDao.pending() } answers {
             downloads.values.filter { it.status != DownloadStatus.DOWNLOADED }
         }
-        coEvery { downloadDao.completedSiblings(any(), any(), any()) } returns emptyList()
+        coEvery { downloadDao.completedSiblings(any(), any(), any(), any()) } returns emptyList()
 
         // `demoteRunnable`'s own body over its two guarded legs, both modelled clause for clause.
-        coEvery { downloadDao.demoteRunnable(any(), any(), any()) } coAnswers { callOriginal() }
-        coEvery { downloadDao.setStatusIfDownloading(any(), any(), any()) } answers {
-            demote(arg(0), DownloadStatus.DOWNLOADING, arg(1))
+        coEvery { downloadDao.demoteRunnable(any(), any(), any(), any()) } coAnswers { callOriginal() }
+        coEvery { downloadDao.setStatusIfDownloading(any(), any(), any(), any()) } answers {
+            demote(arg(0), arg(1), DownloadStatus.DOWNLOADING, arg(2))
         }
-        coEvery { downloadDao.setStatusIfQueued(any(), any(), any()) } answers {
-            demote(arg(0), DownloadStatus.QUEUED, arg(1))
+        coEvery { downloadDao.setStatusIfQueued(any(), any(), any(), any()) } answers {
+            demote(arg(0), arg(1), DownloadStatus.QUEUED, arg(2))
         }
 
         // The guard this whole test is about: `status NOT IN ('QUEUED', 'DOWNLOADING')`.
-        coEvery { downloadDao.deleteUnlessRunnable(any()) } answers {
-            val itemId = firstArg<UUID>()
-            val runnable = downloads[itemId]?.status in RUNNABLE
-            if (downloads.containsKey(itemId) && !runnable) {
-                downloads.remove(itemId)
+        coEvery { downloadDao.deleteUnlessRunnable(any(), any()) } answers {
+            val key = firstArg<UUID>() to secondArg<UUID>()
+            val runnable = downloads[key]?.status in RUNNABLE
+            if (downloads.containsKey(key) && !runnable) {
+                downloads.remove(key)
                 1
             } else {
                 0
@@ -211,12 +248,13 @@ class CancelThenRedownloadScenarioTest {
     }
 
     private fun demote(
+        serverId: UUID,
         itemIds: List<UUID>,
         from: DownloadStatus,
         to: DownloadStatus,
     ): Int {
-        val moved = itemIds.filter { downloads[it]?.status == from }
-        moved.forEach { id -> downloads[id] = downloads.getValue(id).copy(status = to) }
+        val moved = itemIds.map { serverId to it }.filter { downloads[it]?.status == from }
+        moved.forEach { key -> downloads[key] = downloads.getValue(key).copy(status = to) }
         return moved.size
     }
 
@@ -258,27 +296,32 @@ class CancelThenRedownloadScenarioTest {
             mapper = mapper,
             appPreferences = preferences,
             seeder = SiblingSeeder(downloadDao = downloadDao, itemDao = itemDao, clock = clock),
+            sessionGate = sessionGate,
             transactionRunner = DownloadFixtures.directTransactionRunner,
             clock = clock,
         )
 
-    private fun itemRow(id: UUID) =
-        ItemEntity(
-            id = id,
-            name = "Arrival",
-            sortName = "Arrival",
-            type = ItemType.MOVIE,
-            source = ItemSource.DOWNLOAD,
-            cachedAt = NOW,
-            dto = "{}",
-        )
+    private fun itemRow(
+        id: UUID,
+        serverId: UUID = SERVER_A,
+    ) = ItemEntity(
+        id = id,
+        serverId = serverId,
+        name = "Arrival",
+        sortName = "Arrival",
+        type = ItemType.MOVIE,
+        source = ItemSource.DOWNLOAD,
+        cachedAt = NOW,
+        dto = "{}",
+    )
 
     private companion object {
         val ITEM: UUID = uuid(1)
+        val ROW = DownloadKey(serverId = SERVER_A.toString(), itemId = ITEM.toString())
         val LOGGED_IN =
             SessionState.LoggedIn(
-                serverId = uuid(50),
-                userId = uuid(99),
+                serverId = SERVER_A,
+                userId = USER_A,
                 userName = "casey",
                 serverName = "home",
                 serverVersion = "10.11.0",

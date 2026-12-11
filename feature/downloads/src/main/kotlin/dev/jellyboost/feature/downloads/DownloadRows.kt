@@ -212,6 +212,7 @@ private fun TwoTierQueueRow(
             )
         }
         QueueRowActions(
+            serverId = item.serverId,
             itemId = item.itemId,
             isResumeTarget = item.isResumeTarget,
             isPauseTarget = item.isPauseTarget,
@@ -248,6 +249,7 @@ private fun OneTierQueueRow(
             modifier = Modifier.weight(1f),
         )
         QueueRowActions(
+            serverId = item.serverId,
             itemId = item.itemId,
             isResumeTarget = item.isResumeTarget,
             isPauseTarget = item.isPauseTarget,
@@ -331,7 +333,7 @@ private fun QueueTrack(
 }
 
 /**
- * Takes the id and two predicates, never the row: a `DownloadItem` is unstable and rebuilt two to
+ * Takes the ids and two predicates, never the row: a `DownloadItem` is unstable and rebuilt two to
  * six times a second, which would recompose four icon buttons on every progress write.
  *
  * Both predicates are `DownloadsUiState`'s, shared with *Resume all* / *Pause all*, so a row and the
@@ -340,6 +342,7 @@ private fun QueueTrack(
  */
 @Composable
 private fun QueueRowActions(
+    serverId: String,
     itemId: String,
     isResumeTarget: Boolean,
     isPauseTarget: Boolean,
@@ -351,13 +354,13 @@ private fun QueueRowActions(
         GlassIconButton(
             icon = Icons.Filled.ArrowUpward,
             contentDescription = stringResource(R.string.downloads_action_move_up),
-            onClick = { actions.onMoveUp(itemId) },
+            onClick = { actions.onMoveUp(serverId, itemId) },
             size = size,
         )
         GlassIconButton(
             icon = Icons.Filled.ArrowDownward,
             contentDescription = stringResource(R.string.downloads_action_move_down),
-            onClick = { actions.onMoveDown(itemId) },
+            onClick = { actions.onMoveDown(serverId, itemId) },
             size = size,
         )
 
@@ -365,7 +368,7 @@ private fun QueueRowActions(
             GlassIconButton(
                 icon = Icons.Filled.PlayArrow,
                 contentDescription = stringResource(R.string.downloads_action_resume),
-                onClick = { actions.onResume(itemId) },
+                onClick = { actions.onResume(serverId, itemId) },
                 size = size,
                 tint = MaterialTheme.colorScheme.primary,
             )
@@ -373,7 +376,7 @@ private fun QueueRowActions(
             GlassIconButton(
                 icon = Icons.Filled.Pause,
                 contentDescription = stringResource(R.string.downloads_action_pause),
-                onClick = { actions.onPause(itemId) },
+                onClick = { actions.onPause(serverId, itemId) },
                 size = size,
             )
         }
@@ -381,7 +384,7 @@ private fun QueueRowActions(
         GlassIconButton(
             icon = Icons.Filled.Delete,
             contentDescription = stringResource(R.string.downloads_action_cancel),
-            onClick = { actions.onDelete(itemId) },
+            onClick = { actions.onDelete(serverId, itemId) },
             size = size,
         )
     }

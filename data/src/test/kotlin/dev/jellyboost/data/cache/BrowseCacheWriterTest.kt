@@ -10,10 +10,14 @@ import dev.jellyboost.core.database.entities.ItemEntity
 import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.database.entities.LibraryViewEntity
 import dev.jellyboost.core.database.entities.UserDataEntity
-import dev.jellyboost.core.network.SessionRepository
-import dev.jellyboost.core.network.model.SessionState
+import dev.jellyboost.core.network.session.SessionGate
+import dev.jellyboost.data.cache.CacheFixtures.IDENTITY_A
+import dev.jellyboost.data.cache.CacheFixtures.IDENTITY_B
 import dev.jellyboost.data.cache.CacheFixtures.MOVIES_LIBRARY
 import dev.jellyboost.data.cache.CacheFixtures.NOW
+import dev.jellyboost.data.cache.CacheFixtures.SERVER_A
+import dev.jellyboost.data.cache.CacheFixtures.SERVER_B
+import dev.jellyboost.data.cache.CacheFixtures.USER_B
 import dev.jellyboost.data.cache.CacheFixtures.USER_ID
 import dev.jellyboost.data.cache.CacheFixtures.entity
 import dev.jellyboost.data.cache.CacheFixtures.mapper
@@ -21,6 +25,7 @@ import dev.jellyboost.data.cache.CacheFixtures.movieDto
 import dev.jellyboost.data.cache.CacheFixtures.uuid
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.mockk.Runs
@@ -32,7 +37,6 @@ import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.jellyfin.sdk.model.api.BaseItemDto
@@ -49,7 +53,7 @@ import java.time.ZoneOffset
 import java.util.UUID
 
 /**
- * Pins [BrowseCacheWriter]'s three rules, each of which has cost data before:
+ * Pins [BrowseCacheWriter]'s four rules, each of which has cost data before:
  *
  * - **A browse write never downgrades a download** — a scroll past a downloaded film would make its
  *   row evictable and orphan gigabytes on disk. Its blob is protected from a *lean* write only; a
@@ -58,13 +62,15 @@ import java.util.UUID
  *   `setPosition` pushes a stale local row straight back over another client's change.
  * - **The merge decides on a snapshot it holds** — `DownloadEnqueuer` upserts `DOWNLOAD` rows to the
  *   same DAO and can overtake a read-think-write split across three statements.
+ * - **A response is filed under the identity that fetched it, or not at all** — two servers hand out
+ *   the same item ids, and a response landing after a switch belongs to neither the old nor the new.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class BrowseCacheWriterTest {
     private val itemDao = mockk<ItemDao>()
     private val libraryViewDao = mockk<LibraryViewDao>()
     private val userDataDao = mockk<UserDataDao>()
-    private val sessionRepository = mockk<SessionRepository>()
+    private val sessionGate = mockk<SessionGate>()
     private val clock = Clock.fixed(NOW, ZoneOffset.UTC)
     private val transactionRunner = RecordingTransactionRunner()
 
@@ -73,14 +79,14 @@ class BrowseCacheWriterTest {
 
     @BeforeEach
     fun setUp() {
-        coEvery { itemDao.getCacheKeys(any()) } returns emptyList()
-        coEvery { itemDao.getItems(any()) } returns emptyList()
+        coEvery { itemDao.getCacheKeys(SERVER_A, any()) } returns emptyList()
+        coEvery { itemDao.getItems(SERVER_A, any()) } returns emptyList()
         coEvery { itemDao.upsert(capture(upserted)) } just Runs
         coEvery { libraryViewDao.upsert(any()) } just Runs
-        coEvery { libraryViewDao.deleteExcept(any()) } just Runs
+        coEvery { libraryViewDao.deleteExcept(any(), any(), any()) } just Runs
         coEvery { userDataDao.getPendingSyncIds(any(), any()) } returns emptyList()
         coEvery { userDataDao.upsertAll(capture(userDataRows)) } just Runs
-        every { sessionRepository.sessionState } returns MutableStateFlow(loggedIn())
+        every { sessionGate.currentIdentity() } returns IDENTITY_A
     }
 
     private fun TestScope.writer() =
@@ -88,7 +94,7 @@ class BrowseCacheWriterTest {
             itemDao = itemDao,
             libraryViewDao = libraryViewDao,
             userDataDao = userDataDao,
-            sessionRepository = sessionRepository,
+            sessionGate = sessionGate,
             mapper = mapper,
             maintenance = CacheFixtures.maintenance(this, itemDao, clock),
             clock = clock,
@@ -101,7 +107,7 @@ class BrowseCacheWriterTest {
     @Test
     fun `a browsed item that is not cached yet becomes a browse-cache row`() =
         runTest {
-            writer().writeItems(listOf(movieDto(uuid(1), "Arrival")))
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival")))
 
             upserted.captured.single().source shouldBe ItemSource.BROWSE_CACHE
             upserted.captured.single().cachedAt shouldBe NOW
@@ -111,10 +117,10 @@ class BrowseCacheWriterTest {
     fun `browsing past a downloaded item never demotes it to browse cache`() =
         runTest {
             val downloadedAt = Instant.parse("2026-07-01T08:00:00Z")
-            coEvery { itemDao.getCacheKeys(any()) } returns
+            coEvery { itemDao.getCacheKeys(SERVER_A, any()) } returns
                 listOf(ItemCacheKey(uuid(1), ItemSource.DOWNLOAD, downloadedAt))
 
-            writer().writeItems(listOf(movieDto(uuid(1), "Arrival")))
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival")))
 
             upserted.captured.single().source shouldBe ItemSource.DOWNLOAD
         }
@@ -123,10 +129,10 @@ class BrowseCacheWriterTest {
     fun `browsing past a downloaded item does not reshuffle the recently-downloaded rows`() =
         runTest {
             val downloadedAt = Instant.parse("2026-07-01T08:00:00Z")
-            coEvery { itemDao.getCacheKeys(any()) } returns
+            coEvery { itemDao.getCacheKeys(SERVER_A, any()) } returns
                 listOf(ItemCacheKey(uuid(1), ItemSource.DOWNLOAD, downloadedAt))
 
-            writer().writeItems(listOf(movieDto(uuid(1), "Arrival")))
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival")))
 
             // The offline "Latest" rows order by cachedAt: bumping it reorders them on every online
             // home-screen load.
@@ -140,10 +146,10 @@ class BrowseCacheWriterTest {
     @Test
     fun `still refreshes the metadata of a downloaded item`() =
         runTest {
-            coEvery { itemDao.getCacheKeys(any()) } returns
+            coEvery { itemDao.getCacheKeys(SERVER_A, any()) } returns
                 listOf(ItemCacheKey(uuid(1), ItemSource.DOWNLOAD, NOW))
 
-            writer().writeItems(listOf(movieDto(uuid(1), "Arrival (Director's Cut)")))
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival (Director's Cut)")))
 
             upserted.captured.single().name shouldBe "Arrival (Director's Cut)"
         }
@@ -151,10 +157,10 @@ class BrowseCacheWriterTest {
     @Test
     fun `an existing browse-cache row is refreshed in place`() =
         runTest {
-            coEvery { itemDao.getCacheKeys(any()) } returns
+            coEvery { itemDao.getCacheKeys(SERVER_A, any()) } returns
                 listOf(ItemCacheKey(uuid(1), ItemSource.BROWSE_CACHE, NOW.minusSeconds(3_600)))
 
-            writer().writeItems(listOf(movieDto(uuid(1), "Arrival")))
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival")))
 
             upserted.captured.single().source shouldBe ItemSource.BROWSE_CACHE
             upserted.captured.single().cachedAt shouldBe NOW
@@ -168,14 +174,14 @@ class BrowseCacheWriterTest {
                     .copy(overview = "A linguist deciphers an alien language.")
             val storedEntity = entity(richDto, source = ItemSource.DOWNLOAD, cachedAt = NOW.minusSeconds(3_600))
 
-            coEvery { itemDao.getCacheKeys(any()) } returns
+            coEvery { itemDao.getCacheKeys(SERVER_A, any()) } returns
                 listOf(ItemCacheKey(uuid(1), ItemSource.DOWNLOAD, storedEntity.cachedAt))
-            coEvery { itemDao.getItems(listOf(uuid(1))) } returns listOf(storedEntity)
+            coEvery { itemDao.getItems(SERVER_A, listOf(uuid(1))) } returns listOf(storedEntity)
 
             // What a list read sends: only PRIMARY_IMAGE_ASPECT_RATIO, so no overview or genres.
             val leanDto = BaseItemDto(id = uuid(1), type = BaseItemKind.MOVIE, name = "Arrival")
 
-            writer().writeItems(listOf(leanDto), full = false)
+            writer().writeItems(IDENTITY_A, listOf(leanDto), full = false)
 
             val row = upserted.captured.single()
             row.source shouldBe ItemSource.DOWNLOAD
@@ -194,15 +200,15 @@ class BrowseCacheWriterTest {
                     source = ItemSource.DOWNLOAD,
                     cachedAt = NOW.minusSeconds(3_600),
                 )
-            coEvery { itemDao.getCacheKeys(any()) } returns
+            coEvery { itemDao.getCacheKeys(SERVER_A, any()) } returns
                 listOf(ItemCacheKey(uuid(1), ItemSource.DOWNLOAD, stored.cachedAt))
-            coEvery { itemDao.getItems(listOf(uuid(1))) } returns listOf(stored)
+            coEvery { itemDao.getItems(SERVER_A, listOf(uuid(1))) } returns listOf(stored)
 
             val fullDto =
                 movieDto(uuid(1), "Arrival", genres = listOf("Science Fiction"))
                     .copy(overview = "A linguist deciphers an alien language.")
 
-            writer().writeItems(listOf(fullDto), full = true)
+            writer().writeItems(IDENTITY_A, listOf(fullDto), full = true)
 
             val row = upserted.captured.single()
             val rebuilt = mapper.toDtoOrNull(row)
@@ -225,15 +231,15 @@ class BrowseCacheWriterTest {
                     source = ItemSource.DOWNLOAD,
                     cachedAt = NOW.minusSeconds(86_400),
                 )
-            coEvery { itemDao.getCacheKeys(any()) } returns
+            coEvery { itemDao.getCacheKeys(SERVER_A, any()) } returns
                 listOf(ItemCacheKey(uuid(1), ItemSource.DOWNLOAD, gutted.cachedAt))
-            coEvery { itemDao.getItems(listOf(uuid(1))) } returns listOf(gutted)
+            coEvery { itemDao.getItems(SERVER_A, listOf(uuid(1))) } returns listOf(gutted)
 
             val fullDto =
                 movieDto(uuid(1), "Arrival", genres = listOf("Science Fiction", "Drama"))
                     .copy(overview = "A linguist deciphers an alien language.")
 
-            writer().writeItems(listOf(fullDto), full = true)
+            writer().writeItems(IDENTITY_A, listOf(fullDto), full = true)
 
             val rebuilt = mapper.toDtoOrNull(upserted.captured.single())
             rebuilt?.overview shouldBe "A linguist deciphers an alien language."
@@ -243,22 +249,23 @@ class BrowseCacheWriterTest {
     @Test
     fun `a full detail read does not read the stored blobs back at all`() =
         runTest {
-            coEvery { itemDao.getCacheKeys(any()) } returns
+            coEvery { itemDao.getCacheKeys(SERVER_A, any()) } returns
                 listOf(ItemCacheKey(uuid(1), ItemSource.DOWNLOAD, NOW))
 
-            writer().writeItems(listOf(movieDto(uuid(1), "Arrival")), full = true)
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival")), full = true)
 
             // About to overwrite every one of them, so fetching the blobs first is pure waste.
-            coVerify(exactly = 0) { itemDao.getItems(any()) }
+            coVerify(exactly = 0) { itemDao.getItems(any(), any()) }
         }
 
     @Test
     fun `merges each item against its own stored row`() =
         runTest {
-            coEvery { itemDao.getCacheKeys(any()) } returns
+            coEvery { itemDao.getCacheKeys(SERVER_A, any()) } returns
                 listOf(ItemCacheKey(uuid(2), ItemSource.DOWNLOAD, NOW))
 
             writer().writeItems(
+                IDENTITY_A,
                 listOf(movieDto(uuid(1), "Arrival"), movieDto(uuid(2), "Dune"), movieDto(uuid(3), "Sicario")),
             )
 
@@ -273,11 +280,11 @@ class BrowseCacheWriterTest {
     fun `the source snapshot, the blob read and the upsert all happen in one transaction`() =
         runTest {
             val depths = mutableListOf<Int>()
-            coEvery { itemDao.getCacheKeys(any()) } answers {
+            coEvery { itemDao.getCacheKeys(SERVER_A, any()) } answers {
                 depths += transactionRunner.depth
                 listOf(ItemCacheKey(uuid(1), ItemSource.DOWNLOAD, NOW))
             }
-            coEvery { itemDao.getItems(any()) } answers {
+            coEvery { itemDao.getItems(SERVER_A, any()) } answers {
                 depths += transactionRunner.depth
                 emptyList()
             }
@@ -285,7 +292,7 @@ class BrowseCacheWriterTest {
                 depths += transactionRunner.depth
             }
 
-            writer().writeItems(listOf(movieDto(uuid(1), "Arrival")))
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival")))
 
             transactionRunner.opened shouldBe 1
             // Every one of them saw an open transaction — a zero here is the race.
@@ -300,6 +307,7 @@ class BrowseCacheWriterTest {
 
             val rows =
                 writer().mergeRows(
+                    serverId = SERVER_A,
                     dtos = listOf(movieDto(uuid(1), "Arrival")),
                     existing = mapOf(uuid(1) to stored),
                     richBlobs = emptyMap(),
@@ -315,7 +323,7 @@ class BrowseCacheWriterTest {
         runTest {
             coEvery { itemDao.upsert(any()) } throws SQLiteException("disk full")
 
-            writer().writeItems(listOf(movieDto(uuid(1), "Arrival")))
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival")))
 
             // Swallowed — a broken cache never fails a read — but it must still reach the runner,
             // which is what makes Room roll back.
@@ -330,12 +338,14 @@ class BrowseCacheWriterTest {
             coEvery { userDataDao.getPendingSyncIds(any(), any()) } returns emptyList()
 
             writer().writeItems(
+                IDENTITY_A,
                 listOf(movieDto(uuid(1), "Citizen Vigilante").withUserData(played = false)),
             )
 
             val row = userDataRows.captured.single()
             row.itemId shouldBe uuid(1)
             row.userId shouldBe USER_ID
+            row.serverId shouldBe SERVER_A
             row.played shouldBe false
             row.toBeSynced shouldBe false
         }
@@ -346,6 +356,7 @@ class BrowseCacheWriterTest {
             coEvery { userDataDao.getPendingSyncIds(any(), any()) } returns listOf(uuid(1))
 
             writer().writeItems(
+                IDENTITY_A,
                 listOf(movieDto(uuid(1), "Citizen Vigilante").withUserData(played = false)),
             )
 
@@ -358,6 +369,7 @@ class BrowseCacheWriterTest {
     fun `an item with no local row at all gets one from the server`() =
         runTest {
             writer().writeItems(
+                IDENTITY_A,
                 listOf(
                     movieDto(uuid(1), "Arrival").withUserData(
                         played = true,
@@ -378,7 +390,7 @@ class BrowseCacheWriterTest {
     @Test
     fun `adopting server state records when the mirror was refreshed, not a newer-than-server write`() =
         runTest {
-            writer().writeItems(listOf(movieDto(uuid(1), "Arrival").withUserData()))
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival").withUserData()))
 
             val row = userDataRows.captured.single()
             row.updatedAt shouldBe NOW
@@ -391,7 +403,7 @@ class BrowseCacheWriterTest {
     fun `a response carrying no user data writes no user-data rows`() =
         runTest {
             // `enableUserData` off, or an endpoint that omits the block: silence is not "unwatched".
-            writer().writeItems(listOf(movieDto(uuid(1), "Arrival")))
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival")))
 
             coVerify(exactly = 0) { userDataDao.getPendingSyncIds(any(), any()) }
             coVerify(exactly = 0) { userDataDao.upsertAll(any()) }
@@ -403,6 +415,7 @@ class BrowseCacheWriterTest {
             coEvery { userDataDao.getPendingSyncIds(any(), any()) } returns listOf(uuid(2))
 
             writer().writeItems(
+                IDENTITY_A,
                 listOf(
                     movieDto(uuid(1), "Arrival").withUserData(played = true),
                     movieDto(uuid(2), "Dune").withUserData(played = true),
@@ -432,7 +445,7 @@ class BrowseCacheWriterTest {
                 depths += transactionRunner.depth
             }
 
-            writer().writeItems(listOf(movieDto(uuid(1), "Arrival").withUserData(played = true)))
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival").withUserData(played = true)))
 
             transactionRunner.opened shouldBe 2
             depths shouldContainExactly listOf(1, 1)
@@ -443,7 +456,7 @@ class BrowseCacheWriterTest {
         runTest {
             coEvery { userDataDao.upsertAll(any()) } throws SQLiteException("disk full")
 
-            writer().writeItems(listOf(movieDto(uuid(1), "Arrival").withUserData(played = true)))
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival").withUserData(played = true)))
 
             // Swallowed, but it must reach the runner; the item merge's transaction already
             // committed.
@@ -452,15 +465,15 @@ class BrowseCacheWriterTest {
         }
 
     @Test
-    fun `writes no user data when nobody is signed in`() =
+    fun `writes nothing when nobody is signed in`() =
         runTest {
-            every { sessionRepository.sessionState } returns MutableStateFlow(SessionState.LoggedOut)
+            every { sessionGate.currentIdentity() } returns null
 
-            writer().writeItems(listOf(movieDto(uuid(1), "Arrival").withUserData(played = true)))
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival").withUserData(played = true)))
 
-            // No userId to key rows on. The metadata half still runs.
+            // No account to key user data on, and no server to file the item under (DECISIONS 2026-12-11).
             coVerify(exactly = 0) { userDataDao.upsertAll(any()) }
-            coVerify(exactly = 1) { itemDao.upsert(any()) }
+            coVerify(exactly = 0) { itemDao.upsert(any()) }
         }
 
     @Test
@@ -468,7 +481,7 @@ class BrowseCacheWriterTest {
         runTest {
             coEvery { userDataDao.getPendingSyncIds(any(), any()) } throws SQLiteException("disk full")
 
-            writer().writeItems(listOf(movieDto(uuid(1), "Arrival").withUserData(played = true)))
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival").withUserData(played = true)))
 
             coVerify(exactly = 1) { itemDao.upsert(any()) }
         }
@@ -478,9 +491,125 @@ class BrowseCacheWriterTest {
         runTest {
             coEvery { itemDao.upsert(any()) } throws SQLiteException("disk full")
 
-            writer().writeItems(listOf(movieDto(uuid(1), "Arrival").withUserData(played = true)))
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival").withUserData(played = true)))
 
             userDataRows.captured.single().played shouldBe true
+        }
+
+    // ---- one server's rows ---------------------------------------------------------------------
+
+    @Test
+    fun `the same item id written from two servers is two rows`() =
+        runTest {
+            val store = inMemoryItems()
+
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival")))
+            every { sessionGate.currentIdentity() } returns IDENTITY_B
+            writer().writeItems(IDENTITY_B, listOf(movieDto(uuid(1), "Arrival (B)")))
+
+            store.keys shouldContainExactlyInAnyOrder listOf(uuid(1) to SERVER_A, uuid(1) to SERVER_B)
+            store.getValue(uuid(1) to SERVER_A).name shouldBe "Arrival"
+            store.getValue(uuid(1) to SERVER_B).name shouldBe "Arrival (B)"
+        }
+
+    @Test
+    fun `a write from one server never overwrites or downgrades the other server's download`() =
+        runTest {
+            val store = inMemoryItems()
+            val theirs =
+                entity(
+                    movieDto(uuid(1), "Arrival", genres = listOf("Drama")).copy(overview = "Their synopsis."),
+                    source = ItemSource.DOWNLOAD,
+                    cachedAt = NOW.minusSeconds(86_400),
+                    serverId = SERVER_B,
+                )
+            store[uuid(1) to SERVER_B] = theirs
+
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival")), full = true)
+
+            store.getValue(uuid(1) to SERVER_B) shouldBe theirs
+            // A's row is A's own browse-cache row, not B's download promoted under A's name.
+            store.getValue(uuid(1) to SERVER_A).source shouldBe ItemSource.BROWSE_CACHE
+            coVerify(exactly = 0) { itemDao.getCacheKeys(SERVER_B, any()) }
+            coVerify(exactly = 0) { itemDao.getItems(SERVER_B, any()) }
+        }
+
+    @Test
+    fun `a response fetched before a switch is dropped, item rows and user data alike`() =
+        runTest {
+            every { sessionGate.currentIdentity() } returns IDENTITY_B
+
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival").withUserData(played = true)))
+
+            coVerify(exactly = 0) { itemDao.getCacheKeys(any(), any()) }
+            coVerify(exactly = 0) { itemDao.upsert(any()) }
+            coVerify(exactly = 0) { userDataDao.getPendingSyncIds(any(), any()) }
+            coVerify(exactly = 0) { userDataDao.upsertAll(any()) }
+        }
+
+    @Test
+    fun `the identity is re-checked inside each write's transaction`() =
+        runTest {
+            val depths = mutableListOf<Int>()
+            every { sessionGate.currentIdentity() } answers {
+                depths += transactionRunner.depth
+                IDENTITY_A
+            }
+
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival").withUserData(played = true)))
+            writer().writeViews(IDENTITY_A, listOf(library(MOVIES_LIBRARY, "Films", CollectionType.MOVIES)))
+
+            depths shouldContainExactly listOf(1, 1, 1)
+        }
+
+    @Test
+    fun `nothing is written for a fetch no identity was captured for`() =
+        runTest {
+            writer().cacheItems(null, listOf(movieDto(uuid(1), "Arrival").withUserData(played = true)))
+            writer().cacheViews(null, listOf(library(MOVIES_LIBRARY, "Films", CollectionType.MOVIES)))
+
+            coVerify(exactly = 0) { itemDao.upsert(any()) }
+            coVerify(exactly = 0) { userDataDao.upsertAll(any()) }
+            coVerify(exactly = 0) { libraryViewDao.upsert(any()) }
+        }
+
+    @Test
+    fun `user data is filed under the server and account that fetched it`() =
+        runTest {
+            every { sessionGate.currentIdentity() } returns IDENTITY_B
+            coEvery { itemDao.getCacheKeys(SERVER_B, any()) } returns emptyList()
+
+            writer().writeItems(IDENTITY_B, listOf(movieDto(uuid(1), "Arrival").withUserData(played = true)))
+
+            val row = userDataRows.captured.single()
+            row.serverId shouldBe SERVER_B
+            row.userId shouldBe USER_B
+            coVerify(exactly = 1) { userDataDao.getPendingSyncIds(listOf(uuid(1)), USER_B) }
+        }
+
+    @Test
+    fun `library views are filed and pruned per server and account`() =
+        runTest {
+            every { sessionGate.currentIdentity() } returns IDENTITY_B
+            val rows = slot<List<LibraryViewEntity>>()
+            coEvery { libraryViewDao.upsert(capture(rows)) } just Runs
+
+            writer().writeViews(IDENTITY_B, listOf(library(MOVIES_LIBRARY, "Films", CollectionType.MOVIES)))
+
+            rows.captured.single().serverId shouldBe SERVER_B
+            rows.captured.single().userId shouldBe USER_B
+            coVerify(exactly = 1) { libraryViewDao.deleteExcept(SERVER_B, USER_B, listOf(MOVIES_LIBRARY)) }
+        }
+
+    @Test
+    fun `library views fetched before a switch are dropped and prune nothing`() =
+        runTest {
+            every { sessionGate.currentIdentity() } returns IDENTITY_B
+
+            writer().writeViews(IDENTITY_A, listOf(library(MOVIES_LIBRARY, "Films", CollectionType.MOVIES)))
+
+            coVerify(exactly = 0) { libraryViewDao.upsert(any()) }
+            coVerify(exactly = 0) { libraryViewDao.deleteExcept(any(), any(), any()) }
         }
 
     // ---- resilience ---------------------------------------------------------------------------
@@ -488,10 +617,10 @@ class BrowseCacheWriterTest {
     @Test
     fun `writes nothing at all for an empty response`() =
         runTest {
-            writer().cacheItems(emptyList())
+            writer().cacheItems(IDENTITY_A, emptyList())
 
             coVerify(exactly = 0) { itemDao.upsert(any()) }
-            coVerify(exactly = 0) { itemDao.getCacheKeys(any()) }
+            coVerify(exactly = 0) { itemDao.getCacheKeys(any(), any()) }
         }
 
     @Test
@@ -500,7 +629,7 @@ class BrowseCacheWriterTest {
             coEvery { itemDao.upsert(any()) } throws SQLiteException("disk full")
 
             // The caller already has its data; a broken cache must not fail their read.
-            writer().writeItems(listOf(movieDto(uuid(1), "Arrival")))
+            writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival")))
         }
 
     /**
@@ -513,7 +642,7 @@ class BrowseCacheWriterTest {
             coEvery { itemDao.upsert(any()) } throws CancellationException("scope cancelled")
 
             shouldThrow<CancellationException> {
-                writer().writeItems(listOf(movieDto(uuid(1), "Arrival")))
+                writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival")))
             }
         }
 
@@ -524,7 +653,7 @@ class BrowseCacheWriterTest {
                 CancellationException("scope cancelled")
 
             shouldThrow<CancellationException> {
-                writer().writeItems(listOf(movieDto(uuid(1), "Arrival").withUserData(played = true)))
+                writer().writeItems(IDENTITY_A, listOf(movieDto(uuid(1), "Arrival").withUserData(played = true)))
             }
         }
 
@@ -534,7 +663,7 @@ class BrowseCacheWriterTest {
             coEvery { libraryViewDao.upsert(any()) } throws CancellationException("scope cancelled")
 
             shouldThrow<CancellationException> {
-                writer().writeViews(listOf(library(MOVIES_LIBRARY, "Films", CollectionType.MOVIES)))
+                writer().writeViews(IDENTITY_A, listOf(library(MOVIES_LIBRARY, "Films", CollectionType.MOVIES)))
             }
         }
 
@@ -547,6 +676,7 @@ class BrowseCacheWriterTest {
             coEvery { libraryViewDao.upsert(capture(rows)) } just Runs
 
             writer().writeViews(
+                IDENTITY_A,
                 listOf(
                     library(MOVIES_LIBRARY, "Films", CollectionType.MOVIES),
                     // Photos are not in `CollectionKind.SUPPORTED`; music is.
@@ -566,7 +696,7 @@ class BrowseCacheWriterTest {
             val rows = slot<List<LibraryViewEntity>>()
             coEvery { libraryViewDao.upsert(capture(rows)) } just Runs
 
-            writer().writeViews(listOf(library(uuid(52), "Musique", CollectionType.MUSIC)))
+            writer().writeViews(IDENTITY_A, listOf(library(uuid(52), "Musique", CollectionType.MUSIC)))
 
             rows.captured.map { it.name } shouldContainExactly listOf("Musique")
             rows.captured.single().collectionType shouldBe CollectionKind.MUSIC.name
@@ -575,19 +705,38 @@ class BrowseCacheWriterTest {
     @Test
     fun `prunes libraries the server no longer reports`() =
         runTest {
-            writer().writeViews(listOf(library(MOVIES_LIBRARY, "Films", CollectionType.MOVIES)))
+            writer().writeViews(IDENTITY_A, listOf(library(MOVIES_LIBRARY, "Films", CollectionType.MOVIES)))
 
-            coVerify(exactly = 1) { libraryViewDao.deleteExcept(listOf(MOVIES_LIBRARY)) }
+            coVerify(exactly = 1) { libraryViewDao.deleteExcept(SERVER_A, USER_ID, listOf(MOVIES_LIBRARY)) }
         }
 
     @Test
     fun `never wipes the cached libraries when nothing supported came back`() =
         runTest {
-            writer().writeViews(listOf(library(uuid(50), "Photos", CollectionType.PHOTOS)))
+            writer().writeViews(IDENTITY_A, listOf(library(uuid(50), "Photos", CollectionType.PHOTOS)))
 
-            coVerify(exactly = 0) { libraryViewDao.deleteExcept(any()) }
+            coVerify(exactly = 0) { libraryViewDao.deleteExcept(any(), any(), any()) }
             coVerify(exactly = 0) { libraryViewDao.upsert(any()) }
         }
+
+    /** Keyed like the table, `(id, serverId)`, so a write scoped to the wrong server shows up as a wrong key. */
+    private fun inMemoryItems(): MutableMap<Pair<UUID, UUID>, ItemEntity> {
+        val store = mutableMapOf<Pair<UUID, UUID>, ItemEntity>()
+        coEvery { itemDao.getCacheKeys(any(), any()) } answers {
+            val ids = secondArg<List<UUID>>().toSet()
+            store.values
+                .filter { it.serverId == firstArg<UUID>() && it.id in ids }
+                .map { ItemCacheKey(it.id, it.source, it.cachedAt, it.revisedAt) }
+        }
+        coEvery { itemDao.getItems(any(), any()) } answers {
+            val ids = secondArg<List<UUID>>().toSet()
+            store.values.filter { it.serverId == firstArg<UUID>() && it.id in ids }
+        }
+        coEvery { itemDao.upsert(any()) } answers {
+            firstArg<List<ItemEntity>>().forEach { store[it.id to it.serverId] = it }
+        }
+        return store
+    }
 
     private fun library(
         id: UUID,
@@ -618,15 +767,6 @@ class BrowseCacheWriterTest {
                     key = id.toString(),
                     itemId = id,
                 ),
-        )
-
-    private fun loggedIn() =
-        SessionState.LoggedIn(
-            serverId = UUID.randomUUID(),
-            userId = USER_ID,
-            userName = "casey",
-            serverName = "home",
-            serverVersion = "10.11.0",
         )
 
     private companion object {

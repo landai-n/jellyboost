@@ -1,6 +1,7 @@
 package dev.jellyboost.core.network
 
 import dev.jellyboost.core.network.model.ResolvedServer
+import dev.jellyboost.core.network.model.SessionIdentity
 import io.mockk.every
 import io.mockk.mockk
 import org.jellyfin.sdk.discovery.RecommendedServerInfo
@@ -16,6 +17,7 @@ import java.util.UUID
 internal object TestFixtures {
     val SERVER_ID: UUID = UUID.fromString("11111111-1111-1111-1111-111111111111")
     val USER_ID: UUID = UUID.fromString("22222222-2222-2222-2222-222222222222")
+    val IDENTITY = SessionIdentity(serverId = SERVER_ID, userId = USER_ID)
     const val SERVER_ADDRESS = "https://media.example.com"
     const val SERVER_NAME = "Living Room"
     const val SERVER_VERSION = "10.11.0"

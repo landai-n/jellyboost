@@ -67,6 +67,7 @@ internal class DownloadWorker
                     // `null` means nothing the user would see changed since the last post.
                     val info =
                         notifier.foregroundInfoIfChanged(
+                            serverId = download.serverId,
                             itemId = download.itemId,
                             title = download.notificationTitle(),
                             bytesDownloaded = bytesDownloaded,

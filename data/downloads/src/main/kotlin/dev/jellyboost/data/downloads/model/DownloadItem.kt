@@ -14,6 +14,11 @@ import java.util.UUID
  */
 data class DownloadItem(
     val itemId: String,
+    /**
+     * The server the files came from. The list is every server's, and an item id alone does not name a
+     * row: two servers can hand out the same one. Row actions address [key], never [itemId] alone.
+     */
+    val serverId: String,
     val title: String,
     /** An episode's series, and only that: a track's album arrives in [albumName]. */
     val seriesName: String?,
@@ -45,6 +50,8 @@ data class DownloadItem(
      */
     val seasonArtworkUrl: String? = null,
 ) {
+    val key: DownloadKey get() = DownloadKey(serverId = serverId, itemId = itemId)
+
     /**
      * The projection when there is one, the ceiling otherwise. Clamped here as well as where it is
      * written: the two arrive from Room in the same row but not necessarily from the same instant, and
@@ -124,6 +131,12 @@ data class DownloadItem(
      */
     val isPausable: Boolean get() = !quality.isTranscoded
 }
+
+/** One download row: an item on one server. */
+data class DownloadKey(
+    val serverId: String,
+    val itemId: String,
+)
 
 enum class DownloadKind {
     MOVIE,

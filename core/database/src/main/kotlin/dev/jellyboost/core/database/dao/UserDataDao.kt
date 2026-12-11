@@ -50,11 +50,24 @@ interface UserDataDao {
         userId: UUID,
     ): List<UserDataEntity>
 
-    @Query("SELECT * FROM user_data WHERE toBeSynced = 1 ORDER BY updatedAt ASC")
-    suspend fun getPendingSync(): List<UserDataEntity>
+    /**
+     * One identity's rows only. Unfiltered, a drain pushed every account's pending rows at whichever server
+     * the client happened to be pointed at, and that server's `404` then read as "the item is gone".
+     */
+    @Query(
+        "SELECT * FROM user_data WHERE serverId = :serverId AND userId = :userId AND toBeSynced = 1 " +
+            "ORDER BY updatedAt ASC",
+    )
+    suspend fun getPendingSync(
+        serverId: UUID,
+        userId: UUID,
+    ): List<UserDataEntity>
 
-    @Query("SELECT COUNT(*) FROM user_data WHERE toBeSynced = 1")
-    suspend fun countPendingSync(): Int
+    @Query("SELECT COUNT(*) FROM user_data WHERE serverId = :serverId AND userId = :userId AND toBeSynced = 1")
+    suspend fun countPendingSync(
+        serverId: UUID,
+        userId: UUID,
+    ): Int
 
     /**
      * The `updatedAt <= :syncedAt` guard makes this safe after a slow push: if the user toggled the same item

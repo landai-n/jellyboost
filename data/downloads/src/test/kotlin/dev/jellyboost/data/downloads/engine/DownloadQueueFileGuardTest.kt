@@ -14,7 +14,9 @@ import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadFixtures
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_A
 import dev.jellyboost.data.downloads.DownloadFixtures.NOW
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
 import dev.jellyboost.data.downloads.DownloadFixtures.audioStream
 import dev.jellyboost.data.downloads.DownloadFixtures.download
 import dev.jellyboost.data.downloads.DownloadFixtures.file
@@ -71,15 +73,16 @@ class DownloadQueueFileGuardTest {
         every { storage.prepareItemDirectory(any()) } returns File("/tmp/downloads")
         every { storage.resolve(any(), any()) } answers { File(directory, secondArg<String>()) }
         coEvery { downloadDao.insertFile(any()) } answers { nextFileId++ }
-        coEvery { downloadDao.get(any()) } returns download()
-        coEvery { itemDao.getItem(any()) } returns ITEM_ENTITY
+        coEvery { downloadDao.get(any(), any()) } returns download()
+        coEvery { itemDao.getItem(any(), any()) } returns ITEM_ENTITY
         every { itemMapper.toDtoOrNull(any()) } returns movie()
         every { urls.mediaUrl(any()) } returns "https://server/download"
         every { urls.imageUrl(any(), any(), any(), any()) } returns "https://server/image"
         coEvery { downloader.download(any(), any(), any(), any(), any(), any()) } returns 100L
-        coEvery { sessionGate.ensureSession() } returns true
-        coEvery { downloadDao.markDownloadingIfRunnable(any(), any()) } returns 1
-        coEvery { seeder.seedFor(any(), any(), any(), any(), any()) } returns null
+        coEvery { sessionGate.activeIdentity() } returns IDENTITY_A
+        every { sessionGate.currentIdentity() } returns IDENTITY_A
+        coEvery { downloadDao.markDownloadingIfRunnable(any(), any(), any()) } returns 1
+        coEvery { seeder.seedFor(any(), any(), any(), any(), any(), any()) } returns null
         coEvery { sweeper.sweep() } returns 0L
     }
 
@@ -92,12 +95,12 @@ class DownloadQueueFileGuardTest {
             // nextRunnable() and the start of the transfer must not write DOWNLOADING over it. A claim
             // that touches zero rows means the row changed hands.
             queueWith(download())
-            coEvery { downloadDao.markDownloadingIfRunnable(uuid(1), NOW) } returns 0
+            coEvery { downloadDao.markDownloadingIfRunnable(SERVER_A, uuid(1), NOW) } returns 0
 
             queue().drain(listener) shouldBe DrainOutcome.COMPLETED
 
             coVerify(exactly = 0) { downloader.download(any(), any(), any(), any(), any(), any()) }
-            coVerify(exactly = 0) { downloadDao.setStatus(uuid(1), any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.setStatus(SERVER_A, uuid(1), any(), any(), any()) }
         }
 
     // ---- file-granular resume ---------------------------------------------------------------------
@@ -213,7 +216,7 @@ class DownloadQueueFileGuardTest {
         files: List<DownloadFileEntity> = emptyList(),
     ) {
         val queued = downloads.map { DownloadWithFiles(download = it, files = files) }
-        coEvery { downloadDao.nextRunnable() } returnsMany (queued + null)
+        coEvery { downloadDao.nextRunnable(SERVER_A) } returnsMany (queued + null)
     }
 
     private companion object {
@@ -225,6 +228,7 @@ class DownloadQueueFileGuardTest {
         val ITEM_ENTITY =
             ItemEntity(
                 id = uuid(1),
+                serverId = SERVER_A,
                 name = "Arrival",
                 sortName = "Arrival",
                 type = ItemType.MOVIE,

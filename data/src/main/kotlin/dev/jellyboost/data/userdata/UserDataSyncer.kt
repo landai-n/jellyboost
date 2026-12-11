@@ -5,7 +5,9 @@ import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.di.IoDispatcher
 import dev.jellyboost.core.database.dao.UserDataDao
 import dev.jellyboost.core.database.entities.UserDataEntity
+import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.runCatchingApi
+import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.core.network.toSdkInstant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -25,6 +27,12 @@ internal enum class SyncOutcome {
     DRAINED,
 
     RETRY,
+
+    /**
+     * The client is no longer signed in as the identity the drain was started for. Not a failure of
+     * the rows: they are untouched and wait for that identity's next online stretch.
+     */
+    IDENTITY_CHANGED,
 }
 
 /** What most-recent-wins decided for one row. Named so the tests can assert on the *rule*. */
@@ -37,6 +45,9 @@ internal enum class SyncResolution {
 
     /** The item is gone from the server; the row was dropped rather than retried forever. */
     ABANDONED,
+
+    /** The session moved to another identity around a request; the row was left exactly as it was. */
+    STOPPED,
 }
 
 /**
@@ -51,6 +62,11 @@ internal enum class SyncResolution {
  *
  * A push asserts the **whole** row: an offline session may have batched several operations into it,
  * so the worker cannot know which one produced the pending flag.
+ *
+ * A drain belongs to one [SessionIdentity] and reads that identity's rows only. The client may be
+ * re-pointed at another server mid-drain, and an answer from that server — a `404` above all — says
+ * nothing about this identity's item; so [SessionGate.currentIdentity] is re-checked before every
+ * request and again before acting on its answer, and a mismatch ends the drain with the row untouched.
  */
 @Singleton
 internal class UserDataSyncer
@@ -58,28 +74,57 @@ internal class UserDataSyncer
     constructor(
         private val userDataDao: UserDataDao,
         private val apiClient: ApiClient,
+        private val sessionGate: SessionGate,
         private val eventBus: UserDataEventBus,
         private val clock: Clock,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) {
         /** One row failing must not abandon the rest — a 404 on a deleted item holds back nothing. */
-        suspend fun sync(): SyncOutcome =
+        suspend fun sync(identity: SessionIdentity): SyncOutcome =
             withContext(ioDispatcher) {
-                val pending = userDataDao.getPendingSync()
+                if (sessionGate.currentIdentity() != identity) return@withContext identityChanged()
+
+                val pending = userDataDao.getPendingSync(identity.serverId, identity.userId)
                 if (pending.isEmpty()) return@withContext SyncOutcome.NOTHING_PENDING
 
                 Timber.i("Reconciling %d pending user-data row(s)", pending.size)
-                val resolutions = pending.map { reconcile(it) }
-
-                when {
-                    resolutions.any { it == SyncResolution.FAILED } -> SyncOutcome.RETRY
-                    else -> SyncOutcome.DRAINED
+                var anyFailed = false
+                for (row in pending) {
+                    when (reconcile(identity, row)) {
+                        SyncResolution.STOPPED -> return@withContext identityChanged()
+                        SyncResolution.FAILED -> anyFailed = true
+                        SyncResolution.PUSHED, SyncResolution.ADOPTED, SyncResolution.ABANDONED -> Unit
+                    }
                 }
+
+                if (anyFailed) SyncOutcome.RETRY else SyncOutcome.DRAINED
             }
 
-        private suspend fun reconcile(row: UserDataEntity): SyncResolution {
+        private fun identityChanged(): SyncOutcome {
+            Timber.i("The session changed; the remaining user data waits for its own account")
+            return SyncOutcome.IDENTITY_CHANGED
+        }
+
+        /**
+         * @return `null` when [identity] stopped being the client's before [request] was sent or before
+         *   its answer could be acted on.
+         */
+        private suspend fun <T> requestAs(
+            identity: SessionIdentity,
+            request: suspend () -> AppResult<T>,
+        ): AppResult<T>? {
+            if (sessionGate.currentIdentity() != identity) return null
+            val answer = request()
+            return answer.takeIf { sessionGate.currentIdentity() == identity }
+        }
+
+        private suspend fun reconcile(
+            identity: SessionIdentity,
+            row: UserDataEntity,
+        ): SyncResolution {
+            val fetched = requestAs(identity) { fetchServerUserData(row) } ?: return SyncResolution.STOPPED
             val server =
-                when (val fetched = fetchServerUserData(row)) {
+                when (fetched) {
                     is AppResult.Failure ->
                         return when (fetched.error) {
                             // The change has nowhere to go; retrying forever would keep the worker
@@ -93,7 +138,7 @@ internal class UserDataSyncer
 
             return when {
                 server != null && server.isNewerThan(row) -> adopt(row, server)
-                else -> push(row)
+                else -> push(identity, row)
             }
         }
 
@@ -119,7 +164,7 @@ internal class UserDataSyncer
             row: UserDataEntity,
             server: UserItemDataDto,
         ): SyncResolution {
-            val adopted = server.toEntity(row.itemId, row.userId, clock.instant())
+            val adopted = server.toEntity(row.itemId, row.serverId, row.userId, clock.instant())
             userDataDao.upsert(adopted)
             eventBus.emit(UserDataChange(itemId = row.itemId.toString(), userData = adopted.toDomain()))
             Timber.i("Adopted the server's user data for %s (it was newer)", row.itemId)
@@ -127,8 +172,13 @@ internal class UserDataSyncer
         }
 
         /** Request order matters and is defined once, in [pushUserData]. */
-        private suspend fun push(row: UserDataEntity): SyncResolution {
-            val pushed = runCatchingApi { apiClient.pushUserData(row) }
+        private suspend fun push(
+            identity: SessionIdentity,
+            row: UserDataEntity,
+        ): SyncResolution {
+            val pushed =
+                requestAs(identity) { runCatchingApi { apiClient.pushUserData(row) } }
+                    ?: return SyncResolution.STOPPED
 
             return when (pushed) {
                 is AppResult.Failure ->

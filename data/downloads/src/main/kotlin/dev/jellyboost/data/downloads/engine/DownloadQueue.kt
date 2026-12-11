@@ -10,6 +10,7 @@ import dev.jellyboost.core.database.dao.ItemDao
 import dev.jellyboost.core.database.entities.DownloadEntity
 import dev.jellyboost.core.database.entities.DownloadFileEntity
 import dev.jellyboost.core.database.entities.DownloadWithFiles
+import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.plan.DownloadFilePlanner
@@ -55,11 +56,20 @@ internal enum class DrainOutcome {
     /** The rest of the queue is untouched and still QUEUED: whatever failed will fail for every row behind it. */
     RETRY,
 
-    /** Nothing was attempted: no row is left claiming a failure it never had. */
+    /**
+     * No usable session, or the session moved to another identity mid-drain: a row it had claimed went
+     * back to `QUEUED` with its attempt count untouched, so no row is left claiming a failure it never had.
+     */
     NO_SESSION,
 }
 
-private enum class ItemOutcome { SUCCEEDED, FAILED, RETRY }
+private enum class ItemOutcome { SUCCEEDED, FAILED, RETRY, PARKED }
+
+/**
+ * The session stopped being the identity a drain started under. Not a failure of the item: its row goes
+ * back to `QUEUED` and waits for its server, exactly as it would have waited with no session at all.
+ */
+internal class SessionMovedException : IllegalStateException("The session moved to another identity")
 
 internal class MissingMetadataException(
     itemId: UUID,
@@ -74,6 +84,12 @@ internal class MissingMetadataException(
  * [drain] holds a process-wide lease: a `REPLACE` enqueue starts the new worker while the old one is
  * still unwinding, and both would run `requeueInterrupted` over the same open file.
  * A cancellation re-queues the row unless something already gave it another status, which a pause does.
+ *
+ * A drain serves **one identity**, the one [SessionGate.activeIdentity] answers when it starts: URLs are
+ * built from the live client, so only that server's rows can be fetched. Every other server's rows are
+ * held — never picked, never failed, their status, queue place and attempt count untouched — and run when
+ * a session on their server drains again. [SessionGate.currentIdentity] is re-read before every claim and
+ * before every URL is built or fetched; the moment it disagrees the item is parked, not failed.
  */
 @Singleton
 internal class DownloadQueue
@@ -110,21 +126,24 @@ internal class DownloadQueue
             downloadDao.requeueInterrupted(clock.instant())
             sweeper.sweep()
 
-            if (!sessionGate.ensureSession()) {
+            val identity = sessionGate.activeIdentity()
+            if (identity == null) {
                 listener.onIdle()
                 return DrainOutcome.NO_SESSION
             }
 
             var outcome = DrainOutcome.COMPLETED
-            // A retried row is QUEUED again, so carrying on would hand back the same item forever.
-            while (outcome != DrainOutcome.RETRY) {
-                val next = downloadDao.nextRunnable() ?: break
+            // A retried row is QUEUED again, so carrying on would hand back the same item forever; a
+            // parked one would be handed back to a session that can no longer fetch it.
+            while (outcome != DrainOutcome.RETRY && outcome != DrainOutcome.NO_SESSION) {
+                val next = downloadDao.nextRunnable(identity.serverId) ?: break
                 outcome =
-                    when (process(next, listener)) {
+                    when (process(next, identity, listener)) {
                         // A success must not clear a failure an earlier item already recorded.
                         ItemOutcome.SUCCEEDED -> outcome
                         ItemOutcome.FAILED -> DrainOutcome.INCOMPLETE
                         ItemOutcome.RETRY -> DrainOutcome.RETRY
+                        ItemOutcome.PARKED -> DrainOutcome.NO_SESSION
                     }
             }
             listener.onIdle()
@@ -133,12 +152,18 @@ internal class DownloadQueue
 
         private suspend fun process(
             queued: DownloadWithFiles,
+            identity: SessionIdentity,
             listener: DownloadQueueListener,
         ): ItemOutcome {
             val download = queued.download
+            // Before the claim, so a row of a server the session has just left is never even marked.
+            if (sessionGate.currentIdentity() != identity) {
+                Timber.i("The session moved before %s was claimed; the queue waits for it", download.itemName)
+                return ItemOutcome.PARKED
+            }
             // Guarded, not a plain write: `pause` writes PAUSED then stops the worker, and a drain
             // between `nextRunnable()` and here would clobber it. Zero rows means the row changed hands.
-            if (downloadDao.markDownloadingIfRunnable(download.itemId, clock.instant()) == 0) {
+            if (downloadDao.markDownloadingIfRunnable(download.serverId, download.itemId, clock.instant()) == 0) {
                 Timber.i("%s changed status before its transfer began; leaving it alone", download.itemName)
                 return ItemOutcome.SUCCEEDED
             }
@@ -146,10 +171,10 @@ internal class DownloadQueue
             return try {
                 val dto = loadDto(download) ?: throw MissingMetadataException(download.itemId)
                 val seeded = seedIfUnseeded(download, dto)
-                val files = reconcile(seeded, dto, queued.files)
+                val files = reconcile(seeded, dto, queued.files, identity)
                 // `false` means the row was deleted underneath us: the item is gone, not finished.
-                if (transfer(seeded, dto, files, listener)) {
-                    downloadDao.setStatus(seeded.itemId, DownloadStatus.DOWNLOADED, clock.instant())
+                if (transfer(seeded, dto, files, identity, listener)) {
+                    downloadDao.setStatus(seeded.serverId, seeded.itemId, DownloadStatus.DOWNLOADED, clock.instant())
                     reseedSiblings(seeded)
                 }
                 ItemOutcome.SUCCEEDED
@@ -157,14 +182,31 @@ internal class DownloadQueue
                 // Not a failure, never a retry. `NonCancellable` so the write survives the already-
                 // cancelled coroutine; conditional because *Pause* writes PAUSED and then cancels.
                 withContext(NonCancellable) {
-                    downloadDao.requeueIfDownloading(download.itemId, clock.instant())
+                    downloadDao.requeueIfDownloading(download.serverId, download.itemId, clock.instant())
                 }
                 throw cancellation
+            } catch (moved: SessionMovedException) {
+                park(download, moved)
             } catch (
                 @Suppress("TooGenericExceptionCaught") error: Exception,
             ) {
-                fail(download, error)
+                // A request that failed because the client was re-pointed under it says nothing about
+                // the item; only one that failed against the session it started with is the item's.
+                if (sessionGate.currentIdentity() != identity) park(download, error) else fail(download, error)
             }
+        }
+
+        /**
+         * Hands the row back to the queue untouched — `QUEUED`, same place, same attempt count — for a
+         * session on its own server to pick up. Conditional for the cancellation arm's reason.
+         */
+        private suspend fun park(
+            download: DownloadEntity,
+            cause: Exception,
+        ): ItemOutcome {
+            Timber.i(cause, "The session moved while %s was transferring; it waits for its server", download.itemName)
+            downloadDao.requeueIfDownloading(download.serverId, download.itemId, clock.instant())
+            return ItemOutcome.PARKED
         }
 
         /** Records a failed attempt. The counter lives on the row because the retry is a new worker run. */
@@ -184,12 +226,13 @@ internal class DownloadQueue
                     attempt,
                     MAX_ATTEMPTS,
                 )
-                downloadDao.requeueForRetry(download.itemId, attempt, clock.instant())
+                downloadDao.requeueForRetry(download.serverId, download.itemId, attempt, clock.instant())
                 return ItemOutcome.RETRY
             }
 
             Timber.e(error, "Download of %s failed", download.itemName)
             downloadDao.setStatus(
+                serverId = download.serverId,
                 itemId = download.itemId,
                 status = DownloadStatus.ERROR,
                 updatedAt = clock.instant(),
@@ -200,7 +243,7 @@ internal class DownloadQueue
         }
 
         private suspend fun loadDto(download: DownloadEntity): BaseItemDto? =
-            itemDao.getItem(download.itemId)?.let(itemMapper::toDtoOrNull)
+            itemDao.getItem(download.serverId, download.itemId)?.let(itemMapper::toDtoOrNull)
 
         /**
          * Brings the stored file rows in line with a freshly-built plan, in plan order.
@@ -213,8 +256,11 @@ internal class DownloadQueue
             download: DownloadEntity,
             dto: BaseItemDto,
             existing: List<DownloadFileEntity>,
+            identity: SessionIdentity,
         ): List<DownloadFileEntity> {
             storage.prepareItemDirectory(download.directoryName)
+            // The plan builds every URL from the live client, which has to still be this row's server.
+            sessionGate.requireIdentity(identity)
             // Quality and the baked audio track come from the row, never re-derived: the bytes on
             // disk were fetched at them, and the DTO's default stream is the server's *current* answer.
             val planned =
@@ -233,7 +279,7 @@ internal class DownloadQueue
 
                 if (previous == null) {
                     val path = storage.resolve(download.directoryName, file.fileName).absolutePath
-                    val row = file.toEntity(download.itemId, path)
+                    val row = file.toEntity(download.itemId, download.serverId, path)
                     row.copy(id = downloadDao.insertFile(row))
                 } else {
                     // The path is re-resolved from the *stored* name, so a change of storage root
@@ -260,6 +306,7 @@ internal class DownloadQueue
             download: DownloadEntity,
             dto: BaseItemDto,
             files: List<DownloadFileEntity>,
+            identity: SessionIdentity,
             listener: DownloadQueueListener,
         ): Boolean =
             coroutineScope {
@@ -269,10 +316,13 @@ internal class DownloadQueue
                         estimatedTotal = download.bytesTotal,
                         seededProjection = download.projectedBytes,
                     )
+                val publisherFor = { file: DownloadFileEntity, projector: TranscodeSizeProjector? ->
+                    ProgressPublisher(download, file, progress, projector, identity, listener)
+                }
                 val (sidecars, ordinary) = files.partition { it.type == DownloadFileType.AUDIO }
-                val lane = launch { drainSidecars(download, sidecars, progress, listener) }
+                val lane = launch { drainSidecars(download, sidecars, publisherFor) }
 
-                val alive = drainOrdinary(download, dto, ordinary, progress, listener)
+                val alive = drainOrdinary(download, dto, ordinary, publisherFor)
                 // The row is gone — not a failure, so it does not cancel the scope by itself.
                 if (!alive) lane.cancel()
                 alive
@@ -282,20 +332,19 @@ internal class DownloadQueue
             download: DownloadEntity,
             dto: BaseItemDto,
             files: List<DownloadFileEntity>,
-            progress: ItemProgress,
-            listener: DownloadQueueListener,
+            publisherFor: (DownloadFileEntity, TranscodeSizeProjector?) -> ProgressPublisher,
         ): Boolean {
             val projector = projectorFor(download, dto)
 
             for (file in files) {
-                if (downloadDao.get(download.itemId) == null) {
+                if (downloadDao.get(download.serverId, download.itemId) == null) {
                     Timber.i("%s was removed while it was downloading; stopping", download.itemName)
                     return false
                 }
 
                 // Only the media file is Matroska and worth projecting; one projector per item.
                 val fileProjector = projector.takeIf { file.type == DownloadFileType.MEDIA }
-                val publisher = ProgressPublisher(download, file, progress, fileProjector, listener)
+                val publisher = publisherFor(file, fileProjector)
                 if (file.type.essential) {
                     downloadEssential(dto, publisher)
                 } else {
@@ -304,6 +353,9 @@ internal class DownloadQueue
                         downloadOne(publisher)
                     } catch (cancellation: CancellationException) {
                         throw cancellation
+                    } catch (moved: SessionMovedException) {
+                        // Not this file's failure: the whole item stops and waits for its server.
+                        throw moved
                     } catch (
                         @Suppress("TooGenericExceptionCaught") error: Exception,
                     ) {
@@ -318,18 +370,20 @@ internal class DownloadQueue
         private suspend fun drainSidecars(
             download: DownloadEntity,
             files: List<DownloadFileEntity>,
-            progress: ItemProgress,
-            listener: DownloadQueueListener,
+            publisherFor: (DownloadFileEntity, TranscodeSizeProjector?) -> ProgressPublisher,
         ) {
             for (file in files) {
                 // The delete cascade can land between any two files of this lane too.
-                if (downloadDao.get(download.itemId) == null) return
+                if (downloadDao.get(download.serverId, download.itemId) == null) return
 
                 // try/catch(Exception) for the same reason as the ordinary lane.
                 try {
-                    downloadOne(ProgressPublisher(download, file, progress, projector = null, listener))
+                    downloadOne(publisherFor(file, null))
                 } catch (cancellation: CancellationException) {
                     throw cancellation
+                } catch (moved: SessionMovedException) {
+                    // Fails the item's scope, which stops the ordinary lane as well.
+                    throw moved
                 } catch (
                     @Suppress("TooGenericExceptionCaught") error: Exception,
                 ) {
@@ -370,6 +424,7 @@ internal class DownloadQueue
 
             val seed =
                 seeder.seedFor(
+                    serverId = download.serverId,
                     itemId = download.itemId,
                     seriesName = download.seriesName,
                     quality = download.quality,
@@ -377,7 +432,7 @@ internal class DownloadQueue
                     ceilingBytes = ceiling,
                 ) ?: return download
 
-            downloadDao.setProjectedBytesIfAbsent(download.itemId, seed, clock.instant())
+            downloadDao.setProjectedBytesIfAbsent(download.serverId, download.itemId, seed, clock.instant())
             return download.copy(projectedBytes = seed)
         }
 
@@ -411,6 +466,7 @@ internal class DownloadQueue
                 if (error.code != HttpURLConnection.HTTP_FORBIDDEN || download.quality.isTranscoded) throw error
 
                 Timber.i("Download endpoint denied for %s; falling back to the video stream", download.itemName)
+                sessionGate.requireIdentity(publisher.identity)
                 val fallback =
                     planner
                         .plan(
@@ -432,6 +488,8 @@ internal class DownloadQueue
         private suspend fun downloadOne(publisher: ProgressPublisher) {
             val download = publisher.download
             val file = publisher.file
+            // Every fetch goes through here: the one place a file's URL is about to be used.
+            sessionGate.requireIdentity(publisher.identity)
             val target = storage.resolve(download.directoryName, file.fileName)
             requireStableRoot(file, target)
             if (isWholeFile(file, target)) {
@@ -530,13 +588,15 @@ internal class DownloadQueue
             val file: DownloadFileEntity,
             private val progress: ItemProgress,
             private val projector: TranscodeSizeProjector?,
+            val identity: SessionIdentity,
             private val listener: DownloadQueueListener,
         ) {
             private val throttle = ProgressThrottle()
 
             val sink: MediaChunkSink? = projector?.let { MediaChunkSink(it::consume) }
 
-            fun forFile(file: DownloadFileEntity) = ProgressPublisher(download, file, progress, projector, listener)
+            fun forFile(file: DownloadFileEntity) =
+                ProgressPublisher(download, file, progress, projector, identity, listener)
 
             suspend fun sample(
                 bytes: Long,
@@ -577,6 +637,7 @@ internal class DownloadQueue
                 transactionRunner.inTransaction {
                     if (fileBytes != null) downloadDao.updateFileProgress(file.id, fileBytes, fileTotal)
                     downloadDao.updateProgress(
+                        serverId = download.serverId,
                         itemId = download.itemId,
                         bytesDownloaded = snapshot.bytesDownloaded,
                         bytesTotal = snapshot.bytesTotal,
@@ -590,9 +651,11 @@ internal class DownloadQueue
 
         private fun PlannedFile.toEntity(
             itemId: UUID,
+            serverId: UUID,
             path: String,
         ) = DownloadFileEntity(
             itemId = itemId,
+            serverId = serverId,
             type = type,
             streamIndex = streamIndex,
             tileIndex = tileIndex,
@@ -722,3 +785,8 @@ private data class ProgressSnapshot(
     val bytesTotal: Long,
     val projectedBytes: Long?,
 )
+
+/** Throws [SessionMovedException] unless the session is still [identity]; called before any URL is used. */
+private fun SessionGate.requireIdentity(identity: SessionIdentity) {
+    if (currentIdentity() != identity) throw SessionMovedException()
+}

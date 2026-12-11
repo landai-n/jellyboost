@@ -272,14 +272,15 @@ stale, and the cost of being wrong is one network read.
 Downloads are excluded by **source**, not by age — the query says so and the test pins the argument.
 Two other paths delete `items` rows and neither touches a download either: `deleteDownloadsNotIn`
 (the M7 delete cascade, which prunes `DOWNLOAD` rows no download points at any more) and
-`deleteAllBrowseCache` (sign-out, below).
+`deleteBrowseCache` (sign-out, below). All of them are scoped to one server
+(see [`server-scoping.md`](server-scoping.md)).
 
 ### Sign-out wipes the browse cache
 
-`items` is keyed by item, not by user — an item id belongs to the server. On a shared tablet that
-meant one account's cached browsing kept serving the next account's offline read path and search
-results, including items that account cannot see (audit HYG-2). `SessionRepository.signOut` now calls
-`ItemDao.deleteAllBrowseCache` — `BROWSE_CACHE` rows only — after the server goodbye and **before**
+`items` is keyed by item and server, not by user. On a shared tablet that meant one account's cached
+browsing kept serving the next account's offline read path and search results, including items that
+account cannot see (audit HYG-2). `SessionRepository.signOut` calls `ItemDao.deleteBrowseCache` for
+the outgoing server — `BROWSE_CACHE` rows only — after the server goodbye and **before**
 `SessionState.LoggedOut` is published, so nothing observing the transition reads a half-cleared
 database. Downloads survive: removing them is a separate, explicit choice on the sign-out screen.
 

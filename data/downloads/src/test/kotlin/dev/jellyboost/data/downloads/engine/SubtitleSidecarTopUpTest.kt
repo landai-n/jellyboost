@@ -7,7 +7,12 @@ import dev.jellyboost.core.database.dao.DownloadDao
 import dev.jellyboost.core.database.entities.DownloadFileEntity
 import dev.jellyboost.core.database.entities.DownloadWithFiles
 import dev.jellyboost.core.datastore.AppPreferences
+import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.downloads.DownloadFixtures
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_A
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_B
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_B
 import dev.jellyboost.data.downloads.DownloadFixtures.download
 import dev.jellyboost.data.downloads.DownloadFixtures.movie
 import dev.jellyboost.data.downloads.DownloadFixtures.subtitleStream
@@ -54,6 +59,8 @@ class SubtitleSidecarTopUpTest {
     private val preferences =
         mockk<AppPreferences> { every { downloadOverWifiOnly } returns flowOf(false) }
     private var meteredNow = false
+    private var activeNow = IDENTITY_A
+    private val sessionGate = mockk<SessionGate> { every { currentIdentity() } answers { activeNow } }
 
     private val inserted = mutableListOf<DownloadFileEntity>()
     private val updated = mutableListOf<DownloadFileEntity>()
@@ -67,6 +74,7 @@ class SubtitleSidecarTopUpTest {
             downloader = downloader,
             preferences = preferences,
             metered = { meteredNow },
+            sessionGate = sessionGate,
             ioDispatcher = UnconfinedTestDispatcher(),
         )
 
@@ -75,7 +83,7 @@ class SubtitleSidecarTopUpTest {
         quality: DownloadQuality = DownloadQuality.MEDIUM,
         status: DownloadStatus = DownloadStatus.DOWNLOADED,
     ) {
-        coEvery { downloadDao.getWithFiles(uuid(1)) } returns
+        coEvery { downloadDao.getWithFiles(SERVER_A, uuid(1)) } returns
             DownloadWithFiles(
                 download = download(itemId = uuid(1), status = status, quality = quality),
                 files = files,
@@ -111,7 +119,7 @@ class SubtitleSidecarTopUpTest {
             meteredNow = true
             given(files = listOf(mediaFile()))
 
-            topUp().topUp(listOf(elementaire())) shouldBe 0
+            topUp().topUp(IDENTITY_A, listOf(elementaire())) shouldBe 0
 
             coVerify(exactly = 0) { downloader.download(any(), any(), any(), any(), any(), any()) }
         }
@@ -123,7 +131,7 @@ class SubtitleSidecarTopUpTest {
             meteredNow = false
             given(files = listOf(mediaFile()))
 
-            topUp().topUp(listOf(elementaire())) shouldBe 2
+            topUp().topUp(IDENTITY_A, listOf(elementaire())) shouldBe 2
         }
 
     @Test
@@ -133,7 +141,7 @@ class SubtitleSidecarTopUpTest {
             meteredNow = true
             given(files = listOf(mediaFile()))
 
-            topUp().topUp(listOf(elementaire())) shouldBe 2
+            topUp().topUp(IDENTITY_A, listOf(elementaire())) shouldBe 2
         }
 
     // ---- what it fetches --------------------------------------------------------------------------
@@ -143,7 +151,7 @@ class SubtitleSidecarTopUpTest {
         runTest {
             given(files = listOf(mediaFile()))
 
-            topUp().topUp(listOf(elementaire())) shouldBe 2
+            topUp().topUp(IDENTITY_A, listOf(elementaire())) shouldBe 2
 
             inserted.map { it.streamIndex } shouldContainExactly listOf(6, 7)
             inserted.map { it.fileName } shouldContainExactly
@@ -155,7 +163,7 @@ class SubtitleSidecarTopUpTest {
         runTest {
             given(files = listOf(mediaFile()))
 
-            topUp().topUp(listOf(elementaire()))
+            topUp().topUp(IDENTITY_A, listOf(elementaire()))
 
             // A transcode cannot be resumed, so re-planning a finished row would re-download the film
             // for a 40 KB file.
@@ -168,7 +176,7 @@ class SubtitleSidecarTopUpTest {
         runTest {
             given(files = listOf(mediaFile()))
 
-            topUp().topUp(listOf(movie(streams = listOf(subtitleStream(index = 6, external = false)))))
+            topUp().topUp(IDENTITY_A, listOf(movie(streams = listOf(subtitleStream(index = 6, external = false)))))
 
             coVerify { downloadDao.updateFileProgress(FILE_ID, SIDECAR_BYTES, SIDECAR_BYTES) }
             coVerify { downloadDao.setFileStatus(FILE_ID, DownloadStatus.DOWNLOADED) }
@@ -185,7 +193,7 @@ class SubtitleSidecarTopUpTest {
                     ),
             )
 
-            topUp().topUp(listOf(movie(streams = listOf(subtitleStream(index = 6, external = false)))))
+            topUp().topUp(IDENTITY_A, listOf(movie(streams = listOf(subtitleStream(index = 6, external = false)))))
 
             // `DownloadQueue.reconcile`'s rule: the stored name is what is on disk, and the plan
             // cannot be trusted to reproduce it.
@@ -205,7 +213,11 @@ class SubtitleSidecarTopUpTest {
                     ),
             )
 
-            topUp().topUp(listOf(movie(streams = listOf(subtitleStream(index = 6, external = false))))) shouldBe 1
+            topUp().topUp(
+                IDENTITY_A,
+                listOf(movie(streams = listOf(subtitleStream(index = 6, external = false)))),
+            ) shouldBe
+                1
         }
 
     // ---- what it leaves alone ---------------------------------------------------------------------
@@ -216,7 +228,11 @@ class SubtitleSidecarTopUpTest {
             val onDisk = File(directory, "s.6.srt").apply { writeText("already here") }
             given(files = listOf(mediaFile(), subtitleRow(streamIndex = 6, path = onDisk.absolutePath)))
 
-            topUp().topUp(listOf(movie(streams = listOf(subtitleStream(index = 6, external = false))))) shouldBe 0
+            topUp().topUp(
+                IDENTITY_A,
+                listOf(movie(streams = listOf(subtitleStream(index = 6, external = false)))),
+            ) shouldBe
+                0
 
             coVerify(exactly = 0) { downloader.download(any(), any(), any(), any(), any(), any()) }
         }
@@ -228,7 +244,7 @@ class SubtitleSidecarTopUpTest {
 
             // The top-up asks the planner with the row's own quality, so a repair gives a download the
             // files today's planner would have given *it*, no more.
-            topUp().topUp(listOf(elementaire())) shouldBe 0
+            topUp().topUp(IDENTITY_A, listOf(elementaire())) shouldBe 0
         }
 
     @Test
@@ -252,7 +268,7 @@ class SubtitleSidecarTopUpTest {
                 )
 
             // The one missing subtitle is still fetched: this pins the audio, not the top-up.
-            topUp().topUp(listOf(dubbed)) shouldBe 1
+            topUp().topUp(IDENTITY_A, listOf(dubbed)) shouldBe 1
 
             inserted.map { it.type }.distinct() shouldContainExactly listOf(DownloadFileType.SUBTITLE)
             requested.none { it.startsWith("audio://") } shouldBe true
@@ -271,7 +287,7 @@ class SubtitleSidecarTopUpTest {
                     attachments = listOf(DownloadFixtures.fontAttachment(index = 4)),
                 )
 
-            topUp().topUp(listOf(styled)) shouldBe 2
+            topUp().topUp(IDENTITY_A, listOf(styled)) shouldBe 2
 
             inserted.map { it.type } shouldContainExactly
                 listOf(DownloadFileType.SUBTITLE, DownloadFileType.FONT)
@@ -296,7 +312,7 @@ class SubtitleSidecarTopUpTest {
                 )
 
             // Only the subtitle is missing.
-            topUp().topUp(listOf(styled)) shouldBe 1
+            topUp().topUp(IDENTITY_A, listOf(styled)) shouldBe 1
 
             inserted.map { it.type }.distinct() shouldContainExactly listOf(DownloadFileType.SUBTITLE)
         }
@@ -306,7 +322,7 @@ class SubtitleSidecarTopUpTest {
         runTest {
             given(files = listOf(mediaFile()), status = DownloadStatus.QUEUED)
 
-            topUp().topUp(listOf(elementaire())) shouldBe 0
+            topUp().topUp(IDENTITY_A, listOf(elementaire())) shouldBe 0
 
             coVerify(exactly = 0) { downloadDao.insertFile(any()) }
         }
@@ -314,9 +330,9 @@ class SubtitleSidecarTopUpTest {
     @Test
     fun `an item with no download row at all is ignored`() =
         runTest {
-            coEvery { downloadDao.getWithFiles(any()) } returns null
+            coEvery { downloadDao.getWithFiles(any(), any()) } returns null
 
-            topUp().topUp(listOf(elementaire())) shouldBe 0
+            topUp().topUp(IDENTITY_A, listOf(elementaire())) shouldBe 0
         }
 
     @Test
@@ -326,6 +342,7 @@ class SubtitleSidecarTopUpTest {
 
             topUp()
                 .topUp(
+                    IDENTITY_A,
                     listOf(movie(streams = listOf(subtitleStream(index = 8, codec = "pgssub", external = false)))),
                 ) shouldBe 0
         }
@@ -340,7 +357,7 @@ class SubtitleSidecarTopUpTest {
                 downloader.download(match { it.endsWith("6.srt") }, any(), any(), any(), any(), any())
             } throws IOException("404")
 
-            topUp().topUp(listOf(elementaire())) shouldBe 1
+            topUp().topUp(IDENTITY_A, listOf(elementaire())) shouldBe 1
         }
 
     @Test
@@ -349,7 +366,7 @@ class SubtitleSidecarTopUpTest {
             given(files = listOf(mediaFile()))
             every { storage.prepareItemDirectory(any()) } throws IllegalStateException("no volume")
 
-            topUp().topUp(listOf(elementaire())) shouldBe 0
+            topUp().topUp(IDENTITY_A, listOf(elementaire())) shouldBe 0
         }
 
     @Test
@@ -359,7 +376,52 @@ class SubtitleSidecarTopUpTest {
             // `DownloadEnqueuer` deletes, and planning one throws.
             given(files = listOf(mediaFile()))
 
-            topUp().topUp(listOf(DownloadFixtures.season(id = uuid(1)))) shouldBe 0
+            topUp().topUp(IDENTITY_A, listOf(DownloadFixtures.season(id = uuid(1)))) shouldBe 0
+        }
+
+    // ---- two servers -----------------------------------------------------------------------------
+
+    @Test
+    fun `only the pass's own server's row is looked up and repaired`() =
+        runTest {
+            given(files = listOf(mediaFile()))
+            coEvery { downloadDao.getWithFiles(SERVER_B, uuid(1)) } returns
+                DownloadWithFiles(
+                    download = download(itemId = uuid(1), serverId = SERVER_B, quality = DownloadQuality.MEDIUM),
+                    files = listOf(mediaFile().copy(serverId = SERVER_B)),
+                )
+
+            topUp().topUp(IDENTITY_A, listOf(elementaire())) shouldBe 2
+
+            coVerify(exactly = 0) { downloadDao.getWithFiles(SERVER_B, any()) }
+            inserted.map { it.serverId }.distinct() shouldContainExactly listOf(SERVER_A)
+        }
+
+    @Test
+    fun `a session that moved before the pass reached an item fetches nothing for it`() =
+        runTest {
+            given(files = listOf(mediaFile()))
+            activeNow = IDENTITY_B
+
+            topUp().topUp(IDENTITY_A, listOf(elementaire())) shouldBe 0
+
+            coVerify(exactly = 0) { downloader.download(any(), any(), any(), any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.insertFile(any()) }
+        }
+
+    @Test
+    fun `a session that moves between two sidecars stops the pass before the second`() =
+        runTest {
+            given(files = listOf(mediaFile()))
+            coEvery { downloader.download(capture(requested), any(), any(), any(), any(), any()) } coAnswers {
+                secondArg<File>().writeText("1\n00:00:01,000 --> 00:00:02,000\nbonjour\n")
+                activeNow = IDENTITY_B
+                SIDECAR_BYTES
+            }
+
+            topUp().topUp(IDENTITY_A, listOf(elementaire())) shouldBe 1
+
+            requested.size shouldBe 1
         }
 
     // ---- helpers ---------------------------------------------------------------------------------

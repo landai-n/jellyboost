@@ -7,6 +7,7 @@ import dev.jellyboost.core.common.model.ItemType
 import dev.jellyboost.core.database.TransactionRunner
 import dev.jellyboost.core.database.entities.DownloadEntity
 import dev.jellyboost.core.database.entities.DownloadFileEntity
+import dev.jellyboost.core.network.model.SessionIdentity
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.ImageType
@@ -59,6 +60,20 @@ object DownloadFixtures {
             }
         }
     }
+
+    /** The server every fixture row belongs to unless a test says otherwise. */
+    val SERVER_A: UUID = UUID(0xA, 0xA)
+
+    /** A second server, for the isolation tests: it hands out the same item ids as [SERVER_A]. */
+    val SERVER_B: UUID = UUID(0xB, 0xB)
+
+    val USER_A: UUID = uuid(99)
+
+    val USER_B: UUID = uuid(98)
+
+    val IDENTITY_A = SessionIdentity(serverId = SERVER_A, userId = USER_A)
+
+    val IDENTITY_B = SessionIdentity(serverId = SERVER_B, userId = USER_B)
 
     /** Deterministic, readable ids — `uuid(1)` is `…-0001`. */
     fun uuid(seed: Int): UUID = UUID.fromString("00000000-0000-0000-0000-%012d".format(seed))
@@ -396,6 +411,8 @@ object DownloadFixtures {
 
     fun download(
         itemId: UUID = uuid(1),
+        serverId: UUID = SERVER_A,
+        userId: UUID = if (serverId == SERVER_B) USER_B else USER_A,
         status: DownloadStatus = DownloadStatus.QUEUED,
         queuePosition: Int = 0,
         bytesDownloaded: Long = 0L,
@@ -416,7 +433,8 @@ object DownloadFixtures {
     ): DownloadEntity =
         DownloadEntity(
             itemId = itemId,
-            userId = uuid(99),
+            serverId = serverId,
+            userId = userId,
             status = status,
             mediaSourceId = "source-1",
             quality = quality,
@@ -441,6 +459,7 @@ object DownloadFixtures {
     fun file(
         id: Long,
         itemId: UUID = uuid(1),
+        serverId: UUID = SERVER_A,
         type: DownloadFileType = DownloadFileType.MEDIA,
         fileName: String = "Arrival.2016.mkv",
         url: String = "https://server/Items/x/Download",
@@ -455,6 +474,7 @@ object DownloadFixtures {
         DownloadFileEntity(
             id = id,
             itemId = itemId,
+            serverId = serverId,
             type = type,
             streamIndex = streamIndex,
             tileIndex = tileIndex,

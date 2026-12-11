@@ -3,20 +3,23 @@ package dev.jellyboost.core.database.entities
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
-import androidx.room.PrimaryKey
 import dev.jellyboost.core.common.model.DownloadQuality
 import dev.jellyboost.core.common.model.DownloadStatus
 import dev.jellyboost.core.common.model.ItemType
+import dev.jellyboost.core.database.DatabaseConstants
 import java.time.Instant
 import java.util.UUID
 
 /**
- * One downloaded (or queued) item, keyed by **item id**: one download per item, so enqueueing twice is an
- * upsert and the badge lookup is a primary-key hit.
+ * One downloaded (or queued) item, keyed by **item id and server**: one download per item per server, so
+ * enqueueing twice is an upsert and the badge lookup is a primary-key hit. The server is in the key because
+ * item ids repeat across servers (see `ItemEntity`).
  *
  * [bytesDownloaded] / [bytesTotal] are the *single source of truth* for progress — nothing keeps a second
  * copy in memory, which is why killing the app mid-download loses nothing.
  *
+ * @property serverId the server the files come from. The queue only runs rows of the server the session
+ *   is on — URLs are rebuilt per run from the live client, so any other row would fetch from the wrong one.
  * @property userId the delete cascade needs it to decide which `UserDataEntity` rows are safe to drop.
  * @property mediaSourceId the version that is actually on disk, which offline playback resolves against.
  * @property quality what the preference said **when the user tapped Download**, stored rather than re-read:
@@ -43,7 +46,9 @@ import java.util.UUID
  */
 @Entity(
     tableName = "downloads",
+    primaryKeys = ["itemId", "serverId"],
     indices = [
+        Index(value = ["serverId"]),
         Index(value = ["status"]),
         Index(value = ["queuePosition"]),
         Index(value = ["userId"]),
@@ -53,8 +58,9 @@ import java.util.UUID
     ],
 )
 data class DownloadEntity(
-    @PrimaryKey
     val itemId: UUID,
+    @ColumnInfo(defaultValue = DatabaseConstants.LEGACY_OWNER)
+    val serverId: UUID,
     val userId: UUID,
     val status: DownloadStatus,
     val mediaSourceId: String? = null,
@@ -88,6 +94,7 @@ data class DownloadEntity(
 
 data class DownloadProgress(
     val itemId: UUID,
+    val serverId: UUID,
     val status: DownloadStatus,
     val bytesDownloaded: Long,
     val bytesTotal: Long,

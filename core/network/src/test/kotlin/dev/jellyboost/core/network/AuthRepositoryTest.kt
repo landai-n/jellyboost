@@ -4,6 +4,7 @@ import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.getOrNull
 import dev.jellyboost.core.database.dao.ServerDao
+import dev.jellyboost.core.database.dao.ServerScopeDao
 import dev.jellyboost.core.database.dao.UserDao
 import dev.jellyboost.core.database.entities.ServerAddressEntity
 import dev.jellyboost.core.database.entities.ServerEntity
@@ -11,6 +12,7 @@ import dev.jellyboost.core.database.entities.UserEntity
 import dev.jellyboost.core.datastore.SecureCredentialStore
 import dev.jellyboost.core.datastore.StoredSession
 import dev.jellyboost.core.network.TestFixtures.ACCESS_TOKEN
+import dev.jellyboost.core.network.TestFixtures.IDENTITY
 import dev.jellyboost.core.network.TestFixtures.SERVER_ADDRESS
 import dev.jellyboost.core.network.TestFixtures.SERVER_ID
 import dev.jellyboost.core.network.TestFixtures.SERVER_NAME
@@ -26,6 +28,7 @@ import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,6 +47,7 @@ class AuthRepositoryTest {
     private val userDao = mockk<UserDao>(relaxed = true)
     private val secureCredentialStore = mockk<SecureCredentialStore>(relaxed = true)
     private val sessionStateHolder = SessionStateHolder()
+    private val serverScopeDao = mockk<ServerScopeDao>(relaxed = true)
 
     private lateinit var repository: AuthRepository
 
@@ -57,6 +61,7 @@ class AuthRepositoryTest {
                 userDao = userDao,
                 secureCredentialStore = secureCredentialStore,
                 sessionStateHolder = sessionStateHolder,
+                legacyRowClaimer = LegacyRowClaimer(serverScopeDao),
                 ioDispatcher = UnconfinedTestDispatcher(),
             )
     }
@@ -131,7 +136,11 @@ class AuthRepositoryTest {
 
             repository.loginWithPassword(resolvedServer, USER_NAME, "hunter2")
 
-            coVerify(exactly = 1) { apiClientProvider.useSession(SERVER_ADDRESS, ACCESS_TOKEN) }
+            coVerify(exactly = 1) { apiClientProvider.useSession(SERVER_ADDRESS, ACCESS_TOKEN, IDENTITY) }
+            coVerifyOrder {
+                serverScopeDao.claimLegacyRows(SERVER_ID, USER_ID)
+                apiClientProvider.useSession(SERVER_ADDRESS, ACCESS_TOKEN, IDENTITY)
+            }
             sessionStateHolder.state.value shouldBe
                 SessionState.LoggedIn(
                     serverId = SERVER_ID,
@@ -169,7 +178,8 @@ class AuthRepositoryTest {
             coVerify(exactly = 0) { serverDao.upsertAddresses(any()) }
             coVerify(exactly = 0) { userDao.upsertUser(any()) }
             coVerify(exactly = 0) { secureCredentialStore.save(any()) }
-            coVerify(exactly = 0) { apiClientProvider.useSession(any(), any()) }
+            coVerify(exactly = 0) { apiClientProvider.useSession(any(), any(), any()) }
+            coVerify(exactly = 0) { serverScopeDao.claimLegacyRows(any(), any()) }
             sessionStateHolder.state.value shouldBe SessionState.Unknown
         }
 

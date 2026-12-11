@@ -45,7 +45,10 @@ data class DownloadGroup(
 
     val itemCount: Int = items.size
 
-    internal fun itemOrNull(itemId: String): DownloadItem? = items.firstOrNull { it.itemId == itemId }
+    internal fun itemOrNull(
+        serverId: String,
+        itemId: String,
+    ): DownloadItem? = items.firstOrNull { it.serverId == serverId && it.itemId == itemId }
 }
 
 data class DownloadSection(
@@ -62,8 +65,14 @@ data class QueueSection(
     val items: List<DownloadItem>,
 )
 
-internal fun List<DownloadSection>.itemOrNull(itemId: String): DownloadItem? =
-    firstNotNullOfOrNull { section -> section.groups.firstNotNullOfOrNull { it.itemOrNull(itemId) } }
+internal fun List<DownloadSection>.itemOrNull(
+    serverId: String,
+    itemId: String,
+): DownloadItem? =
+    firstNotNullOfOrNull { section -> section.groups.firstNotNullOfOrNull { it.itemOrNull(serverId, itemId) } }
+
+/** A lazy-list key that is unique across servers: two servers' rows can share an item id. */
+internal val DownloadItem.rowKey: String get() = "$serverId/$itemId"
 
 data class DownloadsUiState(
     val selectedTab: DownloadsTab = DownloadsTab.DOWNLOADED,

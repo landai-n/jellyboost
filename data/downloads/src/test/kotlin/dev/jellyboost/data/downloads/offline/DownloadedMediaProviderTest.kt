@@ -8,8 +8,12 @@ import dev.jellyboost.core.database.dao.ItemDao
 import dev.jellyboost.core.database.entities.DownloadFileEntity
 import dev.jellyboost.core.database.entities.DownloadWithFiles
 import dev.jellyboost.core.database.entities.ItemEntity
+import dev.jellyboost.core.network.SessionRepository
+import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadFixtures
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_B
 import dev.jellyboost.data.downloads.engine.MatroskaSeekIndexRepair
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -17,10 +21,12 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.jellyfin.sdk.model.api.BaseItemDto
@@ -43,12 +49,15 @@ class DownloadedMediaProviderTest {
     private val itemMapper = mockk<ItemEntityMapper>()
 
     private val seekIndex = mockk<MatroskaSeekIndexRepair>(relaxed = true)
+    private val session = MutableStateFlow<SessionState>(signedIn(SERVER_A))
+    private val sessionRepository = mockk<SessionRepository> { every { sessionState } returns session }
 
     private val provider =
         DownloadedMediaProvider(
             downloadDao = downloadDao,
             itemDao = itemDao,
             itemMapper = itemMapper,
+            sessionRepository = sessionRepository,
             seekIndex = seekIndex,
             ioDispatcher = UnconfinedTestDispatcher(),
         )
@@ -60,7 +69,7 @@ class DownloadedMediaProviderTest {
 
     @BeforeEach
     fun setUp() {
-        coEvery { itemDao.getItem(any()) } returns ITEM_ENTITY
+        coEvery { itemDao.getItem(any(), any()) } returns ITEM_ENTITY
         every { itemMapper.toDtoOrNull(any()) } returns DownloadFixtures.movie(id = itemId)
     }
 
@@ -69,7 +78,7 @@ class DownloadedMediaProviderTest {
     @Test
     fun `an item that was never downloaded has nothing to play locally`() =
         runTest {
-            coEvery { downloadDao.getWithFiles(itemId) } returns null
+            coEvery { downloadDao.getWithFiles(SERVER_A, itemId) } returns null
 
             provider.get(itemId).shouldBeNull()
         }
@@ -220,7 +229,7 @@ class DownloadedMediaProviderTest {
     @Test
     fun `nothing is written to a file that is not playable anyway`() =
         runTest {
-            coEvery { downloadDao.getWithFiles(itemId) } returns null
+            coEvery { downloadDao.getWithFiles(SERVER_A, itemId) } returns null
 
             provider.get(itemId).shouldBeNull()
 
@@ -496,6 +505,42 @@ class DownloadedMediaProviderTest {
             verify(exactly = 1) { seekIndex.ensureSeekable(File(track.path), any()) }
         }
 
+    // ---- two servers ----------------------------------------------------------------------------
+
+    @Test
+    fun `another server's download of the same id is not played while this server is signed in`() =
+        runTest {
+            // Server A's copy is whole on disk; server B is signed in and has none of its own.
+            stored(files = listOf(mediaFile(path = write("a.mkv").absolutePath)))
+            coEvery { downloadDao.getWithFiles(SERVER_B, itemId) } returns null
+            session.value = signedIn(SERVER_B)
+
+            provider.get(itemId).shouldBeNull()
+
+            coVerify(exactly = 0) { downloadDao.getWithFiles(SERVER_A, any()) }
+        }
+
+    @Test
+    fun `the signed-in server's own download is the one resolved`() =
+        runTest {
+            stored(files = listOf(mediaFile(path = write("a.mkv").absolutePath)))
+
+            provider.get(itemId).shouldNotBeNull()
+
+            coVerify(exactly = 1) { itemDao.getItem(SERVER_A, itemId) }
+        }
+
+    @Test
+    fun `signed out, nothing is resolved from disk`() =
+        runTest {
+            stored(files = listOf(mediaFile(path = write("a.mkv").absolutePath)))
+            session.value = SessionState.LoggedOut
+
+            provider.get(itemId).shouldBeNull()
+
+            coVerify(exactly = 0) { downloadDao.getWithFiles(any(), any()) }
+        }
+
     private fun stored(
         status: DownloadStatus = DownloadStatus.DOWNLOADED,
         mediaSourceId: String = "source-1",
@@ -503,7 +548,7 @@ class DownloadedMediaProviderTest {
         bakedAudioStreamIndex: Int? = null,
         files: List<DownloadFileEntity>,
     ) {
-        coEvery { downloadDao.getWithFiles(itemId) } returns
+        coEvery { downloadDao.getWithFiles(SERVER_A, itemId) } returns
             DownloadWithFiles(
                 download =
                     DownloadFixtures
@@ -648,6 +693,15 @@ class DownloadedMediaProviderTest {
     private fun write(name: String): File = File(storage, name).apply { writeText("bytes") }
 
     private companion object {
+        fun signedIn(serverId: UUID): SessionState =
+            SessionState.LoggedIn(
+                serverId = serverId,
+                userId = DownloadFixtures.uuid(99),
+                userName = "casey",
+                serverName = "test-server",
+                serverVersion = "10.11.0",
+            )
+
         val ITEM_ENTITY =
             mockk<ItemEntity>(relaxed = true).also { every { it.id } returns DownloadFixtures.uuid(1) }
     }

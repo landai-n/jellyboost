@@ -20,11 +20,18 @@ import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.connectivity.ConnectivityMonitor
 import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.data.cache.ItemEntityMapper
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_A
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_B
 import dev.jellyboost.data.downloads.DownloadFixtures.NOW
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_B
+import dev.jellyboost.data.downloads.DownloadFixtures.USER_A
+import dev.jellyboost.data.downloads.DownloadFixtures.USER_B
 import dev.jellyboost.data.downloads.DownloadFixtures.directTransactionRunner
 import dev.jellyboost.data.downloads.DownloadFixtures.download
 import dev.jellyboost.data.downloads.DownloadFixtures.file
 import dev.jellyboost.data.downloads.DownloadFixtures.uuid
+import dev.jellyboost.data.downloads.model.DownloadKey
 import dev.jellyboost.data.downloads.model.SizeCertainty
 import dev.jellyboost.data.downloads.storage.DownloadStorage
 import dev.jellyboost.data.downloads.storage.DownloadVolume
@@ -93,17 +100,16 @@ class DownloadRepositoryImplTest {
         every { locations.resolve(any()) } answers { selectionFor(firstArg()) }
         // The tests that switch volume start out writing to the primary one.
         every { locations.activeVolume() } returns PRIMARY_VOLUME
-        coEvery { downloadDao.allItemIds() } returns emptyList()
         coEvery { scheduler.ensureRunning() } returns Unit
         coEvery { scheduler.restart() } returns Unit
         coEvery { deleter.delete(any()) } returns 0L
         coEvery { deleter.deleteAll(any()) } returns 0L
         coEvery { downloadDao.pending() } returns emptyList()
         coEvery { downloadDao.unfinished() } returns emptyList()
-        coEvery { downloadDao.get(any()) } returns null
+        coEvery { downloadDao.get(any(), any()) } returns null
         // The demote transaction answers "was the live transfer among the rows I took?"; most tests act
         // on rows the worker is not on, so the default answer is no.
-        coEvery { downloadDao.demoteRunnable(any(), any(), any()) } returns false
+        coEvery { downloadDao.demoteRunnable(any(), any(), any(), any()) } returns false
         givenCachedItems()
     }
 
@@ -118,7 +124,7 @@ class DownloadRepositoryImplTest {
      * deciding and writing.
      */
     private fun givenDemoteTakesLiveTransfer(ids: List<java.util.UUID>) {
-        coEvery { downloadDao.demoteRunnable(ids, any(), NOW) } returns true
+        coEvery { downloadDao.demoteRunnable(SERVER_A, ids, any(), NOW) } returns true
     }
 
     /**
@@ -127,13 +133,15 @@ class DownloadRepositoryImplTest {
      * carries `revisedAt` as the real query does — that, not `cachedAt`, is what the memo compares.
      */
     private fun givenCachedItems(vararg rows: ItemEntity) {
-        coEvery { itemDao.getCacheKeys(any()) } answers {
-            val ids = firstArg<List<java.util.UUID>>().toSet()
-            rows.filter { it.id in ids }.map { ItemCacheKey(it.id, it.source, it.cachedAt, it.revisedAt) }
+        coEvery { itemDao.getCacheKeys(any(), any()) } answers {
+            val ids = secondArg<List<java.util.UUID>>().toSet()
+            rows
+                .filter { it.serverId == firstArg<java.util.UUID>() && it.id in ids }
+                .map { ItemCacheKey(it.id, it.source, it.cachedAt, it.revisedAt) }
         }
-        coEvery { itemDao.getItems(any()) } answers {
-            val ids = firstArg<List<java.util.UUID>>().toSet()
-            rows.filter { it.id in ids }
+        coEvery { itemDao.getItems(any(), any()) } answers {
+            val ids = secondArg<List<java.util.UUID>>().toSet()
+            rows.filter { it.serverId == firstArg<java.util.UUID>() && it.id in ids }
         }
     }
 
@@ -148,7 +156,7 @@ class DownloadRepositoryImplTest {
     @Test
     fun `each status maps onto the badge state the UI draws`() =
         runTest(UnconfinedTestDispatcher()) {
-            every { downloadDao.observeProgress() } returns
+            every { downloadDao.observeProgress(SERVER_A) } returns
                 flowOf(
                     listOf(
                         progress(uuid(1), DownloadStatus.QUEUED),
@@ -177,7 +185,7 @@ class DownloadRepositoryImplTest {
         runTest(UnconfinedTestDispatcher()) {
             // CANCELLED only exists between a cancel and the row's deletion; a badge for it would be a
             // badge for a state the user already asked to be rid of.
-            every { downloadDao.observeProgress() } returns
+            every { downloadDao.observeProgress(SERVER_A) } returns
                 flowOf(listOf(progress(uuid(1), DownloadStatus.CANCELLED)))
 
             val collected = mutableListOf<Map<String, DownloadState>>()
@@ -189,7 +197,7 @@ class DownloadRepositoryImplTest {
     @Test
     fun `a download with no known size reports zero progress rather than complete`() =
         runTest(UnconfinedTestDispatcher()) {
-            every { downloadDao.observeProgress() } returns
+            every { downloadDao.observeProgress(SERVER_A) } returns
                 flowOf(listOf(progress(uuid(1), DownloadStatus.DOWNLOADING, downloaded = 500L, total = 0L)))
 
             val collected = mutableListOf<Map<String, DownloadState>>()
@@ -204,7 +212,7 @@ class DownloadRepositoryImplTest {
             // A cold flow per call would mean four ViewModels each holding an independent
             // `observeProgress()` collector doing the same map over the same rows. The repository holds
             // one instead, shared no matter how many callers ask for it.
-            every { downloadDao.observeProgress() } returns
+            every { downloadDao.observeProgress(SERVER_A) } returns
                 flowOf(listOf(progress(uuid(1), DownloadStatus.QUEUED)))
 
             val repo = repository()
@@ -212,7 +220,7 @@ class DownloadRepositoryImplTest {
             backgroundScope.launch { repo.observeStates().collect {} }
             backgroundScope.launch { repo.observeStates().collect {} }
 
-            verify(exactly = 1) { downloadDao.observeProgress() }
+            verify(exactly = 1) { downloadDao.observeProgress(SERVER_A) }
         }
 
     // ---- one item's footprint on disk (detail screen "N on device") -------------------------------
@@ -220,11 +228,12 @@ class DownloadRepositoryImplTest {
     @Test
     fun `a valid id delegates straight to the DAO's projection`() =
         runTest {
-            every { downloadDao.observeBytesOnDisk(uuid(1)) } returns flowOf(900L)
+            every { downloadDao.observeBytesOnDisk(SERVER_A, uuid(1)) } returns flowOf(900L)
 
             repository().observeBytesOnDisk(uuid(1).toString()).test {
                 awaitItem() shouldBe 900L
-                awaitComplete()
+                // It follows the session, which never completes.
+                cancelAndIgnoreRemainingEvents()
             }
         }
 
@@ -510,9 +519,9 @@ class DownloadRepositoryImplTest {
                 }
 
                 val emissions = PROGRESS_WRITES + 1
-                coVerify(exactly = 2 * emissions) { itemDao.getCacheKeys(any()) }
+                coVerify(exactly = 2 * emissions) { itemDao.getCacheKeys(any(), any()) }
                 // One for the download, one for its season — on the first emission only.
-                coVerify(exactly = 2) { itemDao.getItems(any()) }
+                coVerify(exactly = 2) { itemDao.getItems(any(), any()) }
                 cancelAndIgnoreRemainingEvents()
             }
         }
@@ -528,7 +537,7 @@ class DownloadRepositoryImplTest {
                 awaitItem().single().seasonArtworkUrl.shouldBeNull()
                 // One probe for the downloads and none for the seasons: a library of films must not
                 // pay a second query per emission for a join that can answer nothing.
-                coVerify(exactly = 1) { itemDao.getCacheKeys(any()) }
+                coVerify(exactly = 1) { itemDao.getCacheKeys(any(), any()) }
                 awaitComplete()
             }
         }
@@ -554,7 +563,7 @@ class DownloadRepositoryImplTest {
                 }
 
                 verify(exactly = 1) { itemMapper.toDomainOrNull(ITEM_ROW, null) }
-                coVerify(exactly = 1) { itemDao.getItems(any()) }
+                coVerify(exactly = 1) { itemDao.getItems(any(), any()) }
                 cancelAndIgnoreRemainingEvents()
             }
         }
@@ -618,12 +627,12 @@ class DownloadRepositoryImplTest {
     @Test
     fun `enqueue caches the item and then starts the queue`() =
         runTest {
-            coEvery { enqueuer.enqueue(uuid(1), uuid(99)) } returns AppResult.Success(listOf(download()))
+            coEvery { enqueuer.enqueue(uuid(1), IDENTITY_A) } returns AppResult.Success(listOf(download()))
 
             repository().enqueue(uuid(1).toString()).shouldBeInstanceOf<AppResult.Success<Unit>>()
 
             coVerifyOrder {
-                enqueuer.enqueue(uuid(1), uuid(99))
+                enqueuer.enqueue(uuid(1), IDENTITY_A)
                 scheduler.ensureRunning()
             }
         }
@@ -643,7 +652,7 @@ class DownloadRepositoryImplTest {
         runTest {
             // The repository does not know or care that one tap became ten downloads: the queue is
             // idempotent and drains whatever Room holds.
-            coEvery { enqueuer.enqueue(uuid(11), uuid(99)) } returns
+            coEvery { enqueuer.enqueue(uuid(11), IDENTITY_A) } returns
                 AppResult.Success(listOf(download(itemId = uuid(2)), download(itemId = uuid(3))))
 
             repository().enqueue(uuid(11).toString()).shouldBeInstanceOf<AppResult.Success<Unit>>()
@@ -674,10 +683,10 @@ class DownloadRepositoryImplTest {
         runTest {
             givenDemoteTakesLiveTransfer(listOf(uuid(1)))
 
-            repository().pause(uuid(1).toString())
+            repository().pause(key(uuid(1)))
 
             coVerifyOrder {
-                downloadDao.demoteRunnable(listOf(uuid(1)), DownloadStatus.PAUSED, NOW)
+                downloadDao.demoteRunnable(SERVER_A, listOf(uuid(1)), DownloadStatus.PAUSED, NOW)
                 // Cancelling the work is the only way to interrupt a transfer already in flight; the
                 // restart then picks up whatever is left.
                 scheduler.stop()
@@ -690,9 +699,9 @@ class DownloadRepositoryImplTest {
         runTest {
             // Stopping the worker for a row it is not even on cancels whatever it *is* on — and a
             // cancelled transcode restarts from byte zero.
-            repository().pause(uuid(1).toString())
+            repository().pause(key(uuid(1)))
 
-            coVerify(exactly = 1) { downloadDao.demoteRunnable(listOf(uuid(1)), DownloadStatus.PAUSED, NOW) }
+            coVerify(exactly = 1) { downloadDao.demoteRunnable(SERVER_A, listOf(uuid(1)), DownloadStatus.PAUSED, NOW) }
             coVerify(exactly = 0) { scheduler.stop() }
         }
 
@@ -703,10 +712,10 @@ class DownloadRepositoryImplTest {
             // drain's claim land between the two — the read says no, the claim takes the row, and the
             // item the user just paused downloads to completion. The stop decision must come back from
             // the very transaction that writes PAUSED.
-            repository().pause(uuid(1).toString())
+            repository().pause(key(uuid(1)))
 
             coVerify(exactly = 0) { downloadDao.pending() }
-            coVerify(exactly = 0) { downloadDao.setStatus(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.setStatus(any(), any(), any(), any(), any()) }
         }
 
     @Test
@@ -716,10 +725,10 @@ class DownloadRepositoryImplTest {
             // brought back up with `ensureRunning` so items behind the paused one keep draining.
             givenDemoteTakesLiveTransfer(listOf(uuid(1)))
 
-            repository().pause(uuid(1).toString())
+            repository().pause(key(uuid(1)))
 
-            coVerify(exactly = 1) { downloadDao.demoteRunnable(listOf(uuid(1)), DownloadStatus.PAUSED, NOW) }
-            coVerify(exactly = 0) { downloadDao.setStatus(any(), DownloadStatus.QUEUED, any(), any()) }
+            coVerify(exactly = 1) { downloadDao.demoteRunnable(SERVER_A, listOf(uuid(1)), DownloadStatus.PAUSED, NOW) }
+            coVerify(exactly = 0) { downloadDao.setStatus(any(), any(), DownloadStatus.QUEUED, any(), any()) }
             coVerify(exactly = 1) { scheduler.ensureRunning() }
         }
 
@@ -729,7 +738,7 @@ class DownloadRepositoryImplTest {
             repository().resume(uuid(1).toString())
 
             coVerifyOrder {
-                downloadDao.setStatus(uuid(1), DownloadStatus.QUEUED, NOW, null)
+                downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.QUEUED, NOW, null)
                 scheduler.restart()
             }
         }
@@ -754,24 +763,24 @@ class DownloadRepositoryImplTest {
             // would be worth exactly one more, and fail again on the first blip.
             repository().resume(uuid(1).toString())
 
-            coVerify(exactly = 1) { downloadDao.clearAttempts(uuid(1)) }
+            coVerify(exactly = 1) { downloadDao.clearAttempts(SERVER_A, uuid(1)) }
         }
 
     @Test
     fun `deleting the transferring item stops the queue before unlinking files`() =
         runTest {
             givenDemoteTakesLiveTransfer(listOf(uuid(1)))
-            coEvery { deleter.deleteAll(listOf(uuid(1))) } returns 2_100_000_000L
+            coEvery { deleter.deleteAll(listOf(onA(uuid(1)))) } returns 2_100_000_000L
 
-            repository().delete(uuid(1).toString()) shouldBe AppResult.Success(2_100_000_000L)
+            repository().delete(key(uuid(1))) shouldBe AppResult.Success(2_100_000_000L)
 
             // The downloader must not be holding a handle to a file we are about to remove — and the row
             // is flipped out of the queue's reach in the same transaction that says the worker was on
             // it, so a drain claim cannot slip in after the decision.
             coVerifyOrder {
-                downloadDao.demoteRunnable(listOf(uuid(1)), DownloadStatus.CANCELLED, NOW)
+                downloadDao.demoteRunnable(SERVER_A, listOf(uuid(1)), DownloadStatus.CANCELLED, NOW)
                 scheduler.stop()
-                deleter.deleteAll(listOf(uuid(1)))
+                deleter.deleteAll(listOf(onA(uuid(1))))
                 scheduler.ensureRunning()
             }
         }
@@ -782,13 +791,13 @@ class DownloadRepositoryImplTest {
             // *Cancel* in the Queue tab, *Delete* in the Downloaded list and *Cancel* on the notification
             // are one operation, and an in-flight item is no exception: its files must not survive the row.
             givenDemoteTakesLiveTransfer(listOf(uuid(1)))
-            coEvery { deleter.deleteAll(listOf(uuid(1))) } returns 1_400_000_000L
+            coEvery { deleter.deleteAll(listOf(onA(uuid(1)))) } returns 1_400_000_000L
 
-            repository().delete(uuid(1).toString()) shouldBe AppResult.Success(1_400_000_000L)
+            repository().delete(key(uuid(1))) shouldBe AppResult.Success(1_400_000_000L)
 
             coVerifyOrder {
                 scheduler.stop()
-                deleter.deleteAll(listOf(uuid(1)))
+                deleter.deleteAll(listOf(onA(uuid(1))))
                 // Something else may still be queued behind the cancelled item.
                 scheduler.ensureRunning()
             }
@@ -800,14 +809,16 @@ class DownloadRepositoryImplTest {
             // A queued item can still have bytes on disk: it was interrupted mid-transfer and put back in
             // the queue. The worker, though, is on some *other* row — stopping it here would cancel an
             // unrelated transcode.
-            coEvery { deleter.deleteAll(listOf(uuid(1))) } returns 900_000L
+            coEvery { deleter.deleteAll(listOf(onA(uuid(1)))) } returns 900_000L
 
-            repository().delete(uuid(1).toString()) shouldBe AppResult.Success(900_000L)
+            repository().delete(key(uuid(1))) shouldBe AppResult.Success(900_000L)
 
             // The row is still taken out of the queue's reach before the unlink: CANCELLED is what makes
             // a drain claim arriving *after* this decision refuse the row.
-            coVerify(exactly = 1) { downloadDao.demoteRunnable(listOf(uuid(1)), DownloadStatus.CANCELLED, NOW) }
-            coVerify(exactly = 1) { deleter.deleteAll(listOf(uuid(1))) }
+            coVerify(
+                exactly = 1,
+            ) { downloadDao.demoteRunnable(SERVER_A, listOf(uuid(1)), DownloadStatus.CANCELLED, NOW) }
+            coVerify(exactly = 1) { deleter.deleteAll(listOf(onA(uuid(1)))) }
             coVerify(exactly = 0) { scheduler.stop() }
         }
 
@@ -816,7 +827,7 @@ class DownloadRepositoryImplTest {
         runTest {
             coEvery { deleter.deleteAll(any()) } throws IllegalStateException("volume ejected")
 
-            val result = repository().delete(uuid(1).toString())
+            val result = repository().delete(key(uuid(1)))
 
             result.shouldBeInstanceOf<AppResult.Failure>().error.shouldBeInstanceOf<AppError.Storage>()
         }
@@ -834,14 +845,14 @@ class DownloadRepositoryImplTest {
             coEvery { scheduler.stop() } coAnswers { stopped.await() }
 
             val repository = repository(ioDispatcher = StandardTestDispatcher(testScheduler))
-            val delete = async { repository.delete(uuid(1).toString()) }
+            val delete = async { repository.delete(key(uuid(1))) }
             runCurrent()
             coVerify(exactly = 0) { deleter.deleteAll(any()) }
 
             stopped.complete(Unit)
             delete.await()
 
-            coVerify(exactly = 1) { deleter.deleteAll(listOf(uuid(1))) }
+            coVerify(exactly = 1) { deleter.deleteAll(listOf(onA(uuid(1)))) }
         }
 
     // ---- bulk actions ----------------------------------------------------------------------------
@@ -855,16 +866,16 @@ class DownloadRepositoryImplTest {
             val ids = listOf(uuid(1), uuid(2), uuid(3))
             givenDemoteTakesLiveTransfer(ids)
 
-            repository().pauseAll(ids.map(java.util.UUID::toString)) shouldBe AppResult.Success(Unit)
+            repository().pauseAll(ids.map { key(it) }) shouldBe AppResult.Success(Unit)
 
             coVerifyOrder {
-                downloadDao.demoteRunnable(ids, DownloadStatus.PAUSED, NOW)
+                downloadDao.demoteRunnable(SERVER_A, ids, DownloadStatus.PAUSED, NOW)
                 scheduler.stop()
                 scheduler.ensureRunning()
             }
             coVerify(exactly = 1) { scheduler.stop() }
             coVerify(exactly = 1) { scheduler.ensureRunning() }
-            coVerify(exactly = 0) { downloadDao.setStatus(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.setStatus(any(), any(), any(), any(), any()) }
         }
 
     @Test
@@ -876,9 +887,9 @@ class DownloadRepositoryImplTest {
             // write itself, unlike a separate read — is what spares the worker.
             val pausable = listOf(uuid(1), uuid(2))
 
-            repository().pauseAll(pausable.map(java.util.UUID::toString)) shouldBe AppResult.Success(Unit)
+            repository().pauseAll(pausable.map { key(it) }) shouldBe AppResult.Success(Unit)
 
-            coVerify(exactly = 1) { downloadDao.demoteRunnable(pausable, DownloadStatus.PAUSED, NOW) }
+            coVerify(exactly = 1) { downloadDao.demoteRunnable(SERVER_A, pausable, DownloadStatus.PAUSED, NOW) }
             coVerify(exactly = 0) { scheduler.stop() }
         }
 
@@ -887,12 +898,12 @@ class DownloadRepositoryImplTest {
         runTest {
             val ids = listOf(uuid(1), uuid(2))
 
-            repository().resumeAll(ids.map(java.util.UUID::toString)) shouldBe AppResult.Success(Unit)
+            repository().resumeAll(ids.map { key(it) }) shouldBe AppResult.Success(Unit)
 
             coVerifyOrder {
                 // One statement, and it clears the retry budget: a row that spent its attempts on a
                 // server that was down must be worth a full set again now the user has asked.
-                downloadDao.requeueForUser(ids, NOW)
+                downloadDao.requeueForUser(SERVER_A, ids, NOW)
                 scheduler.restart()
             }
             coVerify(exactly = 1) { scheduler.restart() }
@@ -904,7 +915,7 @@ class DownloadRepositoryImplTest {
             givenTransferring(uuid(9))
             val ids = listOf(uuid(1), uuid(2))
 
-            repository().resumeAll(ids.map(java.util.UUID::toString)) shouldBe AppResult.Success(Unit)
+            repository().resumeAll(ids.map { key(it) }) shouldBe AppResult.Success(Unit)
 
             coVerify(exactly = 0) { scheduler.restart() }
             coVerify(exactly = 1) { scheduler.ensureRunning() }
@@ -915,15 +926,15 @@ class DownloadRepositoryImplTest {
         runTest {
             val ids = listOf(uuid(1), uuid(2))
             givenDemoteTakesLiveTransfer(ids)
-            coEvery { deleter.deleteAll(ids) } returns 300L
+            coEvery { deleter.deleteAll(ids.map(::onA)) } returns 300L
 
             repository().deleteAll(ids.map(java.util.UUID::toString)) shouldBe
                 AppResult.Success(300L)
 
             coVerifyOrder {
-                downloadDao.demoteRunnable(ids, DownloadStatus.CANCELLED, NOW)
+                downloadDao.demoteRunnable(SERVER_A, ids, DownloadStatus.CANCELLED, NOW)
                 scheduler.stop()
-                deleter.deleteAll(ids)
+                deleter.deleteAll(ids.map(::onA))
                 scheduler.ensureRunning()
             }
             coVerify(exactly = 1) { scheduler.stop() }
@@ -938,7 +949,7 @@ class DownloadRepositoryImplTest {
             repository().resumeAll(emptyList()) shouldBe AppResult.Success(Unit)
             repository().deleteAll(emptyList()) shouldBe AppResult.Success(0L)
 
-            coVerify(exactly = 0) { downloadDao.demoteRunnable(any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.demoteRunnable(any(), any(), any(), any()) }
             coVerify(exactly = 0) { scheduler.stop() }
             coVerify(exactly = 0) { scheduler.restart() }
             coVerify(exactly = 0) { deleter.deleteAll(any()) }
@@ -947,10 +958,10 @@ class DownloadRepositoryImplTest {
     @Test
     fun `an unparseable id in a bulk action is a NotFound, and nothing is changed`() =
         runTest {
-            val result = repository().pauseAll(listOf(uuid(1).toString(), "not-a-uuid"))
+            val result = repository().pauseAll(listOf(key(uuid(1)), DownloadKey(SERVER_A.toString(), "not-a-uuid")))
 
             result.shouldBeInstanceOf<AppResult.Failure>().error.shouldBeInstanceOf<AppError.NotFound>()
-            coVerify(exactly = 0) { downloadDao.demoteRunnable(any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.demoteRunnable(any(), any(), any(), any()) }
             coVerify(exactly = 0) { scheduler.stop() }
         }
 
@@ -976,15 +987,15 @@ class DownloadRepositoryImplTest {
                     download(itemId = uuid(2), queuePosition = 5),
                     moved,
                 )
-            coEvery { downloadDao.get(uuid(3)) } returns moved
+            coEvery { downloadDao.get(SERVER_A, uuid(3)) } returns moved
 
-            repository().move(uuid(3).toString(), targetItemId = uuid(1).toString())
+            repository().move(key(uuid(3)), target = key(uuid(1)))
 
             // Gaps left by completed items would otherwise make "position" mean something other than
             // "place in the list".
-            coVerify { downloadDao.setQueuePosition(uuid(3), 0, NOW) }
-            coVerify { downloadDao.setQueuePosition(uuid(1), 1, NOW) }
-            coVerify { downloadDao.setQueuePosition(uuid(2), 2, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(3), 0, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(1), 1, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(2), 2, NOW) }
         }
 
     @Test
@@ -992,12 +1003,12 @@ class DownloadRepositoryImplTest {
         runTest {
             val moved = download(itemId = uuid(1), queuePosition = 0)
             coEvery { downloadDao.unfinished() } returns listOf(moved, download(itemId = uuid(2), queuePosition = 1))
-            coEvery { downloadDao.get(uuid(1)) } returns moved
+            coEvery { downloadDao.get(SERVER_A, uuid(1)) } returns moved
 
-            repository().move(uuid(1).toString(), targetItemId = uuid(2).toString())
+            repository().move(key(uuid(1)), target = key(uuid(2)))
 
-            coVerify { downloadDao.setQueuePosition(uuid(1), 1, NOW) }
-            coVerify { downloadDao.setQueuePosition(uuid(2), 0, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(1), 1, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(2), 0, NOW) }
         }
 
     @Test
@@ -1014,15 +1025,15 @@ class DownloadRepositoryImplTest {
                     download(itemId = uuid(3), queuePosition = 7),
                     moved,
                 )
-            coEvery { downloadDao.get(uuid(4)) } returns moved
+            coEvery { downloadDao.get(SERVER_A, uuid(4)) } returns moved
 
-            repository().move(uuid(4).toString(), targetItemId = uuid(1).toString())
+            repository().move(key(uuid(4)), target = key(uuid(1)))
 
-            coVerify { downloadDao.setQueuePosition(uuid(4), 0, NOW) }
-            coVerify { downloadDao.setQueuePosition(uuid(1), 1, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(4), 0, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(1), 1, NOW) }
             // The failed row is renumbered with the rest, so it keeps its place between them.
-            coVerify { downloadDao.setQueuePosition(uuid(2), 2, NOW) }
-            coVerify { downloadDao.setQueuePosition(uuid(3), 3, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(2), 2, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(3), 3, NOW) }
         }
 
     @Test
@@ -1038,13 +1049,13 @@ class DownloadRepositoryImplTest {
                     download(itemId = uuid(2), queuePosition = 5),
                     moved,
                 )
-            coEvery { downloadDao.get(uuid(3)) } returns moved
+            coEvery { downloadDao.get(SERVER_A, uuid(3)) } returns moved
 
-            repository().move(uuid(3).toString(), targetItemId = uuid(2).toString())
+            repository().move(key(uuid(3)), target = key(uuid(2)))
 
-            coVerify { downloadDao.setQueuePosition(uuid(1), 0, NOW) }
-            coVerify { downloadDao.setQueuePosition(uuid(3), 1, NOW) }
-            coVerify { downloadDao.setQueuePosition(uuid(2), 2, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(1), 0, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(3), 1, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(2), 2, NOW) }
         }
 
     @Test
@@ -1059,15 +1070,15 @@ class DownloadRepositoryImplTest {
                     download(itemId = uuid(3), queuePosition = 2),
                     download(itemId = uuid(4), queuePosition = 3),
                 )
-            coEvery { downloadDao.get(uuid(1)) } returns moved
+            coEvery { downloadDao.get(SERVER_A, uuid(1)) } returns moved
 
-            repository().move(uuid(1).toString(), targetItemId = uuid(4).toString())
+            repository().move(key(uuid(1)), target = key(uuid(4)))
 
             // The mover takes the target's place, and the two films keep their own order.
-            coVerify { downloadDao.setQueuePosition(uuid(2), 0, NOW) }
-            coVerify { downloadDao.setQueuePosition(uuid(3), 1, NOW) }
-            coVerify { downloadDao.setQueuePosition(uuid(4), 2, NOW) }
-            coVerify { downloadDao.setQueuePosition(uuid(1), 3, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(2), 0, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(3), 1, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(4), 2, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(1), 3, NOW) }
         }
 
     @Test
@@ -1077,11 +1088,11 @@ class DownloadRepositoryImplTest {
             // user aimed at is already gone from the list they aimed at it in.
             val moved = download(itemId = uuid(1), queuePosition = 0)
             coEvery { downloadDao.unfinished() } returns listOf(moved)
-            coEvery { downloadDao.get(uuid(1)) } returns moved
+            coEvery { downloadDao.get(SERVER_A, uuid(1)) } returns moved
 
-            repository().move(uuid(1).toString(), targetItemId = uuid(9).toString())
+            repository().move(key(uuid(1)), target = key(uuid(9)))
 
-            coVerify(exactly = 0) { downloadDao.setQueuePosition(any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.setQueuePosition(any(), any(), any(), any()) }
         }
 
     // ---- preferences ----------------------------------------------------------------------------
@@ -1130,6 +1141,209 @@ class DownloadRepositoryImplTest {
             }
         }
 
+    // ---- two servers ----------------------------------------------------------------------------
+
+    @Test
+    fun `badges are the signed-in server's, never another server's download of the same id`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val session = MutableStateFlow<SessionState>(LOGGED_IN)
+            every { sessionRepository.sessionState } returns session
+            every { downloadDao.observeProgress(SERVER_A) } returns
+                flowOf(listOf(progress(uuid(1), DownloadStatus.QUEUED)))
+            every { downloadDao.observeProgress(SERVER_B) } returns
+                flowOf(listOf(progress(uuid(1), DownloadStatus.DOWNLOADED, serverId = SERVER_B)))
+
+            val collected = mutableListOf<Map<String, DownloadState>>()
+            backgroundScope.launch { repository().observeStates().collect { collected.add(it) } }
+
+            collected.last() shouldContainExactly mapOf(uuid(1).toString() to DownloadState.Queued)
+
+            session.value = LOGGED_IN_B
+
+            collected.last() shouldContainExactly mapOf(uuid(1).toString() to DownloadState.Downloaded)
+        }
+
+    @Test
+    fun `signed out, no download carries a badge`() =
+        runTest(UnconfinedTestDispatcher()) {
+            every { sessionRepository.sessionState } returns MutableStateFlow(SessionState.LoggedOut)
+
+            val collected = mutableListOf<Map<String, DownloadState>>()
+            backgroundScope.launch { repository().observeStates().collect { collected.add(it) } }
+
+            collected.last() shouldBe emptyMap()
+            verify(exactly = 0) { downloadDao.observeProgress(any()) }
+        }
+
+    @Test
+    fun `an item's footprint is read on the signed-in server only`() =
+        runTest {
+            every { sessionRepository.sessionState } returns MutableStateFlow(LOGGED_IN_B)
+            every { downloadDao.observeBytesOnDisk(SERVER_B, uuid(1)) } returns flowOf(300L)
+
+            repository().observeBytesOnDisk(uuid(1).toString()).test {
+                awaitItem() shouldBe 300L
+                cancelAndIgnoreRemainingEvents()
+            }
+            verify(exactly = 0) { downloadDao.observeBytesOnDisk(SERVER_A, any()) }
+        }
+
+    @Test
+    fun `the download list is every server's, each row naming its server and joined to its own item`() =
+        runTest {
+            every { downloadDao.observeAll() } returns
+                flowOf(
+                    listOf(
+                        DownloadWithFiles(download(), emptyList()),
+                        DownloadWithFiles(download(serverId = SERVER_B), emptyList()),
+                    ),
+                )
+            givenCachedItems(ITEM_ROW, ITEM_ROW_B)
+            every { itemMapper.toDomainOrNull(ITEM_ROW, null) } returns MOVIE
+            every { itemMapper.toDomainOrNull(ITEM_ROW_B, null) } returns MOVIE_B
+
+            repository().observeDownloads().test {
+                val rows = awaitItem()
+                rows.map { it.serverId to it.item } shouldBe
+                    listOf(SERVER_A.toString() to MOVIE, SERVER_B.toString() to MOVIE_B)
+                rows.map { it.key }.distinct().size shouldBe 2
+                awaitComplete()
+            }
+        }
+
+    @Test
+    fun `enqueue files the download under the signed-in identity`() =
+        runTest {
+            every { sessionRepository.sessionState } returns MutableStateFlow(LOGGED_IN_B)
+            coEvery { enqueuer.enqueue(uuid(1), IDENTITY_B) } returns AppResult.Success(listOf(download()))
+
+            repository().enqueue(uuid(1).toString()).shouldBeInstanceOf<AppResult.Success<Unit>>()
+
+            coVerify(exactly = 1) { enqueuer.enqueue(uuid(1), IDENTITY_B) }
+        }
+
+    @Test
+    fun `the detail screen's resume and delete act on the signed-in server's row`() =
+        runTest {
+            every { sessionRepository.sessionState } returns MutableStateFlow(LOGGED_IN_B)
+
+            repository().resume(uuid(1).toString())
+            repository().deleteAll(listOf(uuid(1).toString()))
+
+            coVerify(exactly = 1) { downloadDao.setStatus(SERVER_B, uuid(1), DownloadStatus.QUEUED, NOW, null) }
+            coVerify(exactly = 1) { deleter.deleteAll(listOf(DownloadRowId(SERVER_B, uuid(1)))) }
+            coVerify(exactly = 0) { downloadDao.setStatus(SERVER_A, any(), any(), any(), any()) }
+        }
+
+    @Test
+    fun `a row of another server is paused, resumed and deleted by its own server id`() =
+        runTest {
+            repository().pause(key(uuid(1), SERVER_B))
+            repository().resume(key(uuid(1), SERVER_B))
+            repository().delete(key(uuid(1), SERVER_B))
+
+            coVerify(exactly = 1) { downloadDao.demoteRunnable(SERVER_B, listOf(uuid(1)), DownloadStatus.PAUSED, NOW) }
+            coVerify(exactly = 1) { downloadDao.setStatus(SERVER_B, uuid(1), DownloadStatus.QUEUED, NOW, null) }
+            coVerify(exactly = 1) { downloadDao.clearAttempts(SERVER_B, uuid(1)) }
+            coVerify(exactly = 1) { deleter.deleteAll(listOf(DownloadRowId(SERVER_B, uuid(1)))) }
+            coVerify(exactly = 0) { downloadDao.demoteRunnable(SERVER_A, any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.setStatus(SERVER_A, any(), any(), any(), any()) }
+        }
+
+    @Test
+    fun `a bulk action over two servers writes each server's rows on that server`() =
+        runTest {
+            val rows = listOf(key(uuid(1)), key(uuid(1), SERVER_B), key(uuid(2)))
+            coEvery { downloadDao.demoteRunnable(SERVER_B, listOf(uuid(1)), DownloadStatus.PAUSED, NOW) } returns true
+
+            repository().pauseAll(rows) shouldBe AppResult.Success(Unit)
+            repository().resumeAll(rows) shouldBe AppResult.Success(Unit)
+
+            coVerify(exactly = 1) {
+                downloadDao.demoteRunnable(SERVER_A, listOf(uuid(1), uuid(2)), DownloadStatus.PAUSED, NOW)
+            }
+            coVerify(exactly = 1) { downloadDao.demoteRunnable(SERVER_B, listOf(uuid(1)), DownloadStatus.PAUSED, NOW) }
+            // The live transfer was among one server's rows: one stop, not one per server.
+            coVerify(exactly = 1) { scheduler.stop() }
+            coVerify(exactly = 1) { downloadDao.requeueForUser(SERVER_A, listOf(uuid(1), uuid(2)), NOW) }
+            coVerify(exactly = 1) { downloadDao.requeueForUser(SERVER_B, listOf(uuid(1)), NOW) }
+        }
+
+    @Test
+    fun `a bulk delete over two servers hands each row to the cascade with its server`() =
+        runTest {
+            val rows = listOf(key(uuid(1)), key(uuid(1), SERVER_B))
+
+            repository().deleteRows(rows)
+
+            coVerify(exactly = 1) {
+                deleter.deleteAll(listOf(DownloadRowId(SERVER_A, uuid(1)), DownloadRowId(SERVER_B, uuid(1))))
+            }
+        }
+
+    @Test
+    fun `signing out with its downloads deletes that account's rows and no one else's`() =
+        runTest {
+            coEvery { downloadDao.ownedBy(SERVER_A, USER_A) } returns
+                listOf(download(itemId = uuid(1)), download(itemId = uuid(2)))
+
+            repository().deleteOwnedBy(SERVER_A.toString(), USER_A.toString()) shouldBe AppResult.Success(0L)
+
+            coVerify(exactly = 1) { deleter.deleteAll(listOf(onA(uuid(1)), onA(uuid(2)))) }
+            coVerify(exactly = 0) { downloadDao.ownedBy(SERVER_B, any()) }
+            coVerify(exactly = 0) { downloadDao.demoteRunnable(SERVER_B, any(), any(), any()) }
+        }
+
+    @Test
+    fun `an account with no downloads signs out without touching the queue`() =
+        runTest {
+            coEvery { downloadDao.ownedBy(SERVER_A, USER_A) } returns emptyList()
+
+            repository().deleteOwnedBy(SERVER_A.toString(), USER_A.toString()) shouldBe AppResult.Success(0L)
+
+            coVerify(exactly = 0) { deleter.deleteAll(any()) }
+            coVerify(exactly = 0) { scheduler.stop() }
+        }
+
+    @Test
+    fun `an unreadable list of the account's downloads is a Storage failure, not a crash`() =
+        runTest {
+            coEvery { downloadDao.ownedBy(any(), any()) } throws IllegalStateException("disk")
+
+            val result = repository().deleteOwnedBy(SERVER_A.toString(), USER_A.toString())
+
+            result.shouldBeInstanceOf<AppResult.Failure>().error.shouldBeInstanceOf<AppError.Storage>()
+            coVerify(exactly = 0) { deleter.deleteAll(any()) }
+        }
+
+    @Test
+    fun `an unparseable account is a NotFound, and nothing is deleted`() =
+        runTest {
+            val result = repository().deleteOwnedBy("not-a-uuid", USER_A.toString())
+
+            result.shouldBeInstanceOf<AppResult.Failure>().error.shouldBeInstanceOf<AppError.NotFound>()
+            coVerify(exactly = 0) { downloadDao.ownedBy(any(), any()) }
+        }
+
+    @Test
+    fun `the queue is one list across servers, and a move tells same-id rows apart`() =
+        runTest {
+            val moved = download(itemId = uuid(1), serverId = SERVER_B, queuePosition = 1)
+            coEvery { downloadDao.unfinished() } returns
+                listOf(
+                    download(itemId = uuid(1), queuePosition = 0),
+                    moved,
+                    download(itemId = uuid(2), queuePosition = 2),
+                )
+            coEvery { downloadDao.get(SERVER_B, uuid(1)) } returns moved
+
+            repository().move(key(uuid(1), SERVER_B), target = key(uuid(1)))
+
+            coVerify { downloadDao.setQueuePosition(SERVER_B, uuid(1), 0, NOW) }
+            coVerify { downloadDao.setQueuePosition(SERVER_A, uuid(1), 1, NOW) }
+            coVerify(exactly = 0) { downloadDao.setQueuePosition(SERVER_A, uuid(2), any(), any()) }
+        }
+
     // ---- helpers --------------------------------------------------------------------------------
 
     /** Two mounted volumes; anything else the caller asks for falls back to the primary one. */
@@ -1175,7 +1389,21 @@ class DownloadRepositoryImplTest {
         status: DownloadStatus,
         downloaded: Long = 0L,
         total: Long = 0L,
-    ) = DownloadProgress(itemId = itemId, status = status, bytesDownloaded = downloaded, bytesTotal = total)
+        serverId: java.util.UUID = SERVER_A,
+    ) = DownloadProgress(
+        itemId = itemId,
+        serverId = serverId,
+        status = status,
+        bytesDownloaded = downloaded,
+        bytesTotal = total,
+    )
+
+    private fun key(
+        itemId: java.util.UUID,
+        serverId: java.util.UUID = SERVER_A,
+    ) = DownloadKey(serverId = serverId.toString(), itemId = itemId.toString())
+
+    private fun onA(itemId: java.util.UUID) = DownloadRowId(SERVER_A, itemId)
 
     private companion object {
         const val PRIMARY_ID = DownloadVolume.PRIMARY_ID
@@ -1204,8 +1432,8 @@ class DownloadRepositoryImplTest {
 
         val LOGGED_IN =
             SessionState.LoggedIn(
-                serverId = uuid(50),
-                userId = uuid(99),
+                serverId = SERVER_A,
+                userId = USER_A,
                 userName = "casey",
                 serverName = "home",
                 serverVersion = "10.11.0",
@@ -1214,6 +1442,7 @@ class DownloadRepositoryImplTest {
         val ITEM_ROW =
             ItemEntity(
                 id = uuid(1),
+                serverId = SERVER_A,
                 name = "Arrival",
                 sortName = "Arrival",
                 type = ItemType.MOVIE,
@@ -1225,10 +1454,18 @@ class DownloadRepositoryImplTest {
 
         val MOVIE = JellyfinItem(id = uuid(1).toString(), name = "Arrival", type = ItemType.MOVIE)
 
+        /** The second server's item that happens to share [ITEM_ROW]'s id. */
+        val ITEM_ROW_B = ITEM_ROW.copy(serverId = SERVER_B, name = "Stalker")
+
+        val MOVIE_B = JellyfinItem(id = uuid(1).toString(), name = "Stalker", type = ItemType.MOVIE)
+
+        val LOGGED_IN_B = LOGGED_IN.copy(serverId = SERVER_B, userId = USER_B, userName = "robin")
+
         /** The season parent `DownloadedMetadataRefresher` and `DownloadEnqueuer` both cache. */
         val SEASON_ROW =
             ItemEntity(
                 id = uuid(2),
+                serverId = SERVER_A,
                 name = "Season 1",
                 sortName = "Season 1",
                 type = ItemType.SEASON,

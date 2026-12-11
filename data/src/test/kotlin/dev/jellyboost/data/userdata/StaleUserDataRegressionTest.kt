@@ -7,7 +7,9 @@ import dev.jellyboost.core.database.entities.UserDataEntity
 import dev.jellyboost.core.network.ConnectionState
 import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
+import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.model.SessionState
+import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.BrowseCacheWriter
 import dev.jellyboost.data.cache.CacheFixtures
 import io.kotest.matchers.shouldBe
@@ -53,14 +55,15 @@ class StaleUserDataRegressionTest {
     private val libraryViewDao = mockk<LibraryViewDao>()
     private val userDataDao = mockk<UserDataDao>()
     private val sessionRepository = mockk<SessionRepository>()
+    private val sessionGate = mockk<SessionGate>()
     private val apiClient = mockk<ApiClient>()
     private val itemsApi = mockk<ItemsApi>()
     private val syncScheduler = mockk<UserDataSyncScheduler>(relaxUnitFun = true)
     private val connectionState = mockk<ConnectionStateProvider>()
     private val clock = Clock.fixed(NOW, ZoneOffset.UTC)
 
-    /** In memory: both halves of the fix read and write the same rows. */
-    private val stored = mutableMapOf<UUID, UserDataEntity>()
+    /** In memory: both halves of the fix read and write the same rows. Keyed like the table. */
+    private val stored = mutableMapOf<Pair<UUID, UUID>, UserDataEntity>()
 
     private val pushed = slot<UpdateUserItemDataDto>()
 
@@ -73,7 +76,7 @@ class StaleUserDataRegressionTest {
         every { sessionRepository.sessionState } returns
             MutableStateFlow(
                 SessionState.LoggedIn(
-                    serverId = UUID.randomUUID(),
+                    serverId = SERVER_ID,
                     userId = USER_ID,
                     userName = "casey",
                     serverName = "home",
@@ -81,27 +84,29 @@ class StaleUserDataRegressionTest {
                 ),
             )
 
+        every { sessionGate.currentIdentity() } returns IDENTITY
+
         // The regression is about what a push carries, so the repository is exercised online.
         every { connectionState.state } returns MutableStateFlow(ConnectionState.ONLINE)
 
-        coEvery { itemDao.getCacheKeys(any()) } returns emptyList()
+        coEvery { itemDao.getCacheKeys(SERVER_ID, any()) } returns emptyList()
         coEvery { itemDao.upsert(any()) } just Runs
         coEvery { libraryViewDao.upsert(any()) } just Runs
 
-        coEvery { userDataDao.getUserData(any(), any()) } answers { stored[firstArg<UUID>()] }
+        coEvery { userDataDao.getUserData(any(), any()) } answers { stored[firstArg<UUID>() to secondArg<UUID>()] }
         coEvery { userDataDao.upsert(any<UserDataEntity>()) } answers {
-            firstArg<UserDataEntity>().let { stored[it.itemId] = it }
+            firstArg<UserDataEntity>().let { stored[it.itemId to it.userId] = it }
         }
         coEvery { userDataDao.upsertAll(any()) } answers {
-            firstArg<List<UserDataEntity>>().forEach { stored[it.itemId] = it }
+            firstArg<List<UserDataEntity>>().forEach { stored[it.itemId to it.userId] = it }
         }
         coEvery { userDataDao.getPendingSyncIds(any(), any()) } answers {
-            firstArg<List<UUID>>().filter { stored[it]?.toBeSynced == true }
+            firstArg<List<UUID>>().filter { stored[it to secondArg<UUID>()]?.toBeSynced == true }
         }
         coEvery { userDataDao.clearPendingSync(any(), any(), any()) } answers {
-            val row = stored[firstArg<UUID>()]
+            val row = stored[firstArg<UUID>() to secondArg<UUID>()]
             if (row != null && !row.updatedAt.isAfter(thirdArg())) {
-                stored[row.itemId] = row.copy(toBeSynced = false)
+                stored[row.itemId to row.userId] = row.copy(toBeSynced = false)
                 1
             } else {
                 0
@@ -115,12 +120,12 @@ class StaleUserDataRegressionTest {
     @Test
     fun `a server read corrects a stale row, so the next position write stops resurrecting it`() =
         runTest {
-            stored[ITEM_ID] = row(played = true, toBeSynced = false)
+            stored[ITEM_ID to USER_ID] = row(played = true, toBeSynced = false)
 
             // Unmarked in jellyfin-web; the next read in the app says so.
-            writer(this).writeItems(listOf(movieWithUserData(played = false)))
+            writer(this).writeItems(IDENTITY, listOf(movieWithUserData(played = false)))
 
-            stored.getValue(ITEM_ID).played shouldBe false
+            stored.getValue(ITEM_ID to USER_ID).played shouldBe false
 
             repository().setPosition(ITEM_ID.toString(), positionTicks = 50_000_000L)
 
@@ -132,13 +137,13 @@ class StaleUserDataRegressionTest {
     fun `a favourite the server has not accepted yet survives a read and is still pushed`() =
         runTest {
             // A local favourite write that never reached the server.
-            stored[ITEM_ID] = row(isFavorite = true, toBeSynced = true)
+            stored[ITEM_ID to USER_ID] = row(isFavorite = true, toBeSynced = true)
 
             // A read whose response predates it must not roll it back.
-            writer(this).writeItems(listOf(movieWithUserData(played = false, isFavorite = false)))
+            writer(this).writeItems(IDENTITY, listOf(movieWithUserData(played = false, isFavorite = false)))
 
-            stored.getValue(ITEM_ID).isFavorite shouldBe true
-            stored.getValue(ITEM_ID).toBeSynced shouldBe true
+            stored.getValue(ITEM_ID to USER_ID).isFavorite shouldBe true
+            stored.getValue(ITEM_ID to USER_ID).toBeSynced shouldBe true
 
             repository().setPosition(ITEM_ID.toString(), positionTicks = 50_000_000L)
 
@@ -152,7 +157,7 @@ class StaleUserDataRegressionTest {
             itemDao = itemDao,
             libraryViewDao = libraryViewDao,
             userDataDao = userDataDao,
-            sessionRepository = sessionRepository,
+            sessionGate = sessionGate,
             mapper = CacheFixtures.mapper,
             maintenance = CacheFixtures.maintenance(scope, itemDao, clock),
             clock = clock,
@@ -165,6 +170,7 @@ class StaleUserDataRegressionTest {
             userDataDao = userDataDao,
             apiClient = apiClient,
             sessionRepository = sessionRepository,
+            sessionGate = sessionGate,
             eventBus = UserDataEventBus(),
             syncScheduler = syncScheduler,
             connectionState = connectionState,
@@ -180,6 +186,7 @@ class StaleUserDataRegressionTest {
     ) = UserDataEntity(
         itemId = ITEM_ID,
         userId = USER_ID,
+        serverId = SERVER_ID,
         played = played,
         isFavorite = isFavorite,
         toBeSynced = toBeSynced,
@@ -223,6 +230,8 @@ class StaleUserDataRegressionTest {
     private companion object {
         val NOW: Instant = Instant.parse("2026-07-28T10:00:00Z")
         val USER_ID: UUID = UUID.fromString("11111111-1111-1111-1111-111111111111")
+        val SERVER_ID: UUID = UUID.fromString("44444444-4444-4444-4444-444444444444")
+        val IDENTITY = SessionIdentity(serverId = SERVER_ID, userId = USER_ID)
         val ITEM_ID: UUID = UUID.fromString("22222222-2222-2222-2222-222222222222")
     }
 }

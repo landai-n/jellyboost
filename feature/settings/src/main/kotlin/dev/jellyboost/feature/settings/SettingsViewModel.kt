@@ -13,6 +13,7 @@ import dev.jellyboost.core.common.model.ThemeMode
 import dev.jellyboost.core.datastore.AppPreferences
 import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.model.SessionState
+import dev.jellyboost.core.network.model.identity
 import dev.jellyboost.data.downloads.DownloadRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -21,7 +22,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -155,6 +155,8 @@ class SettingsViewModel
         /**
          * The deletes run **before** the sign-out: signing out clears the credentials, and files
          * deleted afterwards would be orphaned rows nobody can re-download without logging back in.
+         * Only the outgoing account's downloads go — captured here, before anything can move the
+         * session — and every other account's, on this server or another, stays on the device.
          *
          * Nothing here navigates — `SessionRepository.signOut()` flips `sessionState` and `:app`'s
          * `LogoutRedirectEffect` takes it from there, which is also what makes a server-driven logout
@@ -168,20 +170,15 @@ class SettingsViewModel
             // Never lowered again: the sign-out is unstoppable from here, and its completion takes the
             // user off this screen.
             signingOut.value = true
+            val outgoing = sessionRepository.sessionState.value.identity
             appScope.launch {
-                if (deleteDownloads) deleteEveryDownload()
-                sessionRepository.signOut()
-            }
-        }
-
-        private suspend fun deleteEveryDownload() {
-            // A snapshot, not a subscription: the list shrinks as we delete from it.
-            val items = downloads.observeDownloads().first()
-            items.forEach { item ->
-                val result = downloads.delete(item.itemId)
-                if (result is AppResult.Failure) {
-                    Timber.w("Could not delete download %s before signing out: %s", item.itemId, result.error)
+                if (deleteDownloads && outgoing != null) {
+                    val result = downloads.deleteOwnedBy(outgoing.serverId.toString(), outgoing.userId.toString())
+                    if (result is AppResult.Failure) {
+                        Timber.w("Could not delete the account's downloads before signing out: %s", result.error)
+                    }
                 }
+                sessionRepository.signOut()
             }
         }
 

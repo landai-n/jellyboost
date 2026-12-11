@@ -12,7 +12,9 @@ import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadFixtures
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_A
 import dev.jellyboost.data.downloads.DownloadFixtures.NOW
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
 import dev.jellyboost.data.downloads.DownloadFixtures.audioStream
 import dev.jellyboost.data.downloads.DownloadFixtures.download
 import dev.jellyboost.data.downloads.DownloadFixtures.movie
@@ -72,13 +74,14 @@ class DownloadQueueFetchFileTest {
         every { storage.prepareItemDirectory(any()) } returns File("/tmp/downloads")
         every { storage.resolve(any(), any()) } answers { File(directory, secondArg<String>()) }
         coEvery { downloadDao.insertFile(any()) } answers { nextFileId++ }
-        coEvery { downloadDao.get(any()) } returns download()
-        coEvery { itemDao.getItem(any()) } returns ITEM_ENTITY
+        coEvery { downloadDao.get(any(), any()) } returns download()
+        coEvery { itemDao.getItem(any(), any()) } returns ITEM_ENTITY
         every { urls.imageUrl(any(), any(), any(), any()) } returns IMAGE_URL
         coEvery { downloader.download(any(), any(), any(), any(), any(), any()) } returns 100L
-        coEvery { sessionGate.ensureSession() } returns true
-        coEvery { downloadDao.markDownloadingIfRunnable(any(), any()) } returns 1
-        coEvery { seeder.seedFor(any(), any(), any(), any(), any()) } returns null
+        coEvery { sessionGate.activeIdentity() } returns IDENTITY_A
+        every { sessionGate.currentIdentity() } returns IDENTITY_A
+        coEvery { downloadDao.markDownloadingIfRunnable(any(), any(), any()) } returns 1
+        coEvery { seeder.seedFor(any(), any(), any(), any(), any(), any()) } returns null
         coEvery { sweeper.sweep() } returns 0L
         givenTwoLanguageTranscode()
     }
@@ -182,7 +185,7 @@ class DownloadQueueFetchFileTest {
 
     private fun queueWith(vararg downloads: DownloadEntity) {
         val queued = downloads.map { DownloadWithFiles(download = it, files = emptyList()) }
-        coEvery { downloadDao.nextRunnable() } returnsMany (queued + null)
+        coEvery { downloadDao.nextRunnable(SERVER_A) } returnsMany (queued + null)
     }
 
     private companion object {
@@ -205,6 +208,7 @@ class DownloadQueueFetchFileTest {
         val ITEM_ENTITY =
             ItemEntity(
                 id = uuid(1),
+                serverId = SERVER_A,
                 name = "Arrival",
                 sortName = "Arrival",
                 type = ItemType.MOVIE,

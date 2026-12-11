@@ -3,8 +3,8 @@ package dev.jellyboost.core.database.entities
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
-import androidx.room.PrimaryKey
 import dev.jellyboost.core.common.model.ItemType
+import dev.jellyboost.core.database.DatabaseConstants
 import java.time.Instant
 import java.util.UUID
 
@@ -30,6 +30,11 @@ enum class ItemSource {
  * covering prefix. **There is deliberately no `sortName` index:** Room's `@Index` cannot express a
  * collation, so a `BINARY` one is never used by the `COLLATE NOCASE` sorts — pure write amplification.
  *
+ * Keyed by `(id, serverId)`: a Jellyfin item id is derived from the item's type and path, so two servers
+ * that mount the same library at the same path hand out the **same** ids. `id` leads the key on purpose —
+ * with `serverId` first, the planner may answer `serverId = ? AND seriesId = ?` from the primary key and
+ * walk a whole server's rows instead of using the relation index.
+ *
  * @property cachedAt doubles as the "recently downloaded" ordering for the offline home rows, which is why
  *   a browse write-through must not bump it on a [ItemSource.DOWNLOAD] row. It is therefore **not** a
  *   freshness key — see [revisedAt], which exists because it is not.
@@ -40,9 +45,10 @@ enum class ItemSource {
  */
 @Entity(
     tableName = "items",
+    primaryKeys = ["id", "serverId"],
     indices = [
-        Index(value = ["source", "type"]),
-        Index(value = ["source", "cachedAt"]),
+        Index(value = ["serverId", "source", "type"]),
+        Index(value = ["serverId", "source", "cachedAt"]),
         Index(value = ["type"]),
         Index(value = ["parentId"]),
         Index(value = ["seriesId"]),
@@ -52,8 +58,9 @@ enum class ItemSource {
     ],
 )
 data class ItemEntity(
-    @PrimaryKey
     val id: UUID,
+    @ColumnInfo(defaultValue = DatabaseConstants.LEGACY_OWNER)
+    val serverId: UUID,
     val name: String,
     val sortName: String,
     val type: ItemType,

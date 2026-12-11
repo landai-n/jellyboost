@@ -113,6 +113,8 @@ The write path is untouched: `UserDataRepositoryImpl` is still local-first alway
 ## Room: `user_data` (schema v2)
 
 Composite primary key `(itemId, userId)` — multi-user ready without a separate scoping mechanism.
+Since schema v14 each row also carries its `serverId`: not part of the key (a user id already names
+its server), but the filter the pending drain reads by — see [`server-scoping.md`](server-scoping.md).
 
 | Column | Notes |
 |---|---|
@@ -212,7 +214,9 @@ The milestone list said M4 delivers "local-first writes + EventBus; **sync worke
 filled in the drain; everything around the worker was already real and is unchanged —
 `NetworkType.CONNECTED`, exponential backoff from 30 s, `enqueueUniqueWork(KEEP)` under the name
 `user-data-sync` (the worker drains whatever is pending when it runs, so a burst of failed toggles
-must not push the one scheduled run further out), and `UserDataDao.getPendingSync()`.
+must not push the one scheduled run further out), and `UserDataDao.getPendingSync(serverId, userId)`
+for the identity the worker was handed by `SessionGate.activeIdentity()`. A drain stops, leaving the
+row untouched, the moment the client is no longer signed in as that identity.
 
 The worker itself is three lines of mapping — `SyncOutcome.NOTHING_PENDING`/`DRAINED` →
 `Result.success()`, `RETRY` (and any unexpected throwable) → `Result.retry()`, never

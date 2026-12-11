@@ -16,7 +16,9 @@ import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadApi
 import dev.jellyboost.data.downloads.DownloadFixtures
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_A
 import dev.jellyboost.data.downloads.DownloadFixtures.NOW
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
 import dev.jellyboost.data.downloads.DownloadFixtures.episode
 import dev.jellyboost.data.downloads.DownloadFixtures.season
 import dev.jellyboost.data.downloads.DownloadFixtures.series
@@ -97,7 +99,7 @@ class SeasonSeedingScenarioTest {
     @Test
     fun `a season queued in one tap starts with nothing to be seeded from`() =
         runTest {
-            enqueuer().enqueue(SEASON, USER)
+            enqueuer().enqueue(SEASON, IDENTITY_A)
 
             // Not fixable at enqueue: the evidence a seed is made of is a *finished* download, and at
             // this instant the season has none.
@@ -112,7 +114,7 @@ class SeasonSeedingScenarioTest {
     @Test
     fun `the episode that finishes first seeds the ones still waiting behind it`() =
         runTest {
-            enqueuer().enqueue(SEASON, USER)
+            enqueuer().enqueue(SEASON, IDENTITY_A)
             runnableLeft = 1
 
             queue().drain(RecordingListener())
@@ -136,7 +138,7 @@ class SeasonSeedingScenarioTest {
     @Test
     fun `a row already carrying a projection is not overwritten by a later sibling`() =
         runTest {
-            enqueuer().enqueue(SEASON, USER)
+            enqueuer().enqueue(SEASON, IDENTITY_A)
             // Episode 2 is mid-transfer with a measurement of its own from the MKV scanner.
             downloads[EPISODE_2] = downloads.getValue(EPISODE_2).copy(projectedBytes = 123_456_789L)
             runnableLeft = 1
@@ -151,7 +153,7 @@ class SeasonSeedingScenarioTest {
     @Test
     fun `rows of another show and another quality are left alone`() =
         runTest {
-            enqueuer().enqueue(SEASON, USER)
+            enqueuer().enqueue(SEASON, IDENTITY_A)
             val stranger =
                 DownloadFixtures.download(
                     itemId = uuid(90),
@@ -181,7 +183,7 @@ class SeasonSeedingScenarioTest {
     @Test
     fun `a finished or failed row is not a row waiting for a size`() =
         runTest {
-            enqueuer().enqueue(SEASON, USER)
+            enqueuer().enqueue(SEASON, IDENTITY_A)
             downloads[EPISODE_2] = downloads.getValue(EPISODE_2).copy(status = DownloadStatus.ERROR)
             downloads[EPISODE_3] = downloads.getValue(EPISODE_3).copy(status = DownloadStatus.DOWNLOADED)
             runnableLeft = 1
@@ -206,14 +208,15 @@ class SeasonSeedingScenarioTest {
     /** Room, as far as these two collaborators can tell. */
     @Suppress("LongMethod")
     private fun givenTheDatabase() {
-        every { mapper.toEntity(any<BaseItemDto>(), any<ItemSource>(), any<Instant>()) } answers {
+        every { mapper.toEntity(any<BaseItemDto>(), any<UUID>(), any<ItemSource>(), any<Instant>()) } answers {
             val dto = firstArg<BaseItemDto>()
             ItemEntity(
                 id = dto.id,
+                serverId = secondArg(),
                 name = dto.name.orEmpty(),
                 sortName = dto.name.orEmpty(),
                 type = ItemType.EPISODE,
-                source = secondArg<ItemSource>(),
+                source = thirdArg<ItemSource>(),
                 cachedAt = NOW,
                 runTimeTicks = dto.runTimeTicks,
                 seriesName = dto.seriesName,
@@ -225,25 +228,31 @@ class SeasonSeedingScenarioTest {
         coEvery { itemDao.upsert(any()) } answers {
             firstArg<List<ItemEntity>>().forEach { items[it.id] = it }
         }
-        coEvery { itemDao.getItem(any()) } answers { items[firstArg()] }
-        coEvery { itemDao.getItems(any()) } answers {
-            firstArg<List<UUID>>().mapNotNull { items[it] }
+        // Every server-taking statement answers only its own server's rows, as the SQL does.
+        coEvery { itemDao.getItem(any(), any()) } answers {
+            items[secondArg()]?.takeIf { it.serverId == firstArg<UUID>() }
+        }
+        coEvery { itemDao.getItems(any(), any()) } answers {
+            secondArg<List<UUID>>().mapNotNull { id -> items[id]?.takeIf { it.serverId == firstArg<UUID>() } }
         }
 
         coEvery { downloadDao.upsert(any()) } answers { downloads[firstArg<DownloadEntity>().itemId] = firstArg() }
-        coEvery { downloadDao.get(any()) } answers { downloads[firstArg()] }
+        coEvery { downloadDao.get(any(), any()) } answers {
+            downloads[secondArg()]?.takeIf { it.serverId == firstArg<UUID>() }
+        }
         // The season path reads its whole batch in one statement; routing it through the per-id stub
         // keeps every test below expressing its rows one at a time.
-        coEvery { downloadDao.getAll(any()) } coAnswers {
-            firstArg<List<UUID>>().mapNotNull { downloadDao.get(it) }
+        coEvery { downloadDao.getAll(any(), any()) } coAnswers {
+            secondArg<List<UUID>>().mapNotNull { downloadDao.get(firstArg(), it) }
         }
+        coEvery { downloadDao.allDirectoryNames() } answers { downloads.values.map { it.directoryName } }
         coEvery { downloadDao.maxQueuePosition() } answers { downloads.values.maxOfOrNull { it.queuePosition } }
-        coEvery { downloadDao.setStatus(any(), any(), any(), any()) } answers {
-            downloads.computeIfPresent(firstArg()) { _, row -> row.copy(status = secondArg()) }
+        coEvery { downloadDao.setStatus(any(), any(), any(), any(), any()) } answers {
+            downloads.computeIfPresent(secondArg()) { _, row -> row.copy(status = thirdArg()) }
         }
         // Modelled clause for clause: the claim only takes while the row is still runnable.
-        coEvery { downloadDao.markDownloadingIfRunnable(any(), any()) } answers {
-            val itemId = firstArg<UUID>()
+        coEvery { downloadDao.markDownloadingIfRunnable(any(), any(), any()) } answers {
+            val itemId = secondArg<UUID>()
             val runnable =
                 downloads[itemId]?.status in setOf(DownloadStatus.QUEUED, DownloadStatus.DOWNLOADING)
             if (runnable) {
@@ -253,32 +262,34 @@ class SeasonSeedingScenarioTest {
                 0
             }
         }
-        coEvery { downloadDao.updateProgress(any(), any(), any(), any(), any()) } answers {
-            downloads.computeIfPresent(firstArg()) { _, row ->
-                row.copy(bytesDownloaded = secondArg(), bytesTotal = thirdArg(), projectedBytes = arg(3))
+        coEvery { downloadDao.updateProgress(any(), any(), any(), any(), any(), any()) } answers {
+            downloads.computeIfPresent(secondArg()) { _, row ->
+                row.copy(bytesDownloaded = thirdArg(), bytesTotal = arg(3), projectedBytes = arg(4))
             }
         }
-        coEvery { downloadDao.completedSiblings(any(), any(), any()) } answers {
+        coEvery { downloadDao.completedSiblings(any(), any(), any(), any()) } answers {
             downloads.values
                 .filter {
-                    it.seriesName == firstArg<String>() &&
-                        it.quality == secondArg<DownloadQuality>() &&
+                    it.serverId == firstArg<UUID>() &&
+                        it.seriesName == secondArg<String>() &&
+                        it.quality == thirdArg<DownloadQuality>() &&
                         it.status == DownloadStatus.DOWNLOADED
-                }.take(thirdArg())
+                }.take(arg(3))
         }
         // The two new statements, modelled clause for clause.
-        coEvery { downloadDao.unseededSiblings(any(), any()) } answers {
+        coEvery { downloadDao.unseededSiblings(any(), any(), any()) } answers {
             downloads.values.filter {
-                it.seriesName == firstArg<String>() &&
-                    it.quality == secondArg<DownloadQuality>() &&
+                it.serverId == firstArg<UUID>() &&
+                    it.seriesName == secondArg<String>() &&
+                    it.quality == thirdArg<DownloadQuality>() &&
                     it.status in setOf(DownloadStatus.QUEUED, DownloadStatus.PAUSED) &&
                     it.projectedBytes == null &&
                     !it.sizeIsExact
             }
         }
-        coEvery { downloadDao.setProjectedBytesIfAbsent(any(), any(), any()) } answers {
-            val itemId = firstArg<UUID>()
-            val bytes = secondArg<Long>()
+        coEvery { downloadDao.setProjectedBytesIfAbsent(any(), any(), any(), any()) } answers {
+            val itemId = secondArg<UUID>()
+            val bytes = thirdArg<Long>()
             downloads[itemId]?.takeIf { it.projectedBytes == null }?.let {
                 downloads[itemId] = it.copy(projectedBytes = bytes)
                 seeds += itemId to bytes
@@ -291,7 +302,7 @@ class SeasonSeedingScenarioTest {
         }
         // The queue hands out one item per call, and only as many as the test asked for: the scenario
         // is "episode 1 finished", not "the whole season did".
-        coEvery { downloadDao.nextRunnable() } answers {
+        coEvery { downloadDao.nextRunnable(SERVER_A) } answers {
             downloads.values
                 .firstOrNull { it.status == DownloadStatus.QUEUED }
                 ?.takeIf { runnableLeft-- > 0 }
@@ -307,7 +318,8 @@ class SeasonSeedingScenarioTest {
         every { urls.imageUrl(any(), any(), any(), any()) } returns IMAGE_URL
         coEvery { downloader.download(TRANSCODE_URL, any(), any(), any(), any(), any()) } returns MEDIA_BYTES
         coEvery { downloader.download(IMAGE_URL, any(), any(), any(), any(), any()) } returns IMAGE_BYTES
-        coEvery { sessionGate.ensureSession() } returns true
+        coEvery { sessionGate.activeIdentity() } returns IDENTITY_A
+        every { sessionGate.currentIdentity() } returns IDENTITY_A
     }
 
     private fun episodeDto(id: UUID): BaseItemDto =
@@ -327,6 +339,7 @@ class SeasonSeedingScenarioTest {
         runTimeTicks: Long,
     ) = ItemEntity(
         id = id,
+        serverId = SERVER_A,
         name = "Other",
         sortName = "Other",
         type = ItemType.EPISODE,
@@ -347,6 +360,7 @@ class SeasonSeedingScenarioTest {
             mapper = mapper,
             appPreferences = appPreferences,
             seeder = seeder(),
+            sessionGate = sessionGate,
             transactionRunner = DownloadFixtures.directTransactionRunner,
             clock = clock,
         )
@@ -380,7 +394,6 @@ class SeasonSeedingScenarioTest {
     }
 
     private companion object {
-        val USER: UUID = uuid(99)
         val SERIES: UUID = uuid(10)
         val SEASON: UUID = uuid(11)
         val EPISODE_1: UUID = uuid(21)

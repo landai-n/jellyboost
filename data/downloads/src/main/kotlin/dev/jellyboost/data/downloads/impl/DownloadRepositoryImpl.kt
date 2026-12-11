@@ -15,10 +15,12 @@ import dev.jellyboost.core.database.entities.DownloadWithFiles
 import dev.jellyboost.core.datastore.AppPreferences
 import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.connectivity.ConnectivityMonitor
-import dev.jellyboost.core.network.model.SessionState
+import dev.jellyboost.core.network.model.SessionIdentity
+import dev.jellyboost.core.network.model.identity
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadRepository
 import dev.jellyboost.data.downloads.model.DownloadItem
+import dev.jellyboost.data.downloads.model.DownloadKey
 import dev.jellyboost.data.downloads.model.StorageLocations
 import dev.jellyboost.data.downloads.model.StorageUsage
 import dev.jellyboost.data.downloads.model.StorageVolumeOption
@@ -37,6 +39,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -59,8 +62,17 @@ import kotlin.time.Duration.Companion.seconds
  *
  * Every mutation ends by (re)starting the queue: the worker is idempotent and drains whatever Room
  * says is pending, so there is exactly one place where downloading actually happens.
+ *
+ * Two kinds of caller, two ways of naming a row. The Downloads tab lists every server's rows and acts
+ * on a [DownloadKey] it got from the row itself; the browsing screens act on the item they show, which
+ * is always the active session's server — those calls resolve the server from the session state and
+ * fail [AppError.Unauthorized] without one, rather than guess.
  */
 @Singleton
+// One override per operation of the repository interface, which is the surface being implemented.
+@Suppress(
+    "TooManyFunctions",
+)
 internal class DownloadRepositoryImpl
     @Suppress(
         "LongParameterList",
@@ -86,15 +98,24 @@ internal class DownloadRepositoryImpl
         /**
          * The one Room subscription every `DownloadBadge` reads from: four ViewModels call
          * [observeStates], and a cold flow each would be four independent `observeProgress()`
-         * collectors re-running the same map over the same rows.
+         * collectors re-running the same map over the same rows. Re-subscribed when the session moves to
+         * another server, so a card never wears another server's mark for the same item id.
          *
          * `by lazy` because this is a constructor property — building the chain eagerly would call
          * `observeProgress()` in every unit test that never subscribes.
          */
+        @OptIn(ExperimentalCoroutinesApi::class)
         private val downloadStates: StateFlow<Map<String, DownloadState>> by lazy {
-            downloadDao
-                .observeProgress()
-                .map { rows -> rows.associate { it.itemId.toString() to it.toDownloadState() } }
+            activeServer()
+                .flatMapLatest { serverId ->
+                    if (serverId == null) {
+                        flowOf(emptyMap())
+                    } else {
+                        downloadDao
+                            .observeProgress(serverId)
+                            .map { rows -> rows.associate { it.itemId.toString() to it.toDownloadState() } }
+                    }
+                }
                 // Progress writes land up to twice a second; without this every card in the app recomposes on each.
                 .distinctUntilChanged()
                 .flowOn(ioDispatcher)
@@ -107,6 +128,14 @@ internal class DownloadRepositoryImpl
 
         override fun observeStates(): Flow<Map<String, DownloadState>> = downloadStates
 
+        /** The server the session is on; `null` while signed out. Only a change of server re-emits. */
+        private fun activeServer(): Flow<UUID?> =
+            sessionRepository.sessionState
+                .map { it.identity?.serverId }
+                .distinctUntilChanged()
+
+        private fun activeIdentity(): SessionIdentity? = sessionRepository.sessionState.value.identity
+
         /**
          * The download list, with each row joined to the item it belongs to.
          *
@@ -115,6 +144,9 @@ internal class DownloadRepositoryImpl
          * length of a transfer. The cache lives *inside* the flow, so it is touched only by this
          * flow's own collector — which is what makes it safe without a lock — and dies with the
          * subscription instead of holding every item's metadata for the life of the process.
+         *
+         * Every server's rows: the downloads are the device's. Each is joined to its **own** server's
+         * cached item, so two servers' downloads of the same item id stay two rows with two titles.
          */
         override fun observeDownloads(): Flow<List<DownloadItem>> =
             flow {
@@ -154,10 +186,13 @@ internal class DownloadRepositoryImpl
          * Bytes [itemId] occupies on disk right now. An id that does not parse names nothing on disk
          * either, so it answers `null` rather than failing the screen over it.
          */
+        @OptIn(ExperimentalCoroutinesApi::class)
         override fun observeBytesOnDisk(itemId: String): Flow<Long?> {
             val id = itemId.toUuidOrNull() ?: return flowOf(null)
-            return downloadDao
-                .observeBytesOnDisk(id)
+            return activeServer()
+                .flatMapLatest { serverId ->
+                    if (serverId == null) flowOf(null) else downloadDao.observeBytesOnDisk(serverId, id)
+                }
                 // `download_files` is written on every throttled progress sample of *any* item in the
                 // queue, and Room re-runs the `SUM` for each of them.
                 .distinctUntilChanged()
@@ -174,12 +209,16 @@ internal class DownloadRepositoryImpl
          * `shareIn(replay = 1)` rather than `stateIn`: a `StateFlow` needs an initial value, and the
          * only honest one is an empty table, which both consumers would briefly believe. `by lazy` for
          * [downloadStates]' reason.
+         *
+         * Every server's rows: the files on the volume, and the count that gates a location switch, are
+         * the device's whoever enqueued them.
          */
         private val downloadShape: Flow<DownloadShape> by lazy {
             downloadDao
-                .observeProgress()
-                .map { rows -> DownloadShape(rows.mapTo(mutableSetOf()) { it.itemId to it.status }) }
-                .distinctUntilChanged()
+                .observeProgressOnAllServers()
+                .map { rows ->
+                    DownloadShape(rows.mapTo(mutableSetOf()) { DownloadRowId(it.serverId, it.itemId) to it.status })
+                }.distinctUntilChanged()
                 .flowOn(ioDispatcher)
                 .shareIn(
                     scope = appScope,
@@ -189,8 +228,8 @@ internal class DownloadRepositoryImpl
         }
 
         /**
-         * `locations.resolve()` re-scans the mounted volumes, so it must not be keyed on raw
-         * `observeProgress()`; only the *count* of downloads matters, which [downloadShape] answers.
+         * `locations.resolve()` re-scans the mounted volumes, so it must not be keyed on raw progress;
+         * only the *count* of downloads matters, which [downloadShape] answers.
          */
         override fun observeStorageLocations(): Flow<StorageLocations> =
             combine(downloadShape, locations.selectedVolumeId) { shape, selectedId ->
@@ -225,7 +264,8 @@ internal class DownloadRepositoryImpl
                         return@withContext AppResult.Success(Unit)
                     }
 
-                    val existing = downloadDao.allItemIds()
+                    // Every server's: the files of all of them are on the volume being left.
+                    val existing = downloadDao.observeAll().first().map { DownloadRowId(it.download) }
                     if (existing.isNotEmpty() && !deleteExistingDownloads) {
                         // Not an exception: the caller asked whether it could, and the answer is no.
                         Timber.w("Refusing to switch storage to %s: %d downloads exist", volumeId, existing.size)
@@ -270,11 +310,9 @@ internal class DownloadRepositoryImpl
 
         override suspend fun enqueue(itemId: String): AppResult<Unit> {
             val id = itemId.toUuidOrNull() ?: return AppResult.Failure(AppError.NotFound(itemId))
-            val userId =
-                (sessionRepository.sessionState.value as? SessionState.LoggedIn)?.userId
-                    ?: return AppResult.Failure(AppError.Unauthorized())
+            val identity = activeIdentity() ?: return AppResult.Failure(AppError.Unauthorized())
 
-            return when (val result = enqueuer.enqueue(id, userId)) {
+            return when (val result = enqueuer.enqueue(id, identity)) {
                 is AppResult.Failure -> result
                 is AppResult.Success -> {
                     scheduler.ensureRunning()
@@ -283,13 +321,38 @@ internal class DownloadRepositoryImpl
             }
         }
 
-        override suspend fun pause(itemId: String): AppResult<Unit> =
-            mutate(itemId) { id ->
-                // One transaction decides *and* writes: a separate read-then-write leaves a window for
-                // the drain's claim, and the item the user just paused would download to completion
-                // with nobody left to stop it. Only the transferring row needs the worker cancelled.
+        override suspend fun resume(itemId: String): AppResult<Unit> {
+            val serverId = activeIdentity()?.serverId ?: return AppResult.Failure(AppError.Unauthorized())
+            return resume(DownloadKey(serverId = serverId.toString(), itemId = itemId))
+        }
+
+        override suspend fun deleteAll(itemIds: List<String>): AppResult<Long> {
+            val serverId = activeIdentity()?.serverId ?: return AppResult.Failure(AppError.Unauthorized())
+            return deleteRows(itemIds.map { DownloadKey(serverId = serverId.toString(), itemId = it) })
+        }
+
+        override suspend fun pause(row: DownloadKey): AppResult<Unit> = pauseAll(listOf(row))
+
+        override suspend fun resume(row: DownloadKey): AppResult<Unit> =
+            mutateAll(listOf(row)) { rows ->
+                rows.forEach { (serverId, itemId) ->
+                    downloadDao.setStatus(serverId, itemId, DownloadStatus.QUEUED, clock.instant())
+                    // A user asking again is a fresh start: a row that spent its retry budget on a
+                    // server that was down must not be worth exactly one attempt now that it is back.
+                    downloadDao.clearAttempts(serverId, itemId)
+                }
+                scheduler.restartOrJoin(downloadDao)
+            }
+
+        override suspend fun pauseAll(rows: List<DownloadKey>): AppResult<Unit> =
+            mutateAll(rows) { ids ->
+                // One transaction per server decides *and* writes: a separate read-then-write leaves a
+                // window for the drain's claim, and the item the user just paused would download to
+                // completion with nobody left to stop it. The batch already excludes the running
+                // transcode, and stopping the worker for it anyway would restart that encode from byte
+                // zero — the exact thing the button is designed not to do.
                 val interruptsTransfer =
-                    downloadDao.demoteRunnable(listOf(id), DownloadStatus.PAUSED, clock.instant())
+                    downloadDao.demoteRunnable(ids, DownloadStatus.PAUSED, clock.instant())
                 if (interruptsTransfer) {
                     // Cancelling the work is the only way to interrupt a transfer already in flight.
                     scheduler.stop()
@@ -297,38 +360,52 @@ internal class DownloadRepositoryImpl
                 }
             }
 
-        override suspend fun resume(itemId: String): AppResult<Unit> =
-            mutate(itemId) { id ->
-                downloadDao.setStatus(id, DownloadStatus.QUEUED, clock.instant())
-                // A user asking again is a fresh start: a row that spent its retry budget on a server
-                // that was down must not be worth exactly one attempt now that it is back.
-                downloadDao.clearAttempts(id)
+        override suspend fun resumeAll(rows: List<DownloadKey>): AppResult<Unit> =
+            mutateAll(rows) { ids ->
+                ids.groupBy({ it.serverId }, { it.itemId }).forEach { (serverId, itemIds) ->
+                    downloadDao.requeueForUser(serverId, itemIds, clock.instant())
+                }
                 scheduler.restartOrJoin(downloadDao)
             }
 
-        override suspend fun pauseAll(itemIds: List<String>): AppResult<Unit> =
-            mutateAll(itemIds) { ids ->
-                // Same guarded write as the single pause: the batch already excludes the running
-                // transcode, and stopping the worker for it anyway would restart that encode from byte
-                // zero — the exact thing the button is designed not to do.
-                val interruptsTransfer =
-                    downloadDao.demoteRunnable(ids, DownloadStatus.PAUSED, clock.instant())
-                if (interruptsTransfer) {
-                    scheduler.stop()
-                    scheduler.ensureRunning()
+        override suspend fun delete(row: DownloadKey): AppResult<Long> = deleteRows(listOf(row))
+
+        override suspend fun deleteRows(rows: List<DownloadKey>): AppResult<Long> {
+            val ids = rows.map { it.toRowId() ?: return AppResult.Failure(AppError.NotFound(it.itemId)) }
+            return deleteRowIds(ids)
+        }
+
+        override suspend fun deleteOwnedBy(
+            serverId: String,
+            userId: String,
+        ): AppResult<Long> {
+            val server = serverId.toUuidOrNull()
+            val user = userId.toUuidOrNull()
+            if (server == null || user == null) {
+                return AppResult.Failure(AppError.NotFound(if (server == null) serverId else userId))
+            }
+            val owned = ownedRowIds(server, user) ?: return AppResult.Failure(AppError.Storage())
+            return deleteRowIds(owned)
+        }
+
+        /** `null` when the rows cannot be read, which is not the same answer as "none". */
+        private suspend fun ownedRowIds(
+            serverId: UUID,
+            userId: UUID,
+        ): List<DownloadRowId>? =
+            withContext(ioDispatcher) {
+                @Suppress("TooGenericExceptionCaught")
+                try {
+                    downloadDao.ownedBy(serverId, userId).map(::DownloadRowId)
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (error: Exception) {
+                    Timber.e(error, "Could not list the downloads of the account signing out")
+                    null
                 }
             }
 
-        override suspend fun resumeAll(itemIds: List<String>): AppResult<Unit> =
-            mutateAll(itemIds) { ids ->
-                downloadDao.requeueForUser(ids, clock.instant())
-                scheduler.restartOrJoin(downloadDao)
-            }
-
-        override suspend fun delete(itemId: String): AppResult<Long> = deleteAll(listOf(itemId))
-
-        override suspend fun deleteAll(itemIds: List<String>): AppResult<Long> {
-            val ids = itemIds.map { it.toUuidOrNull() ?: return AppResult.Failure(AppError.NotFound(it)) }
+        private suspend fun deleteRowIds(ids: List<DownloadRowId>): AppResult<Long> {
             // Nothing to unlink, so nothing worth stopping the queue for.
             if (ids.isEmpty()) return AppResult.Success(0L)
 
@@ -350,11 +427,11 @@ internal class DownloadRepositoryImpl
                     scheduler.ensureRunning()
                     AppResult.Success(freed)
                 } catch (cancellation: CancellationException) {
-                    // See `mutate` below: a cancelled caller is not a failed delete.
+                    // See `mutateAll` below: a cancelled caller is not a failed delete.
                     throw cancellation
                 } catch (error: Exception) {
                     // Broad on purpose — `deleter.deleteAll` unlinks files, so this catches an ejected volume too.
-                    Timber.e(error, "Could not delete downloads %s", itemIds)
+                    Timber.e(error, "Could not delete downloads %s", ids)
                     AppResult.Failure(AppError.Storage(error))
                 }
             }
@@ -363,75 +440,55 @@ internal class DownloadRepositoryImpl
         /**
          * `unfinished()`, not `pending()`: this must renumber exactly the list the user reordered, or
          * the rows the engine skips keep a stale position and drift past the ones they were listed
-         * between. The target arrives as an **id** for the same reason — the caller cannot index into
-         * a snapshot it does not hold — and the id doubles as the guard: a target that finished or was
+         * between. The target arrives as a **key** for the same reason — the caller cannot index into
+         * a snapshot it does not hold — and the key doubles as the guard: a target that finished or was
          * deleted between the tap and this read is absent here, there is no place left to take, and
          * nothing is written. A no-op rather than a failure, since the row aimed at is already gone
          * from the list it was aimed at in.
          */
         override suspend fun move(
-            itemId: String,
-            targetItemId: String,
+            row: DownloadKey,
+            target: DownloadKey,
         ): AppResult<Unit> =
-            mutate(itemId) { id ->
+            mutateAll(listOf(row)) { (moved) ->
                 // One transaction, per the read-decide-write rule: the identity guard and the
                 // renumber both resolve against this snapshot, and a row changing status between
                 // the read and the last write would split the list the guard promised to keep.
                 transactionRunner.inTransaction {
-                    val targetId = targetItemId.toUuidOrNull() ?: return@inTransaction
+                    val targetId = target.toRowId() ?: return@inTransaction
                     val queue = downloadDao.unfinished()
                     // Resolved before the moved row leaves the list: dropping it first would shift
                     // every index below it and land a downward move one place short.
-                    val target =
-                        queue.indexOfFirst { it.itemId == targetId }.takeIf { it >= 0 }
+                    val targetIndex =
+                        queue.indexOfFirst { DownloadRowId(it) == targetId }.takeIf { it >= 0 }
                             ?: return@inTransaction
 
-                    val reordered = queue.filter { it.itemId != id }.toMutableList()
-                    downloadDao.get(id)?.let { reordered.add(target.coerceAtMost(reordered.size), it) }
+                    val reordered = queue.filter { DownloadRowId(it) != moved }.toMutableList()
+                    downloadDao.get(moved.serverId, moved.itemId)?.let {
+                        reordered.add(targetIndex.coerceAtMost(reordered.size), it)
+                    }
 
                     val now = clock.instant()
                     // Renumbered from zero on every move: gaps left by completed or deleted items
                     // would otherwise make "position" mean something other than "place in the list".
-                    reordered.forEachIndexed { index, row ->
-                        if (row.queuePosition != index) downloadDao.setQueuePosition(row.itemId, index, now)
+                    reordered.forEachIndexed { index, entry ->
+                        if (entry.queuePosition != index) {
+                            downloadDao.setQueuePosition(entry.serverId, entry.itemId, index, now)
+                        }
                     }
                 }
             }
 
-        private suspend fun mutate(
-            itemId: String,
-            block: suspend (UUID) -> Unit,
-        ): AppResult<Unit> {
-            val id = itemId.toUuidOrNull() ?: return AppResult.Failure(AppError.NotFound(itemId))
-
-            return withContext(ioDispatcher) {
-                @Suppress("TooGenericExceptionCaught")
-                try {
-                    block(id)
-                    AppResult.Success(Unit)
-                } catch (cancellation: CancellationException) {
-                    // Every mutation runs in the *caller's* coroutine — a ViewModel scope that dies
-                    // with the screen — and a cancelled scope is not a failed pause.
-                    throw cancellation
-                } catch (error: Exception) {
-                    // Not narrowed to `SQLiteException`: `block` also drives `DownloadScheduler`, and
-                    // a pause that cannot reach WorkManager is a failed pause, not a crash.
-                    Timber.e(error, "Download operation failed for %s", itemId)
-                    AppResult.Failure(AppError.Storage(error))
-                }
-            }
-        }
-
         /**
-         * [mutate] for a whole set of rows: the block is called **once**, with every id. An empty list
+         * Runs a mutation over a set of rows: the block is called **once**, with every row. An empty list
          * is a success that does nothing — a bulk action whose targets all finished while the user was
          * reaching for the button must not stop and restart the queue for nothing.
          */
         private suspend fun mutateAll(
-            itemIds: List<String>,
-            block: suspend (List<UUID>) -> Unit,
+            rows: List<DownloadKey>,
+            block: suspend (List<DownloadRowId>) -> Unit,
         ): AppResult<Unit> {
-            val ids = itemIds.map { it.toUuidOrNull() ?: return AppResult.Failure(AppError.NotFound(it)) }
+            val ids = rows.map { it.toRowId() ?: return AppResult.Failure(AppError.NotFound(it.itemId)) }
             if (ids.isEmpty()) return AppResult.Success(Unit)
 
             return withContext(ioDispatcher) {
@@ -440,11 +497,13 @@ internal class DownloadRepositoryImpl
                     block(ids)
                     AppResult.Success(Unit)
                 } catch (cancellation: CancellationException) {
-                    // A torn-down scope during *Pause all* is an ordinary cancel. See [mutate].
+                    // Every mutation runs in the *caller's* coroutine — a ViewModel scope that dies
+                    // with the screen — and a cancelled scope is not a failed pause.
                     throw cancellation
                 } catch (error: Exception) {
-                    // Broad for [mutate]'s reason: the block drives the scheduler as well as Room.
-                    Timber.e(error, "Bulk download operation failed for %s", itemIds)
+                    // Not narrowed to `SQLiteException`: `block` also drives `DownloadScheduler`, and
+                    // a pause that cannot reach WorkManager is a failed pause, not a crash.
+                    Timber.e(error, "Download operation failed for %s", rows)
                     AppResult.Failure(AppError.Storage(error))
                 }
             }
@@ -461,14 +520,16 @@ internal class DownloadRepositoryImpl
             seasons: SeasonArtworkCache,
         ): List<DownloadItem> {
             // Both asked even for an empty list, which is what lets the caches forget a deleted download.
-            val items = metadata.itemsFor(rows.map { it.download.itemId })
-            val seasonArtwork = seasons.artworkFor(items.values)
+            val items = metadata.itemsFor(rows.map { DownloadRowId(it.download) })
+            val seasonArtwork = seasons.artworkFor(items)
             if (rows.isEmpty()) return emptyList()
 
             return rows.map { row ->
-                val item = items[row.download.itemId]
+                val key = DownloadRowId(row.download)
+                val item = items[key]
                 DownloadItem(
                     itemId = row.download.itemId.toString(),
+                    serverId = row.download.serverId.toString(),
                     title = row.download.itemName,
                     seriesName = row.download.seriesName,
                     status = row.download.status,
@@ -485,7 +546,7 @@ internal class DownloadRepositoryImpl
                     artistName = row.download.artistName,
                     groupId = row.download.groupId,
                     item = item,
-                    seasonArtworkUrl = item?.seasonId?.let(seasonArtwork::get),
+                    seasonArtworkUrl = item?.seasonId?.let { seasonArtwork[SeasonRef(key.serverId, it)] },
                 )
             }
         }
@@ -524,35 +585,41 @@ private class DownloadMetadataCache(
     private val itemDao: ItemDao,
     private val itemMapper: ItemEntityMapper,
 ) {
-    private val parsed = mutableMapOf<UUID, CachedMetadata>()
+    private val parsed = mutableMapOf<DownloadRowId, CachedMetadata>()
 
     /**
-     * The items behind [ids], parsing only the rows whose cached blob changed since last time.
+     * The items behind [ids], parsing only the rows whose cached blob changed since last time. Each id
+     * is looked up on its own server: the same item id on two servers is two cached rows.
      *
      * The `getCacheKeys` probe runs on **every** emission on purpose: it is the only thing that
      * notices a *metadata* refresh written behind an open Downloads screen, which is pinned by
      * `DownloadRepositoryImplTest`.
      */
-    suspend fun itemsFor(ids: List<UUID>): Map<UUID, JellyfinItem> {
+    suspend fun itemsFor(ids: List<DownloadRowId>): Map<DownloadRowId, JellyfinItem> {
         if (ids.isEmpty()) {
             parsed.clear()
             return emptyMap()
         }
 
-        val keys = itemDao.getCacheKeys(ids)
-        val stale = keys.filter { parsed[it.id]?.revisedAt != it.revisedAt }.map { it.id }
+        val keys =
+            ids.groupBy({ it.serverId }, { it.itemId }).flatMap { (serverId, itemIds) ->
+                val serverKeys = itemDao.getCacheKeys(serverId, itemIds)
+                val stale = serverKeys.filter { parsed[DownloadRowId(serverId, it.id)]?.revisedAt != it.revisedAt }
 
-        if (stale.isNotEmpty()) {
-            itemDao.getItems(stale).forEach { entity ->
-                parsed[entity.id] = CachedMetadata(entity.revisedAt, itemMapper.toDomainOrNull(entity))
+                if (stale.isNotEmpty()) {
+                    itemDao.getItems(serverId, stale.map { it.id }).forEach { entity ->
+                        parsed[DownloadRowId(serverId, entity.id)] =
+                            CachedMetadata(entity.revisedAt, itemMapper.toDomainOrNull(entity))
+                    }
+                }
+                serverKeys.map { DownloadRowId(serverId, it.id) }
             }
-        }
 
         // A deleted download must not keep its metadata alive for the rest of the subscription.
-        parsed.keys.retainAll(keys.mapTo(mutableSetOf()) { it.id })
+        parsed.keys.retainAll(keys.toSet())
 
         return buildMap {
-            keys.forEach { key -> parsed[key.id]?.item?.let { put(key.id, it) } }
+            keys.forEach { key -> parsed[key]?.item?.let { put(key, it) } }
         }
     }
 }
@@ -581,27 +648,34 @@ private class SeasonArtworkCache(
 ) {
     private val metadata = DownloadMetadataCache(itemDao, itemMapper)
 
-    /** `seasonId` as the episode spells it → the season's primary image; absent where either is gone. */
-    suspend fun artworkFor(items: Collection<JellyfinItem>): Map<String, String> {
+    /** An episode's season, on its server → the season's primary image; absent where either is gone. */
+    suspend fun artworkFor(items: Map<DownloadRowId, JellyfinItem>): Map<SeasonRef, String> {
         // Parsed once per distinct season, and the raw id is kept: it is what the episode is keyed by,
-        // so the lookup never has to agree with `UUID.toString()` about formatting.
+        // so the lookup never has to agree with `UUID.toString()` about formatting. A season is looked
+        // up on its episode's own server, where the enqueue cached it.
         val ids =
-            items
-                .mapNotNullTo(LinkedHashSet()) { item -> item.seasonId }
-                .mapNotNull { raw -> raw.toUuidOrNull()?.let { raw to it } }
+            items.entries
+                .mapNotNullTo(LinkedHashSet()) { (key, item) -> item.seasonId?.let { SeasonRef(key.serverId, it) } }
+                .mapNotNull { ref -> ref.seasonId.toUuidOrNull()?.let { ref to DownloadRowId(ref.serverId, it) } }
         val seasons = metadata.itemsFor(ids.map { (_, id) -> id })
         return buildMap {
-            ids.forEach { (raw, id) -> seasons[id]?.primaryImageUrl?.let { put(raw, it) } }
+            ids.forEach { (ref, id) -> seasons[id]?.primaryImageUrl?.let { put(ref, it) } }
         }
     }
 }
+
+/** A season as an episode names it: on the episode's server, spelled the way the episode spells it. */
+private data class SeasonRef(
+    val serverId: UUID,
+    val seasonId: String,
+)
 
 /**
  * The coarse shape of the download table. Byte counts are deliberately absent: they are the part that
  * changes twice a second, and what they do to the files on disk is covered by the transfer tick.
  */
 private data class DownloadShape(
-    val rows: Set<Pair<UUID, DownloadStatus>>,
+    val rows: Set<Pair<DownloadRowId, DownloadStatus>>,
 ) {
     /** Whether some file is being written right now, and so is growing between two walks. */
     val transferring: Boolean get() = rows.any { (_, status) -> status == DownloadStatus.DOWNLOADING }
@@ -671,5 +745,26 @@ private fun DownloadStatus.toDownloadState(
         DownloadStatus.ERROR -> DownloadState.Failed
         DownloadStatus.CANCELLED -> DownloadState.NotDownloaded
     }
+
+/**
+ * [DownloadDao.demoteRunnable] for rows of any number of servers: one transaction per server, each
+ * answering whether it took the live transfer. Every group is demoted — the answers are collected
+ * before they are combined, so no server's rows are skipped once an earlier one has answered `true`.
+ */
+private suspend fun DownloadDao.demoteRunnable(
+    rows: List<DownloadRowId>,
+    status: DownloadStatus,
+    updatedAt: Instant,
+): Boolean =
+    rows
+        .groupBy({ it.serverId }, { it.itemId })
+        .map { (serverId, itemIds) -> demoteRunnable(serverId, itemIds, status, updatedAt) }
+        .any { it }
+
+private fun DownloadKey.toRowId(): DownloadRowId? {
+    val server = serverId.toUuidOrNull() ?: return null
+    val item = itemId.toUuidOrNull() ?: return null
+    return DownloadRowId(server, item)
+}
 
 private fun String.toUuidOrNull(): UUID? = runCatching { UUID.fromString(this) }.getOrNull()

@@ -12,10 +12,17 @@ import dev.jellyboost.core.database.entities.DownloadEntity
 import dev.jellyboost.core.database.entities.ItemEntity
 import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.datastore.AppPreferences
+import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadApi
 import dev.jellyboost.data.downloads.DownloadFixtures
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_A
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_B
 import dev.jellyboost.data.downloads.DownloadFixtures.NOW
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_B
+import dev.jellyboost.data.downloads.DownloadFixtures.USER_A
+import dev.jellyboost.data.downloads.DownloadFixtures.USER_B
 import dev.jellyboost.data.downloads.DownloadFixtures.album
 import dev.jellyboost.data.downloads.DownloadFixtures.artist
 import dev.jellyboost.data.downloads.DownloadFixtures.audioStream
@@ -70,6 +77,7 @@ class DownloadEnqueuerTest {
     private val downloadDao = mockk<DownloadDao>(relaxUnitFun = true)
     private val deleter = mockk<DownloadDeleter>()
     private val mapper = mockk<ItemEntityMapper>()
+    private val sessionGate = mockk<SessionGate>()
     private val downloadQuality = MutableStateFlow(DownloadQuality.ORIGINAL)
     private val appPreferences =
         mockk<AppPreferences> {
@@ -86,21 +94,23 @@ class DownloadEnqueuerTest {
     fun setUp() {
         coEvery { itemDao.upsert(capture(upserted)) } just Runs
         coEvery { downloadDao.upsert(capture(rows)) } just Runs
-        coEvery { downloadDao.get(any()) } returns null
+        coEvery { downloadDao.get(any(), any()) } returns null
         // The season path reads its whole batch in one statement; routing it through the per-id stub
         // keeps every test below expressing its rows one at a time.
-        coEvery { downloadDao.getAll(any()) } coAnswers {
-            firstArg<List<UUID>>().mapNotNull { downloadDao.get(it) }
+        coEvery { downloadDao.getAll(any(), any()) } coAnswers {
+            secondArg<List<UUID>>().mapNotNull { downloadDao.get(firstArg(), it) }
         }
         coEvery { downloadDao.maxQueuePosition() } returns null
+        coEvery { downloadDao.allDirectoryNames() } answers { rows.map { it.directoryName } }
+        every { sessionGate.currentIdentity() } returns IDENTITY_A
         // No finished siblings and no cached runtimes by default: seeding is opt-in per test.
-        coEvery { downloadDao.completedSiblings(any(), any(), any()) } returns emptyList()
-        coEvery { itemDao.getItems(any()) } returns emptyList()
+        coEvery { downloadDao.completedSiblings(any(), any(), any(), any()) } returns emptyList()
+        coEvery { itemDao.getItems(any(), any()) } returns emptyList()
         coEvery { deleter.delete(any()) } returns 0L
-        coEvery { downloadDao.demoteRunnable(any(), any(), any()) } returns false
+        coEvery { downloadDao.demoteRunnable(any(), any(), any(), any()) } returns false
         // `toEntity` is overloaded (items and library views), so the argument types are explicit.
-        every { mapper.toEntity(any<BaseItemDto>(), any<ItemSource>(), any<Instant>()) } answers {
-            entity(firstArg(), secondArg())
+        every { mapper.toEntity(any<BaseItemDto>(), any<UUID>(), any<ItemSource>(), any<Instant>()) } answers {
+            entity(firstArg(), thirdArg(), serverId = secondArg())
         }
     }
 
@@ -111,7 +121,7 @@ class DownloadEnqueuerTest {
         runTest {
             coEvery { api.getFullItems(listOf(uuid(1))) } returns AppResult.Success(listOf(movie()))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // A BROWSE_CACHE row is evictable, and evicting it would orphan the files on disk.
             upserted.captured.map { it.source }.distinct() shouldContainExactlyInAnyOrder listOf(ItemSource.DOWNLOAD)
@@ -124,7 +134,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(listOf(uuid(10), uuid(11))) } returns
                 AppResult.Success(listOf(movie(id = uuid(10)), movie(id = uuid(11))))
 
-            enqueuer().enqueue(uuid(2), USER)
+            enqueuer().enqueue(uuid(2), IDENTITY_A)
 
             upserted.captured.map { it.id } shouldContainExactlyInAnyOrder listOf(uuid(2), uuid(10), uuid(11))
         }
@@ -134,7 +144,7 @@ class DownloadEnqueuerTest {
         runTest {
             coEvery { api.getFullItems(listOf(uuid(1))) } returns AppResult.Success(listOf(movie()))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             coVerify(exactly = 1) { api.getFullItems(any()) }
         }
@@ -147,7 +157,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(listOf(uuid(10), uuid(11))) } returns
                 AppResult.Failure(AppError.Network())
 
-            enqueuer().enqueue(uuid(2), USER).shouldBeInstanceOf<AppResult.Success<List<DownloadEntity>>>()
+            enqueuer().enqueue(uuid(2), IDENTITY_A).shouldBeInstanceOf<AppResult.Success<List<DownloadEntity>>>()
         }
 
     // ---- the download row -----------------------------------------------------------------------
@@ -158,7 +168,7 @@ class DownloadEnqueuerTest {
             coEvery { downloadDao.maxQueuePosition() } returns 4
             coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.status shouldBe DownloadStatus.QUEUED
             row.queuePosition shouldBe 5
@@ -169,7 +179,7 @@ class DownloadEnqueuerTest {
         runTest {
             coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.bytesTotal shouldBe 2_100_000_000L
             row.mediaSourceId shouldBe "source-1"
@@ -181,7 +191,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(episode()))
             coEvery { api.getFullItems(listOf(uuid(10), uuid(11))) } returns AppResult.Success(emptyList())
 
-            enqueuer().enqueue(uuid(2), USER)
+            enqueuer().enqueue(uuid(2), IDENTITY_A)
 
             // Denormalised on purpose: the delete cascade needs it after the item row is gone.
             row.directoryName shouldBe "Westworld - S01E02 - Chestnut"
@@ -196,7 +206,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(episode()))
             coEvery { api.getFullItems(listOf(uuid(10), uuid(11))) } returns AppResult.Success(emptyList())
 
-            enqueuer().enqueue(uuid(2), USER)
+            enqueuer().enqueue(uuid(2), IDENTITY_A)
 
             row.itemType shouldBe ItemType.EPISODE
             row.seriesName shouldBe "Westworld"
@@ -210,7 +220,7 @@ class DownloadEnqueuerTest {
             givenAlbum(trackIds = listOf(uuid(30)))
             coEvery { api.getFullItems(listOf(uuid(30))) } returns AppResult.Success(listOf(track()))
 
-            enqueuer().enqueue(uuid(40), USER)
+            enqueuer().enqueue(uuid(40), IDENTITY_A)
 
             // An album in the series column is a downloaded album and a downloaded show that no reader
             // downstream — the sections, the size seeder — can tell apart.
@@ -236,7 +246,7 @@ class DownloadEnqueuerTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(40), USER)
+            enqueuer().enqueue(uuid(40), IDENTITY_A)
 
             row.artistName shouldBe "Fleetwood Mac, Various Artists"
         }
@@ -248,7 +258,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(listOf(uuid(30))) } returns
                 AppResult.Success(listOf(track(albumArtist = "  ", albumArtistId = null)))
 
-            enqueuer().enqueue(uuid(40), USER)
+            enqueuer().enqueue(uuid(40), IDENTITY_A)
 
             row.artistName.shouldBeNull()
         }
@@ -265,7 +275,7 @@ class DownloadEnqueuerTest {
                     listOf(track(albumArtist = "  ", albumArtistId = null, artists = listOf("Fleetwood Mac"))),
                 )
 
-            enqueuer().enqueue(uuid(40), USER)
+            enqueuer().enqueue(uuid(40), IDENTITY_A)
 
             row.artistName shouldBe "Fleetwood Mac"
         }
@@ -275,7 +285,7 @@ class DownloadEnqueuerTest {
         runTest {
             coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.itemType shouldBe ItemType.MOVIE
             row.seriesName.shouldBeNull()
@@ -291,7 +301,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(listOf(uuid(30))) } returns
                 AppResult.Success(listOf(track(album = "  ")))
 
-            enqueuer().enqueue(uuid(40), USER)
+            enqueuer().enqueue(uuid(40), IDENTITY_A)
 
             row.albumName.shouldBeNull()
         }
@@ -305,11 +315,11 @@ class DownloadEnqueuerTest {
                     queuePosition = 2,
                     bytesDownloaded = 900_000L,
                 )
-            coEvery { downloadDao.get(uuid(1)) } returns existing
+            coEvery { downloadDao.get(SERVER_A, uuid(1)) } returns existing
             coEvery { downloadDao.maxQueuePosition() } returns 9
             coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // Retrying a failure must not send the item to the back of the queue, nor throw away the
             // bytes already on disk that the Range resume will pick up from.
@@ -325,11 +335,11 @@ class DownloadEnqueuerTest {
             val earlier = Instant.parse("2026-07-01T08:00:00Z")
             // `ERROR`, because that is a state a re-enqueue actually writes over: a row still `QUEUED` is
             // one the second tap must leave alone.
-            coEvery { downloadDao.get(uuid(1)) } returns
+            coEvery { downloadDao.get(SERVER_A, uuid(1)) } returns
                 DownloadFixtures.download(status = DownloadStatus.ERROR).copy(createdAt = earlier)
             coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.createdAt shouldBe earlier
             row.updatedAt shouldBe NOW
@@ -341,12 +351,12 @@ class DownloadEnqueuerTest {
             // The container path filters these out, and the single path has to as well: writing over
             // whatever it finds would let a badge one tick stale — or a plain double tap — restamp a
             // finished row's quality, `bytesTotal` and `sizeIsExact` from the *current* preference.
-            coEvery { downloadDao.get(uuid(1)) } returns
+            coEvery { downloadDao.get(SERVER_A, uuid(1)) } returns
                 DownloadFixtures.download(status = DownloadStatus.DOWNLOADED, quality = DownloadQuality.ORIGINAL)
             coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
             downloadQuality.value = DownloadQuality.LOW
 
-            enqueuer().enqueue(uuid(1), USER) shouldBe AppResult.Success(emptyList())
+            enqueuer().enqueue(uuid(1), IDENTITY_A) shouldBe AppResult.Success(emptyList())
 
             coVerify(exactly = 0) { downloadDao.upsert(any()) }
         }
@@ -357,11 +367,11 @@ class DownloadEnqueuerTest {
             // The state a cancel leaves behind: the cascade has not reached the row yet, the UI already
             // offers Download, and the tap has to write — the fresh QUEUED row is what makes the cascade
             // skip it.
-            coEvery { downloadDao.get(uuid(1)) } returns
+            coEvery { downloadDao.get(SERVER_A, uuid(1)) } returns
                 DownloadFixtures.download(status = DownloadStatus.CANCELLED)
             coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.status shouldBe DownloadStatus.QUEUED
         }
@@ -376,7 +386,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(listOf(uuid(2), uuid(3), uuid(4))) } returns
                 AppResult.Success(listOf(episode(id = uuid(2)), episode(id = uuid(3)), episode(id = uuid(4))))
 
-            enqueuer().enqueue(uuid(11), USER)
+            enqueuer().enqueue(uuid(11), IDENTITY_A)
 
             rows.map { it.queuePosition } shouldContainExactly listOf(8, 9, 10)
         }
@@ -388,7 +398,7 @@ class DownloadEnqueuerTest {
         runTest {
             coEvery { api.getFullItems(any()) } returns AppResult.Failure(AppError.Network())
 
-            enqueuer().enqueue(uuid(1), USER).shouldBeInstanceOf<AppResult.Failure>()
+            enqueuer().enqueue(uuid(1), IDENTITY_A).shouldBeInstanceOf<AppResult.Failure>()
 
             coVerify(exactly = 0) { itemDao.upsert(any()) }
             coVerify(exactly = 0) { downloadDao.upsert(any()) }
@@ -399,7 +409,7 @@ class DownloadEnqueuerTest {
         runTest {
             coEvery { api.getFullItems(any()) } returns AppResult.Success(emptyList())
 
-            val result = enqueuer().enqueue(uuid(1), USER)
+            val result = enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             result.shouldBeInstanceOf<AppResult.Failure>().error.shouldBeInstanceOf<AppError.NotFound>()
         }
@@ -410,7 +420,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
             coEvery { itemDao.upsert(any()) } throws SQLiteException("disk full")
 
-            val result = enqueuer().enqueue(uuid(1), USER)
+            val result = enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             result.shouldBeInstanceOf<AppResult.Failure>().error.shouldBeInstanceOf<AppError.Storage>()
             coVerify(exactly = 0) { downloadDao.upsert(any()) }
@@ -427,7 +437,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
             coEvery { itemDao.upsert(any()) } throws CancellationException("scope cancelled")
 
-            shouldThrow<CancellationException> { enqueuer().enqueue(uuid(1), USER) }
+            shouldThrow<CancellationException> { enqueuer().enqueue(uuid(1), IDENTITY_A) }
         }
 
     // ---- download quality ------------------------------------------------------------------------
@@ -438,7 +448,7 @@ class DownloadEnqueuerTest {
             downloadQuality.value = DownloadQuality.MEDIUM
             coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // Stored, not re-read later: the queue plans every run from this column, so a user who
             // changes the setting mid-transfer cannot make the pipeline append incompatible bytes.
@@ -461,7 +471,7 @@ class DownloadEnqueuerTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // The file will hold exactly one audio track; the cached blob still describes three, so this
             // column is the only thing that knows which of them survived.
@@ -475,7 +485,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(any()) } returns
                 AppResult.Success(listOf(movie(streams = listOf(audioStream(index = 1), audioStream(index = 2)))))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.bakedAudioStreamIndex shouldBe 1
         }
@@ -488,7 +498,7 @@ class DownloadEnqueuerTest {
                     listOf(movie(streams = listOf(audioStream(index = 1)), defaultAudioStreamIndex = 1)),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.bakedAudioStreamIndex.shouldBeNull()
         }
@@ -499,7 +509,7 @@ class DownloadEnqueuerTest {
             downloadQuality.value = DownloadQuality.MEDIUM
             coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // The URL names no index either; a pin for a track that does not exist would be a lie the
             // offline picker would then label from.
@@ -528,7 +538,7 @@ class DownloadEnqueuerTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(11), USER)
+            enqueuer().enqueue(uuid(11), IDENTITY_A)
 
             // One quality for the whole season, but the stream numbering is each episode's own — a
             // season-wide index would name a different language halfway through the show.
@@ -541,7 +551,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(any()) } returns
                 AppResult.Success(listOf(movie(sizeBytes = 2_100_000_000L, runTimeTicks = HOUR_TICKS)))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.bytesTotal shouldBe 2_100_000_000L
         }
@@ -564,7 +574,7 @@ class DownloadEnqueuerTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // The server will not send a Content-Length for a file it has not encoded yet, so an hour at
             // 8 Mbps + 192 kbps of audio is the only number the queue tab can show.
@@ -592,7 +602,7 @@ class DownloadEnqueuerTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             val expected = 3_600L * sourceBitRate / 8
             row.bytesTotal shouldBe expected
@@ -613,7 +623,7 @@ class DownloadEnqueuerTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             val expected = 3_600L * (DownloadQuality.LOW.videoBitRate!! + DownloadQuality.AUDIO_BITRATE) / 8
             row.bytesTotal shouldBe expected
@@ -626,7 +636,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(any()) } returns
                 AppResult.Success(listOf(movie(sizeBytes = 2_100_000_000L, runTimeTicks = null)))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // Zero is the pipeline's "unknown", which renders as an indeterminate bar. Reporting the
             // *source* size here would promise a file the user is not going to get.
@@ -644,7 +654,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(listOf(uuid(2), uuid(3))) } returns
                 AppResult.Success(listOf(episode(id = uuid(3), episodeNumber = 3), episode(id = uuid(2))))
 
-            val result = enqueuer().enqueue(uuid(11), USER)
+            val result = enqueuer().enqueue(uuid(11), IDENTITY_A)
 
             // The season itself is never a download row: `/Items/{id}/Download` answers 400 for a folder,
             // which is the bug this whole expansion exists to fix.
@@ -662,7 +672,7 @@ class DownloadEnqueuerTest {
                 AppResult.Success(listOf(episode(id = uuid(2)), episode(id = uuid(3), episodeNumber = 3)))
             coEvery { api.getFullItems(listOf(uuid(11))) } returns AppResult.Success(listOf(season()))
 
-            enqueuer().enqueue(uuid(10), USER)
+            enqueuer().enqueue(uuid(10), IDENTITY_A)
 
             coVerify(exactly = 1) { api.getEpisodeIds(uuid(10), null) }
             rows.map { it.itemId } shouldContainExactly listOf(uuid(2), uuid(3))
@@ -672,12 +682,12 @@ class DownloadEnqueuerTest {
     fun `episodes already spoken for are left exactly as they are`() =
         runTest {
             givenSeason(episodeIds = listOf(uuid(2), uuid(3)))
-            coEvery { downloadDao.get(uuid(2)) } returns
+            coEvery { downloadDao.get(SERVER_A, uuid(2)) } returns
                 DownloadFixtures.download(itemId = uuid(2), status = DownloadStatus.DOWNLOADED)
             coEvery { api.getFullItems(listOf(uuid(3))) } returns
                 AppResult.Success(listOf(episode(id = uuid(3), episodeNumber = 3)))
 
-            enqueuer().enqueue(uuid(11), USER)
+            enqueuer().enqueue(uuid(11), IDENTITY_A)
 
             // Re-tapping Download on a half-downloaded season must not restart what is already there —
             // and must not re-fetch it either.
@@ -689,7 +699,7 @@ class DownloadEnqueuerTest {
     fun `a failed episode is the one thing a second tap does re-enqueue`() =
         runTest {
             givenSeason(episodeIds = listOf(uuid(2)))
-            coEvery { downloadDao.get(uuid(2)) } returns
+            coEvery { downloadDao.get(SERVER_A, uuid(2)) } returns
                 DownloadFixtures.download(
                     itemId = uuid(2),
                     status = DownloadStatus.ERROR,
@@ -698,7 +708,7 @@ class DownloadEnqueuerTest {
                 )
             coEvery { api.getFullItems(listOf(uuid(2))) } returns AppResult.Success(listOf(episode()))
 
-            enqueuer().enqueue(uuid(11), USER)
+            enqueuer().enqueue(uuid(11), IDENTITY_A)
 
             row.status shouldBe DownloadStatus.QUEUED
             row.queuePosition shouldBe 4
@@ -711,19 +721,19 @@ class DownloadEnqueuerTest {
             // The rows the user is stuck with: a season enqueued as if it were a file, permanently ERROR
             // because no retry of `/Items/{seasonId}/Download` can ever succeed.
             givenSeason(episodeIds = listOf(uuid(2)))
-            coEvery { downloadDao.get(uuid(11)) } returns
+            coEvery { downloadDao.get(SERVER_A, uuid(11)) } returns
                 DownloadFixtures.download(itemId = uuid(11), status = DownloadStatus.ERROR)
             coEvery { api.getFullItems(listOf(uuid(2))) } returns AppResult.Success(listOf(episode()))
 
-            enqueuer().enqueue(uuid(11), USER)
+            enqueuer().enqueue(uuid(11), IDENTITY_A)
 
             coVerifyOrder {
                 // The claim first: the cascade only removes rows out of the queue's reach, and a doomed
                 // container row never leaves QUEUED/ERROR on its own.
-                downloadDao.demoteRunnable(listOf(uuid(11)), DownloadStatus.CANCELLED, NOW)
-                deleter.delete(uuid(11))
+                downloadDao.demoteRunnable(SERVER_A, listOf(uuid(11)), DownloadStatus.CANCELLED, NOW)
+                deleter.delete(DownloadRowId(SERVER_A, uuid(11)))
             }
-            coVerify(exactly = 1) { deleter.delete(uuid(11)) }
+            coVerify(exactly = 1) { deleter.delete(DownloadRowId(SERVER_A, uuid(11))) }
             rows.map { it.itemId } shouldContainExactly listOf(uuid(2))
         }
 
@@ -733,7 +743,7 @@ class DownloadEnqueuerTest {
             givenSeason(episodeIds = listOf(uuid(2)))
             coEvery { api.getFullItems(listOf(uuid(2))) } returns AppResult.Success(listOf(episode()))
 
-            enqueuer().enqueue(uuid(11), USER)
+            enqueuer().enqueue(uuid(11), IDENTITY_A)
 
             coVerify(exactly = 0) { deleter.delete(any()) }
         }
@@ -746,7 +756,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(listOf(uuid(2), uuid(3))) } returns
                 AppResult.Success(listOf(episode(id = uuid(2)), episode(id = uuid(3), episodeNumber = 3)))
 
-            enqueuer().enqueue(uuid(11), USER)
+            enqueuer().enqueue(uuid(11), IDENTITY_A)
 
             // One tap, one quality: a preference changed while the season drains cannot make half the
             // episodes a different file.
@@ -759,7 +769,7 @@ class DownloadEnqueuerTest {
             givenSeason(episodeIds = listOf(uuid(2)))
             coEvery { api.getFullItems(listOf(uuid(2))) } returns AppResult.Success(listOf(episode()))
 
-            enqueuer().enqueue(uuid(11), USER)
+            enqueuer().enqueue(uuid(11), IDENTITY_A)
 
             // Without the season and series rows the downloaded episodes cannot be navigated to offline —
             // the same rule a single episode download follows.
@@ -770,10 +780,10 @@ class DownloadEnqueuerTest {
     fun `a season whose every episode is already downloaded queues nothing and reports success`() =
         runTest {
             givenSeason(episodeIds = listOf(uuid(2)))
-            coEvery { downloadDao.get(uuid(2)) } returns
+            coEvery { downloadDao.get(SERVER_A, uuid(2)) } returns
                 DownloadFixtures.download(itemId = uuid(2), status = DownloadStatus.DOWNLOADED)
 
-            val result = enqueuer().enqueue(uuid(11), USER)
+            val result = enqueuer().enqueue(uuid(11), IDENTITY_A)
 
             result.shouldBeInstanceOf<AppResult.Success<List<DownloadEntity>>>().value.shouldBeEmpty()
             coVerify(exactly = 0) { downloadDao.upsert(any()) }
@@ -784,7 +794,7 @@ class DownloadEnqueuerTest {
         runTest {
             givenSeason(episodeIds = emptyList())
 
-            val result = enqueuer().enqueue(uuid(11), USER)
+            val result = enqueuer().enqueue(uuid(11), IDENTITY_A)
 
             result.shouldBeInstanceOf<AppResult.Failure>().error.shouldBeInstanceOf<AppError.NotFound>()
             coVerify(exactly = 0) { downloadDao.upsert(any()) }
@@ -799,7 +809,7 @@ class DownloadEnqueuerTest {
                 BaseItemDto(id = uuid(20), type = BaseItemKind.BOX_SET, name = "Trilogy", isFolder = true)
             coEvery { api.getFullItems(listOf(uuid(20))) } returns AppResult.Success(listOf(boxSet))
 
-            enqueuer().enqueue(uuid(20), USER).shouldBeInstanceOf<AppResult.Failure>()
+            enqueuer().enqueue(uuid(20), IDENTITY_A).shouldBeInstanceOf<AppResult.Failure>()
 
             coVerify(exactly = 0) { downloadDao.upsert(any()) }
             coVerify(exactly = 0) { api.getEpisodeIds(any(), any()) }
@@ -811,7 +821,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(listOf(uuid(11))) } returns AppResult.Success(listOf(season()))
             coEvery { api.getEpisodeIds(uuid(10), uuid(11)) } returns AppResult.Failure(AppError.Network())
 
-            enqueuer().enqueue(uuid(11), USER).shouldBeInstanceOf<AppResult.Failure>()
+            enqueuer().enqueue(uuid(11), IDENTITY_A).shouldBeInstanceOf<AppResult.Failure>()
 
             coVerify(exactly = 0) { itemDao.upsert(any()) }
             coVerify(exactly = 0) { downloadDao.upsert(any()) }
@@ -828,7 +838,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(listOf(uuid(30), uuid(31))) } returns
                 AppResult.Success(listOf(track(id = uuid(31), trackNumber = 5), track(id = uuid(30))))
 
-            val result = enqueuer().enqueue(uuid(40), USER)
+            val result = enqueuer().enqueue(uuid(40), IDENTITY_A)
 
             rows.map { it.itemId } shouldContainExactly listOf(uuid(30), uuid(31))
             rows.map { it.queuePosition } shouldContainExactly listOf(1, 2)
@@ -841,7 +851,7 @@ class DownloadEnqueuerTest {
             givenAlbum(trackIds = listOf(uuid(30)))
             coEvery { api.getFullItems(listOf(uuid(30))) } returns AppResult.Success(listOf(track()))
 
-            enqueuer().enqueue(uuid(40), USER)
+            enqueuer().enqueue(uuid(40), IDENTITY_A)
 
             // artist → album → tracks is the offline walk, and every hop reads a row with
             // `source = DOWNLOAD`. A missing artist row is an artist page with nothing on it.
@@ -864,7 +874,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(listOf(uuid(40), uuid(41))) } returns
                 AppResult.Success(listOf(album(), album(id = uuid(41), name = "Tusk")))
 
-            enqueuer().enqueue(uuid(50), USER)
+            enqueuer().enqueue(uuid(50), IDENTITY_A)
 
             coVerify(exactly = 1) { api.getArtistTrackIds(uuid(50)) }
             rows.map { it.itemId } shouldContainExactly listOf(uuid(30), uuid(32))
@@ -883,7 +893,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(listOf(uuid(40), uuid(50))) } returns
                 AppResult.Success(listOf(album(), artist()))
 
-            enqueuer().enqueue(uuid(60), USER)
+            enqueuer().enqueue(uuid(60), IDENTITY_A)
 
             rows.map { it.itemId } shouldContainExactly listOf(uuid(30))
             // The playlist row is deliberately absent: offline it could only ever open onto an empty
@@ -899,7 +909,7 @@ class DownloadEnqueuerTest {
             coEvery { api.getFullItems(listOf(uuid(40), uuid(50))) } returns
                 AppResult.Success(listOf(album(), artist()))
 
-            enqueuer().enqueue(uuid(30), USER)
+            enqueuer().enqueue(uuid(30), IDENTITY_A)
 
             upserted.captured.map { it.id } shouldContainExactlyInAnyOrder listOf(uuid(30), uuid(40), uuid(50))
         }
@@ -908,12 +918,12 @@ class DownloadEnqueuerTest {
     fun `tracks already on the device are left exactly as they are`() =
         runTest {
             givenAlbum(trackIds = listOf(uuid(30), uuid(31)))
-            coEvery { downloadDao.get(uuid(30)) } returns
+            coEvery { downloadDao.get(SERVER_A, uuid(30)) } returns
                 DownloadFixtures.download(itemId = uuid(30), status = DownloadStatus.DOWNLOADED)
             coEvery { api.getFullItems(listOf(uuid(31))) } returns
                 AppResult.Success(listOf(track(id = uuid(31), trackNumber = 5)))
 
-            enqueuer().enqueue(uuid(40), USER)
+            enqueuer().enqueue(uuid(40), IDENTITY_A)
 
             rows.map { it.itemId } shouldContainExactly listOf(uuid(31))
         }
@@ -925,7 +935,7 @@ class DownloadEnqueuerTest {
             givenAlbum(trackIds = listOf(uuid(30)))
             coEvery { api.getFullItems(listOf(uuid(30))) } returns AppResult.Success(listOf(track()))
 
-            enqueuer().enqueue(uuid(40), USER)
+            enqueuer().enqueue(uuid(40), IDENTITY_A)
 
             // Music is originals-only and the *row* says so: every downstream rule keys off this column
             // — the transcode URL, the size projector, the no-pause rule, the *Transcoded* marker — so a
@@ -943,7 +953,7 @@ class DownloadEnqueuerTest {
             givenAlbum(trackIds = listOf(uuid(30)))
             coEvery { api.getFullItems(listOf(uuid(30))) } returns AppResult.Success(listOf(track()))
 
-            enqueuer().enqueue(uuid(40), USER)
+            enqueuer().enqueue(uuid(40), IDENTITY_A)
 
             // The column the Downloaded tab groups by (`DownloadItem.groupTitle`): a track's heading is
             // its album, the way an episode's is its show.
@@ -959,12 +969,12 @@ class DownloadEnqueuerTest {
             givenAlbum(trackIds = listOf(uuid(30)))
             coEvery { api.getFullItems(listOf(uuid(30))) } returns AppResult.Success(listOf(track()))
 
-            enqueuer().enqueue(uuid(40), USER)
+            enqueuer().enqueue(uuid(40), IDENTITY_A)
 
             // `planQuality` stamps music `ORIGINAL` before any transcode branch, and the seeder only
             // answers for a transcoded row — which is why moving albums out of `seriesName` costs the
             // sibling-size lookups nothing.
-            coVerify(exactly = 0) { downloadDao.completedSiblings(any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.completedSiblings(any(), any(), any(), any()) }
         }
 
     @Test
@@ -972,10 +982,103 @@ class DownloadEnqueuerTest {
         runTest {
             givenAlbum(trackIds = emptyList())
 
-            val result = enqueuer().enqueue(uuid(40), USER)
+            val result = enqueuer().enqueue(uuid(40), IDENTITY_A)
 
             result.shouldBeInstanceOf<AppResult.Failure>().error.shouldBeInstanceOf<AppError.NotFound>()
             coVerify(exactly = 0) { downloadDao.upsert(any()) }
+        }
+
+    // ---- two servers ----------------------------------------------------------------------------
+
+    @Test
+    fun `the same item enqueued on two servers becomes two rows in two directories`() =
+        runTest {
+            // Both servers hand out the same id for their own copy of the film.
+            val cached = mutableListOf<ItemEntity>()
+            coEvery { itemDao.upsert(any()) } answers { cached += firstArg<List<ItemEntity>>() }
+            coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
+
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
+            every { sessionGate.currentIdentity() } returns IDENTITY_B
+            enqueuer().enqueue(uuid(1), IDENTITY_B)
+
+            rows.map { it.serverId to it.itemId } shouldContainExactly listOf(SERVER_A to uuid(1), SERVER_B to uuid(1))
+            rows.map { it.userId } shouldContainExactly listOf(USER_A, USER_B)
+            cached.map { it.serverId to it.id } shouldContainExactly listOf(SERVER_A to uuid(1), SERVER_B to uuid(1))
+            // One storage root for every server: the second copy must not land in the first one's folder.
+            rows[1].directoryName shouldBe "${rows[0].directoryName} (2)"
+        }
+
+    @Test
+    fun `a download on another server does not count as this server's`() =
+        runTest {
+            coEvery { downloadDao.get(SERVER_B, uuid(1)) } returns
+                DownloadFixtures.download(serverId = SERVER_B, status = DownloadStatus.DOWNLOADED)
+            coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
+
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
+
+            row.serverId shouldBe SERVER_A
+            row.status shouldBe DownloadStatus.QUEUED
+        }
+
+    @Test
+    fun `a re-enqueued row keeps the directory it already owns`() =
+        runTest {
+            // Its partial files are in there: a fresh ` (2)` name would orphan them and restart the transfer.
+            val existing = DownloadFixtures.download(status = DownloadStatus.ERROR, directoryName = "Arrival (2016)")
+            coEvery { downloadDao.get(SERVER_A, uuid(1)) } returns existing
+            coEvery { downloadDao.allDirectoryNames() } returns listOf("Arrival (2016)")
+            coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
+
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
+
+            row.directoryName shouldBe "Arrival (2016)"
+        }
+
+    @Test
+    fun `a name taken twice over gets the first free suffix`() =
+        runTest {
+            coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
+            val base = row.directoryName
+            rows.clear()
+            coEvery { downloadDao.allDirectoryNames() } returns listOf(base, "$base (2)")
+            every { sessionGate.currentIdentity() } returns IDENTITY_B
+
+            enqueuer().enqueue(uuid(1), IDENTITY_B)
+
+            row.directoryName shouldBe "$base (3)"
+        }
+
+    @Test
+    fun `an enqueue whose session moved before the write writes nothing`() =
+        runTest {
+            // The fetches went to whichever server the client was pointed at; filing them under the
+            // tap's identity would put one server's metadata under another's id.
+            coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
+            every { sessionGate.currentIdentity() } returns IDENTITY_B
+
+            val result = enqueuer().enqueue(uuid(1), IDENTITY_A)
+
+            result.shouldBeInstanceOf<AppResult.Failure>().error.shouldBeInstanceOf<AppError.Unauthorized>()
+            coVerify(exactly = 0) { itemDao.upsert(any()) }
+            coVerify(exactly = 0) { downloadDao.upsert(any()) }
+        }
+
+    @Test
+    fun `a doomed container row is left alone once the session has moved`() =
+        runTest {
+            givenSeason(episodeIds = listOf(uuid(2)))
+            coEvery { downloadDao.get(SERVER_A, uuid(11)) } returns
+                DownloadFixtures.download(itemId = uuid(11), status = DownloadStatus.ERROR)
+            coEvery { api.getFullItems(listOf(uuid(2))) } returns AppResult.Success(listOf(episode()))
+            every { sessionGate.currentIdentity() } returns IDENTITY_B
+
+            enqueuer().enqueue(uuid(11), IDENTITY_A)
+
+            coVerify(exactly = 0) { downloadDao.demoteRunnable(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { deleter.delete(any()) }
         }
 
     // ---- helpers --------------------------------------------------------------------------------
@@ -1005,6 +1108,7 @@ class DownloadEnqueuerTest {
             mapper = mapper,
             appPreferences = appPreferences,
             seeder = SiblingSeeder(downloadDao = downloadDao, itemDao = itemDao, clock = clock),
+            sessionGate = sessionGate,
             transactionRunner = DownloadFixtures.directTransactionRunner,
             clock = clock,
         )
@@ -1012,8 +1116,10 @@ class DownloadEnqueuerTest {
     private fun entity(
         dto: BaseItemDto,
         source: ItemSource,
+        serverId: UUID = SERVER_A,
     ) = ItemEntity(
         id = dto.id,
+        serverId = serverId,
         name = dto.name.orEmpty(),
         sortName = dto.name.orEmpty(),
         type = ItemType.MOVIE,
@@ -1023,8 +1129,6 @@ class DownloadEnqueuerTest {
     )
 
     private companion object {
-        val USER = uuid(99)
-
         /** One hour in `runTimeTicks` (100 ns each). */
         const val HOUR_TICKS = 36_000_000_000L
     }

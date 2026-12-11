@@ -8,8 +8,11 @@ import dev.jellyboost.core.network.connectivity.ConnectivityMonitor
 import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadFixtures.NOW
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
+import dev.jellyboost.data.downloads.DownloadFixtures.USER_A
 import dev.jellyboost.data.downloads.DownloadFixtures.directTransactionRunner
 import dev.jellyboost.data.downloads.DownloadFixtures.uuid
+import dev.jellyboost.data.downloads.model.DownloadKey
 import dev.jellyboost.data.downloads.storage.DownloadStorage
 import dev.jellyboost.data.downloads.storage.DownloadVolume
 import dev.jellyboost.data.downloads.storage.StorageLocationManager
@@ -23,6 +26,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -61,10 +65,10 @@ class DownloadRepositoryCancellationTest {
         every { locations.selectedVolumeId } returns MutableStateFlow<String?>(null)
         every { locations.resolve(any()) } answers { selectionFor(firstArg()) }
         every { locations.activeVolume() } returns PRIMARY_VOLUME
-        coEvery { downloadDao.allItemIds() } returns emptyList()
-        coEvery { downloadDao.demoteRunnable(any(), any(), any()) } returns false
+        every { downloadDao.observeAll() } returns flowOf(emptyList())
+        coEvery { downloadDao.demoteRunnable(any(), any(), any(), any()) } returns false
         coEvery { downloadDao.pending() } returns emptyList()
-        coEvery { downloadDao.get(any()) } returns null
+        coEvery { downloadDao.get(any(), any()) } returns null
         coEvery { deleter.deleteAll(any()) } returns 0L
     }
 
@@ -73,20 +77,20 @@ class DownloadRepositoryCancellationTest {
         runTest {
             // `mutateAll`, mid *Pause all*.
             coEvery {
-                downloadDao.demoteRunnable(any(), any(), any())
+                downloadDao.demoteRunnable(any(), any(), any(), any())
             } throws CancellationException("scope cancelled")
 
             shouldThrow<CancellationException> {
-                repository().pauseAll(listOf(uuid(1).toString(), uuid(2).toString()))
+                repository().pauseAll(listOf(key(uuid(1)), key(uuid(2))))
             }
         }
 
     @Test
     fun `a cancelled bulk resume propagates instead of being reported as a storage failure`() =
         runTest {
-            coEvery { downloadDao.requeueForUser(any(), any()) } throws CancellationException("scope cancelled")
+            coEvery { downloadDao.requeueForUser(any(), any(), any()) } throws CancellationException("scope cancelled")
 
-            shouldThrow<CancellationException> { repository().resumeAll(listOf(uuid(1).toString())) }
+            shouldThrow<CancellationException> { repository().resumeAll(listOf(key(uuid(1)))) }
         }
 
     @Test
@@ -94,10 +98,10 @@ class DownloadRepositoryCancellationTest {
         runTest {
             // `mutate`, the single-row sibling of the above.
             coEvery {
-                downloadDao.demoteRunnable(any(), any(), any())
+                downloadDao.demoteRunnable(any(), any(), any(), any())
             } throws CancellationException("scope cancelled")
 
-            shouldThrow<CancellationException> { repository().pause(uuid(1).toString()) }
+            shouldThrow<CancellationException> { repository().pause(key(uuid(1))) }
         }
 
     @Test
@@ -111,12 +115,24 @@ class DownloadRepositoryCancellationTest {
     @Test
     fun `a cancelled storage switch propagates instead of being reported as a storage failure`() =
         runTest {
-            coEvery { downloadDao.allItemIds() } throws CancellationException("scope cancelled")
+            every { downloadDao.observeAll() } returns flow { throw CancellationException("scope cancelled") }
 
             shouldThrow<CancellationException> {
                 repository().setStorageLocation(CARD_ID, deleteExistingDownloads = true)
             }
         }
+
+    @Test
+    fun `a cancelled sign-out delete propagates instead of being reported as a storage failure`() =
+        runTest {
+            coEvery { downloadDao.ownedBy(any(), any()) } throws CancellationException("scope cancelled")
+
+            shouldThrow<CancellationException> {
+                repository().deleteOwnedBy(SERVER_A.toString(), USER_A.toString())
+            }
+        }
+
+    private fun key(itemId: java.util.UUID) = DownloadKey(serverId = SERVER_A.toString(), itemId = itemId.toString())
 
     /** Two mounted volumes; anything else the caller asks for falls back to the primary one. */
     private fun selectionFor(selectedVolumeId: String?): StorageSelection {
@@ -156,8 +172,8 @@ class DownloadRepositoryCancellationTest {
 
         val LOGGED_IN =
             SessionState.LoggedIn(
-                serverId = uuid(50),
-                userId = uuid(99),
+                serverId = SERVER_A,
+                userId = USER_A,
                 userName = "casey",
                 serverName = "home",
                 serverVersion = "10.11.0",

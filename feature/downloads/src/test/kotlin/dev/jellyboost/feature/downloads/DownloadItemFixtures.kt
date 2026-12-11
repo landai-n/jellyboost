@@ -14,6 +14,7 @@ import java.util.UUID
 @Suppress("LongParameterList")
 internal fun downloadItem(
     itemId: String = "1",
+    serverId: String = SERVER_A,
     title: String = "Arrival",
     seriesName: String? = null,
     status: DownloadStatus = DownloadStatus.DOWNLOADING,
@@ -33,6 +34,7 @@ internal fun downloadItem(
     seasonArtworkUrl: String? = null,
 ) = DownloadItem(
     itemId = itemId,
+    serverId = serverId,
     title = title,
     seriesName = seriesName,
     status = status,
@@ -51,3 +53,9 @@ internal fun downloadItem(
     item = item,
     seasonArtworkUrl = seasonArtworkUrl,
 )
+
+/** The server the fixtures' rows were downloaded from, unless a test names another. */
+internal const val SERVER_A = "00000000-0000-000a-0000-00000000000a"
+
+/** A second server that hands out the same item ids as [SERVER_A]. */
+internal const val SERVER_B = "00000000-0000-000b-0000-00000000000b"

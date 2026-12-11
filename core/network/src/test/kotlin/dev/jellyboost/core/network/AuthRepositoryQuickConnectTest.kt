@@ -40,6 +40,7 @@ class AuthRepositoryQuickConnectTest {
             userDao = mockk<UserDao>(relaxed = true),
             secureCredentialStore = mockk<SecureCredentialStore>(relaxed = true),
             sessionStateHolder = SessionStateHolder(),
+            legacyRowClaimer = LegacyRowClaimer(mockk(relaxed = true)),
             ioDispatcher = dispatcher,
         )
 

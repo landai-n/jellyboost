@@ -9,6 +9,8 @@ import dev.jellyboost.core.database.entities.DownloadEntity
 import dev.jellyboost.core.database.entities.DownloadFileEntity
 import dev.jellyboost.core.database.entities.DownloadWithFiles
 import dev.jellyboost.core.datastore.AppPreferences
+import dev.jellyboost.core.network.model.SessionIdentity
+import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.downloads.plan.DownloadFilePlanner
 import dev.jellyboost.data.downloads.plan.PlannedFile
 import dev.jellyboost.data.downloads.storage.DownloadStorage
@@ -40,6 +42,9 @@ import javax.inject.Singleton
  *   gains its faces on the next connectivity edge instead of drawing in the fallback family forever.
  * - Only files that are genuinely absent, which is what makes running this on every connectivity edge
  *   cheap.
+ * - Only [identity][topUp]'s server's rows, and only while the session is still that identity — checked
+ *   before every fetch and every write: the DTOs and the URLs both come from the live client, and an
+ *   item id another server shares names a different download there.
  * - Never throws. A failure leaves exactly the gap that was there before.
  *
  * The plan is rebuilt from the **row's own quality**, the rule `DownloadQueue.reconcile` follows: the
@@ -58,14 +63,19 @@ internal class SubtitleSidecarTopUp
         private val downloader: FileDownloader,
         private val preferences: AppPreferences,
         private val metered: MeteredConnection,
+        private val sessionGate: SessionGate,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) {
         /**
+         * @param identity the session [items] were fetched under; their rows are looked up on its server.
          * @param items freshly-fetched DTOs — a stale cached blob is exactly what would plan the wrong
          *   stream set.
          * @return how many sidecar files were actually fetched.
          */
-        suspend fun topUp(items: List<BaseItemDto>): Int {
+        suspend fun topUp(
+            identity: SessionIdentity,
+            items: List<BaseItemDto>,
+        ): Int {
             if (items.isEmpty()) return 0
             if (preferences.downloadOverWifiOnly.first() && metered.isMetered()) {
                 Timber.i("Skipping the sidecar top-up: downloads are Wi-Fi-only and this connection is metered")
@@ -74,24 +84,34 @@ internal class SubtitleSidecarTopUp
 
             var fetched = 0
             for (item in items) {
-                fetched += topUpOne(item)
+                if (sessionGate.currentIdentity() != identity) {
+                    Timber.i("The session moved; the sidecar top-up stops until its next pass")
+                    break
+                }
+                fetched += topUpOne(identity, item)
             }
             if (fetched > 0) Timber.i("Fetched %d missing sidecar file(s) for downloaded items", fetched)
             return fetched
         }
 
-        private suspend fun topUpOne(item: BaseItemDto): Int {
-            val stored = finishedDownload(item.id) ?: return 0
+        private suspend fun topUpOne(
+            identity: SessionIdentity,
+            item: BaseItemDto,
+        ): Int {
+            val stored = finishedDownload(identity.serverId, item.id) ?: return 0
             val missing = missingSidecars(item, stored.download, stored.files)
             if (missing.isEmpty()) return 0
 
             Timber.i("%s is missing %d sidecar file(s); fetching them", stored.download.itemName, missing.size)
-            return missing.count { planned -> fetch(stored.download, planned, stored.files) }
+            return missing.count { planned -> fetch(identity, stored.download, planned, stored.files) }
         }
 
         /** The download row and its files, or `null` when this item is not a finished download. */
-        private suspend fun finishedDownload(itemId: UUID): DownloadWithFiles? =
-            topUpOrNull { downloadDao.getWithFiles(itemId) }
+        private suspend fun finishedDownload(
+            serverId: UUID,
+            itemId: UUID,
+        ): DownloadWithFiles? =
+            topUpOrNull { downloadDao.getWithFiles(serverId, itemId) }
                 ?.takeIf { it.download.status == DownloadStatus.DOWNLOADED }
 
         /**
@@ -126,14 +146,17 @@ internal class SubtitleSidecarTopUp
          * `DownloadQueue.reconcile`'s reason: the name on the row *is* whatever is on disk, and the
          * plan cannot be trusted to reproduce it.
          *
-         * @return `true` when the file is now on disk.
+         * @return `true` when the file is now on disk; `false` too when the session left [identity] before
+         *   anything was written.
          */
         private suspend fun fetch(
+            identity: SessionIdentity,
             download: DownloadEntity,
             planned: PlannedFile,
             files: List<DownloadFileEntity>,
         ): Boolean =
             topUpOrNull {
+                if (sessionGate.currentIdentity() != identity) return@topUpOrNull false
                 storage.prepareItemDirectory(download.directoryName)
                 val previous =
                     files.firstOrNull {
@@ -148,6 +171,7 @@ internal class SubtitleSidecarTopUp
                             val fresh =
                                 DownloadFileEntity(
                                     itemId = download.itemId,
+                                    serverId = download.serverId,
                                     type = planned.type,
                                     streamIndex = planned.streamIndex,
                                     fileName = fileName,

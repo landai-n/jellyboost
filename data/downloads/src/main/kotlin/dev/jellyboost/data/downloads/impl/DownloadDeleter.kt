@@ -27,14 +27,19 @@ import javax.inject.Singleton
  * nothing points at — which `OrphanSweeper` collects at the head of every drain, and has to exist
  * anyway because a cancellation landing mid-file can recreate a directory the cascade just removed.
  *
+ * Everything is per server. A row is named by its server and item id, and the prune and the user-data
+ * step only ever look at the server whose rows were removed: two servers can hand out the same item id,
+ * and deleting one server's download must not touch the other's cached item, parents or user data.
+ * The caller names the server explicitly — the Downloads tab deletes rows of servers the session is not on.
+ *
  * The Room half runs inside one [TransactionRunner.inTransaction] block: [pruneOrphanedItems] reads
- * `allItemIds()` and then deletes every `DOWNLOAD` item row outside that set, so an enqueue
+ * `itemIds(serverId)` and then deletes every `DOWNLOAD` item row outside that set, so an enqueue
  * committing between the two would have its freshly written metadata pruned — and the drain that
  * later picks up the row fails *permanently* with `MissingMetadataException`. The file deletes stay
  * **outside** it: holding a write transaction across gigabytes of unlinking would block every writer.
  *
  * Stopping an in-flight job, and claiming the targets with
- * `DownloadDao.demoteRunnable(ids, CANCELLED, now)`, are the caller's job — [deleteAll]'s guard
+ * `DownloadDao.demoteRunnable(serverId, ids, CANCELLED, now)`, are the caller's job — [deleteAll]'s guard
  * re-checks that claim, so a caller which skips it will find rows it asked to delete still there.
  */
 @Singleton
@@ -46,7 +51,7 @@ internal class DownloadDeleter
         private val storage: DownloadStorage,
         private val transactionRunner: TransactionRunner,
     ) {
-        suspend fun delete(itemId: UUID): Long = deleteAll(listOf(itemId))
+        suspend fun delete(row: DownloadRowId): Long = deleteAll(listOf(row))
 
         /**
          * Removes several downloads, running the metadata prune **once** for the whole batch: per row
@@ -56,8 +61,13 @@ internal class DownloadDeleter
          * @return total bytes actually freed on disk — nothing for a row this cascade no longer owns,
          *   since its files are not this cascade's to unlink.
          */
-        suspend fun deleteAll(itemIds: List<UUID>): Long {
-            val removed = transactionRunner.inTransaction { removeRows(itemIds) }
+        suspend fun deleteAll(rows: List<DownloadRowId>): Long {
+            val removed =
+                transactionRunner.inTransaction {
+                    rows
+                        .groupBy({ it.serverId }, { it.itemId })
+                        .flatMap { (serverId, itemIds) -> removeRows(serverId, itemIds) }
+                }
             return removed.sumOf(::freeFilesOf)
         }
 
@@ -66,15 +76,18 @@ internal class DownloadDeleter
          *   missing from the answer was either never there or had been put back in the queue since the
          *   cascade claimed it, and in both cases its directory belongs to somebody else.
          */
-        private suspend fun removeRows(itemIds: List<UUID>): List<DownloadEntity> {
-            // One read for the whole batch; the *deletes* stay per row because each one's return
+        private suspend fun removeRows(
+            serverId: UUID,
+            itemIds: List<UUID>,
+        ): List<DownloadEntity> {
+            // One read for the server's batch; the *deletes* stay per row because each one's return
             // value is this cascade's claim check.
-            val targets = downloadDao.getAll(itemIds)
+            val targets = downloadDao.getAll(serverId, itemIds)
             val removed = targets.filter { removeRow(it) }
 
             if (removed.isNotEmpty()) {
-                pruneOrphanedItems()
-                downloadDao.deleteSyncedUserData(removed.map { it.itemId })
+                pruneOrphanedItems(serverId)
+                downloadDao.deleteSyncedUserData(serverId, removed.map { it.itemId })
             }
             return removed
         }
@@ -84,7 +97,7 @@ internal class DownloadDeleter
          *   time, and their tap outranks a cancel they have already moved on from.
          */
         private suspend fun removeRow(download: DownloadEntity): Boolean {
-            if (downloadDao.deleteUnlessRunnable(download.itemId) == 0) {
+            if (downloadDao.deleteUnlessRunnable(download.serverId, download.itemId) == 0) {
                 Timber.i("%s was queued again while being deleted; leaving it alone", download.itemName)
                 return false
             }
@@ -98,30 +111,31 @@ internal class DownloadDeleter
                 .getOrDefault(0L)
 
         /**
-         * Drops every `DOWNLOAD`-sourced item row that no remaining download needs. The surviving set
-         * is the remaining downloads plus their parents — series and season for an episode, album and
-         * album artist for a track — which is exactly the set the offline read path walks.
+         * Drops every `DOWNLOAD`-sourced item row of [serverId] that no remaining download of that
+         * server needs. The surviving set is the remaining downloads plus their parents — series and
+         * season for an episode, album and album artist for a track — which is exactly the set the
+         * offline read path walks.
          * [ItemDao.getParentRefs] is a projection without the `dto` blob: the prune needs the links only.
          *
          * Inside [deleteAll]'s transaction, because the read that computes the surviving set and the
          * delete that acts on it must not have an enqueue between them.
          */
-        private suspend fun pruneOrphanedItems() {
-            val remaining = downloadDao.allItemIds()
+        private suspend fun pruneOrphanedItems(serverId: UUID) {
+            val remaining = downloadDao.itemIds(serverId)
             if (remaining.isEmpty()) {
-                itemDao.deleteDownloadsNotIn(emptyList(), ItemSource.DOWNLOAD)
+                itemDao.deleteDownloadsNotIn(serverId, emptyList(), ItemSource.DOWNLOAD)
                 return
             }
 
             val parents =
                 itemDao
-                    .getParentRefs(remaining)
+                    .getParentRefs(serverId, remaining)
                     .flatMap {
                         listOfNotNull(it.seriesId, it.seasonId, it.parentId, it.albumId, it.albumArtistId)
                     }
 
             val keep = (remaining + parents).distinct()
-            val pruned = itemDao.deleteDownloadsNotIn(keep, ItemSource.DOWNLOAD)
+            val pruned = itemDao.deleteDownloadsNotIn(serverId, keep, ItemSource.DOWNLOAD)
             if (pruned > 0) Timber.d("Pruned %d orphaned downloaded item rows", pruned)
         }
     }

@@ -4,7 +4,11 @@ import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.CollectionKind
 import dev.jellyboost.core.common.model.ItemQuery
+import dev.jellyboost.core.network.model.SessionIdentity
+import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.BrowseCacheWriter
+import dev.jellyboost.data.cache.CacheFixtures.IDENTITY_A
+import dev.jellyboost.data.cache.CacheFixtures.IDENTITY_B
 import dev.jellyboost.data.mapper.FakeImageUrlFactory
 import dev.jellyboost.data.mapper.ItemMapper
 import dev.jellyboost.data.music.MusicApi
@@ -82,6 +86,7 @@ class OnlineJellyfinRepositoryTest {
     private val playlistsApi = mockk<PlaylistsApi>()
     private val browseCache = mockk<BrowseCacheWriter>(relaxed = true)
     private val musicApi = mockk<MusicApi>()
+    private val sessionGate = mockk<SessionGate>()
 
     private val repository =
         OnlineJellyfinRepository(
@@ -89,6 +94,7 @@ class OnlineJellyfinRepositoryTest {
             mapper = ItemMapper(FakeImageUrlFactory()),
             browseCache = browseCache,
             musicApi = musicApi,
+            sessionGate = sessionGate,
             ioDispatcher = UnconfinedTestDispatcher(),
         )
 
@@ -103,6 +109,7 @@ class OnlineJellyfinRepositoryTest {
         every { apiClient.userLibraryApi } returns userLibraryApi
         every { apiClient.libraryApi } returns libraryApi
         every { apiClient.playlistsApi } returns playlistsApi
+        every { sessionGate.currentIdentity() } returns IDENTITY_A
     }
 
     @AfterEach
@@ -275,7 +282,7 @@ class OnlineJellyfinRepositoryTest {
 
             (result as AppResult.Success).value.map { it.name } shouldContainExactly
                 listOf("Trompe L'Oeil", "Arrival")
-            verify { browseCache.cacheItems(capture(cached), full = false) }
+            verify { browseCache.cacheItems(IDENTITY_A, capture(cached), full = false) }
             cached.captured.map { it.name } shouldContainExactly listOf("Trompe L'Oeil", "Arrival")
         }
 
@@ -383,7 +390,50 @@ class OnlineJellyfinRepositoryTest {
 
             // The one endpoint serialising the complete field set, so the one write allowed to
             // overwrite a download's blob — and the only thing that can repair a gutted row.
-            verify(exactly = 1) { browseCache.cacheItems(any(), full = true) }
+            verify(exactly = 1) { browseCache.cacheItems(IDENTITY_A, any(), full = true) }
+        }
+
+    @Test
+    fun `a response is cached under the identity the request was sent as, even if the session moves meanwhile`() =
+        runTest {
+            var signedInAs: SessionIdentity? = IDENTITY_A
+            every { sessionGate.currentIdentity() } answers { signedInAs }
+            coEvery { userLibraryApi.getItem(any(), any()) } coAnswers {
+                // The switch lands while the request is in flight.
+                signedInAs = IDENTITY_B
+                Response(content = itemDto(BaseItemKind.MOVIE, "Arrival"), status = 200, headers = emptyMap())
+            }
+
+            repository.getItem(moviesLibraryId.toString())
+
+            // Stamped A, so the writer's own re-check sees B and drops it instead of filing A's
+            // answer as B's.
+            verify(exactly = 1) { browseCache.cacheItems(IDENTITY_A, any(), full = true) }
+            verify(exactly = 0) { browseCache.cacheItems(IDENTITY_B, any(), any()) }
+        }
+
+    @Test
+    fun `a response fetched without a usable session is handed over with no identity`() =
+        runTest {
+            every { sessionGate.currentIdentity() } returns null
+            coEvery { itemsApi.getItems(any<GetItemsRequest>()) } returns
+                queryResponse(listOf(itemDto(BaseItemKind.MOVIE, "Arrival")))
+
+            repository.getItems(ItemQuery(parentId = moviesLibraryId.toString()))
+
+            verify(exactly = 1) { browseCache.cacheItems(null, any(), full = false) }
+        }
+
+    @Test
+    fun `the library list is cached under the identity that fetched it`() =
+        runTest {
+            coEvery { userViewsApi.getUserViews(any(), any(), any(), any()) } returns
+                queryResponse(listOf(libraryDto(moviesLibraryId, "Movies", CollectionType.MOVIES)))
+            coEvery { itemsApi.getItems(any<GetItemsRequest>()) } returns countResponse(0)
+
+            repository.getUserViews()
+
+            verify(exactly = 1) { browseCache.cacheViews(IDENTITY_A, any()) }
         }
 
     @Test
@@ -396,7 +446,7 @@ class OnlineJellyfinRepositoryTest {
 
             // A list request draws only list fields; writing it through would gut a download's
             // overview and genres.
-            verify(exactly = 1) { browseCache.cacheItems(any(), full = false) }
+            verify(exactly = 1) { browseCache.cacheItems(IDENTITY_A, any(), full = false) }
         }
 
     @Test
@@ -650,7 +700,7 @@ class OnlineJellyfinRepositoryTest {
 
             (result as AppResult.Success).value.map { it.name } shouldContainExactly
                 listOf("Fake Plastic Trees", "Project Hail Mary")
-            verify { browseCache.cacheItems(capture(cached), full = false) }
+            verify { browseCache.cacheItems(IDENTITY_A, capture(cached), full = false) }
             cached.captured.map { it.name } shouldContainExactly
                 listOf("Fake Plastic Trees", "Project Hail Mary")
         }

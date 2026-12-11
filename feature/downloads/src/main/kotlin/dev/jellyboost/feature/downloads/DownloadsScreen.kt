@@ -147,15 +147,16 @@ fun DownloadsScreen(
 }
 
 /**
- * Each action takes an item **id**, not the row: a `DownloadItem` parameter is unstable and rebuilt
- * on every progress tick, which would stop [QueueRowActions] from ever skipping.
+ * Each action takes a row's server and item **ids**, not the row: a `DownloadItem` parameter is
+ * unstable and rebuilt on every progress tick, which would stop [QueueRowActions] from ever skipping.
+ * Both ids, because the list is every server's and an item id alone can name two rows.
  */
 data class DownloadsActions(
-    val onPause: (itemId: String) -> Unit,
-    val onResume: (itemId: String) -> Unit,
-    val onDelete: (itemId: String) -> Unit,
-    val onMoveUp: (itemId: String) -> Unit,
-    val onMoveDown: (itemId: String) -> Unit,
+    val onPause: (serverId: String, itemId: String) -> Unit,
+    val onResume: (serverId: String, itemId: String) -> Unit,
+    val onDelete: (serverId: String, itemId: String) -> Unit,
+    val onMoveUp: (serverId: String, itemId: String) -> Unit,
+    val onMoveDown: (serverId: String, itemId: String) -> Unit,
     val onSelectTab: (DownloadsTab) -> Unit,
     /** Takes a [DownloadGroup.key], which outlives the group it names. */
     val onToggleGroup: (key: String) -> Unit,
@@ -211,12 +212,12 @@ fun DownloadsContent(
         val wide = !queueRowCompact(maxWidth)
 
         // Keyed on the selected tab: that is what drops a pending confirmation on a tab switch.
-        // The *id* is saved, not the row — `DownloadItem` is not `Parcelable`, and looking the row
+        // The *ids* are saved, not the row — `DownloadItem` is not `Parcelable`, and looking the row
         // up from on-screen state is what stops the dialog outliving the download it asks about.
-        var pendingDeleteId by rememberSaveable(state.selectedTab) { mutableStateOf<String?>(null) }
+        var pendingDeleteId by rememberSaveable(state.selectedTab) { mutableStateOf<Pair<String, String>?>(null) }
         val pendingDelete =
             remember(pendingDeleteId, state.downloaded) {
-                pendingDeleteId?.let { id -> state.downloaded.itemOrNull(id) }
+                pendingDeleteId?.let { (serverId, itemId) -> state.downloaded.itemOrNull(serverId, itemId) }
             }
 
         if (chromePinned(maxWidth, maxHeight)) {
@@ -226,7 +227,7 @@ fun DownloadsContent(
                 bulk = bulk,
                 onPlay = onPlay,
                 onAllowCellular = onAllowCellular,
-                onRequestDelete = { pendingDeleteId = it },
+                onRequestDelete = { serverId, itemId -> pendingDeleteId = serverId to itemId },
             )
         } else {
             UnifiedScrollLayout(
@@ -236,7 +237,7 @@ fun DownloadsContent(
                 wide = wide,
                 onPlay = onPlay,
                 onAllowCellular = onAllowCellular,
-                onRequestDelete = { pendingDeleteId = it },
+                onRequestDelete = { serverId, itemId -> pendingDeleteId = serverId to itemId },
             )
         }
 
@@ -246,7 +247,7 @@ fun DownloadsContent(
                 onDismiss = { pendingDeleteId = null },
                 onConfirm = {
                     pendingDeleteId = null
-                    actions.onDelete(item.itemId)
+                    actions.onDelete(item.serverId, item.itemId)
                 },
             )
         }
@@ -269,7 +270,7 @@ private fun PinnedChromeLayout(
     bulk: QueueBulkActions,
     onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?) -> Unit,
     onAllowCellular: () -> Unit,
-    onRequestDelete: (itemId: String) -> Unit,
+    onRequestDelete: (serverId: String, itemId: String) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         DownloadsChrome(
@@ -318,7 +319,7 @@ private fun UnifiedScrollLayout(
     wide: Boolean,
     onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?) -> Unit,
     onAllowCellular: () -> Unit,
-    onRequestDelete: (itemId: String) -> Unit,
+    onRequestDelete: (serverId: String, itemId: String) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -503,7 +504,7 @@ private fun LazyListScope.downloadedRows(
     expandedGroups: Set<String>,
     showKindHeaders: Boolean,
     onToggleGroup: (key: String) -> Unit,
-    onDelete: (itemId: String) -> Unit,
+    onDelete: (serverId: String, itemId: String) -> Unit,
     onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?) -> Unit,
     compact: Boolean,
 ) {
@@ -534,7 +535,7 @@ private fun LazyListScope.downloadedGroup(
     group: DownloadGroup,
     expanded: Boolean,
     onToggleGroup: (key: String) -> Unit,
-    onDelete: (itemId: String) -> Unit,
+    onDelete: (serverId: String, itemId: String) -> Unit,
     onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?) -> Unit,
     compact: Boolean,
 ) {
@@ -561,12 +562,12 @@ private fun LazyListScope.downloadedGroup(
         if (showArtwork) DownloadsContentType.DOWNLOADED_ROW else DownloadsContentType.DOWNLOADED_ROW_ARTLESS
     items(
         items = group.items,
-        key = { it.itemId },
+        key = { it.rowKey },
         contentType = { rowContentType },
     ) { item ->
         DownloadedRow(
             item = item,
-            onDelete = { onDelete(item.itemId) },
+            onDelete = { onDelete(item.serverId, item.itemId) },
             onPlay = { onPlay(item.itemId, item.playbackStartTicks, item.item) },
             inGroup = group.isCollapsible,
             compact = compact,
@@ -622,7 +623,7 @@ private fun LazyListScope.queueRows(
         }
         items(
             items = section.items,
-            key = { it.itemId },
+            key = { it.rowKey },
             contentType = { DownloadsContentType.QUEUE_ROW },
         ) { item ->
             QueueRow(
@@ -1482,6 +1483,7 @@ private fun finishedPreviewRow(
     seasonArtworkUrl: String? = null,
 ) = DownloadItem(
     itemId = id,
+    serverId = PREVIEW_SERVER_ID,
     title = title,
     seriesName = seriesName,
     status = DownloadStatus.DOWNLOADED,
@@ -1508,13 +1510,15 @@ private fun finishedPreviewRow(
     seasonArtworkUrl = seasonArtworkUrl,
 )
 
+private const val PREVIEW_SERVER_ID = "00000000-0000-0000-0000-000000000001"
+
 private fun previewActions() =
     DownloadsActions(
-        onPause = {},
-        onResume = {},
-        onDelete = {},
-        onMoveUp = {},
-        onMoveDown = {},
+        onPause = { _, _ -> },
+        onResume = { _, _ -> },
+        onDelete = { _, _ -> },
+        onMoveUp = { _, _ -> },
+        onMoveDown = { _, _ -> },
         onSelectTab = {},
         onToggleGroup = {},
     )
@@ -1534,6 +1538,7 @@ private fun QueuePreview() {
     val queued =
         DownloadItem(
             itemId = "1",
+            serverId = PREVIEW_SERVER_ID,
             title = "The Bicameral Mind",
             seriesName = "Westworld: Season One",
             status = DownloadStatus.DOWNLOADING,

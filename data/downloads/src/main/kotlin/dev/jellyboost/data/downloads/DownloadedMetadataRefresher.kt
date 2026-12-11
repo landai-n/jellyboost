@@ -11,6 +11,7 @@ import dev.jellyboost.core.database.entities.ItemEntity
 import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
 import dev.jellyboost.core.network.connectivity.onEachOnlineStretch
+import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.engine.SubtitleSidecarTopUp
@@ -18,6 +19,7 @@ import dev.jellyboost.data.mapper.toItemType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.model.api.BaseItemDto
@@ -52,6 +54,11 @@ import javax.inject.Singleton
  * [ItemEntity.cachedAt]: that column is the offline "recently downloaded" ordering key, so stamping
  * `now` on every download at once would reshuffle the offline home on every sync. A failed batch is
  * logged and skipped, and an id the server no longer recognises leaves its local row exactly as it was.
+ *
+ * Only the **active server's** downloads are refreshed, and every write is re-checked against the
+ * identity the pass started under: the DTOs come from whichever server the client points at, an item id
+ * another server shares names a different item there, and a missing answer from one server says nothing
+ * about another server's rows. Other servers' downloads wait for a pass made while signed in to them.
  */
 @Singleton
 class DownloadedMetadataRefresher
@@ -95,14 +102,18 @@ class DownloadedMetadataRefresher
             withContext(ioDispatcher) { refreshAll() }
         }
 
+        @Suppress("ReturnCount")
         private suspend fun refreshAll() {
-            val ids = downloadedItemIds()
-            if (ids.isEmpty()) return
+            // Checked before the session: a device with nothing downloaded has no reason to restore one.
+            if (!anythingDownloaded()) return
 
             // The connection state starts optimistically `ONLINE`, so the app-start pass can beat
             // `MainViewModel.restoreSession()`; without the gate the first request throws the SDK's
             // "Required value baseUrl is null".
-            if (!sessionGate.ensureSession()) return
+            val identity = sessionGate.activeIdentity() ?: return
+
+            val ids = downloadedItemIds(identity)
+            if (ids.isEmpty()) return
 
             val items = fetch(ids)
             if (items.isEmpty()) {
@@ -114,13 +125,19 @@ class DownloadedMetadataRefresher
             }
 
             val parents = fetch(parentIdsOf(items, known = items.mapTo(mutableSetOf()) { it.id }))
-            store(items + parents)
-            backfillGrouping(items)
+            // Every answer above came from the server the client is pointed at *now*; filed under
+            // [identity] only while that is still the same server.
+            if (sessionGate.currentIdentity() != identity) {
+                Timber.i("The session moved during the metadata refresh; nothing was stored")
+                return
+            }
+            store(identity, items + parents)
+            backfillGrouping(identity, items)
             // Deliberately after the metadata write and never gating it: a sidecar that could not be
             // fetched must not cost the whole table its refresh.
             @Suppress("TooGenericExceptionCaught")
             try {
-                sidecars.topUp(items)
+                sidecars.topUp(identity, items)
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: Exception) {
@@ -128,10 +145,21 @@ class DownloadedMetadataRefresher
             }
         }
 
-        /** Every id with a download row, or an empty list when the table cannot be read. */
-        private suspend fun downloadedItemIds(): List<UUID> =
+        /** `false` when no server has a download row, or the table cannot be read. */
+        private suspend fun anythingDownloaded(): Boolean =
             try {
-                downloadDao.allItemIds()
+                downloadDao.observeServerCount().first() > 0
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: SQLiteException) {
+                Timber.w(error, "Could not count the downloads to refresh")
+                false
+            }
+
+        /** Every id [identity]'s server has a download row for, or an empty list when the table cannot be read. */
+        private suspend fun downloadedItemIds(identity: SessionIdentity): List<UUID> =
+            try {
+                downloadDao.itemIds(identity.serverId)
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: SQLiteException) {
@@ -177,16 +205,26 @@ class DownloadedMetadataRefresher
          * `DOWNLOAD_FIELDS`, and routing them through the writer would classify them as a browse read
          * and preserve the very blob this is here to replace.
          */
-        private suspend fun store(dtos: List<BaseItemDto>) {
+        private suspend fun store(
+            identity: SessionIdentity,
+            dtos: List<BaseItemDto>,
+        ) {
             val unique = dtos.distinctBy { it.id }
             if (unique.isEmpty()) return
 
             try {
                 val now = clock.instant()
-                val existing = itemDao.getCacheKeys(unique.map { it.id }).associateBy { it.id }
+                val serverId = identity.serverId
+                val existing = itemDao.getCacheKeys(serverId, unique.map { it.id }).associateBy { it.id }
                 val rows =
                     unique.map { dto ->
-                        val row = mapper.toEntity(dto, ItemSource.DOWNLOAD, now)
+                        val row =
+                            mapper.toEntity(
+                                dto = dto,
+                                serverId = serverId,
+                                source = ItemSource.DOWNLOAD,
+                                cachedAt = now,
+                            )
                         // Keeping the original timestamp is what stops a bulk repair from
                         // reordering the offline "recently downloaded" rows. `revisedAt` is
                         // deliberately left at `now`: it is the key every metadata memo compares,
@@ -212,12 +250,16 @@ class DownloadedMetadataRefresher
          * and the artist column has an `itemType`, so the first write skips it and only the
          * `artistName IS NULL` guard can reach it.
          */
-        private suspend fun backfillGrouping(dtos: List<BaseItemDto>) {
+        private suspend fun backfillGrouping(
+            identity: SessionIdentity,
+            dtos: List<BaseItemDto>,
+        ) {
             try {
                 dtos.forEach { dto ->
                     val type = dto.type.toItemType()
                     val artistName = dto.artistName()
                     downloadDao.backfillGrouping(
+                        serverId = identity.serverId,
                         itemId = dto.id,
                         type = type,
                         seriesName = dto.seriesName?.takeIf { it.isNotBlank() },
@@ -225,7 +267,7 @@ class DownloadedMetadataRefresher
                         artistName = artistName,
                         groupId = dto.seriesId ?: dto.albumId,
                     )
-                    downloadDao.backfillArtist(itemId = dto.id, artistName = artistName)
+                    downloadDao.backfillArtist(serverId = identity.serverId, itemId = dto.id, artistName = artistName)
                 }
             } catch (cancellation: CancellationException) {
                 throw cancellation

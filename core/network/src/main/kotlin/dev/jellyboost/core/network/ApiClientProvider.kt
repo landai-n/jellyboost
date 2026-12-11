@@ -3,6 +3,7 @@ package dev.jellyboost.core.network
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.jellyboost.core.datastore.DeviceIdProvider
+import dev.jellyboost.core.network.model.SessionIdentity
 import org.jellyfin.sdk.Jellyfin
 import org.jellyfin.sdk.android.androidDevice
 import org.jellyfin.sdk.api.client.ApiClient
@@ -56,9 +57,19 @@ class ApiClientProvider
          */
         val deviceId: String? get() = jellyfin.deviceInfo?.id
 
+        /**
+         * Whose credentials the client is carrying right now, written by the same call that points it. The
+         * session state says who the app *believes* it is; this says who a request would actually go out
+         * as, and `SessionGate` refuses work while the two disagree.
+         */
+        @Volatile
+        var sessionIdentity: SessionIdentity? = null
+            private set
+
         /** Drops any credentials — for pre-authentication calls, and when switching to a different server. */
         fun useServer(baseUrl: String) {
             Timber.d("Pointing API client at %s (no credentials)", hostForLog(baseUrl))
+            sessionIdentity = null
             apiClient.update(baseUrl = baseUrl, accessToken = null)
         }
 
@@ -66,9 +77,13 @@ class ApiClientProvider
         fun useSession(
             baseUrl: String,
             accessToken: String,
+            identity: SessionIdentity,
         ) {
             Timber.d("Pointing API client at %s with stored credentials", hostForLog(baseUrl))
+            // Cleared first and set last: a reader in between sees no identity, never the wrong one.
+            sessionIdentity = null
             apiClient.update(baseUrl = baseUrl, accessToken = accessToken)
+            sessionIdentity = identity
         }
 
         /**
@@ -81,6 +96,7 @@ class ApiClientProvider
         }
 
         fun clearSession() {
+            sessionIdentity = null
             apiClient.update(accessToken = null)
         }
 

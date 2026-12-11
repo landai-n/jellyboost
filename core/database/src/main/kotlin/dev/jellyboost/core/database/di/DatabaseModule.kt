@@ -15,6 +15,7 @@ import dev.jellyboost.core.database.dao.DownloadDao
 import dev.jellyboost.core.database.dao.ItemDao
 import dev.jellyboost.core.database.dao.LibraryViewDao
 import dev.jellyboost.core.database.dao.ServerDao
+import dev.jellyboost.core.database.dao.ServerScopeDao
 import dev.jellyboost.core.database.dao.UserDao
 import dev.jellyboost.core.database.dao.UserDataDao
 import javax.inject.Singleton
@@ -51,6 +52,9 @@ object DatabaseModule {
 
     @Provides
     fun provideDownloadDao(database: JellyfinDatabase): DownloadDao = database.downloadDao()
+
+    @Provides
+    fun provideServerScopeDao(database: JellyfinDatabase): ServerScopeDao = database.serverScopeDao()
 
     /** The seam `:data` uses to make a read-decide-write sequence atomic without seeing the database itself. */
     @Provides

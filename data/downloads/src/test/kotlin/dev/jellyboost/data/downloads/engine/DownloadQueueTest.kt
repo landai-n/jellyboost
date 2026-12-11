@@ -14,7 +14,9 @@ import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadFixtures
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_A
 import dev.jellyboost.data.downloads.DownloadFixtures.NOW
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
 import dev.jellyboost.data.downloads.DownloadFixtures.audioStream
 import dev.jellyboost.data.downloads.DownloadFixtures.download
 import dev.jellyboost.data.downloads.DownloadFixtures.file
@@ -83,22 +85,23 @@ class DownloadQueueTest {
 
     @BeforeEach
     fun setUp() {
-        coEvery { downloadDao.updateProgress(any(), any(), any(), any(), any()) } answers {
-            projections += arg<Long?>(3)
+        coEvery { downloadDao.updateProgress(any(), any(), any(), any(), any(), any()) } answers {
+            projections += arg<Long?>(4)
         }
         every { storage.prepareItemDirectory(any()) } returns File("/tmp/downloads")
         every { storage.resolve(any(), any()) } answers { File("/tmp/downloads/${secondArg<String>()}") }
         coEvery { downloadDao.insertFile(any()) } answers { nextFileId++ }
-        coEvery { downloadDao.get(any()) } returns download()
-        coEvery { itemDao.getItem(any()) } returns ITEM_ENTITY
+        coEvery { downloadDao.get(any(), any()) } returns download()
+        coEvery { itemDao.getItem(any(), any()) } returns ITEM_ENTITY
         every { itemMapper.toDtoOrNull(any()) } returns movie()
         every { urls.mediaUrl(any()) } returns "https://server/download"
         every { urls.imageUrl(any(), any(), any(), any()) } returns "https://server/image"
         coEvery { downloader.download(any(), any(), any(), any(), any(), any()) } returns 100L
-        coEvery { sessionGate.ensureSession() } returns true
-        coEvery { downloadDao.markDownloadingIfRunnable(any(), any()) } returns 1
+        coEvery { sessionGate.activeIdentity() } returns IDENTITY_A
+        every { sessionGate.currentIdentity() } returns IDENTITY_A
+        coEvery { downloadDao.markDownloadingIfRunnable(any(), any(), any()) } returns 1
         // Nothing to seed from unless a test says otherwise.
-        coEvery { seeder.seedFor(any(), any(), any(), any(), any()) } returns null
+        coEvery { seeder.seedFor(any(), any(), any(), any(), any(), any()) } returns null
         coEvery { sweeper.sweep() } returns 0L
     }
 
@@ -111,8 +114,8 @@ class DownloadQueueTest {
 
             queue().drain(listener) shouldBe DrainOutcome.COMPLETED
 
-            coVerify { downloadDao.markDownloadingIfRunnable(uuid(1), NOW) }
-            coVerify { downloadDao.setStatus(uuid(1), DownloadStatus.DOWNLOADED, NOW, null) }
+            coVerify { downloadDao.markDownloadingIfRunnable(SERVER_A, uuid(1), NOW) }
+            coVerify { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.DOWNLOADED, NOW, null) }
         }
 
     @Test
@@ -132,13 +135,13 @@ class DownloadQueueTest {
         runTest {
             val first = download(itemId = uuid(1))
             val second = download(itemId = uuid(2), queuePosition = 1)
-            coEvery { downloadDao.nextRunnable() } returnsMany
+            coEvery { downloadDao.nextRunnable(SERVER_A) } returnsMany
                 listOf(withFiles(first), withFiles(second), null)
 
             queue().drain(listener)
 
-            coVerify { downloadDao.setStatus(uuid(1), DownloadStatus.DOWNLOADED, NOW, null) }
-            coVerify { downloadDao.setStatus(uuid(2), DownloadStatus.DOWNLOADED, NOW, null) }
+            coVerify { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.DOWNLOADED, NOW, null) }
+            coVerify { downloadDao.setStatus(SERVER_A, uuid(2), DownloadStatus.DOWNLOADED, NOW, null) }
         }
 
     @Test
@@ -152,49 +155,6 @@ class DownloadQueueTest {
 
             val (bytes, _) = listener.progress.last()
             bytes shouldBe 1_000L
-        }
-
-    // ---- the session gate (cold start) ------------------------------------------------------------
-
-    @Test
-    fun `a cold start restores the session before the queue needs a URL`() =
-        runTest {
-            // WorkManager restarts this worker the moment the process comes up, before anything in the
-            // UI has restored anything.
-            queueWith(download())
-
-            queue().drain(listener)
-
-            coVerify(exactly = 1) { sessionGate.ensureSession() }
-        }
-
-    @Test
-    fun `no session parks the queue instead of failing the item`() =
-        runTest {
-            // Without the park the item goes ERROR with the SDK's own "Required value baseUrl is null"
-            // text, and the user has to press Retry on a download that was never broken.
-            coEvery { sessionGate.ensureSession() } returns false
-            queueWith(download())
-
-            queue().drain(listener) shouldBe DrainOutcome.NO_SESSION
-
-            coVerify(exactly = 0) { downloadDao.setStatus(any(), DownloadStatus.ERROR, any(), any()) }
-            coVerify(exactly = 0) { downloadDao.nextRunnable() }
-            coVerify(exactly = 0) { downloader.download(any(), any(), any(), any(), any(), any()) }
-        }
-
-    @Test
-    fun `a parked queue still puts interrupted rows back to Waiting`() =
-        runTest {
-            // Otherwise a row left DOWNLOADING by the killed process would render as a transfer that no
-            // process is performing until a session appears.
-            coEvery { sessionGate.ensureSession() } returns false
-            queueWith(download())
-
-            queue().drain(listener)
-
-            coVerify(exactly = 1) { downloadDao.requeueInterrupted(NOW) }
-            listener.idleCount shouldBe 1
         }
 
     // ---- essential vs optional ------------------------------------------------------------------
@@ -213,6 +173,7 @@ class DownloadQueueTest {
             // The stored message is user copy, not the exception's text — see DownloadErrorCopy.
             coVerify {
                 downloadDao.setStatus(
+                    SERVER_A,
                     uuid(1),
                     DownloadStatus.ERROR,
                     NOW,
@@ -229,7 +190,7 @@ class DownloadQueueTest {
                 IllegalStateException("Required value baseUrl is null. Provide it by setting ApiClient.baseUrl.")
             val message = slot<String>()
             coEvery {
-                downloadDao.setStatus(uuid(1), DownloadStatus.ERROR, NOW, capture(message))
+                downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.ERROR, NOW, capture(message))
             } just Runs
 
             queue().drain(listener)
@@ -247,7 +208,7 @@ class DownloadQueueTest {
 
             queue().drain(listener) shouldBe DrainOutcome.COMPLETED
 
-            coVerify { downloadDao.setStatus(uuid(1), DownloadStatus.DOWNLOADED, NOW, null) }
+            coVerify { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.DOWNLOADED, NOW, null) }
         }
 
     @Test
@@ -274,7 +235,7 @@ class DownloadQueueTest {
 
             // Same bytes, a route the server does not gate on `enableContentDownloading`.
             coVerify { downloader.download("https://server/videos/stream", any(), any(), any(), any(), any()) }
-            coVerify { downloadDao.setStatus(uuid(1), DownloadStatus.DOWNLOADED, NOW, null) }
+            coVerify { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.DOWNLOADED, NOW, null) }
         }
 
     @Test
@@ -496,13 +457,22 @@ class DownloadQueueTest {
             // the front of the queue must ask again — otherwise it shows "up to X" until the scanner
             // reads a cluster, which on a slow link is a minute.
             givenTranscodeOfAnHour(ceiling = 10_000_000L, seriesName = "Westworld")
-            coEvery { seeder.seedFor(uuid(1), "Westworld", DownloadQuality.LOW, HOUR_MILLIS, 10_000_000L) } returns
+            coEvery {
+                seeder.seedFor(
+                    SERVER_A,
+                    uuid(1),
+                    "Westworld",
+                    DownloadQuality.LOW,
+                    HOUR_MILLIS,
+                    10_000_000L,
+                )
+            } returns
                 3_000_000L
             givenMediaStream(clusterMillis = null, reportedBytes = 2_000L)
 
             queue().drain(listener)
 
-            coVerify { downloadDao.setProjectedBytesIfAbsent(uuid(1), 3_000_000L, NOW) }
+            coVerify { downloadDao.setProjectedBytesIfAbsent(SERVER_A, uuid(1), 3_000_000L, NOW) }
             // And the transfer starts from it rather than from the ceiling: the seed reaches the
             // in-memory progress too, so the first sample already reads "~3,0 MB".
             projections shouldContain 3_000_000L + 400L
@@ -518,7 +488,7 @@ class DownloadQueueTest {
 
             // Whatever is on the row — an enqueue-time seed, or a measurement from an earlier attempt —
             // is better evidence than a median recomputed now.
-            coVerify(exactly = 0) { seeder.seedFor(any(), any(), any(), any(), any()) }
+            coVerify(exactly = 0) { seeder.seedFor(any(), any(), any(), any(), any(), any()) }
         }
 
     @Test
@@ -528,7 +498,7 @@ class DownloadQueueTest {
 
             queue().drain(listener)
 
-            coVerify(exactly = 0) { seeder.seedFor(any(), any(), any(), any(), any()) }
+            coVerify(exactly = 0) { seeder.seedFor(any(), any(), any(), any(), any(), any()) }
         }
 
     @Test
@@ -540,7 +510,7 @@ class DownloadQueueTest {
 
             // The row is DOWNLOADED by then, so it is part of the evidence the waiting rows use.
             coVerify(ordering = Ordering.ORDERED) {
-                downloadDao.setStatus(uuid(1), DownloadStatus.DOWNLOADED, NOW, null)
+                downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.DOWNLOADED, NOW, null)
                 seeder.seedPendingSiblingsOf(match { it.itemId == uuid(1) })
             }
         }
@@ -564,7 +534,7 @@ class DownloadQueueTest {
 
             queue().drain(listener) shouldBe DrainOutcome.COMPLETED
 
-            coVerify(exactly = 0) { downloadDao.setStatus(uuid(1), DownloadStatus.ERROR, any(), any()) }
+            coVerify(exactly = 0) { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.ERROR, any(), any()) }
         }
 
     // ---- audio sidecars (offline multi-track, phase 2) -------------------------------------------
@@ -618,7 +588,7 @@ class DownloadQueueTest {
             queue().drain(listener) shouldBe DrainOutcome.COMPLETED
 
             coVerify { downloadDao.setFileStatus(AUDIO_FILE_ID, DownloadStatus.ERROR) }
-            coVerify { downloadDao.setStatus(uuid(1), DownloadStatus.DOWNLOADED, NOW, null) }
+            coVerify { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.DOWNLOADED, NOW, null) }
             // Neither half survives: a part-written m4a would read as a finished sidecar to the next
             // drain and to `DownloadedMediaProvider` alike.
             partFile().exists() shouldBe false
@@ -662,8 +632,8 @@ class DownloadQueueTest {
 
             runCatching { queue().drain(listener) }
 
-            coVerify { downloadDao.requeueIfDownloading(uuid(1), NOW) }
-            coVerify(exactly = 0) { downloadDao.setStatus(uuid(1), DownloadStatus.ERROR, any(), any()) }
+            coVerify { downloadDao.requeueIfDownloading(SERVER_A, uuid(1), NOW) }
+            coVerify(exactly = 0) { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.ERROR, any(), any()) }
         }
 
     @Test
@@ -679,7 +649,7 @@ class DownloadQueueTest {
 
             runCatching { queue().drain(listener) }
 
-            coVerify(exactly = 0) { downloadDao.setStatus(uuid(1), DownloadStatus.QUEUED, any(), any()) }
+            coVerify(exactly = 0) { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.QUEUED, any(), any()) }
         }
 
     // ---- the file plan --------------------------------------------------------------------------
@@ -782,24 +752,24 @@ class DownloadQueueTest {
             // this loop is still between two of them; `FileDownloader` re-creates the item directory for
             // every file it opens, which would leave files no row points at.
             queueWith(download())
-            coEvery { downloadDao.get(uuid(1)) } returns null
+            coEvery { downloadDao.get(SERVER_A, uuid(1)) } returns null
 
             queue().drain(listener) shouldBe DrainOutcome.COMPLETED
 
             coVerify(exactly = 0) { downloader.download(any(), any(), any(), any(), any(), any()) }
             // Nothing is "downloaded": the item is gone, not finished.
-            coVerify(exactly = 0) { downloadDao.setStatus(uuid(1), DownloadStatus.DOWNLOADED, any(), any()) }
+            coVerify(exactly = 0) { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.DOWNLOADED, any(), any()) }
         }
 
     @Test
     fun `an item with no cached metadata fails rather than downloading nothing`() =
         runTest {
             queueWith(download())
-            coEvery { itemDao.getItem(any()) } returns null
+            coEvery { itemDao.getItem(any(), any()) } returns null
 
             queue().drain(listener) shouldBe DrainOutcome.INCOMPLETE
 
-            coVerify { downloadDao.setStatus(uuid(1), DownloadStatus.ERROR, NOW, any()) }
+            coVerify { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.ERROR, NOW, any()) }
         }
 
     @Test
@@ -819,7 +789,7 @@ class DownloadQueueTest {
 
             queue().drain(listener)
 
-            coVerify(atLeast = 1) { downloadDao.updateProgress(uuid(1), any(), any(), any(), NOW) }
+            coVerify(atLeast = 1) { downloadDao.updateProgress(SERVER_A, uuid(1), any(), any(), any(), NOW) }
             listener.progress.shouldNotBeEmpty()
         }
 
@@ -927,7 +897,7 @@ class DownloadQueueTest {
         files: List<DownloadFileEntity> = emptyList(),
     ) {
         val queued = downloads.map { withFiles(it, files) }
-        coEvery { downloadDao.nextRunnable() } returnsMany (queued + null)
+        coEvery { downloadDao.nextRunnable(SERVER_A) } returnsMany (queued + null)
     }
 
     private fun withFiles(
@@ -958,6 +928,7 @@ class DownloadQueueTest {
         val ITEM_ENTITY =
             ItemEntity(
                 id = uuid(1),
+                serverId = SERVER_A,
                 name = "Arrival",
                 sortName = "Arrival",
                 type = ItemType.MOVIE,

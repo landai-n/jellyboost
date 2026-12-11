@@ -15,6 +15,9 @@ interface ServerDao {
     @Query("SELECT * FROM servers WHERE id = :id")
     suspend fun getServer(id: UUID): ServerEntity?
 
+    @Query("SELECT * FROM servers ORDER BY name COLLATE NOCASE ASC")
+    suspend fun getServers(): List<ServerEntity>
+
     @Upsert
     suspend fun upsertAddresses(addresses: List<ServerAddressEntity>)
 

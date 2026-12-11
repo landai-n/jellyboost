@@ -83,6 +83,7 @@ class SettingsViewModelTest {
         every { downloads.observeStorageLocations() } returns storageLocations
         every { downloads.observeDownloads() } returns items
         coEvery { downloads.delete(any()) } returns AppResult.Success(0L)
+        coEvery { downloads.deleteOwnedBy(any(), any()) } returns AppResult.Success(0L)
         coEvery { downloads.setStorageLocation(any(), any()) } returns AppResult.Success(Unit)
     }
 
@@ -366,8 +367,9 @@ class SettingsViewModelTest {
         }
 
     @Test
-    fun `signing out with delete removes every download before clearing the session`() =
+    fun `signing out with delete removes the account's downloads before clearing the session`() =
         runTest(dispatcher) {
+            sessionState.value = LOGGED_IN
             items.value = listOf(item("1"), item("2"))
             val model = viewModel()
 
@@ -375,15 +377,17 @@ class SettingsViewModelTest {
             advanceUntilIdle()
 
             coVerifyOrder {
-                downloads.delete("1")
-                downloads.delete("2")
+                downloads.deleteOwnedBy(SERVER_ID, USER_ID)
                 sessionRepository.signOut()
             }
+            // One batch for the account, never a per-row walk of the device-wide list.
+            coVerify(exactly = 0) { downloads.delete(any()) }
         }
 
     @Test
     fun `signing out without delete leaves the files alone`() =
         runTest(dispatcher) {
+            sessionState.value = LOGGED_IN
             items.value = listOf(item("1"), item("2"))
             val model = viewModel()
 
@@ -391,24 +395,55 @@ class SettingsViewModelTest {
             advanceUntilIdle()
 
             coVerify(exactly = 0) { downloads.delete(any()) }
+            coVerify(exactly = 0) { downloads.deleteOwnedBy(any(), any()) }
             coVerify(exactly = 1) { sessionRepository.signOut() }
         }
 
     @Test
     fun `a delete that fails does not keep the user signed in`() =
         runTest(dispatcher) {
+            sessionState.value = LOGGED_IN
             items.value = listOf(item("1"), item("2"))
-            coEvery { downloads.delete("1") } returns AppResult.Failure(AppError.Storage())
+            coEvery { downloads.deleteOwnedBy(any(), any()) } returns AppResult.Failure(AppError.Storage())
             val model = viewModel()
 
             model.signOut(deleteDownloads = true)
             advanceUntilIdle()
 
             coVerifyOrder {
-                downloads.delete("1")
-                downloads.delete("2")
+                downloads.deleteOwnedBy(SERVER_ID, USER_ID)
                 sessionRepository.signOut()
             }
+        }
+
+    @Test
+    fun `the downloads deleted are those of the account the user signed out of`() =
+        runTest(dispatcher) {
+            // Other servers' and other accounts' downloads share the device list; only the identity
+            // read at the tap is the one leaving, whatever the session does before the delete runs.
+            sessionState.value = LOGGED_IN
+            items.value = listOf(item("1"), item("2", serverId = OTHER_SERVER_ID))
+            val model = viewModel()
+
+            model.signOut(deleteDownloads = true)
+            sessionState.value = LOGGED_IN.copy(serverId = UUID.fromString(OTHER_SERVER_ID))
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { downloads.deleteOwnedBy(SERVER_ID, USER_ID) }
+            coVerify(exactly = 0) { downloads.deleteOwnedBy(OTHER_SERVER_ID, any()) }
+        }
+
+    @Test
+    fun `signing out with no session to name deletes nothing and still signs out`() =
+        runTest(dispatcher) {
+            items.value = listOf(item("1"))
+            val model = viewModel()
+
+            model.signOut(deleteDownloads = true)
+            advanceUntilIdle()
+
+            coVerify(exactly = 0) { downloads.deleteOwnedBy(any(), any()) }
+            coVerify(exactly = 1) { sessionRepository.signOut() }
         }
 
     /**
@@ -419,6 +454,7 @@ class SettingsViewModelTest {
     @Test
     fun `a screen popped mid sign-out does not take the sign-out with it`() =
         runTest(dispatcher) {
+            sessionState.value = LOGGED_IN
             items.value = listOf(item("1"))
             val model = viewModel()
 
@@ -427,7 +463,7 @@ class SettingsViewModelTest {
             advanceUntilIdle()
 
             coVerifyOrder {
-                downloads.delete("1")
+                downloads.deleteOwnedBy(SERVER_ID, USER_ID)
                 sessionRepository.signOut()
             }
         }
@@ -511,9 +547,16 @@ class SettingsViewModelTest {
             availableBytes = 1_000L,
         )
 
-    private fun item(id: String) = downloadItem(id)
+    private fun item(
+        id: String,
+        serverId: String = SERVER_ID,
+    ) = downloadItem(id, serverId)
 
     private companion object {
+        const val SERVER_ID = "11111111-1111-1111-1111-111111111111"
+        const val USER_ID = "22222222-2222-2222-2222-222222222222"
+        const val OTHER_SERVER_ID = "33333333-3333-3333-3333-333333333333"
+
         val LOGGED_IN =
             SessionState.LoggedIn(
                 serverId = UUID.fromString("11111111-1111-1111-1111-111111111111"),

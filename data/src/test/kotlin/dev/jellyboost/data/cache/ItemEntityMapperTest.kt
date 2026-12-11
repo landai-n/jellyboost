@@ -5,6 +5,10 @@ import dev.jellyboost.core.common.model.ItemType
 import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.data.cache.CacheFixtures.MOVIES_LIBRARY
 import dev.jellyboost.data.cache.CacheFixtures.NOW
+import dev.jellyboost.data.cache.CacheFixtures.SERVER_A
+import dev.jellyboost.data.cache.CacheFixtures.SERVER_B
+import dev.jellyboost.data.cache.CacheFixtures.USER_A
+import dev.jellyboost.data.cache.CacheFixtures.USER_B
 import dev.jellyboost.data.cache.CacheFixtures.entity
 import dev.jellyboost.data.cache.CacheFixtures.episodeDto
 import dev.jellyboost.data.cache.CacheFixtures.mapper
@@ -53,7 +57,7 @@ class ItemEntityMapperTest {
                 primaryImageAspectRatio = 0.666,
             )
 
-        val restored = mapper.toDomainOrNull(mapper.toEntity(dto, ItemSource.BROWSE_CACHE, NOW))
+        val restored = mapper.toDomainOrNull(mapper.toEntity(dto, SERVER_A, ItemSource.BROWSE_CACHE, NOW))
 
         restored.shouldNotBeNull()
         // Identical to what the online path would produce from the very same DTO.
@@ -81,7 +85,7 @@ class ItemEntityMapperTest {
                 episodeNumber = 8,
             )
 
-        val row = mapper.toEntity(dto, ItemSource.DOWNLOAD, NOW)
+        val row = mapper.toEntity(dto, SERVER_A, ItemSource.DOWNLOAD, NOW)
 
         row.type shouldBe ItemType.EPISODE
         row.seriesId shouldBe uuid(4)
@@ -106,7 +110,7 @@ class ItemEntityMapperTest {
                 albumArtists = listOf(NameGuidPair(name = "Pink Floyd", id = albumArtistId)),
             )
 
-        val row = mapper.toEntity(dto, ItemSource.DOWNLOAD, NOW)
+        val row = mapper.toEntity(dto, SERVER_A, ItemSource.DOWNLOAD, NOW)
 
         row.albumId shouldBe albumId
         row.albumArtistId shouldBe albumArtistId
@@ -114,7 +118,7 @@ class ItemEntityMapperTest {
 
     @Test
     fun `leaves the music query columns null for a non-music item`() {
-        val row = mapper.toEntity(movieDto(movieId, "Arrival"), ItemSource.DOWNLOAD, NOW)
+        val row = mapper.toEntity(movieDto(movieId, "Arrival"), SERVER_A, ItemSource.DOWNLOAD, NOW)
 
         row.albumId.shouldBeNull()
         row.albumArtistId.shouldBeNull()
@@ -136,7 +140,7 @@ class ItemEntityMapperTest {
                 albumArtists = listOf(NameGuidPair(name = "Pink Floyd", id = albumArtistId)),
             )
 
-        val restored = mapper.toDomainOrNull(mapper.toEntity(dto, ItemSource.DOWNLOAD, NOW))
+        val restored = mapper.toDomainOrNull(mapper.toEntity(dto, SERVER_A, ItemSource.DOWNLOAD, NOW))
 
         restored.shouldNotBeNull()
         restored shouldBe ItemMapper(FakeImageUrlFactory()).toDomain(dto)
@@ -149,21 +153,22 @@ class ItemEntityMapperTest {
 
     @Test
     fun `uses the server's sort name when it has one`() {
-        val row = mapper.toEntity(movieDto(movieId, "The Matrix", sortName = "Matrix, The"), ItemSource.DOWNLOAD, NOW)
+        val dto = movieDto(movieId, "The Matrix", sortName = "Matrix, The")
+        val row = mapper.toEntity(dto, SERVER_A, ItemSource.DOWNLOAD, NOW)
 
         row.sortName shouldBe "Matrix, The"
     }
 
     @Test
     fun `falls back to the display name when the server has no sort name`() {
-        val row = mapper.toEntity(movieDto(movieId, "Arrival", sortName = null), ItemSource.DOWNLOAD, NOW)
+        val row = mapper.toEntity(movieDto(movieId, "Arrival", sortName = null), SERVER_A, ItemSource.DOWNLOAD, NOW)
 
         row.sortName shouldBe "Arrival"
     }
 
     @Test
     fun `treats a blank sort name as absent`() {
-        val row = mapper.toEntity(movieDto(movieId, "Arrival", sortName = "   "), ItemSource.DOWNLOAD, NOW)
+        val row = mapper.toEntity(movieDto(movieId, "Arrival", sortName = "   "), SERVER_A, ItemSource.DOWNLOAD, NOW)
 
         row.sortName shouldBe "Arrival"
     }
@@ -172,7 +177,7 @@ class ItemEntityMapperTest {
     fun `records the source and cache timestamp it was given`() {
         val cachedAt = Instant.parse("2026-01-01T00:00:00Z")
 
-        val row = mapper.toEntity(movieDto(movieId, "Arrival"), ItemSource.DOWNLOAD, cachedAt)
+        val row = mapper.toEntity(movieDto(movieId, "Arrival"), SERVER_A, ItemSource.DOWNLOAD, cachedAt)
 
         row.source shouldBe ItemSource.DOWNLOAD
         row.cachedAt shouldBe cachedAt
@@ -295,9 +300,11 @@ class ItemEntityMapperTest {
                 childCount = 3,
             )
 
-        val row = mapper.toEntity(dto, sortIndex = 3, cachedAt = NOW)
+        val row = mapper.toEntity(dto, serverId = SERVER_A, userId = USER_A, sortIndex = 3, cachedAt = NOW)
 
         row.shouldNotBeNull()
+        row.serverId shouldBe SERVER_A
+        row.userId shouldBe USER_A
         row.name shouldBe "Films"
         row.collectionType shouldBe CollectionKind.MOVIES.name
         row.sortIndex shouldBe 3
@@ -312,6 +319,31 @@ class ItemEntityMapperTest {
     }
 
     @Test
+    fun `an item row is filed under the server it is given, and only that one`() {
+        val dto = movieDto(uuid(1), "Arrival")
+
+        mapper.toEntity(dto, SERVER_A, ItemSource.BROWSE_CACHE, NOW).serverId shouldBe SERVER_A
+        mapper.toEntity(dto, SERVER_B, ItemSource.BROWSE_CACHE, NOW).serverId shouldBe SERVER_B
+    }
+
+    @Test
+    fun `a library row is filed under the server and account it is given`() {
+        val dto =
+            BaseItemDto(
+                id = MOVIES_LIBRARY,
+                type = BaseItemKind.COLLECTION_FOLDER,
+                name = "Films",
+                collectionType = org.jellyfin.sdk.model.api.CollectionType.MOVIES,
+            )
+
+        val row = mapper.toEntity(dto, serverId = SERVER_B, userId = USER_B, sortIndex = 0, cachedAt = NOW)
+
+        row.shouldNotBeNull()
+        row.serverId shouldBe SERVER_B
+        row.userId shouldBe USER_B
+    }
+
+    @Test
     fun `refuses to cache a library kind the app does not support`() {
         // Photos stay outside SUPPORTED; music does not.
         val dto =
@@ -322,6 +354,6 @@ class ItemEntityMapperTest {
                 collectionType = org.jellyfin.sdk.model.api.CollectionType.PHOTOS,
             )
 
-        mapper.toEntity(dto, sortIndex = 0, cachedAt = NOW).shouldBeNull()
+        mapper.toEntity(dto, serverId = SERVER_A, userId = USER_A, sortIndex = 0, cachedAt = NOW).shouldBeNull()
     }
 }

@@ -7,6 +7,8 @@ import dev.jellyboost.core.common.model.DownloadStatus
 import dev.jellyboost.core.database.dao.DownloadDao
 import dev.jellyboost.core.database.dao.ItemDao
 import dev.jellyboost.core.database.entities.DownloadFileEntity
+import dev.jellyboost.core.network.SessionRepository
+import dev.jellyboost.core.network.model.identity
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.engine.MatroskaSeekIndexRepair
 import kotlinx.coroutines.CoroutineDispatcher
@@ -33,6 +35,10 @@ import javax.inject.Singleton
  *
  * It is also the one gate every offline playback passes through, which is what lets
  * [MatroskaSeekIndexRepair] reach downloads that were already on the device when it shipped.
+ *
+ * Only the **active server's** download answers. The id the player asks about is an item of the server
+ * the session is on, and another server's download of the same id is a different item — possibly a
+ * different film — so it is never served in its place; signed out, nothing is.
  */
 @Singleton
 class DownloadedMediaProvider
@@ -42,12 +48,16 @@ class DownloadedMediaProvider
         private val itemDao: ItemDao,
         private val itemMapper: ItemEntityMapper,
         private val seekIndex: MatroskaSeekIndexRepair,
+        private val sessionRepository: SessionRepository,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) {
         /** @return what is on disk for [itemId], or `null` when the item cannot be played locally. */
         suspend fun get(itemId: UUID): DownloadedMedia? =
             withContext(ioDispatcher) {
-                val stored = downloadDao.getWithFiles(itemId)
+                val serverId =
+                    sessionRepository.sessionState.value.identity
+                        ?.serverId ?: return@withContext null
+                val stored = downloadDao.getWithFiles(serverId, itemId)
                 if (stored == null || stored.download.status != DownloadStatus.DOWNLOADED) {
                     return@withContext null
                 }
@@ -60,7 +70,7 @@ class DownloadedMediaProvider
 
                 // The blob is the only place the streams live; without it there are no track lists
                 // and the item is better streamed than played as a single untitled track.
-                val dto = itemDao.getItem(itemId)?.let(itemMapper::toDtoOrNull)
+                val dto = itemDao.getItem(serverId, itemId)?.let(itemMapper::toDtoOrNull)
                 val mediaSource = dto?.pickMediaSource(stored.download.mediaSourceId)
                 val runTimeTicks = mediaSource?.runTimeTicks ?: dto?.runTimeTicks ?: 0L
 

@@ -587,8 +587,23 @@ class DownloadsUiStateTest {
         val sections =
             listOf(film("1", "Dune"), track("2", "Dreams", album = "Rumours")).toSections()
 
-        sections.itemOrNull("2")?.title shouldBe "Dreams"
-        sections.itemOrNull("nobody") shouldBe null
+        sections.itemOrNull(SERVER_A, "2")?.title shouldBe "Dreams"
+        sections.itemOrNull(SERVER_A, "nobody") shouldBe null
+    }
+
+    @Test
+    fun `a row is found by its server as well as its id`() {
+        // Two servers handed out the same id: the row a dialog was opened for must be the one it acts on.
+        val sections =
+            listOf(film("1", "Dune"), film("1", "Stalker").copy(serverId = SERVER_B)).toSections()
+
+        sections.itemOrNull(SERVER_B, "1")?.title shouldBe "Stalker"
+        sections.itemOrNull(SERVER_A, "1")?.title shouldBe "Dune"
+        sections
+            .flatMap { section -> section.groups.flatMap { it.items } }
+            .map { it.rowKey }
+            .distinct()
+            .size shouldBe 2
     }
 
     @Test

@@ -3,6 +3,7 @@ package dev.jellyboost.core.network
 import app.cash.turbine.test
 import dev.jellyboost.core.database.dao.ItemDao
 import dev.jellyboost.core.database.dao.ServerDao
+import dev.jellyboost.core.database.dao.ServerScopeDao
 import dev.jellyboost.core.database.dao.UserDao
 import dev.jellyboost.core.database.dao.UserDataDao
 import dev.jellyboost.core.database.entities.ItemSource
@@ -13,6 +14,7 @@ import dev.jellyboost.core.datastore.HomeLayoutStore
 import dev.jellyboost.core.datastore.SecureCredentialStore
 import dev.jellyboost.core.datastore.StoredSession
 import dev.jellyboost.core.network.TestFixtures.ACCESS_TOKEN
+import dev.jellyboost.core.network.TestFixtures.IDENTITY
 import dev.jellyboost.core.network.TestFixtures.SERVER_ADDRESS
 import dev.jellyboost.core.network.TestFixtures.SERVER_ID
 import dev.jellyboost.core.network.TestFixtures.SERVER_NAME
@@ -50,6 +52,7 @@ class SessionRepositoryTest {
     private val itemDao = mockk<ItemDao>(relaxed = true)
     private val secureCredentialStore = mockk<SecureCredentialStore>(relaxed = true)
     private val homeLayoutStore = mockk<HomeLayoutStore>(relaxed = true)
+    private val serverScopeDao = mockk<ServerScopeDao>(relaxed = true)
     private val sessionStateHolder = SessionStateHolder()
     private val signOutHooks = linkedSetOf<SignOutHook>()
 
@@ -72,6 +75,7 @@ class SessionRepositoryTest {
             secureCredentialStore = secureCredentialStore,
             sessionStateHolder = sessionStateHolder,
             homeLayoutStore = homeLayoutStore,
+            legacyRowClaimer = LegacyRowClaimer(serverScopeDao),
             signOutHooks = signOutHooks,
             appScope = CoroutineScope(StandardTestDispatcher(testScheduler) + SupervisorJob()),
         )
@@ -117,7 +121,7 @@ class SessionRepositoryTest {
                 cancelAndIgnoreRemainingEvents()
             }
 
-            coVerify(exactly = 1) { apiClientProvider.useSession(SERVER_ADDRESS, ACCESS_TOKEN) }
+            coVerify(exactly = 1) { apiClientProvider.useSession(SERVER_ADDRESS, ACCESS_TOKEN, IDENTITY) }
             coVerify(exactly = 0) { secureCredentialStore.clear() }
         }
 
@@ -132,7 +136,7 @@ class SessionRepositoryTest {
 
             repository.sessionState.value shouldBe SessionState.LoggedOut
             coVerify(exactly = 0) { serverDao.getServer(any()) }
-            coVerify(exactly = 0) { apiClientProvider.useSession(any(), any()) }
+            coVerify(exactly = 0) { apiClientProvider.useSession(any(), any(), any()) }
         }
 
     @Test
@@ -148,7 +152,7 @@ class SessionRepositoryTest {
             repository.restoreSession()
 
             coVerify(exactly = 1) { secureCredentialStore.clear() }
-            coVerify(exactly = 0) { apiClientProvider.useSession(any(), any()) }
+            coVerify(exactly = 0) { apiClientProvider.useSession(any(), any(), any()) }
             repository.sessionState.value shouldBe SessionState.LoggedOut
         }
 
@@ -312,7 +316,7 @@ class SessionRepositoryTest {
 
             // `deleteSynced` is the whole guarantee: a `toBeSynced` row is the only copy of a change made
             // offline. Nothing may delete the table wholesale.
-            coVerify(exactly = 0) { userDataDao.getPendingSync() }
+            coVerify(exactly = 0) { userDataDao.getPendingSync(any(), any()) }
             coVerify(exactly = 1) { userDataDao.deleteSynced(any()) }
         }
 
@@ -322,9 +326,55 @@ class SessionRepositoryTest {
         runTest {
             repository().signInThenOut()
 
-            // The `items` table is keyed by item, not by user: on a shared tablet the previous account's
-            // cached browsing would otherwise serve the next one's offline read path.
-            coVerify(exactly = 1) { itemDao.deleteAllBrowseCache(ItemSource.BROWSE_CACHE) }
+            // The `items` table is keyed by item and server, not by user: on a shared tablet the previous
+            // account's cached browsing would otherwise serve the next one's offline read path.
+            coVerify(exactly = 1) { itemDao.deleteBrowseCache(SERVER_ID, ItemSource.BROWSE_CACHE) }
+        }
+
+    @Test
+    @DisplayName("signing out of one server leaves every other server's cached browsing alone")
+    fun signOutIsScopedToTheOutgoingServer() =
+        runTest {
+            repository().signInThenOut()
+
+            // The device-wide wipe is for a sign-out with no session only; with one, another server's rows
+            // belong to an account that may be switched back to offline.
+            coVerify(exactly = 0) { itemDao.deleteAllBrowseCache(any()) }
+            coVerify(exactly = 0) { itemDao.deleteBrowseCache(neq(SERVER_ID), any()) }
+        }
+
+    @Test
+    @DisplayName("a restore attributes the pre-existing rows before anything sees LoggedIn")
+    fun restoreClaimsLegacyRowsBeforePublishing() =
+        runTest {
+            val repository = repository()
+            coEvery { secureCredentialStore.read() } returns storedSession
+            givenCompleteDatabaseRows()
+            var stateDuringClaim: SessionState? = null
+            coEvery { serverScopeDao.claimLegacyRows(SERVER_ID, USER_ID) } coAnswers {
+                stateDuringClaim = repository.sessionState.value
+            }
+
+            repository.restoreSession()
+
+            // Published first, a reader would scope its query to an identity that owns nothing yet.
+            stateDuringClaim shouldBe SessionState.Unknown
+            coVerify(exactly = 1) { serverScopeDao.claimLegacyRows(SERVER_ID, USER_ID) }
+        }
+
+    @Test
+    @DisplayName("rows that cannot be attributed right now do not cost the user their session")
+    fun restoreSurvivesAClaimFailure() =
+        runTest {
+            val repository = repository()
+            coEvery { secureCredentialStore.read() } returns storedSession
+            givenCompleteDatabaseRows()
+            coEvery { serverScopeDao.claimLegacyRows(any(), any()) } throws IOException("volume busy")
+
+            repository.restoreSession()
+
+            (repository.sessionState.value is SessionState.LoggedIn) shouldBe true
+            coVerify(exactly = 0) { secureCredentialStore.clear() }
         }
 
     @Test
@@ -334,7 +384,8 @@ class SessionRepositoryTest {
             repository().signInThenOut()
 
             // Deleting one would orphan the files on disk; removing downloads is a separate explicit choice.
-            coVerify(exactly = 0) { itemDao.deleteDownloadsNotIn(any(), any()) }
+            coVerify(exactly = 0) { itemDao.deleteDownloadsNotIn(any(), any(), any()) }
+            coVerify(exactly = 0) { itemDao.deleteBrowseCache(any(), ItemSource.DOWNLOAD) }
             coVerify(exactly = 0) { itemDao.deleteAllBrowseCache(ItemSource.DOWNLOAD) }
         }
 
@@ -344,7 +395,7 @@ class SessionRepositoryTest {
         runTest {
             val repository = repository()
             var stateDuringCleanup: SessionState? = null
-            coEvery { itemDao.deleteAllBrowseCache(any()) } coAnswers {
+            coEvery { itemDao.deleteBrowseCache(any(), any()) } coAnswers {
                 stateDuringCleanup = repository.sessionState.value
                 0
             }
@@ -362,7 +413,7 @@ class SessionRepositoryTest {
     fun signOutSurvivesCleanupFailure() =
         runTest {
             val repository = repository()
-            coEvery { itemDao.deleteAllBrowseCache(any()) } throws IOException("volume busy")
+            coEvery { itemDao.deleteBrowseCache(any(), any()) } throws IOException("volume busy")
 
             repository.signInThenOut()
 

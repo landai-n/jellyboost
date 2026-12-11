@@ -24,19 +24,34 @@ interface ItemDao {
     suspend fun upsert(items: List<ItemEntity>)
 
     /** Deliberately without `dto`: this is what lets a memo check freshness without decoding a blob. */
-    @Query("SELECT id, source, cachedAt, revisedAt FROM items WHERE id IN (:ids)")
-    suspend fun getCacheKeys(ids: List<UUID>): List<ItemCacheKey>
+    @Query("SELECT id, source, cachedAt, revisedAt FROM items WHERE serverId = :serverId AND id IN (:ids)")
+    suspend fun getCacheKeys(
+        serverId: UUID,
+        ids: List<UUID>,
+    ): List<ItemCacheKey>
 
     /** Deliberately unfiltered by source: cached parents of downloads must open offline. */
-    @Query("SELECT * FROM items WHERE id = :id")
-    suspend fun getItem(id: UUID): ItemEntity?
+    @Query("SELECT * FROM items WHERE serverId = :serverId AND id = :id")
+    suspend fun getItem(
+        serverId: UUID,
+        id: UUID,
+    ): ItemEntity?
 
-    @Query("SELECT * FROM items WHERE id IN (:ids)")
-    suspend fun getItems(ids: List<UUID>): List<ItemEntity>
+    @Query("SELECT * FROM items WHERE serverId = :serverId AND id IN (:ids)")
+    suspend fun getItems(
+        serverId: UUID,
+        ids: List<UUID>,
+    ): List<ItemEntity>
 
     /** A projection, not [getItems]: the orphan prune must not materialise every survivor's `dto` blob. */
-    @Query("SELECT id, parentId, seriesId, seasonId, albumId, albumArtistId FROM items WHERE id IN (:ids)")
-    suspend fun getParentRefs(ids: List<UUID>): List<ItemParentRefs>
+    @Query(
+        "SELECT id, parentId, seriesId, seasonId, albumId, albumArtistId FROM items " +
+            "WHERE serverId = :serverId AND id IN (:ids)",
+    )
+    suspend fun getParentRefs(
+        serverId: UUID,
+        ids: List<UUID>,
+    ): List<ItemParentRefs>
 
     /**
      * **There is deliberately no library predicate.** A downloaded row's `parentId` is its containing folder
@@ -59,7 +74,8 @@ interface ItemDao {
           COALESCE(u.isFavorite, 0) AS isFavorite
         FROM items AS i
         LEFT JOIN user_data AS u ON u.itemId = i.id AND u.userId = :userId
-        WHERE i.source = :source
+        WHERE i.serverId = :serverId
+          AND i.source = :source
           AND i.type IN (:types)
         ORDER BY
           CASE WHEN :descending = 0 THEN i.sortName END COLLATE NOCASE ASC,
@@ -67,6 +83,7 @@ interface ItemDao {
         """,
     )
     suspend fun downloadedListKeys(
+        serverId: UUID,
         source: ItemSource,
         types: List<ItemType>,
         userId: UUID?,
@@ -76,7 +93,8 @@ interface ItemDao {
     @Query(
         """
         SELECT * FROM items
-        WHERE source = :source
+        WHERE serverId = :serverId
+          AND source = :source
           AND type IN (:types)
           AND (name LIKE '%' || :term || '%' OR seriesName LIKE '%' || :term || '%')
         ORDER BY sortName COLLATE NOCASE ASC
@@ -84,6 +102,7 @@ interface ItemDao {
         """,
     )
     suspend fun searchDownloaded(
+        serverId: UUID,
         source: ItemSource,
         types: List<ItemType>,
         term: String,
@@ -98,7 +117,8 @@ interface ItemDao {
         """
         SELECT i.* FROM items AS i
         INNER JOIN user_data AS u ON u.itemId = i.id AND u.userId = :userId
-        WHERE i.source = :source
+        WHERE i.serverId = :serverId
+          AND i.source = :source
           AND i.type IN (:videoTypes)
           AND u.playbackPositionTicks > 0
           AND u.played = 0
@@ -107,6 +127,7 @@ interface ItemDao {
         """,
     )
     suspend fun resumeDownloaded(
+        serverId: UUID,
         source: ItemSource,
         userId: UUID,
         videoTypes: List<ItemType>,
@@ -117,7 +138,8 @@ interface ItemDao {
         """
         SELECT i.* FROM items AS i
         INNER JOIN user_data AS u ON u.itemId = i.id AND u.userId = :userId
-        WHERE i.source = :source
+        WHERE i.serverId = :serverId
+          AND i.source = :source
           AND i.type = :audioType
           AND u.playbackPositionTicks > 0
           AND u.played = 0
@@ -126,6 +148,7 @@ interface ItemDao {
         """,
     )
     suspend fun resumeDownloadedAudio(
+        serverId: UUID,
         source: ItemSource,
         userId: UUID,
         audioType: ItemType,
@@ -140,7 +163,8 @@ interface ItemDao {
         """
         SELECT i.* FROM items AS i
         LEFT JOIN user_data AS u ON u.itemId = i.id AND u.userId = :userId
-        WHERE i.source = :source
+        WHERE i.serverId = :serverId
+          AND i.source = :source
           AND i.type = :episodeType
           AND (:seriesId IS NULL OR i.seriesId = :seriesId)
           AND COALESCE(u.played, 0) = 0
@@ -149,6 +173,7 @@ interface ItemDao {
         """,
     )
     suspend fun unwatchedDownloadedEpisodes(
+        serverId: UUID,
         source: ItemSource,
         userId: UUID,
         episodeType: ItemType,
@@ -170,12 +195,14 @@ interface ItemDao {
             ELSE id
           END AS groupId
         FROM items
-        WHERE source = :source
+        WHERE serverId = :serverId
+          AND source = :source
           AND type IN (:types)
         ORDER BY cachedAt DESC
         """,
     )
     suspend fun latestDownloadedKeys(
+        serverId: UUID,
         source: ItemSource,
         types: List<ItemType>,
         episodeType: ItemType,
@@ -189,13 +216,15 @@ interface ItemDao {
     @Query(
         """
         SELECT * FROM items
-        WHERE source = :source
+        WHERE serverId = :serverId
+          AND source = :source
           AND type = :seasonType
           AND (seriesId = :seriesId OR parentId = :seriesId)
         ORDER BY indexNumber ASC, sortName COLLATE NOCASE ASC
         """,
     )
     suspend fun seasonsOfSeries(
+        serverId: UUID,
         source: ItemSource,
         seriesId: UUID,
         seasonType: ItemType,
@@ -204,11 +233,13 @@ interface ItemDao {
     @Query(
         """
         SELECT * FROM items
-        WHERE source = :source AND type = :episodeType AND seasonId = :seasonId
+        WHERE serverId = :serverId
+          AND source = :source AND type = :episodeType AND seasonId = :seasonId
         ORDER BY indexNumber ASC, sortName COLLATE NOCASE ASC
         """,
     )
     suspend fun episodesOfSeason(
+        serverId: UUID,
         source: ItemSource,
         seasonId: UUID,
         episodeType: ItemType,
@@ -221,11 +252,13 @@ interface ItemDao {
     @Query(
         """
         SELECT * FROM items
-        WHERE source = :source AND type = :episodeType AND seriesId = :seriesId
+        WHERE serverId = :serverId
+          AND source = :source AND type = :episodeType AND seriesId = :seriesId
         ORDER BY parentIndexNumber ASC, indexNumber ASC, sortName COLLATE NOCASE ASC
         """,
     )
     suspend fun episodesOfSeries(
+        serverId: UUID,
         source: ItemSource,
         seriesId: UUID,
         episodeType: ItemType,
@@ -234,11 +267,13 @@ interface ItemDao {
     @Query(
         """
         SELECT * FROM items
-        WHERE source = :source AND type = :audioType AND albumId = :albumId
+        WHERE serverId = :serverId
+          AND source = :source AND type = :audioType AND albumId = :albumId
         ORDER BY parentIndexNumber ASC, indexNumber ASC, sortName COLLATE NOCASE ASC
         """,
     )
     suspend fun tracksOfAlbum(
+        serverId: UUID,
         source: ItemSource,
         albumId: UUID,
         audioType: ItemType,
@@ -247,11 +282,13 @@ interface ItemDao {
     @Query(
         """
         SELECT * FROM items
-        WHERE source = :source AND type = :albumType AND albumArtistId = :artistId
+        WHERE serverId = :serverId
+          AND source = :source AND type = :albumType AND albumArtistId = :artistId
         ORDER BY productionYear DESC, sortName COLLATE NOCASE ASC
         """,
     )
     suspend fun albumsOfArtist(
+        serverId: UUID,
         source: ItemSource,
         artistId: UUID,
         albumType: ItemType,
@@ -265,10 +302,12 @@ interface ItemDao {
         """
         SELECT genres AS genres, productionYear AS productionYear, officialRating AS officialRating
         FROM items
-        WHERE source = :source AND type IN (:types)
+        WHERE serverId = :serverId
+          AND source = :source AND type IN (:types)
         """,
     )
     suspend fun facetKeysBySource(
+        serverId: UUID,
         source: ItemSource,
         types: List<ItemType>,
     ): List<FacetKey>
@@ -283,14 +322,16 @@ interface ItemDao {
     /**
      * Bounds what age cannot: one session of heavy browsing writes rows far faster than a month passes, and
      * every row carries a multi-kilobyte `dto` blob. `LIMIT -1` is SQLite's "no limit", the only way to
-     * express an `OFFSET` without one. Downloads are excluded in both halves and are never evicted.
+     * express an `OFFSET` without one. Downloads are excluded in both halves and are never evicted. Matched on
+     * `rowid` because `id` alone no longer names one row. Like [evictBrowseCacheOlderThan], it runs over every
+     * server's rows: the budget is the device's.
      */
     @Query(
         """
         DELETE FROM items
         WHERE source = :browseCache
-          AND id IN (
-            SELECT id FROM items
+          AND rowid IN (
+            SELECT rowid FROM items
             WHERE source = :browseCache
             ORDER BY cachedAt DESC
             LIMIT -1 OFFSET :keep
@@ -303,10 +344,18 @@ interface ItemDao {
     ): Int
 
     /**
-     * Sign-out must clear this: the `items` table is not user-scoped, so on a shared device one account's
-     * cached browsing would keep serving the next account. Downloads are excluded — signing out deletes
-     * nobody's files.
+     * Leaving a session — sign-out or a switch — must clear this: the `items` table is not user-scoped, so
+     * on a shared device one account's cached browsing would keep serving the next account on that server.
+     * Only the server being left: another server's rows are not this session's to judge. Downloads are
+     * excluded — leaving deletes nobody's files.
      */
+    @Query("DELETE FROM items WHERE serverId = :serverId AND source = :browseCache")
+    suspend fun deleteBrowseCache(
+        serverId: UUID,
+        browseCache: ItemSource,
+    ): Int
+
+    /** Every server's — only for a sign-out with no session to scope by, when no account is reading any of it. */
     @Query("DELETE FROM items WHERE source = :browseCache")
     suspend fun deleteAllBrowseCache(browseCache: ItemSource): Int
 
@@ -314,8 +363,9 @@ interface ItemDao {
      * [keep] is a list, not one id: deleting one episode must not remove the series and season rows its
      * *siblings* still need in order to open offline. `DownloadDeleter` computes the surviving set.
      */
-    @Query("DELETE FROM items WHERE source = :download AND id NOT IN (:keep)")
+    @Query("DELETE FROM items WHERE serverId = :serverId AND source = :download AND id NOT IN (:keep)")
     suspend fun deleteDownloadsNotIn(
+        serverId: UUID,
         keep: List<UUID>,
         download: ItemSource,
     ): Int

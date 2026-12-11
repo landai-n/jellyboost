@@ -97,6 +97,8 @@ slf4j = "2.0.17"
 junit = "6.1.2"
 mockk = "1.14.11"
 turbine = "1.2.1"
+# Test-only: runs the exported Room schemas and the generated migration against a real SQLite on the JVM.
+sqliteJdbc = "3.41.2.2"
 kotest = "6.2.3"
 
 [plugins]
@@ -250,6 +252,7 @@ junit-jupiter-engine = { group = "org.junit.jupiter", name = "junit-jupiter-engi
 junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
+sqlite-jdbc = { group = "org.xerial", name = "sqlite-jdbc", version.ref = "sqliteJdbc" }
 kotest-assertions = { group = "io.kotest", name = "kotest-assertions-core-jvm", version.ref = "kotest" }
 # Test-only: the structural "every interface member is delegated" check in :data walks
 # JellyfinRepository's members reflectively (audit ARCH-09). Never a production dependency.

@@ -157,6 +157,7 @@ class DownloadGroupCacheTest {
         album: String,
     ) = DownloadItem(
         itemId = itemId,
+        serverId = SERVER_A,
         title = "Track $itemId",
         seriesName = null,
         status = DownloadStatus.DOWNLOADED,
@@ -173,6 +174,7 @@ class DownloadGroupCacheTest {
         series: String,
     ) = DownloadItem(
         itemId = itemId,
+        serverId = SERVER_A,
         title = "Episode $itemId",
         seriesName = series,
         status = DownloadStatus.DOWNLOADED,
@@ -196,6 +198,7 @@ class DownloadGroupCacheTest {
         bytesOnDisk: Long = 100L,
     ) = DownloadItem(
         itemId = itemId,
+        serverId = SERVER_A,
         title = "Title $itemId",
         seriesName = null,
         status = DownloadStatus.DOWNLOADED,
@@ -208,6 +211,7 @@ class DownloadGroupCacheTest {
     private fun downloading(bytes: Long) =
         DownloadItem(
             itemId = "queued",
+            serverId = SERVER_A,
             title = "Queued",
             seriesName = null,
             status = DownloadStatus.DOWNLOADING,

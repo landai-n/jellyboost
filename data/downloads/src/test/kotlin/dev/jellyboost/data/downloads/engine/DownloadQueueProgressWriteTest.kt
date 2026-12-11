@@ -9,8 +9,10 @@ import dev.jellyboost.core.database.entities.ItemEntity
 import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_A
 import dev.jellyboost.data.downloads.DownloadFixtures.NOW
 import dev.jellyboost.data.downloads.DownloadFixtures.RecordingTransactionRunner
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
 import dev.jellyboost.data.downloads.DownloadFixtures.download
 import dev.jellyboost.data.downloads.DownloadFixtures.movie
 import dev.jellyboost.data.downloads.DownloadFixtures.uuid
@@ -59,7 +61,7 @@ class DownloadQueueProgressWriteTest {
 
     @BeforeEach
     fun setUp() {
-        coEvery { downloadDao.updateProgress(any(), any(), any(), any(), any()) } answers {
+        coEvery { downloadDao.updateProgress(any(), any(), any(), any(), any(), any()) } answers {
             if (!transactions.isOpen) looseWrites += "downloads"
         }
         coEvery { downloadDao.updateFileProgress(any(), any(), any()) } answers {
@@ -68,14 +70,15 @@ class DownloadQueueProgressWriteTest {
         every { storage.prepareItemDirectory(any()) } returns File("/tmp/downloads")
         every { storage.resolve(any(), any()) } answers { File("/tmp/downloads/${secondArg<String>()}") }
         coEvery { downloadDao.insertFile(any()) } answers { nextFileId++ }
-        coEvery { downloadDao.get(any()) } returns download()
-        coEvery { itemDao.getItem(any()) } returns ITEM_ENTITY
+        coEvery { downloadDao.get(any(), any()) } returns download()
+        coEvery { itemDao.getItem(any(), any()) } returns ITEM_ENTITY
         every { itemMapper.toDtoOrNull(any()) } returns movie()
         every { urls.mediaUrl(any()) } returns "https://server/download"
         every { urls.imageUrl(any(), any(), any(), any()) } returns "https://server/image"
-        coEvery { sessionGate.ensureSession() } returns true
-        coEvery { downloadDao.markDownloadingIfRunnable(any(), any()) } returns 1
-        coEvery { seeder.seedFor(any(), any(), any(), any(), any()) } returns null
+        coEvery { sessionGate.activeIdentity() } returns IDENTITY_A
+        every { sessionGate.currentIdentity() } returns IDENTITY_A
+        coEvery { downloadDao.markDownloadingIfRunnable(any(), any(), any()) } returns 1
+        coEvery { seeder.seedFor(any(), any(), any(), any(), any(), any()) } returns null
         coEvery { sweeper.sweep() } returns 0L
     }
 
@@ -128,13 +131,14 @@ class DownloadQueueProgressWriteTest {
 
     private fun queueWith(vararg downloads: DownloadEntity) {
         val queued = downloads.map { DownloadWithFiles(download = it, files = emptyList()) }
-        coEvery { downloadDao.nextRunnable() } returnsMany (queued + null)
+        coEvery { downloadDao.nextRunnable(SERVER_A) } returnsMany (queued + null)
     }
 
     private companion object {
         val ITEM_ENTITY =
             ItemEntity(
                 id = uuid(1),
+                serverId = SERVER_A,
                 name = "Arrival",
                 sortName = "Arrival",
                 type = ItemType.MOVIE,

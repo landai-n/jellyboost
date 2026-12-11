@@ -16,6 +16,7 @@ import dev.jellyboost.core.common.di.ApplicationScope
 import dev.jellyboost.core.common.di.MainDispatcher
 import dev.jellyboost.data.cache.BrowseCacheMaintenance
 import dev.jellyboost.data.downloads.DownloadedMetadataRefresher
+import dev.jellyboost.data.downloads.work.DownloadSessionTrigger
 import dev.jellyboost.data.userdata.UserDataSyncTrigger
 import dev.jellyboost.player.cast.CastSessionCoordinator
 import dev.jellyboost.player.syncplay.presence.SyncPlayPresenceCoordinator
@@ -29,7 +30,7 @@ import javax.inject.Inject
 /**
  * Application entry point.
  *
- * The five process-lifetime collaborators below are [Lazy] and started from a coroutine, **not**
+ * The six process-lifetime collaborators below are [Lazy] and started from a coroutine, **not**
  * `lateinit` fields: held eagerly, member injection built the whole singleton graph on the main
  * thread before the first frame (a blocking `SharedPreferences` read, a first-run `commit()` fsync,
  * a `Settings.Global` binder call, Ktor/OkHttp construction).
@@ -55,7 +56,7 @@ class JellyboostApplication :
     @MainDispatcher
     lateinit var mainDispatcher: CoroutineDispatcher
 
-    // The four below are injected here rather than from a ViewModel because each has to run whether
+    // The five below are injected here rather than from a ViewModel because each has to run whether
     // or not a screen is showing.
     @Inject
     lateinit var userDataSyncTrigger: Lazy<UserDataSyncTrigger>
@@ -63,6 +64,10 @@ class JellyboostApplication :
     /** A standing sync: a download's metadata is written once at enqueue time and never revisited. */
     @Inject
     lateinit var downloadedMetadataRefresher: Lazy<DownloadedMetadataRefresher>
+
+    /** Downloads run only for the active server, so a session landing on one has to start its queue. */
+    @Inject
+    lateinit var downloadSessionTrigger: Lazy<DownloadSessionTrigger>
 
     /** Expires the browse cache, so the `items` table stops growing for the life of the install. */
     @Inject
@@ -122,6 +127,7 @@ class JellyboostApplication :
         applicationScope.launch {
             userDataSyncTrigger.get().start()
             downloadedMetadataRefresher.get().start()
+            downloadSessionTrigger.get().start()
             browseCacheMaintenance.get().start()
             castSessionCoordinator.get().start()
 

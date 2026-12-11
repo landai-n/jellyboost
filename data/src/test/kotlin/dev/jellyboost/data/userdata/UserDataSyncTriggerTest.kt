@@ -3,9 +3,15 @@ package dev.jellyboost.data.userdata
 import android.database.sqlite.SQLiteException
 import dev.jellyboost.core.database.dao.UserDataDao
 import dev.jellyboost.core.network.ConnectionState
+import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
+import dev.jellyboost.core.network.model.SessionIdentity
+import dev.jellyboost.core.network.model.SessionState
+import dev.jellyboost.data.cache.CacheFixtures.IDENTITY_A
+import dev.jellyboost.data.cache.CacheFixtures.IDENTITY_B
 import io.kotest.assertions.throwables.shouldThrow
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -20,8 +26,9 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * The two moments nothing else can enqueue the drain: a cold start with rows pending, and
- * connectivity coming back — airplane-mode positions reach the server only via the second.
+ * The moments nothing else can enqueue the drain: a cold start with rows pending, connectivity
+ * coming back — airplane-mode positions reach the server only via the second — and a switch to an
+ * account whose rows are still pending.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class UserDataSyncTriggerTest {
@@ -29,17 +36,20 @@ class UserDataSyncTriggerTest {
     private val state = MutableStateFlow(ConnectionState.ONLINE)
     private val userDataDao = mockk<UserDataDao>()
     private val scheduler = mockk<UserDataSyncScheduler>(relaxUnitFun = true)
+    private val sessionRepository = mockk<SessionRepository>()
+    private val session = MutableStateFlow<SessionState>(loggedIn(IDENTITY_A))
 
     @BeforeEach
     fun setUp() {
         every { connectionState.state } returns state
-        coEvery { userDataDao.countPendingSync() } returns 0
+        every { sessionRepository.sessionState } returns session
+        coEvery { userDataDao.countPendingSync(any(), any()) } returns 0
     }
 
     @Test
     fun `an app start with pending rows schedules a drain`() =
         runTest {
-            coEvery { userDataDao.countPendingSync() } returns 3
+            coEvery { userDataDao.countPendingSync(A_SERVER, A_USER) } returns 3
 
             trigger().start()
             runCurrent()
@@ -64,7 +74,7 @@ class UserDataSyncTriggerTest {
             state.value = ConnectionState.OFFLINE_NO_NETWORK
             trigger().start()
             runCurrent()
-            coEvery { userDataDao.countPendingSync() } returns 1
+            coEvery { userDataDao.countPendingSync(A_SERVER, A_USER) } returns 1
 
             state.value = ConnectionState.ONLINE
             runCurrent()
@@ -75,7 +85,7 @@ class UserDataSyncTriggerTest {
     @Test
     fun `going offline schedules nothing`() =
         runTest {
-            coEvery { userDataDao.countPendingSync() } returns 1
+            coEvery { userDataDao.countPendingSync(A_SERVER, A_USER) } returns 1
             trigger().start()
             runCurrent()
 
@@ -88,7 +98,7 @@ class UserDataSyncTriggerTest {
     @Test
     fun `swapping between two offline reasons does not re-trigger`() =
         runTest {
-            coEvery { userDataDao.countPendingSync() } returns 1
+            coEvery { userDataDao.countPendingSync(A_SERVER, A_USER) } returns 1
             state.value = ConnectionState.OFFLINE_NO_NETWORK
             trigger().start()
             runCurrent()
@@ -102,7 +112,7 @@ class UserDataSyncTriggerTest {
     @Test
     fun `starting twice does not double the watch`() =
         runTest {
-            coEvery { userDataDao.countPendingSync() } returns 1
+            coEvery { userDataDao.countPendingSync(A_SERVER, A_USER) } returns 1
             val trigger = trigger()
 
             trigger.start()
@@ -115,7 +125,7 @@ class UserDataSyncTriggerTest {
     @Test
     fun `a failing count is not allowed to bring the app down at startup`() =
         runTest {
-            coEvery { userDataDao.countPendingSync() } throws SQLiteException("disk")
+            coEvery { userDataDao.countPendingSync(A_SERVER, A_USER) } throws SQLiteException("disk")
 
             trigger().start()
             runCurrent()
@@ -130,11 +140,96 @@ class UserDataSyncTriggerTest {
     @Test
     fun `a cancelled count propagates rather than being logged as a failure`() =
         runTest {
-            coEvery { userDataDao.countPendingSync() } throws CancellationException("scope cancelled")
+            coEvery { userDataDao.countPendingSync(A_SERVER, A_USER) } throws CancellationException("scope cancelled")
 
-            shouldThrow<CancellationException> { trigger().enqueueIfPending() }
+            shouldThrow<CancellationException> { trigger().enqueueIfPending(IDENTITY_A) }
 
             verify(exactly = 0) { scheduler.enqueue() }
+        }
+
+    // ---- one identity's rows ------------------------------------------------------------------
+
+    @Test
+    fun `only the signed-in identity's pending rows schedule a drain`() =
+        runTest {
+            coEvery { userDataDao.countPendingSync(IDENTITY_B.serverId, IDENTITY_B.userId) } returns 5
+
+            trigger().start()
+            runCurrent()
+
+            verify(exactly = 0) { scheduler.enqueue() }
+            coVerify(exactly = 0) { userDataDao.countPendingSync(IDENTITY_B.serverId, IDENTITY_B.userId) }
+        }
+
+    @Test
+    fun `switching to an account with pending rows while online schedules its drain`() =
+        runTest {
+            coEvery { userDataDao.countPendingSync(IDENTITY_B.serverId, IDENTITY_B.userId) } returns 2
+            trigger().start()
+            runCurrent()
+
+            session.value = loggedIn(IDENTITY_B)
+            runCurrent()
+
+            verify(exactly = 1) { scheduler.enqueue() }
+        }
+
+    @Test
+    fun `a switch made offline waits for the network`() =
+        runTest {
+            coEvery { userDataDao.countPendingSync(IDENTITY_B.serverId, IDENTITY_B.userId) } returns 2
+            state.value = ConnectionState.OFFLINE_NO_NETWORK
+            trigger().start()
+            runCurrent()
+
+            session.value = loggedIn(IDENTITY_B)
+            runCurrent()
+            verify(exactly = 0) { scheduler.enqueue() }
+
+            state.value = ConnectionState.ONLINE
+            runCurrent()
+            verify(exactly = 1) { scheduler.enqueue() }
+        }
+
+    @Test
+    fun `a session restored after the app came up online is checked then`() =
+        runTest {
+            session.value = SessionState.Unknown
+            coEvery { userDataDao.countPendingSync(A_SERVER, A_USER) } returns 1
+            trigger().start()
+            runCurrent()
+            coVerify(exactly = 0) { userDataDao.countPendingSync(any(), any()) }
+
+            session.value = loggedIn(IDENTITY_A)
+            runCurrent()
+
+            verify(exactly = 1) { scheduler.enqueue() }
+        }
+
+    @Test
+    fun `nobody signed in schedules nothing and counts nothing`() =
+        runTest {
+            session.value = SessionState.LoggedOut
+
+            trigger().start()
+            runCurrent()
+
+            coVerify(exactly = 0) { userDataDao.countPendingSync(any(), any()) }
+            verify(exactly = 0) { scheduler.enqueue() }
+        }
+
+    @Test
+    fun `a session update that keeps the same identity does not re-trigger`() =
+        runTest {
+            coEvery { userDataDao.countPendingSync(A_SERVER, A_USER) } returns 1
+            trigger().start()
+            runCurrent()
+
+            session.value = loggedIn(IDENTITY_A).copy(serverVersion = "10.11.12")
+            runCurrent()
+
+            coVerify(exactly = 1) { userDataDao.countPendingSync(any(), any()) }
+            verify(exactly = 1) { scheduler.enqueue() }
         }
 
     /**
@@ -145,8 +240,23 @@ class UserDataSyncTriggerTest {
         UserDataSyncTrigger(
             connectionState = connectionState,
             userDataDao = userDataDao,
+            sessionRepository = sessionRepository,
             scheduler = scheduler,
             scope = backgroundScope,
             ioDispatcher = UnconfinedTestDispatcher(testScheduler),
         )
+
+    private fun loggedIn(identity: SessionIdentity) =
+        SessionState.LoggedIn(
+            serverId = identity.serverId,
+            userId = identity.userId,
+            userName = "casey",
+            serverName = "test-server",
+            serverVersion = "10.11.11",
+        )
+
+    private companion object {
+        val A_SERVER = IDENTITY_A.serverId
+        val A_USER = IDENTITY_A.userId
+    }
 }

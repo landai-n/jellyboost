@@ -9,8 +9,8 @@ import dev.jellyboost.core.database.dao.UserDataDao
 import dev.jellyboost.core.database.entities.ItemCacheKey
 import dev.jellyboost.core.database.entities.ItemEntity
 import dev.jellyboost.core.database.entities.ItemSource
-import dev.jellyboost.core.network.SessionRepository
-import dev.jellyboost.core.network.model.SessionState
+import dev.jellyboost.core.network.model.SessionIdentity
+import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.userdata.toEntity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -43,6 +43,11 @@ import javax.inject.Singleton
  *    but a `DOWNLOAD` upsert from `DownloadEnqueuer` landing between the read and the write would
  *    break invariant 1 — reachable by tapping Download while a season list write is in flight.
  *
+ * Every write is filed under the identity the caller captured **before** its fetch, and only while
+ * [SessionGate.currentIdentity] still names it: checked inside each write's transaction, so a
+ * response from one server that lands after a switch is dropped rather than stamped as the next
+ * server's. A caller with no identity to capture writes nothing.
+ *
  * [cacheItems]/[cacheViews] are fire-and-forget on the application scope: a failed cache write is a
  * logged warning, never a failed read. Tests inject a `TestScope` for determinism.
  */
@@ -56,7 +61,7 @@ internal class BrowseCacheWriter
         private val itemDao: ItemDao,
         private val libraryViewDao: LibraryViewDao,
         private val userDataDao: UserDataDao,
-        private val sessionRepository: SessionRepository,
+        private val sessionGate: SessionGate,
         private val mapper: ItemEntityMapper,
         private val maintenance: BrowseCacheMaintenance,
         private val clock: Clock,
@@ -64,30 +69,37 @@ internal class BrowseCacheWriter
         @ApplicationScope private val scope: CoroutineScope,
     ) {
         /**
+         * @param fetchedAs [SessionGate.currentIdentity] read before the request [dtos] answer.
          * @param full `true` only for a response known to carry the **complete** field set — in
          *   practice `getItem` alone. The default is the safe answer: preserve the stored blob.
          */
         fun cacheItems(
+            fetchedAs: SessionIdentity?,
             dtos: List<BaseItemDto>,
             full: Boolean = false,
         ) {
-            if (dtos.isEmpty()) return
-            scope.launch { writeItems(dtos, full) }
+            if (fetchedAs == null || dtos.isEmpty()) return
+            scope.launch { writeItems(fetchedAs, dtos, full) }
         }
 
-        fun cacheViews(dtos: List<BaseItemDto>) {
-            if (dtos.isEmpty()) return
-            scope.launch { writeViews(dtos) }
+        /** @param fetchedAs as for [cacheItems]. */
+        fun cacheViews(
+            fetchedAs: SessionIdentity?,
+            dtos: List<BaseItemDto>,
+        ) {
+            if (fetchedAs == null || dtos.isEmpty()) return
+            scope.launch { writeViews(fetchedAs, dtos) }
         }
 
         /** Public so tests can await the write directly instead of racing the scope. */
         suspend fun writeItems(
+            fetchedAs: SessionIdentity,
             dtos: List<BaseItemDto>,
             full: Boolean = false,
         ) {
             val now = clock.instant()
-            writeItemRows(dtos, now, full)
-            refreshUserData(dtos, now)
+            writeItemRows(fetchedAs, dtos, now, full)
+            refreshUserData(fetchedAs, dtos, now)
             // Writing grows the table, so writing pays for bounding it. Throttled and off-scope —
             // nothing here waits for the sweep.
             maintenance.onWriteThrough()
@@ -95,13 +107,16 @@ internal class BrowseCacheWriter
 
         /** One transaction: no concurrent `DOWNLOAD` upsert may land between the read and the write. */
         private suspend fun writeItemRows(
+            fetchedAs: SessionIdentity,
             dtos: List<BaseItemDto>,
             now: Instant,
             full: Boolean,
         ) {
+            val serverId = fetchedAs.serverId
             try {
                 transactionRunner.inTransaction {
-                    val existing = itemDao.getCacheKeys(dtos.map { it.id }).associateBy { it.id }
+                    if (!isStillCurrent(fetchedAs, "items", dtos.size)) return@inTransaction
+                    val existing = itemDao.getCacheKeys(serverId, dtos.map { it.id }).associateBy { it.id }
 
                     // Blobs are read only for download rows a lean write must protect; reading them
                     // for ordinary browse-cache rows is why `getCacheKeys` excludes the column.
@@ -115,10 +130,10 @@ internal class BrowseCacheWriter
                         if (downloadIds.isEmpty()) {
                             emptyMap()
                         } else {
-                            itemDao.getItems(downloadIds).associate { it.id to it.dto }
+                            itemDao.getItems(serverId, downloadIds).associate { it.id to it.dto }
                         }
 
-                    itemDao.upsert(mergeRows(dtos, existing, richBlobs, now))
+                    itemDao.upsert(mergeRows(serverId, dtos, existing, richBlobs, now))
                 }
             } catch (cancellation: CancellationException) {
                 throw cancellation
@@ -130,18 +145,20 @@ internal class BrowseCacheWriter
         /**
          * Pure — no database access — so it stays a JVM unit test rather than a device one.
          *
-         * @param existing keyed by id; a missing entry is a row that does not exist yet.
+         * @param existing [serverId]'s rows keyed by id; a missing entry is a row that does not exist
+         *   yet. Another server's row under the same id is not in it and is never touched.
          * @param richBlobs blobs worth preserving, empty on a full write so the complete response
          *   wins and a previously gutted row is repaired.
          */
         internal fun mergeRows(
+            serverId: UUID,
             dtos: List<BaseItemDto>,
             existing: Map<UUID, ItemCacheKey>,
             richBlobs: Map<UUID, String>,
             now: Instant,
         ): List<ItemEntity> =
             dtos.map { dto ->
-                val row = mapper.toEntity(dto, ItemSource.BROWSE_CACHE, now)
+                val row = mapper.toEntity(dto, serverId, ItemSource.BROWSE_CACHE, now)
                 val previous = existing[dto.id]
                 if (previous?.source == ItemSource.DOWNLOAD) {
                     // `revisedAt` is not carried over with `cachedAt`: it is the freshness key a
@@ -161,10 +178,11 @@ internal class BrowseCacheWriter
 
         /** Invariant 3. The pending-row filter and the write it guards must stay one transaction. */
         private suspend fun refreshUserData(
+            fetchedAs: SessionIdentity,
             dtos: List<BaseItemDto>,
             now: Instant,
         ) {
-            val userId = currentUserId() ?: return
+            val (serverId, userId) = fetchedAs
             // A response without user data says nothing about the user's state — it must never be
             // read as "unwatched, not favourite".
             val fromServer = dtos.mapNotNull { dto -> dto.userData?.let { dto.id to it } }
@@ -172,11 +190,12 @@ internal class BrowseCacheWriter
 
             try {
                 transactionRunner.inTransaction {
+                    if (!isStillCurrent(fetchedAs, "user-data rows", fromServer.size)) return@inTransaction
                     val pending = userDataDao.getPendingSyncIds(fromServer.map { it.first }, userId).toSet()
                     val rows =
                         fromServer
                             .filterNot { (itemId, _) -> itemId in pending }
-                            .map { (itemId, userData) -> userData.toEntity(itemId, userId, now) }
+                            .map { (itemId, userData) -> userData.toEntity(itemId, serverId, userId, now) }
                     if (rows.isNotEmpty()) userDataDao.upsertAll(rows)
                 }
             } catch (cancellation: CancellationException) {
@@ -186,22 +205,39 @@ internal class BrowseCacheWriter
             }
         }
 
-        private fun currentUserId(): UUID? = (sessionRepository.sessionState.value as? SessionState.LoggedIn)?.userId
-
-        suspend fun writeViews(dtos: List<BaseItemDto>) {
+        /** Public so tests can await the write directly instead of racing the scope. */
+        suspend fun writeViews(
+            fetchedAs: SessionIdentity,
+            dtos: List<BaseItemDto>,
+        ) {
+            val (serverId, userId) = fetchedAs
             try {
                 val now = clock.instant()
-                val rows = dtos.mapIndexedNotNull { index, dto -> mapper.toEntity(dto, index, now) }
+                val rows =
+                    dtos.mapIndexedNotNull { index, dto -> mapper.toEntity(dto, serverId, userId, index, now) }
                 if (rows.isEmpty()) return
 
-                libraryViewDao.upsert(rows)
-                // Guarded on the non-empty result above, so a filtered-to-nothing response cannot
-                // wipe the table.
-                libraryViewDao.deleteExcept(rows.map { it.id })
+                transactionRunner.inTransaction {
+                    if (!isStillCurrent(fetchedAs, "library views", rows.size)) return@inTransaction
+                    libraryViewDao.upsert(rows)
+                    // Guarded on the non-empty result above, so a filtered-to-nothing response cannot
+                    // wipe the account's list.
+                    libraryViewDao.deleteExcept(serverId, userId, rows.map { it.id })
+                }
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: SQLiteException) {
                 Timber.w(error, "Could not write the library list through to the cache")
             }
+        }
+
+        private fun isStillCurrent(
+            fetchedAs: SessionIdentity,
+            what: String,
+            count: Int,
+        ): Boolean {
+            val current = sessionGate.currentIdentity() == fetchedAs
+            if (!current) Timber.i("The session changed since the fetch; dropping a write of %d %s", count, what)
+            return current
         }
     }

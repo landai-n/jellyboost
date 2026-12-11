@@ -6,14 +6,20 @@ import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.DownloadStatus
 import dev.jellyboost.core.database.dao.DownloadDao
 import dev.jellyboost.core.database.dao.ItemDao
+import dev.jellyboost.core.database.entities.DownloadEntity
 import dev.jellyboost.core.database.entities.DownloadProgress
+import dev.jellyboost.core.database.entities.DownloadWithFiles
 import dev.jellyboost.core.datastore.AppPreferences
 import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.connectivity.ConnectivityMonitor
 import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadFixtures.NOW
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_B
+import dev.jellyboost.data.downloads.DownloadFixtures.USER_A
 import dev.jellyboost.data.downloads.DownloadFixtures.directTransactionRunner
+import dev.jellyboost.data.downloads.DownloadFixtures.download
 import dev.jellyboost.data.downloads.DownloadFixtures.uuid
 import dev.jellyboost.data.downloads.storage.DownloadStorage
 import dev.jellyboost.data.downloads.storage.DownloadVolume
@@ -72,14 +78,14 @@ class DownloadRepositoryStorageTest {
         every { locations.resolve(any()) } answers { selectionFor(firstArg()) }
         // The tests that switch volume start out writing to the primary one.
         every { locations.activeVolume() } returns PRIMARY_VOLUME
-        coEvery { downloadDao.allItemIds() } returns emptyList()
+        givenRowsOnDevice()
         coEvery { scheduler.ensureRunning() } returns Unit
         coEvery { scheduler.restart() } returns Unit
         coEvery { deleter.delete(any()) } returns 0L
         coEvery { deleter.deleteAll(any()) } returns 0L
         coEvery { downloadDao.pending() } returns emptyList()
-        coEvery { downloadDao.get(any()) } returns null
-        coEvery { downloadDao.demoteRunnable(any(), any(), any()) } returns false
+        coEvery { downloadDao.get(any(), any()) } returns null
+        coEvery { downloadDao.demoteRunnable(any(), any(), any(), any()) } returns false
     }
 
     // ---- storage location -------------------------------------------------------------------------
@@ -87,7 +93,7 @@ class DownloadRepositoryStorageTest {
     @Test
     fun `the picker sees every mounted volume, which is active, and what stands in the way`() =
         runTest {
-            every { downloadDao.observeProgress() } returns
+            every { downloadDao.observeProgressOnAllServers() } returns
                 flowOf(listOf(progress(uuid(1), DownloadStatus.DOWNLOADED)))
             selectedVolumeId.value = CARD_ID
 
@@ -103,7 +109,7 @@ class DownloadRepositoryStorageTest {
     @Test
     fun `an ejected card is reported as a fallback rather than shown as the selection`() =
         runTest {
-            every { downloadDao.observeProgress() } returns flowOf(emptyList())
+            every { downloadDao.observeProgressOnAllServers() } returns flowOf(emptyList())
             selectedVolumeId.value = "a-card-that-is-not-here"
 
             val locations = repository(UnconfinedTestDispatcher(testScheduler)).observeStorageLocations().first()
@@ -127,7 +133,7 @@ class DownloadRepositoryStorageTest {
         runTest {
             // The policy: nothing moves files yet, and a finished download's file rows hold absolute
             // paths on the old volume that nothing rewrites.
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(1))
+            givenIdsOnDevice(uuid(1))
 
             val result = repository().setStorageLocation(CARD_ID, deleteExistingDownloads = false)
 
@@ -139,7 +145,7 @@ class DownloadRepositoryStorageTest {
     @Test
     fun `delete-all-and-switch empties the device before the root moves`() =
         runTest {
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(1), uuid(2))
+            givenIdsOnDevice(uuid(1), uuid(2))
 
             val result = repository().setStorageLocation(CARD_ID, deleteExistingDownloads = true)
 
@@ -149,9 +155,9 @@ class DownloadRepositoryStorageTest {
                 // a QUEUED row reaching it unclaimed would survive the switch pointing at the old
                 // volume. Then stop, so the downloader cannot hold a handle, and delete before the root
                 // moves or the cascade looks on the wrong volume.
-                downloadDao.demoteRunnable(listOf(uuid(1), uuid(2)), DownloadStatus.CANCELLED, NOW)
+                downloadDao.demoteRunnable(SERVER_A, listOf(uuid(1), uuid(2)), DownloadStatus.CANCELLED, NOW)
                 scheduler.stop()
-                deleter.deleteAll(listOf(uuid(1), uuid(2)))
+                deleter.deleteAll(listOf(DownloadRowId(SERVER_A, uuid(1)), DownloadRowId(SERVER_A, uuid(2))))
                 locations.select(CARD_ID)
             }
         }
@@ -161,7 +167,7 @@ class DownloadRepositoryStorageTest {
         runTest {
             // Clearing a stale choice: the card is out, the fallback is already writing to internal
             // storage, and the user taps it. Nothing moves, so nothing is lost.
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(1))
+            givenIdsOnDevice(uuid(1))
             every { locations.activeVolume() } returns PRIMARY_VOLUME
 
             val result = repository().setStorageLocation(PRIMARY_ID, deleteExistingDownloads = false)
@@ -186,7 +192,7 @@ class DownloadRepositoryStorageTest {
         runTest {
             // Switching with an empty queue changes no download row, so a projection keyed only on
             // progress would keep reporting the old volume's free space.
-            every { downloadDao.observeProgress() } returns MutableStateFlow(emptyList())
+            every { downloadDao.observeProgressOnAllServers() } returns MutableStateFlow(emptyList())
             every { storage.usedBytes() } returnsMany listOf(10L, 20L)
             every { storage.availableBytes() } returnsMany listOf(90L, 180L)
 
@@ -207,7 +213,7 @@ class DownloadRepositoryStorageTest {
             // `usedBytes()` is a stat() of every file under the root; a transfer writes progress twice
             // a second for its whole length, so the walk must not be keyed on it.
             val rows = MutableStateFlow(listOf(progress(uuid(1), DownloadStatus.DOWNLOADING)))
-            every { downloadDao.observeProgress() } returns rows
+            every { downloadDao.observeProgressOnAllServers() } returns rows
             var walks = 0
             every { storage.usedBytes() } answers {
                 walks++
@@ -240,7 +246,7 @@ class DownloadRepositoryStorageTest {
     fun `a status change re-walks, because that is what adds and removes files`() =
         runTest {
             val rows = MutableStateFlow(listOf(progress(uuid(1), DownloadStatus.DOWNLOADING)))
-            every { downloadDao.observeProgress() } returns rows
+            every { downloadDao.observeProgressOnAllServers() } returns rows
             var walks = 0
             every { storage.usedBytes() } answers {
                 walks++
@@ -264,7 +270,7 @@ class DownloadRepositoryStorageTest {
         runTest {
             // The file grows without any row's *shape* changing, so the header would otherwise sit
             // still for the length of an episode.
-            every { downloadDao.observeProgress() } returns
+            every { downloadDao.observeProgressOnAllServers() } returns
                 MutableStateFlow(listOf(progress(uuid(1), DownloadStatus.DOWNLOADING)))
             var walks = 0
             every { storage.usedBytes() } answers {
@@ -286,7 +292,7 @@ class DownloadRepositoryStorageTest {
     @Test
     fun `nothing downloading means no ticking either`() =
         runTest {
-            every { downloadDao.observeProgress() } returns
+            every { downloadDao.observeProgressOnAllServers() } returns
                 MutableStateFlow(listOf(progress(uuid(1), DownloadStatus.DOWNLOADED)))
             var walks = 0
             every { storage.usedBytes() } answers {
@@ -312,7 +318,7 @@ class DownloadRepositoryStorageTest {
             // `locations.resolve()` re-scans the mounted volumes, so it must not be keyed on raw
             // `observeProgress()`. Only the download *count* is read here.
             val rows = MutableStateFlow(listOf(progress(uuid(1), DownloadStatus.DOWNLOADING)))
-            every { downloadDao.observeProgress() } returns rows
+            every { downloadDao.observeProgressOnAllServers() } returns rows
             var resolves = 0
             every { locations.resolve(any()) } answers {
                 resolves++
@@ -345,7 +351,7 @@ class DownloadRepositoryStorageTest {
     fun `a status change re-resolves, because the download count can have changed`() =
         runTest {
             val rows = MutableStateFlow(listOf(progress(uuid(1), DownloadStatus.DOWNLOADING)))
-            every { downloadDao.observeProgress() } returns rows
+            every { downloadDao.observeProgressOnAllServers() } returns rows
             var resolves = 0
             every { locations.resolve(any()) } answers {
                 resolves++
@@ -361,6 +367,54 @@ class DownloadRepositoryStorageTest {
                 resolves shouldBe 2
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    // ---- two servers ----------------------------------------------------------------------------
+
+    @Test
+    fun `another server's downloads also stand in the way of a switch`() =
+        runTest {
+            // The files of every server share the one root that is about to move.
+            givenRowsOnDevice(download(itemId = uuid(1), serverId = SERVER_B))
+
+            val result = repository().setStorageLocation(CARD_ID, deleteExistingDownloads = false)
+
+            result.shouldBeInstanceOf<AppResult.Failure>()
+            coVerify(exactly = 0) { locations.select(any()) }
+        }
+
+    @Test
+    fun `delete-all-and-switch empties every server's downloads, each on its own server`() =
+        runTest {
+            givenRowsOnDevice(download(itemId = uuid(1)), download(itemId = uuid(1), serverId = SERVER_B))
+
+            repository().setStorageLocation(CARD_ID, deleteExistingDownloads = true)
+
+            coVerify(
+                exactly = 1,
+            ) { downloadDao.demoteRunnable(SERVER_A, listOf(uuid(1)), DownloadStatus.CANCELLED, NOW) }
+            coVerify(
+                exactly = 1,
+            ) { downloadDao.demoteRunnable(SERVER_B, listOf(uuid(1)), DownloadStatus.CANCELLED, NOW) }
+            coVerify(exactly = 1) {
+                deleter.deleteAll(listOf(DownloadRowId(SERVER_A, uuid(1)), DownloadRowId(SERVER_B, uuid(1))))
+            }
+        }
+
+    @Test
+    fun `the picker counts every server's downloads, same-id rows apart`() =
+        runTest {
+            every { downloadDao.observeProgressOnAllServers() } returns
+                flowOf(
+                    listOf(
+                        progress(uuid(1), DownloadStatus.DOWNLOADED),
+                        progress(uuid(1), DownloadStatus.DOWNLOADED, serverId = SERVER_B),
+                    ),
+                )
+
+            val locations = repository(UnconfinedTestDispatcher(testScheduler)).observeStorageLocations().first()
+
+            locations.downloadCount shouldBe 2
         }
 
     // ---- helpers --------------------------------------------------------------------------------
@@ -404,7 +458,27 @@ class DownloadRepositoryStorageTest {
         status: DownloadStatus,
         downloaded: Long = 0L,
         total: Long = 0L,
-    ) = DownloadProgress(itemId = itemId, status = status, bytesDownloaded = downloaded, bytesTotal = total)
+        serverId: java.util.UUID = SERVER_A,
+    ) = DownloadProgress(
+        itemId = itemId,
+        serverId = serverId,
+        status = status,
+        bytesDownloaded = downloaded,
+        bytesTotal = total,
+    )
+
+    /** What the switch guard reads: every download row on the device, whichever server's. */
+    private fun givenRowsOnDevice(vararg rows: DownloadEntity) {
+        every { downloadDao.observeAll() } returns flowOf(rows.map { DownloadWithFiles(it, emptyList()) })
+    }
+
+    private fun givenIdsOnDevice(vararg ids: java.util.UUID) =
+        givenRowsOnDevice(
+            *ids
+                .map {
+                    download(itemId = it)
+                }.toTypedArray(),
+        )
 
     private companion object {
         const val PRIMARY_ID = DownloadVolume.PRIMARY_ID
@@ -436,8 +510,8 @@ class DownloadRepositoryStorageTest {
 
         val LOGGED_IN =
             SessionState.LoggedIn(
-                serverId = uuid(50),
-                userId = uuid(99),
+                serverId = SERVER_A,
+                userId = USER_A,
                 userName = "casey",
                 serverName = "home",
                 serverVersion = "10.11.0",

@@ -4,6 +4,7 @@ import android.database.sqlite.SQLiteException
 import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.ItemType
+import dev.jellyboost.core.database.TransactionRunner
 import dev.jellyboost.core.database.dao.DownloadDao
 import dev.jellyboost.core.database.dao.ItemDao
 import dev.jellyboost.core.database.entities.ItemCacheKey
@@ -13,7 +14,11 @@ import dev.jellyboost.core.network.ConnectionState
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
 import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_A
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_B
 import dev.jellyboost.data.downloads.DownloadFixtures.NOW
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_B
 import dev.jellyboost.data.downloads.DownloadFixtures.album
 import dev.jellyboost.data.downloads.DownloadFixtures.artist
 import dev.jellyboost.data.downloads.DownloadFixtures.download
@@ -37,6 +42,8 @@ import io.mockk.slot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
@@ -76,16 +83,17 @@ class DownloadedMetadataRefresherTest {
 
     @BeforeEach
     fun setUp() {
-        coEvery { sessionGate.ensureSession() } returns true
-        coEvery { downloadDao.allItemIds() } returns emptyList()
-        coEvery { itemDao.getCacheKeys(any()) } returns emptyList()
+        coEvery { sessionGate.activeIdentity() } returns IDENTITY_A
+        every { sessionGate.currentIdentity() } returns IDENTITY_A
+        givenDownloadedIds(emptyList())
+        coEvery { itemDao.getCacheKeys(any(), any()) } returns emptyList()
         coEvery { itemDao.upsert(capture(upserted)) } just Runs
-        coEvery { downloadDao.backfillGrouping(any(), any(), any(), any(), any(), any()) } just Runs
-        coEvery { downloadDao.backfillArtist(any(), any()) } just Runs
-        coEvery { sidecars.topUp(any()) } returns 0
+        coEvery { downloadDao.backfillGrouping(any(), any(), any(), any(), any(), any(), any()) } just Runs
+        coEvery { downloadDao.backfillArtist(any(), any(), any()) } just Runs
+        coEvery { sidecars.topUp(any(), any()) } returns 0
         // `toEntity` is overloaded (items and library views), so the argument types are explicit.
-        every { mapper.toEntity(any<BaseItemDto>(), any<ItemSource>(), any<Instant>()) } answers {
-            entity(firstArg(), secondArg(), thirdArg())
+        every { mapper.toEntity(any<BaseItemDto>(), any<UUID>(), any<ItemSource>(), any<Instant>()) } answers {
+            entity(firstArg(), thirdArg(), arg(3), serverId = secondArg())
         }
     }
 
@@ -184,7 +192,7 @@ class DownloadedMetadataRefresherTest {
             coVerify(exactly = 0) { api.getFullItems(any()) }
             coVerify(exactly = 0) { itemDao.upsert(any()) }
             // Not even a session restore: an empty downloads table has nothing to sync.
-            coVerify(exactly = 0) { sessionGate.ensureSession() }
+            coVerify(exactly = 0) { sessionGate.activeIdentity() }
         }
 
     // ---- what it writes --------------------------------------------------------------------------
@@ -204,7 +212,7 @@ class DownloadedMetadataRefresherTest {
     @Test
     fun `a downloaded episode has its series and season refreshed too`() =
         runTest {
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(2))
+            givenDownloadedIds(listOf(uuid(2)))
             coEvery { api.getFullItems(listOf(uuid(2))) } returns AppResult.Success(listOf(episode()))
             coEvery { api.getFullItems(listOf(uuid(10), uuid(11))) } returns
                 AppResult.Success(listOf(series(), season()))
@@ -216,9 +224,48 @@ class DownloadedMetadataRefresherTest {
         }
 
     @Test
+    fun `a download deleted during the pass gets no item row back, nor the parents only it needed`() =
+        runTest {
+            val movie = uuid(1)
+            val episode = uuid(2)
+            // The first read lists both; by the time the answers are stored, the episode has been deleted.
+            every { downloadDao.observeServerCount() } returns flowOf(1)
+            coEvery { downloadDao.itemIds(SERVER_A) } returnsMany listOf(listOf(movie, episode), listOf(movie))
+            coEvery { api.getFullItems(listOf(movie, episode)) } returns
+                AppResult.Success(listOf(movie(id = movie), episode()))
+            coEvery { api.getFullItems(listOf(uuid(10), uuid(11))) } returns
+                AppResult.Success(listOf(series(), season()))
+
+            refresher().refresh()
+
+            // Written back, the episode and its show would be `DOWNLOAD` rows with no download behind them.
+            upserted.captured.map { it.id } shouldContainExactlyInAnyOrder listOf(movie)
+        }
+
+    @Test
+    fun `the download rows are re-read in the same transaction as the write`() =
+        runTest {
+            givenDownloads(uuid(1))
+            val transactions = DownloadFixtures.RecordingTransactionRunner()
+            var insideAtReRead = false
+            var insideAtWrite = false
+            coEvery { downloadDao.itemIds(SERVER_A) } coAnswers {
+                insideAtReRead = transactions.isOpen
+                listOf(uuid(1))
+            }
+            coEvery { itemDao.upsert(any()) } coAnswers { insideAtWrite = transactions.isOpen }
+
+            refresher(transactions).refresh()
+
+            insideAtReRead shouldBe true
+            insideAtWrite shouldBe true
+            transactions.count shouldBe 1
+        }
+
+    @Test
     fun `a downloaded track has its album and artist refreshed too`() =
         runTest {
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(30))
+            givenDownloadedIds(listOf(uuid(30)))
             coEvery { api.getFullItems(listOf(uuid(30))) } returns AppResult.Success(listOf(track()))
             coEvery { api.getFullItems(listOf(uuid(40), uuid(50))) } returns
                 AppResult.Success(listOf(album(), artist()))
@@ -233,7 +280,7 @@ class DownloadedMetadataRefresherTest {
     @Test
     fun `a parent that is itself downloaded is not fetched twice`() =
         runTest {
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(2), uuid(11))
+            givenDownloadedIds(listOf(uuid(2), uuid(11)))
             coEvery { api.getFullItems(listOf(uuid(2), uuid(11))) } returns
                 AppResult.Success(listOf(episode(), season()))
             coEvery { api.getFullItems(listOf(uuid(10))) } returns AppResult.Success(listOf(series()))
@@ -248,7 +295,7 @@ class DownloadedMetadataRefresherTest {
     fun `an existing row keeps the timestamp it was downloaded at`() =
         runTest {
             givenDownloads(uuid(1))
-            coEvery { itemDao.getCacheKeys(listOf(uuid(1))) } returns
+            coEvery { itemDao.getCacheKeys(SERVER_A, listOf(uuid(1))) } returns
                 listOf(ItemCacheKey(uuid(1), ItemSource.DOWNLOAD, DOWNLOADED_AT))
 
             refresher().refresh()
@@ -262,7 +309,7 @@ class DownloadedMetadataRefresherTest {
     fun `an existing row still records that this pass replaced its blob`() =
         runTest {
             givenDownloads(uuid(1))
-            coEvery { itemDao.getCacheKeys(listOf(uuid(1))) } returns
+            coEvery { itemDao.getCacheKeys(SERVER_A, listOf(uuid(1))) } returns
                 listOf(ItemCacheKey(uuid(1), ItemSource.DOWNLOAD, DOWNLOADED_AT))
 
             refresher().refresh()
@@ -276,11 +323,11 @@ class DownloadedMetadataRefresherTest {
     @Test
     fun `a row this pass creates is stamped with the current time`() =
         runTest {
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(2))
+            givenDownloadedIds(listOf(uuid(2)))
             coEvery { api.getFullItems(listOf(uuid(2))) } returns AppResult.Success(listOf(episode()))
             coEvery { api.getFullItems(listOf(uuid(10), uuid(11))) } returns
                 AppResult.Success(listOf(series(), season()))
-            coEvery { itemDao.getCacheKeys(any()) } returns
+            coEvery { itemDao.getCacheKeys(any(), any()) } returns
                 listOf(ItemCacheKey(uuid(2), ItemSource.DOWNLOAD, DOWNLOADED_AT))
 
             refresher().refresh()
@@ -294,7 +341,7 @@ class DownloadedMetadataRefresherTest {
     fun `more items than one request can carry are fetched in batches`() =
         runTest {
             val ids = (1..120).map { uuid(it) }
-            coEvery { downloadDao.allItemIds() } returns ids
+            givenDownloadedIds(ids)
             coEvery { api.getFullItems(any()) } answers {
                 AppResult.Success(firstArg<List<UUID>>().map { movie(id = it) })
             }
@@ -312,7 +359,7 @@ class DownloadedMetadataRefresherTest {
     @Test
     fun `a legacy track row has its album moved out of the series column`() =
         runTest {
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(30))
+            givenDownloadedIds(listOf(uuid(30)))
             coEvery { api.getFullItems(listOf(uuid(30))) } returns AppResult.Success(listOf(track()))
             coEvery { api.getFullItems(listOf(uuid(40), uuid(50))) } returns
                 AppResult.Success(listOf(album(), artist()))
@@ -321,14 +368,22 @@ class DownloadedMetadataRefresherTest {
 
             // Without this write the row stays a downloaded album that reads as a downloaded show.
             coVerify {
-                downloadDao.backfillGrouping(uuid(30), ItemType.AUDIO, null, "Rumours", "Fleetwood Mac", uuid(40))
+                downloadDao.backfillGrouping(
+                    SERVER_A,
+                    uuid(30),
+                    ItemType.AUDIO,
+                    null,
+                    "Rumours",
+                    "Fleetwood Mac",
+                    uuid(40),
+                )
             }
         }
 
     @Test
     fun `a track stamped before the artist column existed still gets its artist`() =
         runTest {
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(30))
+            givenDownloadedIds(listOf(uuid(30)))
             coEvery { api.getFullItems(listOf(uuid(30))) } returns AppResult.Success(listOf(track()))
             coEvery { api.getFullItems(listOf(uuid(40), uuid(50))) } returns
                 AppResult.Success(listOf(album(), artist()))
@@ -337,20 +392,20 @@ class DownloadedMetadataRefresherTest {
 
             // Such a row has an `itemType`, so the grouping statement's own guard skips it entirely and
             // only the `artistName IS NULL` one can reach it.
-            coVerify { downloadDao.backfillArtist(uuid(30), "Fleetwood Mac") }
+            coVerify { downloadDao.backfillArtist(SERVER_A, uuid(30), "Fleetwood Mac") }
         }
 
     @Test
     fun `a track that names no artist at all writes no artist rather than a blank one`() =
         runTest {
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(30))
+            givenDownloadedIds(listOf(uuid(30)))
             coEvery { api.getFullItems(listOf(uuid(30))) } returns
                 AppResult.Success(listOf(track(albumArtist = "   ", albumArtistId = null)))
             coEvery { api.getFullItems(listOf(uuid(40))) } returns AppResult.Success(listOf(album()))
 
             refresher().refresh()
 
-            coVerify { downloadDao.backfillArtist(uuid(30), null) }
+            coVerify { downloadDao.backfillArtist(SERVER_A, uuid(30), null) }
         }
 
     @Test
@@ -359,7 +414,7 @@ class DownloadedMetadataRefresherTest {
             // The sibling of `DownloadEnqueuer.toDownloadRow`'s own per-operand test: writing null
             // here is permanent, since `backfillArtist`'s `artistName IS NULL` guard re-derives the
             // same null on every later pass.
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(30))
+            givenDownloadedIds(listOf(uuid(30)))
             coEvery { api.getFullItems(listOf(uuid(30))) } returns
                 AppResult.Success(
                     listOf(track(albumArtist = "   ", albumArtistId = null, artists = listOf("Fleetwood Mac"))),
@@ -368,13 +423,13 @@ class DownloadedMetadataRefresherTest {
 
             refresher().refresh()
 
-            coVerify { downloadDao.backfillArtist(uuid(30), "Fleetwood Mac") }
+            coVerify { downloadDao.backfillArtist(SERVER_A, uuid(30), "Fleetwood Mac") }
         }
 
     @Test
     fun `a legacy episode row is stamped with its kind and its show's id`() =
         runTest {
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(2))
+            givenDownloadedIds(listOf(uuid(2)))
             coEvery { api.getFullItems(listOf(uuid(2))) } returns AppResult.Success(listOf(episode()))
             coEvery { api.getFullItems(listOf(uuid(10), uuid(11))) } returns
                 AppResult.Success(listOf(series(), season()))
@@ -382,24 +437,28 @@ class DownloadedMetadataRefresherTest {
             refresher().refresh()
 
             coVerify {
-                downloadDao.backfillGrouping(uuid(2), ItemType.EPISODE, "Westworld", null, null, uuid(10))
+                downloadDao.backfillGrouping(SERVER_A, uuid(2), ItemType.EPISODE, "Westworld", null, null, uuid(10))
             }
         }
 
     @Test
     fun `a parent with no download row of its own is not stamped`() =
         runTest {
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(2))
+            givenDownloadedIds(listOf(uuid(2)))
             coEvery { api.getFullItems(listOf(uuid(2))) } returns AppResult.Success(listOf(episode()))
             coEvery { api.getFullItems(listOf(uuid(10), uuid(11))) } returns
                 AppResult.Success(listOf(series(), season()))
 
             refresher().refresh()
 
-            coVerify(exactly = 0) { downloadDao.backfillGrouping(uuid(10), any(), any(), any(), any(), any()) }
-            coVerify(exactly = 0) { downloadDao.backfillGrouping(uuid(11), any(), any(), any(), any(), any()) }
-            coVerify(exactly = 0) { downloadDao.backfillArtist(uuid(10), any()) }
-            coVerify(exactly = 0) { downloadDao.backfillArtist(uuid(11), any()) }
+            coVerify(
+                exactly = 0,
+            ) { downloadDao.backfillGrouping(SERVER_A, uuid(10), any(), any(), any(), any(), any()) }
+            coVerify(
+                exactly = 0,
+            ) { downloadDao.backfillGrouping(SERVER_A, uuid(11), any(), any(), any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.backfillArtist(SERVER_A, uuid(10), any()) }
+            coVerify(exactly = 0) { downloadDao.backfillArtist(SERVER_A, uuid(11), any()) }
         }
 
     @Test
@@ -412,8 +471,8 @@ class DownloadedMetadataRefresherTest {
             // The `itemType IS NULL` test belongs to the statement: this pass runs while the queue is
             // writing, and a read-then-write across the suspension point would overwrite whatever landed
             // in between with a decision made from a stale row.
-            coVerify(exactly = 0) { downloadDao.get(any()) }
-            coVerify(exactly = 0) { downloadDao.getAll(any()) }
+            coVerify(exactly = 0) { downloadDao.get(any(), any()) }
+            coVerify(exactly = 0) { downloadDao.getAll(any(), any()) }
         }
 
     @Test
@@ -430,22 +489,22 @@ class DownloadedMetadataRefresherTest {
                     groupId = uuid(40),
                 )
             var stored = row
-            coEvery { downloadDao.backfillGrouping(any(), any(), any(), any(), any(), any()) } answers {
+            coEvery { downloadDao.backfillGrouping(any(), any(), any(), any(), any(), any(), any()) } answers {
                 if (stored.itemType == null) {
                     stored =
                         stored.copy(
-                            itemType = secondArg(),
-                            seriesName = thirdArg(),
-                            albumName = arg(3),
-                            artistName = arg(4),
-                            groupId = arg(5),
+                            itemType = thirdArg(),
+                            seriesName = arg(3),
+                            albumName = arg(4),
+                            artistName = arg(5),
+                            groupId = arg(6),
                         )
                 }
             }
-            coEvery { downloadDao.backfillArtist(any(), any()) } answers {
-                if (stored.artistName == null) stored = stored.copy(artistName = secondArg())
+            coEvery { downloadDao.backfillArtist(any(), any(), any()) } answers {
+                if (stored.artistName == null) stored = stored.copy(artistName = thirdArg())
             }
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(30))
+            givenDownloadedIds(listOf(uuid(30)))
             coEvery { api.getFullItems(listOf(uuid(30))) } returns
                 AppResult.Success(listOf(track(album = "Rumours (Remastered)", albumArtist = "Various Artists")))
             coEvery { api.getFullItems(listOf(uuid(40), uuid(50))) } returns
@@ -467,20 +526,27 @@ class DownloadedMetadataRefresherTest {
 
             // The DTOs, not the ids: the top-up plans from them, and a stale cached blob is exactly
             // what would plan the wrong stream set.
-            coVerify(exactly = 1) { sidecars.topUp(match { items -> items.map { it.id } == listOf(uuid(1)) }) }
+            coVerify(exactly = 1) {
+                sidecars.topUp(
+                    IDENTITY_A,
+                    match { items ->
+                        items.map { it.id } == listOf(uuid(1))
+                    },
+                )
+            }
         }
 
     @Test
     fun `parents are not offered to the top-up, having no files of their own`() =
         runTest {
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(2))
+            givenDownloadedIds(listOf(uuid(2)))
             coEvery { api.getFullItems(listOf(uuid(2))) } returns AppResult.Success(listOf(episode()))
             coEvery { api.getFullItems(listOf(uuid(10), uuid(11))) } returns
                 AppResult.Success(listOf(series(), season()))
 
             refresher().refresh()
 
-            coVerify { sidecars.topUp(match { items -> items.map { it.id } == listOf(uuid(2)) }) }
+            coVerify { sidecars.topUp(IDENTITY_A, match { items -> items.map { it.id } == listOf(uuid(2)) }) }
         }
 
     @Test
@@ -491,14 +557,14 @@ class DownloadedMetadataRefresherTest {
 
             refresher().refresh()
 
-            coVerify(exactly = 0) { sidecars.topUp(any()) }
+            coVerify(exactly = 0) { sidecars.topUp(any(), any()) }
         }
 
     @Test
     fun `a failing top-up does not cost the metadata pass its write`() =
         runTest {
             givenDownloads(uuid(1))
-            coEvery { sidecars.topUp(any()) } throws IOException("no storage volume")
+            coEvery { sidecars.topUp(any(), any()) } throws IOException("no storage volume")
 
             refresher().refresh()
 
@@ -524,7 +590,7 @@ class DownloadedMetadataRefresherTest {
     fun `one failing batch does not cost the others their update`() =
         runTest {
             val ids = (1..60).map { uuid(it) }
-            coEvery { downloadDao.allItemIds() } returns ids
+            givenDownloadedIds(ids)
             coEvery { api.getFullItems(ids.subList(0, 50)) } returns
                 AppResult.Success(ids.subList(0, 50).map { movie(id = it) })
             coEvery { api.getFullItems(ids.subList(50, 60)) } returns AppResult.Failure(AppError.Network())
@@ -537,7 +603,7 @@ class DownloadedMetadataRefresherTest {
     @Test
     fun `an item the server no longer knows about leaves its local row alone`() =
         runTest {
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(1), uuid(2))
+            givenDownloadedIds(listOf(uuid(1), uuid(2)))
             // `getItems(ids = …)` omits ids it does not recognise, so a remotely deleted item is absent
             // rather than an error — and deleting the download is not this class's call.
             coEvery { api.getFullItems(listOf(uuid(1), uuid(2))) } returns AppResult.Success(listOf(movie()))
@@ -550,7 +616,7 @@ class DownloadedMetadataRefresherTest {
     @Test
     fun `a failing parent fetch still refreshes the items themselves`() =
         runTest {
-            coEvery { downloadDao.allItemIds() } returns listOf(uuid(2))
+            givenDownloadedIds(listOf(uuid(2)))
             coEvery { api.getFullItems(listOf(uuid(2))) } returns AppResult.Success(listOf(episode()))
             coEvery { api.getFullItems(listOf(uuid(10), uuid(11))) } returns AppResult.Failure(AppError.Network())
 
@@ -563,7 +629,7 @@ class DownloadedMetadataRefresherTest {
     fun `a session that cannot be restored parks the refresh`() =
         runTest {
             givenDownloads(uuid(1))
-            coEvery { sessionGate.ensureSession() } returns false
+            coEvery { sessionGate.activeIdentity() } returns null
 
             refresher().refresh()
 
@@ -573,7 +639,7 @@ class DownloadedMetadataRefresherTest {
     @Test
     fun `an unreadable downloads table is not allowed to bring the app down at startup`() =
         runTest {
-            coEvery { downloadDao.allItemIds() } throws SQLiteException("disk")
+            every { downloadDao.observeServerCount() } returns flow { throw SQLiteException("disk") }
 
             refresher().start()
             runCurrent()
@@ -599,7 +665,8 @@ class DownloadedMetadataRefresherTest {
     @Test
     fun `a cancelled table read propagates instead of degrading to an empty list`() =
         runTest {
-            coEvery { downloadDao.allItemIds() } throws CancellationException("scope cancelled")
+            givenDownloadedIds(listOf(uuid(1)))
+            coEvery { downloadDao.itemIds(SERVER_A) } throws CancellationException("scope cancelled")
 
             shouldThrow<CancellationException> { refresher().refresh() }
 
@@ -615,19 +682,91 @@ class DownloadedMetadataRefresherTest {
             shouldThrow<CancellationException> { refresher().refresh() }
         }
 
+    @Test
+    fun `an unreadable list of this server's downloads refreshes nothing and does not throw`() =
+        runTest {
+            givenDownloadedIds(listOf(uuid(1)))
+            coEvery { downloadDao.itemIds(SERVER_A) } throws SQLiteException("disk")
+
+            refresher().refresh()
+
+            coVerify(exactly = 0) { api.getFullItems(any()) }
+        }
+
+    // ---- two servers -----------------------------------------------------------------------------
+
+    @Test
+    fun `only the signed-in server's downloads are refreshed`() =
+        runTest {
+            // The client can only ask the server it is pointed at; the other server's rows wait for it.
+            givenDownloads(uuid(1))
+            every { downloadDao.observeServerCount() } returns flowOf(2)
+            coEvery { downloadDao.itemIds(SERVER_B) } returns listOf(uuid(2))
+
+            refresher().refresh()
+
+            coVerify(exactly = 0) { downloadDao.itemIds(SERVER_B) }
+            coVerify(exactly = 1) { api.getFullItems(listOf(uuid(1))) }
+            coVerify(exactly = 0) { api.getFullItems(match { uuid(2) in it }) }
+            upserted.captured.map { it.serverId to it.id } shouldContainExactlyInAnyOrder listOf(SERVER_A to uuid(1))
+        }
+
+    @Test
+    fun `the refreshed metadata is stored under the server it was fetched from`() =
+        runTest {
+            coEvery { sessionGate.activeIdentity() } returns IDENTITY_B
+            every { sessionGate.currentIdentity() } returns IDENTITY_B
+            every { downloadDao.observeServerCount() } returns flowOf(2)
+            coEvery { downloadDao.itemIds(SERVER_B) } returns listOf(uuid(30))
+            coEvery { api.getFullItems(listOf(uuid(30))) } returns AppResult.Success(listOf(track()))
+            coEvery { api.getFullItems(listOf(uuid(40), uuid(50))) } returns
+                AppResult.Success(listOf(album(), artist()))
+
+            refresher().refresh()
+
+            coVerify(exactly = 0) { downloadDao.itemIds(SERVER_A) }
+            upserted.captured.map { it.serverId }.distinct() shouldContainExactlyInAnyOrder listOf(SERVER_B)
+            coVerify { itemDao.getCacheKeys(SERVER_B, any()) }
+            coVerify { downloadDao.backfillArtist(SERVER_B, uuid(30), "Fleetwood Mac") }
+            coVerify(exactly = 0) { downloadDao.backfillArtist(SERVER_A, any(), any()) }
+            coVerify { sidecars.topUp(IDENTITY_B, any()) }
+        }
+
+    @Test
+    fun `a session that moved while the server answered stores nothing`() =
+        runTest {
+            // The answers came from the server the pass started on; storing them now would file them
+            // under whichever server the client moved to.
+            givenDownloads(uuid(1))
+            every { sessionGate.currentIdentity() } returns IDENTITY_B
+
+            refresher().refresh()
+
+            coVerify(exactly = 0) { itemDao.upsert(any()) }
+            coVerify(exactly = 0) { downloadDao.backfillGrouping(any(), any(), any(), any(), any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.backfillArtist(any(), any(), any()) }
+            coVerify(exactly = 0) { sidecars.topUp(any(), any()) }
+        }
+
     // ---- helpers ---------------------------------------------------------------------------------
 
     /** One downloaded movie per id, which the server answers for in a single batch. */
     private fun givenDownloads(vararg ids: UUID) {
-        coEvery { downloadDao.allItemIds() } returns ids.toList()
+        givenDownloadedIds(ids.toList())
         coEvery { api.getFullItems(ids.toList()) } returns AppResult.Success(ids.map { movie(id = it) })
+    }
+
+    /** [ids] are the active server's downloads, and the only ones on the device. */
+    private fun givenDownloadedIds(ids: List<UUID>) {
+        every { downloadDao.observeServerCount() } returns flowOf(if (ids.isEmpty()) 0 else 1)
+        coEvery { downloadDao.itemIds(SERVER_A) } returns ids
     }
 
     /**
      * The refresher collects a never-completing `StateFlow`, so it is given [TestScope.backgroundScope]
      * — the application scope's stand-in, cancelled when the test ends.
      */
-    private fun TestScope.refresher() =
+    private fun TestScope.refresher(transactionRunner: TransactionRunner = DownloadFixtures.directTransactionRunner) =
         DownloadedMetadataRefresher(
             connectionState = connectionState,
             sessionGate = sessionGate,
@@ -636,6 +775,7 @@ class DownloadedMetadataRefresherTest {
             itemDao = itemDao,
             mapper = mapper,
             sidecars = sidecars,
+            transactionRunner = transactionRunner,
             clock = clock,
             scope = backgroundScope,
             ioDispatcher = UnconfinedTestDispatcher(testScheduler),
@@ -645,8 +785,10 @@ class DownloadedMetadataRefresherTest {
         dto: BaseItemDto,
         source: ItemSource,
         cachedAt: Instant,
+        serverId: UUID = SERVER_A,
     ) = ItemEntity(
         id = dto.id,
+        serverId = serverId,
         name = dto.name.orEmpty(),
         sortName = dto.name.orEmpty(),
         type = ItemType.MOVIE,

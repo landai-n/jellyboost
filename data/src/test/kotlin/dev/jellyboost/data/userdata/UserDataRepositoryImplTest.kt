@@ -11,7 +11,9 @@ import dev.jellyboost.core.database.entities.UserDataEntity
 import dev.jellyboost.core.network.ConnectionState
 import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
+import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.model.SessionState
+import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.RecordingTransactionRunner
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -67,12 +69,20 @@ class UserDataRepositoryImplTest {
     private val userLibraryApi = mockk<UserLibraryApi>()
     private val itemsApi = mockk<ItemsApi>()
     private val sessionRepository = mockk<SessionRepository>()
+    private val sessionGate = mockk<SessionGate>()
     private val syncScheduler = mockk<UserDataSyncScheduler>(relaxUnitFun = true)
     private val connectionState = mockk<ConnectionStateProvider>()
     private val state = MutableStateFlow(ConnectionState.ONLINE)
     private val eventBus = UserDataEventBus()
 
     private val userId = UUID.fromString("11111111-1111-1111-1111-111111111111")
+    private val serverId = UUID.fromString("44444444-4444-4444-4444-444444444444")
+    private val identity = SessionIdentity(serverId = serverId, userId = userId)
+    private val otherIdentity =
+        SessionIdentity(
+            serverId = UUID.fromString("55555555-5555-5555-5555-555555555555"),
+            userId = UUID.fromString("66666666-6666-6666-6666-666666666666"),
+        )
     private val itemUuid = UUID.fromString("22222222-2222-2222-2222-222222222222")
     private val itemId = itemUuid.toString()
     private val now = Instant.parse("2026-07-28T10:00:00Z")
@@ -85,6 +95,7 @@ class UserDataRepositoryImplTest {
             userDataDao = userDataDao,
             apiClient = apiClient,
             sessionRepository = sessionRepository,
+            sessionGate = sessionGate,
             eventBus = eventBus,
             syncScheduler = syncScheduler,
             connectionState = connectionState,
@@ -108,6 +119,7 @@ class UserDataRepositoryImplTest {
         every { apiClient.itemsApi } returns itemsApi
 
         every { sessionRepository.sessionState } returns MutableStateFlow(loggedIn())
+        every { sessionGate.currentIdentity() } returns identity
         every { connectionState.state } returns state
 
         coEvery { userDataDao.getUserData(any(), any()) } returns null
@@ -154,7 +166,7 @@ class UserDataRepositoryImplTest {
         runTest {
             // The competing write commits while the tick still waits for the transaction, so the
             // tick's *read* must be the one inside the block.
-            var stored = UserDataEntity(itemId = itemUuid, userId = userId, updatedAt = now)
+            var stored = UserDataEntity(itemId = itemUuid, userId = userId, serverId = serverId, updatedAt = now)
             coEvery { userDataDao.getUserData(itemUuid, userId) } answers { stored }
             coEvery { userDataDao.upsert(any()) } answers { stored = firstArg() }
 
@@ -198,6 +210,7 @@ class UserDataRepositoryImplTest {
             stored.captured.updatedAt shouldBe now
             stored.captured.itemId shouldBe itemUuid
             stored.captured.userId shouldBe userId
+            stored.captured.serverId shouldBe serverId
         }
 
     @Test
@@ -527,12 +540,65 @@ class UserDataRepositoryImplTest {
             coVerify(exactly = 1) { userDataDao.clearPendingSync(itemUuid, userId, now) }
         }
 
+    // ---- one identity's rows -------------------------------------------------------------------
+
+    @Test
+    fun `a write is stamped with the server of whoever is signed in`() =
+        runTest {
+            every { sessionRepository.sessionState } returns MutableStateFlow(loggedIn(otherIdentity))
+            every { sessionGate.currentIdentity() } returns otherIdentity
+            val stored = slot<UserDataEntity>()
+            coEvery { userDataDao.upsert(capture(stored)) } just Runs
+
+            repository.setFavorite(itemId, favorite = true)
+
+            stored.captured.serverId shouldBe otherIdentity.serverId
+            stored.captured.userId shouldBe otherIdentity.userId
+            coVerify(exactly = 1) { userDataDao.getUserData(itemUuid, otherIdentity.userId) }
+        }
+
+    @Test
+    fun `a row whose session was left before its push stays pending and is not pushed`() =
+        runTest {
+            every { sessionGate.currentIdentity() } returns otherIdentity
+
+            val result = repository.setPlayed(itemId, played = true)
+
+            result.shouldBeInstanceOf<AppResult.Success<UserData>>()
+            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
+            verify(exactly = 1) { syncScheduler.enqueue() }
+        }
+
+    @Test
+    fun `a client not yet carrying the session holds the push and schedules the drain`() =
+        runTest {
+            every { sessionGate.currentIdentity() } returns null
+
+            repository.setPlayed(itemId, played = true)
+
+            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            verify(exactly = 1) { syncScheduler.enqueue() }
+        }
+
+    @Test
+    fun `a push answered after the session moved does not clear the pending flag`() =
+        runTest {
+            every { sessionGate.currentIdentity() } returnsMany listOf(identity, otherIdentity)
+
+            repository.setPlayed(itemId, played = true)
+
+            coVerify(exactly = 1) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
+            verify(exactly = 1) { syncScheduler.enqueue() }
+        }
+
     // ---- helpers ----------------------------------------------------------------------------
 
-    private fun loggedIn() =
+    private fun loggedIn(owner: SessionIdentity = identity) =
         SessionState.LoggedIn(
-            serverId = UUID.randomUUID(),
-            userId = userId,
+            serverId = owner.serverId,
+            userId = owner.userId,
             userName = "casey",
             serverName = "home",
             serverVersion = "10.11.0",
@@ -545,6 +611,7 @@ class UserDataRepositoryImplTest {
     ) = UserDataEntity(
         itemId = itemUuid,
         userId = userId,
+        serverId = serverId,
         played = played,
         isFavorite = isFavorite,
         playbackPositionTicks = playbackPositionTicks,

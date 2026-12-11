@@ -9,6 +9,7 @@ import dev.jellyboost.core.database.dao.UserDataDao
 import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.datastore.HomeLayoutStore
 import dev.jellyboost.core.datastore.SecureCredentialStore
+import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.model.SessionState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -42,6 +43,7 @@ class SessionRepository
         private val secureCredentialStore: SecureCredentialStore,
         private val sessionStateHolder: SessionStateHolder,
         private val homeLayoutStore: HomeLayoutStore,
+        private val legacyRowClaimer: LegacyRowClaimer,
         private val signOutHooks: Set<@JvmSuppressWildcards SignOutHook>,
         @ApplicationScope private val appScope: CoroutineScope,
     ) {
@@ -80,9 +82,8 @@ class SessionRepository
          * so anything needing a working credential to say goodbye (the SyncPlay group leave) must go first.
          * The goodbye itself is best effort — a failure must not strand the user in a signed-in UI.
          *
-         * Server and user rows stay in Room so the next sign-in on the same server is instant. The home
-         * layout cache is cleared because it is server-derived with no user id of its own; see
-         * [forgetThisUsersLocalData] for the same argument applied to Room.
+         * Server and user rows stay in Room so the next sign-in on the same server is instant. What the
+         * account leaves behind locally is [forgetLocalDataOf]'s decision.
          *
          * The goodbye is capped at [SERVER_GOODBYE_TIMEOUT] — nothing else bounds it, and an unreachable host
          * blocks on OkHttp's own timeouts for tens of seconds. The body runs as an application-scope job this
@@ -109,21 +110,23 @@ class SessionRepository
                 Timber.e("Could not clear the stored credentials: %s", cleared.error)
             }
 
-            homeLayoutStore.clear()
-            forgetThisUsersLocalData()
+            forgetLocalDataOf(sessionStateHolder.identity)
             apiClientProvider.clearSession()
             sessionStateHolder.update(SessionState.LoggedOut)
             Timber.i("Signed out")
         }
 
         /**
-         * Drops what this account left in Room that the next one must not inherit.
+         * Drops what one account left on the device that the next one must not inherit. Takes the outgoing
+         * identity rather than reading it, because any way of leaving a session owes this — an account or
+         * server switch as much as a sign-out; only what happens to the credentials differs.
          *
          * A `toBeSynced` `user_data` row is **never** deleted: it is the only copy of a change the server has
          * never accepted, and losing it breaks the local-first promise that an offline change survives.
-         * `items` is not keyed by user at all, so one account's cached browsing would otherwise serve the
-         * next account's offline reads on a shared device; only `BROWSE_CACHE` rows go — sign-out never
-         * deletes anyone's downloads.
+         * `items` is keyed by server but not by user, so one account's cached browsing would otherwise serve
+         * the next account's offline reads on that server; only the [outgoing] server's `BROWSE_CACHE` rows
+         * go — leaving never deletes anyone's downloads, and another server's cache is not this session's to
+         * judge. The home layout cache goes for the same reason: it is server-derived with no id of its own.
          *
          * Deliberately **not** a [SignOutHook]: hooks need the still-valid token and share the
          * [SERVER_GOODBYE_TIMEOUT] budget, while this is local work that must finish even after an
@@ -131,13 +134,18 @@ class SessionRepository
          * user id is still readable and so nothing can observe a half-cleared database. A failure is logged
          * and the sign-out continues.
          */
-        private suspend fun forgetThisUsersLocalData() {
-            val userId = (sessionStateHolder.state.value as? SessionState.LoggedIn)?.userId
+        private suspend fun forgetLocalDataOf(outgoing: SessionIdentity?) {
+            homeLayoutStore.clear()
 
             val cleared =
                 storageCall {
-                    userId?.let { userDataDao.deleteSynced(it) }
-                    itemDao.deleteAllBrowseCache(ItemSource.BROWSE_CACHE)
+                    if (outgoing == null) {
+                        // Nobody to scope by, and nobody signed in to be reading any of it.
+                        itemDao.deleteAllBrowseCache(ItemSource.BROWSE_CACHE)
+                    } else {
+                        userDataDao.deleteSynced(outgoing.userId)
+                        itemDao.deleteBrowseCache(outgoing.serverId, ItemSource.BROWSE_CACHE)
+                    }
                 }
             when (cleared) {
                 is AppResult.Success ->
@@ -191,7 +199,9 @@ class SessionRepository
                 return SessionState.LoggedOut
             }
 
-            apiClientProvider.useSession(address, stored.accessToken)
+            val identity = SessionIdentity(serverId = server.id, userId = user.id)
+            legacyRowClaimer.claimFor(identity)
+            apiClientProvider.useSession(address, stored.accessToken, identity)
             // The username is deliberately not logged.
             Timber.i("Restored session on '%s'", server.name)
 

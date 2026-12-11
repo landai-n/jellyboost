@@ -5,6 +5,7 @@ import dev.jellyboost.core.database.dao.ItemDao
 import dev.jellyboost.core.database.entities.ItemEntity
 import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.database.entities.UserDataEntity
+import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.data.mapper.FakeImageUrlFactory
 import dev.jellyboost.data.mapper.ItemMapper
 import kotlinx.coroutines.CoroutineScope
@@ -28,6 +29,16 @@ import java.util.UUID
 internal object CacheFixtures {
     val NOW: Instant = Instant.parse("2026-07-28T10:00:00Z")
     val USER_ID: UUID = UUID.fromString("99999999-9999-9999-9999-999999999999")
+
+    /** The identity every single-server test runs as: [USER_ID] on [SERVER_A]. */
+    val SERVER_A: UUID = UUID.fromString("dddddddd-dddd-dddd-dddd-dddddddddddd")
+    val USER_A: UUID = USER_ID
+    val IDENTITY_A = SessionIdentity(serverId = SERVER_A, userId = USER_A)
+
+    /** A second server that hands out the same item ids — the case the scoping exists for. */
+    val SERVER_B: UUID = UUID.fromString("eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee")
+    val USER_B: UUID = UUID.fromString("88888888-8888-8888-8888-888888888888")
+    val IDENTITY_B = SessionIdentity(serverId = SERVER_B, userId = USER_B)
     val MOVIES_LIBRARY: UUID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
     val SHOWS_LIBRARY: UUID = UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")
     val MUSIC_LIBRARY: UUID = UUID.fromString("cccccccc-cccc-cccc-cccc-cccccccccccc")
@@ -203,7 +214,8 @@ internal object CacheFixtures {
         dto: BaseItemDto,
         source: ItemSource = ItemSource.DOWNLOAD,
         cachedAt: Instant = NOW,
-    ): ItemEntity = mapper.toEntity(dto, source, cachedAt)
+        serverId: UUID = SERVER_A,
+    ): ItemEntity = mapper.toEntity(dto, serverId, source, cachedAt)
 
     fun userData(
         itemId: UUID,
@@ -211,10 +223,12 @@ internal object CacheFixtures {
         positionTicks: Long = 0L,
         lastPlayedDate: Instant? = null,
         isFavorite: Boolean = false,
+        owner: SessionIdentity = IDENTITY_A,
     ): UserDataEntity =
         UserDataEntity(
             itemId = itemId,
-            userId = USER_ID,
+            userId = owner.userId,
+            serverId = owner.serverId,
             played = played,
             isFavorite = isFavorite,
             playbackPositionTicks = positionTicks,

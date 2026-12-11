@@ -48,8 +48,13 @@ internal class DownloadNotifier
 
         private var lastPosted: NotificationProgress? = null
 
-        /** @param bytesTotal `0` while the size is unknown, which renders as an indeterminate bar. */
+        /**
+         * @param serverId the row's server, which its Pause and Cancel actions have to name: an item id
+         *   alone may match another server's download.
+         * @param bytesTotal `0` while the size is unknown, which renders as an indeterminate bar.
+         */
         fun foregroundInfo(
+            serverId: UUID,
             itemId: UUID,
             title: String,
             bytesDownloaded: Long,
@@ -57,7 +62,7 @@ internal class DownloadNotifier
         ): ForegroundInfo =
             ForegroundInfo(
                 NOTIFICATION_ID,
-                buildNotification(itemId, title, bytesDownloaded, bytesTotal),
+                buildNotification(serverId, itemId, title, bytesDownloaded, bytesTotal),
                 // Declared so API 34+ accepts the promotion; the matching `<service>` override and
                 // permission live in this module's manifest.
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
@@ -70,6 +75,7 @@ internal class DownloadNotifier
          * this needs.
          */
         fun foregroundInfoIfChanged(
+            serverId: UUID,
             itemId: UUID,
             title: String,
             bytesDownloaded: Long,
@@ -78,7 +84,7 @@ internal class DownloadNotifier
             val progress = notificationProgressOf(itemId, title, bytesDownloaded, bytesTotal)
             if (progress == lastPosted) return null
             lastPosted = progress
-            return foregroundInfo(itemId, title, bytesDownloaded, bytesTotal)
+            return foregroundInfo(serverId, itemId, title, bytesDownloaded, bytesTotal)
         }
 
         /**
@@ -110,6 +116,7 @@ internal class DownloadNotifier
             )
 
         private fun buildNotification(
+            serverId: UUID,
             itemId: UUID,
             title: String,
             bytesDownloaded: Long,
@@ -150,31 +157,33 @@ internal class DownloadNotifier
                 .addAction(
                     android.R.drawable.ic_media_pause,
                     context.getString(R.string.downloads_action_pause),
-                    actionIntent(DownloadActionReceiver.ACTION_PAUSE, itemId),
+                    actionIntent(DownloadActionReceiver.ACTION_PAUSE, serverId, itemId),
                 ).addAction(
                     android.R.drawable.ic_menu_close_clear_cancel,
                     context.getString(R.string.downloads_action_cancel),
-                    actionIntent(DownloadActionReceiver.ACTION_CANCEL, itemId),
+                    actionIntent(DownloadActionReceiver.ACTION_CANCEL, serverId, itemId),
                 ).build()
         }
 
         /**
-         * A distinct `PendingIntent` per (action, item): two that differ only in their extras are
+         * A distinct `PendingIntent` per (action, row): two that differ only in their extras are
          * considered equal by the system, so a single request code would leave the Cancel button
          * pausing whatever the Pause button was last built for.
          */
         private fun actionIntent(
             action: String,
+            serverId: UUID,
             itemId: UUID,
         ): PendingIntent {
             val intent =
                 Intent(context, DownloadActionReceiver::class.java)
                     .setAction(action)
+                    .putExtra(DownloadActionReceiver.EXTRA_SERVER_ID, serverId.toString())
                     .putExtra(DownloadActionReceiver.EXTRA_ITEM_ID, itemId.toString())
 
             return PendingIntent.getBroadcast(
                 context,
-                (action + itemId).hashCode(),
+                (action + serverId + itemId).hashCode(),
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )

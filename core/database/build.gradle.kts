@@ -13,4 +13,6 @@ dependencies {
     api(projects.core.common)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
+
+    testImplementation(libs.sqlite.jdbc)
 }

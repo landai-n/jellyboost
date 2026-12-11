@@ -17,6 +17,7 @@ import dev.jellyboost.core.network.model.PublicUserInfo
 import dev.jellyboost.core.network.model.QuickConnectSession
 import dev.jellyboost.core.network.model.QuickConnectState
 import dev.jellyboost.core.network.model.ResolvedServer
+import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.model.SessionState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.delay
@@ -50,6 +51,7 @@ class AuthRepository
         private val userDao: UserDao,
         private val secureCredentialStore: SecureCredentialStore,
         private val sessionStateHolder: SessionStateHolder,
+        private val legacyRowClaimer: LegacyRowClaimer,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) {
         /**
@@ -206,7 +208,9 @@ class AuthRepository
                 return persisted
             }
 
-            apiClientProvider.useSession(server.address, accessToken)
+            val identity = SessionIdentity(serverId = server.serverId, userId = user.id)
+            legacyRowClaimer.claimFor(identity)
+            apiClientProvider.useSession(server.address, accessToken, identity)
             sessionStateHolder.update(
                 SessionState.LoggedIn(
                     serverId = server.serverId,

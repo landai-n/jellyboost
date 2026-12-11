@@ -31,12 +31,14 @@ internal fun UserDataEntity.toDomain(): UserData =
  */
 internal fun UserItemDataDto.toEntity(
     itemId: UUID,
+    serverId: UUID,
     userId: UUID,
     adoptedAt: Instant,
 ): UserDataEntity =
     UserDataEntity(
         itemId = itemId,
         userId = userId,
+        serverId = serverId,
         played = played,
         isFavorite = isFavorite,
         playbackPositionTicks = playbackPositionTicks,

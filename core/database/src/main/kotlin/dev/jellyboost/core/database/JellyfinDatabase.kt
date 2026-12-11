@@ -16,6 +16,7 @@ import dev.jellyboost.core.database.dao.DownloadDao
 import dev.jellyboost.core.database.dao.ItemDao
 import dev.jellyboost.core.database.dao.LibraryViewDao
 import dev.jellyboost.core.database.dao.ServerDao
+import dev.jellyboost.core.database.dao.ServerScopeDao
 import dev.jellyboost.core.database.dao.UserDao
 import dev.jellyboost.core.database.dao.UserDataDao
 import dev.jellyboost.core.database.entities.DownloadEntity
@@ -32,8 +33,9 @@ import dev.jellyboost.core.database.entities.UserEntity
  *
  * Schemas are exported to `core/database/schemas/`, which is what lets each version bump stay an
  * `@AutoMigration`: Room can derive one only while no **column** is dropped, renamed or retyped and every
- * new `NOT NULL` column brings a SQL default. Break that and an existing install loses its cached items,
- * its pending user-data rows and its download queue.
+ * new `NOT NULL` column brings a SQL default. (v14 widened four primary keys with a server id, which Room
+ * derives by rebuilding the table — still automatic under the same two conditions.) Break that and an
+ * existing install loses its cached items, its pending user-data rows and its download queue.
  */
 @Database(
     entities = [
@@ -61,6 +63,7 @@ import dev.jellyboost.core.database.entities.UserEntity
         AutoMigration(from = 10, to = 11),
         AutoMigration(from = 11, to = 12),
         AutoMigration(from = 12, to = 13),
+        AutoMigration(from = 13, to = 14),
     ],
 )
 @TypeConverters(
@@ -85,4 +88,6 @@ abstract class JellyfinDatabase : RoomDatabase() {
     abstract fun libraryViewDao(): LibraryViewDao
 
     abstract fun downloadDao(): DownloadDao
+
+    abstract fun serverScopeDao(): ServerScopeDao
 }

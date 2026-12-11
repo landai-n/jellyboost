@@ -42,6 +42,7 @@ class ItemEntityMapper
         private val widths: ArtworkRequestWidths = ArtworkRequestWidths.Default,
     ) {
         /**
+         * @param serverId the server [dto] was fetched from: item ids are only unique per server.
          * @param source browse-cache callers must go through [BrowseCacheWriter], which enforces
          *   that a download is never demoted.
          * @param cachedAt also the "recently downloaded" ordering key, and the write time this row is
@@ -51,11 +52,13 @@ class ItemEntityMapper
          */
         fun toEntity(
             dto: BaseItemDto,
+            serverId: UUID,
             source: ItemSource,
             cachedAt: Instant,
         ): ItemEntity =
             ItemEntity(
                 id = dto.id,
+                serverId = serverId,
                 name = dto.name.orEmpty(),
                 // Fall back to the display name: some servers send no explicit sort name.
                 sortName = dto.sortName?.takeIf { it.isNotBlank() } ?: dto.name.orEmpty(),
@@ -179,15 +182,24 @@ class ItemEntityMapper
 
         // ---- library views --------------------------------------------------------------------
 
-        /** `null` for an unsupported library kind — the same filter the online path applies. */
+        /**
+         * `null` for an unsupported library kind — the same filter the online path applies.
+         *
+         * @param serverId with [userId], the account whose `getUserViews` answered [dto]: which
+         *   libraries exist is a per-account answer.
+         */
         fun toEntity(
             dto: BaseItemDto,
+            serverId: UUID,
+            userId: UUID,
             sortIndex: Int,
             cachedAt: Instant,
         ): LibraryViewEntity? {
             val view = itemMapper.toLibraryView(dto) ?: return null
             return LibraryViewEntity(
                 id = dto.id,
+                serverId = serverId,
+                userId = userId,
                 name = view.name,
                 collectionType = view.collectionType.name,
                 sortIndex = sortIndex,

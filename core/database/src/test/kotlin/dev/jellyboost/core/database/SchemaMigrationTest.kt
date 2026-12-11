@@ -251,6 +251,59 @@ class SchemaMigrationTest {
         indices(13, "items") shouldBe indices(12, "items")
     }
 
+    @Test
+    fun `v13 to v14 drops no column and changes no type, on any table`() {
+        // The first bump that is not purely additive: Room rebuilds four tables to widen their keys, and it
+        // can still derive that only while every old column survives unchanged.
+        tables(14) shouldContainExactly tables(13)
+        tables(13).forEach { table ->
+            val before = columns(13, table)
+            val after = columns(14, table)
+            (before.keys - after.keys).shouldBeEmpty()
+            before.forEach { (name, column) -> after.getValue(name) shouldBe column }
+        }
+    }
+
+    @Test
+    fun `v14 adds only owner columns, each NOT NULL with the legacy default`() {
+        val added =
+            tables(14)
+                .associateWith { table ->
+                    columns(14, table).keys - columns(13, table).keys
+                }.filterValues { it.isNotEmpty() }
+
+        added shouldBe
+            mapOf(
+                "items" to setOf("serverId"),
+                "downloads" to setOf("serverId"),
+                "download_files" to setOf("serverId"),
+                "user_data" to setOf("serverId"),
+                "library_views" to setOf("serverId", "userId"),
+            )
+        added.forEach { (table, names) ->
+            names.forEach { name ->
+                val column = columns(14, table).getValue(name)
+                column.affinity shouldBe "TEXT"
+                column.notNull shouldBe true
+                // A row written before v14 belongs to nobody until `ServerScopeDao.claimLegacyRows` places it.
+                column.defaultValue shouldBe "'${DatabaseConstants.LEGACY_OWNER}'"
+            }
+        }
+    }
+
+    @Test
+    fun `v14 leads the items list indices with the server`() {
+        val before = indices(13, "items")
+        val after = indices(14, "items")
+
+        (after - before.keys) shouldBe
+            mapOf(
+                "index_items_serverId_source_type" to listOf("serverId", "source", "type"),
+                "index_items_serverId_source_cachedAt" to listOf("serverId", "source", "cachedAt"),
+            )
+        (before.keys - after.keys) shouldContainExactly setOf("index_items_source_type", "index_items_source_cachedAt")
+    }
+
     private data class Column(
         val affinity: String,
         val notNull: Boolean,

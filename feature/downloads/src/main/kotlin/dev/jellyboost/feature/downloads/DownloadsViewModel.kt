@@ -7,6 +7,7 @@ import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.di.DefaultDispatcher
 import dev.jellyboost.data.downloads.DownloadRepository
 import dev.jellyboost.data.downloads.model.DownloadItem
+import dev.jellyboost.data.downloads.model.DownloadKey
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -117,21 +118,37 @@ class DownloadsViewModel
             viewModelScope.launch { downloads.setWifiOnly(enabled) }
         }
 
-        // The five row actions must keep taking an item **id**, not a `DownloadItem`: a row
-        // parameter would force `QueueRowActions` to take one too, and it is unstable and rebuilt on
-        // every progress tick.
+        // The five row actions must keep taking **ids**, not a `DownloadItem`: a row parameter would
+        // force `QueueRowActions` to take one too, and it is unstable and rebuilt on every progress
+        // tick. The server id travels with the item id because the list is every server's, and the
+        // repository acts on exactly the row it is named.
 
-        fun pause(itemId: String) {
-            viewModelScope.launch { report(downloads.pause(itemId), DownloadsMessage.ActionFailed) }
+        fun pause(
+            serverId: String,
+            itemId: String,
+        ) {
+            viewModelScope.launch {
+                report(downloads.pause(DownloadKey(serverId, itemId)), DownloadsMessage.ActionFailed)
+            }
         }
 
-        fun resume(itemId: String) {
-            viewModelScope.launch { report(downloads.resume(itemId), DownloadsMessage.ActionFailed) }
+        fun resume(
+            serverId: String,
+            itemId: String,
+        ) {
+            viewModelScope.launch {
+                report(downloads.resume(DownloadKey(serverId, itemId)), DownloadsMessage.ActionFailed)
+            }
         }
 
         /** Backs *Cancel* in the queue and *Delete* in the downloaded list alike. */
-        fun delete(itemId: String) {
-            viewModelScope.launch { report(downloads.delete(itemId), DownloadsMessage.DeleteFailed) }
+        fun delete(
+            serverId: String,
+            itemId: String,
+        ) {
+            viewModelScope.launch {
+                report(downloads.delete(DownloadKey(serverId, itemId)), DownloadsMessage.DeleteFailed)
+            }
         }
 
         /**
@@ -146,7 +163,7 @@ class DownloadsViewModel
             val stillTranscoding = state.unpausableCount
 
             viewModelScope.launch {
-                val result = downloads.pauseAll(targets.map { it.itemId })
+                val result = downloads.pauseAll(targets.map { it.key })
                 val message =
                     when {
                         result is AppResult.Failure -> DownloadsMessage.ActionFailed
@@ -168,7 +185,7 @@ class DownloadsViewModel
             if (targets.isEmpty()) return
 
             viewModelScope.launch {
-                report(downloads.resumeAll(targets.map { it.itemId }), DownloadsMessage.ActionFailed)
+                report(downloads.resumeAll(targets.map { it.key }), DownloadsMessage.ActionFailed)
             }
         }
 
@@ -183,7 +200,7 @@ class DownloadsViewModel
 
         /**
          * **Finished downloads are never touched** — not by a filter here, but by construction:
-         * `toQueue()` excludes `DOWNLOADED` rows, so no id in this list names a completed file.
+         * `toQueue()` excludes `DOWNLOADED` rows, so no row in this list is a completed file.
          */
         fun confirmCancelAll() {
             val targets = uiState.value.queue
@@ -191,16 +208,22 @@ class DownloadsViewModel
             if (targets.isEmpty()) return
 
             viewModelScope.launch {
-                report(downloads.deleteAll(targets.map { it.itemId }), DownloadsMessage.DeleteFailed)
+                report(downloads.deleteRows(targets.map { it.key }), DownloadsMessage.DeleteFailed)
             }
         }
 
-        fun moveUp(itemId: String) {
-            move(itemId, forward = false)
+        fun moveUp(
+            serverId: String,
+            itemId: String,
+        ) {
+            move(DownloadKey(serverId, itemId), forward = false)
         }
 
-        fun moveDown(itemId: String) {
-            move(itemId, forward = true)
+        fun moveDown(
+            serverId: String,
+            itemId: String,
+        ) {
+            move(DownloadKey(serverId, itemId), forward = true)
         }
 
         /**
@@ -209,24 +232,24 @@ class DownloadsViewModel
          * where it was drawn and reorders another section instead. No same-kind neighbour in that
          * direction is therefore a no-op, not a clamped move.
          *
-         * The neighbour travels to the repository as an **id**, never as its index here. This list is
+         * The neighbour travels to the repository as a **key**, never as its index here. This list is
          * every unfinished row; the one the repository renumbers holds only the rows the engine can
          * pick up, so a failed row anywhere above the target makes the same integer name two
          * different rows — which silently turned a move into a no-op, and a no-op into a move.
          */
         private fun move(
-            itemId: String,
+            row: DownloadKey,
             forward: Boolean,
         ) {
             val queue = uiState.value.queue
-            val index = queue.indexOfFirst { it.itemId == itemId }
+            val index = queue.indexOfFirst { it.key == row }
             if (index < 0) return
             val kind = queue[index].kind
             val neighbours = if (forward) (index + 1)..queue.lastIndex else (index - 1) downTo 0
             val target = neighbours.firstOrNull { queue[it].kind == kind } ?: return
 
             viewModelScope.launch {
-                report(downloads.move(itemId, queue[target].itemId), DownloadsMessage.ActionFailed)
+                report(downloads.move(row, queue[target].key), DownloadsMessage.ActionFailed)
             }
         }
 

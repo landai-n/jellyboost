@@ -28,6 +28,9 @@ import javax.inject.Singleton
  * Two rules hold everywhere: a seed may only ever move the figure *down* from the ceiling the row was
  * enqueued with, and it never overwrites a projection that already exists — a live
  * `TranscodeSizeProjector` measurement outranks a guess made from other episodes.
+ *
+ * Siblings are the same server's: another server's encoder, at the same quality, is not evidence of
+ * what this one produces, and its rows are not this server's to seed.
  */
 @Singleton
 internal class SiblingSeeder
@@ -38,6 +41,7 @@ internal class SiblingSeeder
         private val clock: Clock,
     ) {
         /**
+         * @param serverId whose finished episodes are the evidence, and whose cached runtimes they need.
          * @param itemId excluded from its own evidence: a re-enqueued row may still carry the bytes of
          *   an earlier attempt.
          * @param seriesName `null` (a film) is never seeded — a director's other work is not evidence.
@@ -45,8 +49,11 @@ internal class SiblingSeeder
          */
         @Suppress(
             "ReturnCount",
+            // The server and item scope the evidence; bundling them would only rename the pair.
+            "LongParameterList",
         )
         suspend fun seedFor(
+            serverId: UUID,
             itemId: UUID,
             seriesName: String?,
             quality: DownloadQuality,
@@ -55,7 +62,7 @@ internal class SiblingSeeder
         ): Long? {
             if (!quality.isTranscoded || runtimeMillis <= 0L || ceilingBytes <= 0L) return null
             val series = seriesName?.takeIf { it.isNotBlank() } ?: return null
-            val rate = observedRate(series, quality, excluding = itemId) ?: return null
+            val rate = observedRate(serverId, series, quality, excluding = itemId) ?: return null
             return rate.scaledTo(runtimeMillis, ceilingBytes)
         }
 
@@ -76,19 +83,20 @@ internal class SiblingSeeder
             val series = completed.seriesName?.takeIf { it.isNotBlank() } ?: return
             if (!completed.quality.isTranscoded) return
 
-            val pending = downloadDao.unseededSiblings(series, completed.quality)
+            val serverId = completed.serverId
+            val pending = downloadDao.unseededSiblings(serverId, series, completed.quality)
             if (pending.isEmpty()) return
 
             // Read once for the whole batch: the rate is a property of the show and the quality,
             // and only the multiplication by each row's own runtime differs.
-            val rate = observedRate(series, completed.quality, excluding = null) ?: return
-            val runtimes = runtimeMillisOf(pending.map { it.itemId })
+            val rate = observedRate(serverId, series, completed.quality, excluding = null) ?: return
+            val runtimes = runtimeMillisOf(serverId, pending.map { it.itemId })
             val now = clock.instant()
 
             pending.forEach { row ->
                 val runtimeMillis = runtimes[row.itemId] ?: return@forEach
                 val ceiling = row.bytesTotal.takeIf { it > 0L } ?: return@forEach
-                downloadDao.setProjectedBytesIfAbsent(row.itemId, rate.scaledTo(runtimeMillis, ceiling), now)
+                downloadDao.setProjectedBytesIfAbsent(serverId, row.itemId, rate.scaledTo(runtimeMillis, ceiling), now)
             }
             Timber.i("Seeded %d waiting %s downloads from a finished sibling", pending.size, series)
         }
@@ -99,17 +107,18 @@ internal class SiblingSeeder
          * skipped rather than guessed at: without its runtime its size says nothing.
          */
         private suspend fun observedRate(
+            serverId: UUID,
             seriesName: String,
             quality: DownloadQuality,
             excluding: UUID?,
         ): Double? {
             val siblings =
                 downloadDao
-                    .completedSiblings(seriesName, quality, SIBLING_SAMPLE)
+                    .completedSiblings(serverId, seriesName, quality, SIBLING_SAMPLE)
                     .filter { it.itemId != excluding && it.bytesDownloaded > 0L }
             if (siblings.isEmpty()) return null
 
-            val runtimes = runtimeMillisOf(siblings.map { it.itemId })
+            val runtimes = runtimeMillisOf(serverId, siblings.map { it.itemId })
             val rates =
                 siblings
                     .mapNotNull { row -> runtimes[row.itemId]?.let { row.bytesDownloaded.toDouble() / it } }
@@ -118,9 +127,12 @@ internal class SiblingSeeder
         }
 
         /** Runtimes in milliseconds for the items the cache still knows, keyed by id. */
-        private suspend fun runtimeMillisOf(ids: List<UUID>): Map<UUID, Long> =
+        private suspend fun runtimeMillisOf(
+            serverId: UUID,
+            ids: List<UUID>,
+        ): Map<UUID, Long> =
             itemDao
-                .getItems(ids)
+                .getItems(serverId, ids)
                 .mapNotNull { entity ->
                     entity.runTimeTicks?.takeIf { it > 0L }?.let { entity.id to it / Ticks.PER_MILLISECOND }
                 }.filter { (_, millis) -> millis > 0L }

@@ -7,6 +7,7 @@ import dev.jellyboost.core.common.model.DownloadStatus
 import dev.jellyboost.core.common.model.ItemType
 import dev.jellyboost.data.downloads.DownloadRepository
 import dev.jellyboost.data.downloads.model.DownloadItem
+import dev.jellyboost.data.downloads.model.DownloadKey
 import dev.jellyboost.data.downloads.model.DownloadKind
 import dev.jellyboost.data.downloads.model.StorageUsage
 import io.kotest.matchers.collections.shouldContainExactly
@@ -56,11 +57,11 @@ class DownloadsViewModelTest {
         every { downloads.wifiOnly } returns wifiOnly
         every { downloads.onMeteredNetwork } returns onMeteredNetwork
         coEvery { downloads.pause(any()) } returns AppResult.Success(Unit)
-        coEvery { downloads.resume(any()) } returns AppResult.Success(Unit)
+        coEvery { downloads.resume(any<DownloadKey>()) } returns AppResult.Success(Unit)
         coEvery { downloads.delete(any()) } returns AppResult.Success(0L)
         coEvery { downloads.pauseAll(any()) } returns AppResult.Success(Unit)
         coEvery { downloads.resumeAll(any()) } returns AppResult.Success(Unit)
-        coEvery { downloads.deleteAll(any()) } returns AppResult.Success(0L)
+        coEvery { downloads.deleteRows(any()) } returns AppResult.Success(0L)
         coEvery { downloads.move(any(), any()) } returns AppResult.Success(Unit)
     }
 
@@ -285,14 +286,14 @@ class DownloadsViewModelTest {
             val model = viewModel()
             advanceUntilIdle()
 
-            model.pause(row.itemId)
-            model.resume(row.itemId)
-            model.delete(row.itemId)
+            model.pause(row.serverId, row.itemId)
+            model.resume(row.serverId, row.itemId)
+            model.delete(row.serverId, row.itemId)
             advanceUntilIdle()
 
-            coVerify { downloads.pause("1") }
-            coVerify { downloads.resume("1") }
-            coVerify { downloads.delete("1") }
+            coVerify { downloads.pause(key("1")) }
+            coVerify { downloads.resume(key("1")) }
+            coVerify { downloads.delete(key("1")) }
         }
 
     @Test
@@ -304,7 +305,7 @@ class DownloadsViewModelTest {
 
             val model = viewModel()
             advanceUntilIdle()
-            model.delete(row.itemId)
+            model.delete(row.serverId, row.itemId)
             advanceUntilIdle()
 
             model.uiState.value.userMessage shouldBe DownloadsMessage.DeleteFailed
@@ -319,7 +320,7 @@ class DownloadsViewModelTest {
 
             val model = viewModel()
             advanceUntilIdle()
-            model.delete(row.itemId)
+            model.delete(row.serverId, row.itemId)
             advanceUntilIdle()
             model.consumeMessage()
             advanceUntilIdle()
@@ -391,7 +392,7 @@ class DownloadsViewModelTest {
             model.pauseAll()
             advanceUntilIdle()
 
-            coVerify { downloads.pauseAll(listOf("1", "2")) }
+            coVerify { downloads.pauseAll(listOf(key("1"), key("2"))) }
             coVerify(exactly = 0) { downloads.pause(any()) }
         }
 
@@ -487,8 +488,8 @@ class DownloadsViewModelTest {
             model.resumeAll()
             advanceUntilIdle()
 
-            coVerify { downloads.resumeAll(listOf("1", "2", "3")) }
-            coVerify(exactly = 0) { downloads.resume(any()) }
+            coVerify { downloads.resumeAll(listOf(key("1"), key("2"), key("3"))) }
+            coVerify(exactly = 0) { downloads.resume(any<DownloadKey>()) }
             model.uiState.value.userMessage shouldBe null
         }
 
@@ -534,7 +535,7 @@ class DownloadsViewModelTest {
 
             model.uiState.value.showCancelAllConfirmation shouldBe true
             coVerify(exactly = 0) { downloads.delete(any()) }
-            coVerify(exactly = 0) { downloads.deleteAll(any()) }
+            coVerify(exactly = 0) { downloads.deleteRows(any()) }
         }
 
     @Test
@@ -550,7 +551,7 @@ class DownloadsViewModelTest {
 
             model.uiState.value.showCancelAllConfirmation shouldBe false
             coVerify(exactly = 0) { downloads.delete(any()) }
-            coVerify(exactly = 0) { downloads.deleteAll(any()) }
+            coVerify(exactly = 0) { downloads.deleteRows(any()) }
         }
 
     @Test
@@ -572,7 +573,7 @@ class DownloadsViewModelTest {
             model.confirmCancelAll()
             advanceUntilIdle()
 
-            coVerify { downloads.deleteAll(listOf("3", "4", "5", "6")) }
+            coVerify { downloads.deleteRows(listOf(key("3"), key("4"), key("5"), key("6"))) }
             coVerify(exactly = 0) { downloads.delete(any()) }
             model.uiState.value.showCancelAllConfirmation shouldBe false
         }
@@ -580,7 +581,7 @@ class DownloadsViewModelTest {
     @Test
     fun `a failed bulk delete raises the delete message`() =
         runTest(dispatcher) {
-            coEvery { downloads.deleteAll(any()) } returns AppResult.Failure(AppError.Storage())
+            coEvery { downloads.deleteRows(any()) } returns AppResult.Failure(AppError.Storage())
             items.value = listOf(item("1", "Arrival", status = DownloadStatus.DOWNLOADING))
 
             val model = viewModel()
@@ -612,10 +613,10 @@ class DownloadsViewModelTest {
             // In particular the dialog cannot be opened over an empty queue.
             model.uiState.value.showCancelAllConfirmation shouldBe false
             coVerify(exactly = 0) { downloads.delete(any()) }
-            coVerify(exactly = 0) { downloads.deleteAll(any()) }
+            coVerify(exactly = 0) { downloads.deleteRows(any()) }
             coVerify(exactly = 0) { downloads.pause(any()) }
             coVerify(exactly = 0) { downloads.pauseAll(any()) }
-            coVerify(exactly = 0) { downloads.resume(any()) }
+            coVerify(exactly = 0) { downloads.resume(any<DownloadKey>()) }
             coVerify(exactly = 0) { downloads.resumeAll(any()) }
         }
 
@@ -629,10 +630,10 @@ class DownloadsViewModelTest {
 
             val model = viewModel()
             advanceUntilIdle()
-            model.moveUp(second.itemId)
+            model.moveUp(second.serverId, second.itemId)
             advanceUntilIdle()
 
-            coVerify { downloads.move("2", "1") }
+            coVerify { downloads.move(key("2"), key("1")) }
         }
 
     @Test
@@ -643,7 +644,7 @@ class DownloadsViewModelTest {
 
             val model = viewModel()
             advanceUntilIdle()
-            model.moveUp(first.itemId)
+            model.moveUp(first.serverId, first.itemId)
             advanceUntilIdle()
 
             coVerify(exactly = 0) { downloads.move(any(), any()) }
@@ -657,7 +658,7 @@ class DownloadsViewModelTest {
 
             val model = viewModel()
             advanceUntilIdle()
-            model.moveDown(last.itemId)
+            model.moveDown(last.serverId, last.itemId)
             advanceUntilIdle()
 
             coVerify(exactly = 0) { downloads.move(any(), any()) }
@@ -677,10 +678,10 @@ class DownloadsViewModelTest {
 
             val model = viewModel()
             advanceUntilIdle()
-            model.moveUp("3")
+            model.moveUp(SERVER_A, "3")
             advanceUntilIdle()
 
-            coVerify { downloads.move("3", "1") }
+            coVerify { downloads.move(key("3"), key("1")) }
         }
 
     @Test
@@ -695,10 +696,10 @@ class DownloadsViewModelTest {
 
             val model = viewModel()
             advanceUntilIdle()
-            model.moveDown("1")
+            model.moveDown(SERVER_A, "1")
             advanceUntilIdle()
 
-            coVerify { downloads.move("1", "3") }
+            coVerify { downloads.move(key("1"), key("3")) }
         }
 
     @Test
@@ -715,10 +716,10 @@ class DownloadsViewModelTest {
 
             val model = viewModel()
             advanceUntilIdle()
-            model.moveUp("2")
+            model.moveUp(SERVER_A, "2")
             advanceUntilIdle()
 
-            coVerify { downloads.move("2", "1") }
+            coVerify { downloads.move(key("2"), key("1")) }
         }
 
     @Test
@@ -734,11 +735,11 @@ class DownloadsViewModelTest {
 
             val model = viewModel()
             advanceUntilIdle()
-            model.moveDown("1")
+            model.moveDown(SERVER_A, "1")
             advanceUntilIdle()
 
             // The other track, named outright — never the index that the failed row shifts.
-            coVerify { downloads.move("1", "2") }
+            coVerify { downloads.move(key("1"), key("2")) }
         }
 
     @Test
@@ -752,7 +753,7 @@ class DownloadsViewModelTest {
 
             val model = viewModel()
             advanceUntilIdle()
-            model.moveUp("2")
+            model.moveUp(SERVER_A, "2")
             advanceUntilIdle()
 
             coVerify(exactly = 0) { downloads.move(any(), any()) }
@@ -769,7 +770,7 @@ class DownloadsViewModelTest {
 
             val model = viewModel()
             advanceUntilIdle()
-            model.moveDown("1")
+            model.moveDown(SERVER_A, "1")
             advanceUntilIdle()
 
             coVerify(exactly = 0) { downloads.move(any(), any()) }
@@ -926,6 +927,62 @@ class DownloadsViewModelTest {
             model.uiState.value.expandedGroups shouldBe setOf("SERIES:Westworld")
         }
 
+    // ---- two servers ----------------------------------------------------------------------------
+
+    @Test
+    fun `a row's actions name its own server, not just its item id`() =
+        runTest(dispatcher) {
+            // Two servers handed out the same id; only the server tells the two rows apart.
+            val onA = item("1", "Arrival", status = DownloadStatus.DOWNLOADING)
+            val onB = item("1", "Stalker", status = DownloadStatus.PAUSED, position = 1).copy(serverId = SERVER_B)
+            items.value = listOf(onA, onB)
+            val model = viewModel()
+            advanceUntilIdle()
+
+            model.resume(onB.serverId, onB.itemId)
+            model.delete(onB.serverId, onB.itemId)
+            advanceUntilIdle()
+
+            coVerify { downloads.resume(key("1", SERVER_B)) }
+            coVerify { downloads.delete(key("1", SERVER_B)) }
+            coVerify(exactly = 0) { downloads.resume(key("1")) }
+            coVerify(exactly = 0) { downloads.delete(key("1")) }
+        }
+
+    @Test
+    fun `bulk actions carry every server's rows, each with its server`() =
+        runTest(dispatcher) {
+            items.value =
+                listOf(
+                    item("1", "Arrival", status = DownloadStatus.QUEUED),
+                    item("1", "Stalker", status = DownloadStatus.QUEUED, position = 1).copy(serverId = SERVER_B),
+                )
+            val model = viewModel()
+            advanceUntilIdle()
+
+            model.pauseAll()
+            model.requestCancelAll()
+            model.confirmCancelAll()
+            advanceUntilIdle()
+
+            coVerify { downloads.pauseAll(listOf(key("1"), key("1", SERVER_B))) }
+            coVerify { downloads.deleteRows(listOf(key("1"), key("1", SERVER_B))) }
+        }
+
+    @Test
+    fun `moving a row past another server's row of the same id names both rows by server`() =
+        runTest(dispatcher) {
+            val onB = item("1", "Stalker", status = DownloadStatus.QUEUED, position = 1).copy(serverId = SERVER_B)
+            items.value = listOf(item("1", "Arrival", status = DownloadStatus.QUEUED, position = 0), onB)
+            val model = viewModel()
+            advanceUntilIdle()
+
+            model.moveUp(onB.serverId, onB.itemId)
+            advanceUntilIdle()
+
+            coVerify { downloads.move(key("1", SERVER_B), key("1")) }
+        }
+
     // ---- helpers --------------------------------------------------------------------------------
 
     private fun List<DownloadSection>.rows() = flatMap { section -> section.groups.flatMap { it.items } }
@@ -1009,6 +1066,11 @@ class DownloadsViewModelTest {
         itemType = ItemType.AUDIO,
         albumName = album,
     )
+
+    private fun key(
+        itemId: String,
+        serverId: String = SERVER_A,
+    ) = DownloadKey(serverId = serverId, itemId = itemId)
 
     @Suppress("LongParameterList")
     private fun item(

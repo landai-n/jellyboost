@@ -339,6 +339,35 @@ prerequisite before any switching UI ships. The Downloads tab keeps the shared-d
 union view; foreign-server rows stay playable, get a provenance label only once a second
 server's downloads exist, and unfinished ones hold as "Waiting for <server>".
 
+**Track 1 — server-scoping backend (2026-12-11, landed on `claude/vibrant-rubin-63992a`; gate green, no
+device run yet).** The prerequisite above is in: schema **v14** keys `items` by `(id, serverId)`,
+`library_views` by `(id, serverId, userId)`, `downloads` by `(itemId, serverId)` (files follow through a
+composite cascading key) and adds `serverId` to `user_data`. Every DAO takes the owner ids. Rows written
+before v14 are attributed when a session is established (`ServerScopeDao.claimLegacyRows`, run by both
+restore and sign-in before the session is published). `SessionIdentity` names an account on a server, and
+`SessionGate` now answers *which* identity the API client is carrying, not just whether a token is set.
+Scoped to that identity: the pending user-data drain (a row of another identity is never pushed, adopted
+or abandoned, including when the session moves mid-request), the browse-cache write-through (identity
+captured before the fetch, re-checked inside the write), offline reads, the download enqueue, the queue
+(other servers' unfinished rows are held, not failed, and run when their server is signed in again), the
+metadata refresher and subtitle top-up, the delete cascade, and sign-out's "delete downloads too" (the
+outgoing account's rows only). Sign-out clears only the outgoing server's browse cache. The Downloads tab
+stays the device-wide union and its row actions address `(serverId, itemId)`. DECISIONS 2026-12-11.
+- **Left for the UI wave:** multi-slot `SecureCredentialStore` and the switch operation itself (first
+  step of that wave); navigation carrying a server id, so a non-active server's download can be opened
+  and played; the "Waiting for <server>" state and provenance label (surface 6, canvas pass still owed).
+- **Known issues:** until navigation carries a server id, a download belonging to a server other than
+  the signed-in one is listed and deletable but does not open — only reachable today by an install that
+  already held two servers' downloads. `DownloadedMetadataRefresher` runs once per online stretch and is
+  not re-armed by an identity change, so a switch made online refreshes the new server's downloads on the
+  next reconnect. `DownloadSpeedTracker`, the notification progress de-dupe and two Downloads-tab lookups
+  are still keyed by item id alone and can briefly cross-talk when two servers hold the same id. A session
+  that goes A → B → A during one in-flight request passes every identity check (closed by a session
+  generation counter when the switch lands).
+- **Untested without a device:** the v13 → v14 upgrade of a real install. The generated migration and
+  the claim statements run against a real SQLite in `ServerScopeMigrationTest`, but Room's own open path,
+  the size of a real `items` rebuild, and the first post-upgrade restore have not run on hardware.
+
 **Track 4 — light theme + dynamic colour (2026-08-28, landed on `m14/theme-subs`; device walk
 owed).** `JellyfinLightColors` beside `JellyfinColors`, `JellyfinTheme(themeMode, dynamicColor)`
 resolving `SYSTEM` through `isSystemInDarkTheme()` (which had zero call sites in the repo before

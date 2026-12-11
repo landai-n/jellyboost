@@ -27,7 +27,8 @@ import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.database.entities.LatestDownloadKey
 import dev.jellyboost.core.database.entities.UserDataEntity
 import dev.jellyboost.core.network.SessionRepository
-import dev.jellyboost.core.network.model.SessionState
+import dev.jellyboost.core.network.model.SessionIdentity
+import dev.jellyboost.core.network.model.identity
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.paging.ItemPage
 import dev.jellyboost.data.paging.ItemPagingSource
@@ -46,6 +47,10 @@ import javax.inject.Singleton
  * Scope is [ItemSource.DOWNLOAD] for every *list*; [getItem] serves any cached row, because cached
  * parents of downloaded items must still open. A missing item is never an error — [getItem] answers
  * with an `available = false` placeholder, so a stale deep-link is not a crash-shaped error screen.
+ *
+ * Every read is the signed-in identity's: rows of its server only (two servers can hand out the same
+ * item id), user data and libraries of its account only. With no identity there is nothing to read,
+ * and every call answers empty.
  */
 @Singleton
 @Suppress(
@@ -63,32 +68,34 @@ internal class OfflineJellyfinRepository
     ) : JellyfinRepository {
         override suspend fun getUserViews(): AppResult<List<LibraryView>> =
             onIo {
-                libraryViewDao.getAll().map(mapper::toDomain)
+                val owner = currentIdentity() ?: return@onIo emptyList()
+                libraryViewDao.getAll(owner.serverId, owner.userId).map(mapper::toDomain)
             }
 
         override suspend fun getResumeItems(limit: Int): AppResult<List<JellyfinItem>> =
             onIo {
-                val userId = currentUserId() ?: return@onIo emptyList()
+                val owner = currentIdentity() ?: return@onIo emptyList()
                 itemDao
-                    .resumeDownloaded(ItemSource.DOWNLOAD, userId, VIDEO_RESUME_TYPES, limit)
-                    .withLocalUserData(userId)
+                    .resumeDownloaded(owner.serverId, ItemSource.DOWNLOAD, owner.userId, VIDEO_RESUME_TYPES, limit)
+                    .withLocalUserData(owner)
                     .asHomeCards()
             }
 
         override suspend fun getNextUp(limit: Int): AppResult<List<JellyfinItem>> =
             onIo {
-                val userId = currentUserId() ?: return@onIo emptyList()
+                val owner = currentIdentity() ?: return@onIo emptyList()
                 itemDao
                     .unwatchedDownloadedEpisodes(
+                        serverId = owner.serverId,
                         source = ItemSource.DOWNLOAD,
-                        userId = userId,
+                        userId = owner.userId,
                         episodeType = ItemType.EPISODE,
                         seriesId = null,
                     )
                     // Ordered series/season/episode, so each series' first row *is* its next episode.
                     .distinctBy { it.seriesId }
                     .take(limit)
-                    .withLocalUserData(userId)
+                    .withLocalUserData(owner)
                     .asHomeCards()
             }
 
@@ -101,10 +108,12 @@ internal class OfflineJellyfinRepository
             limit: Int,
         ): AppResult<List<JellyfinItem>> =
             onIo {
+                val owner = currentIdentity() ?: return@onIo emptyList()
                 val library = parentId.toUuidOrNull() ?: return@onIo emptyList()
-                val types = typesOf(library, LIST_ITEM_TYPES).ifEmpty { return@onIo emptyList() }
+                val types = typesOf(owner, library, LIST_ITEM_TYPES).ifEmpty { return@onIo emptyList() }
                 itemDao
                     .latestDownloadedKeys(
+                        serverId = owner.serverId,
                         source = ItemSource.DOWNLOAD,
                         types = types,
                         episodeType = ItemType.EPISODE,
@@ -113,20 +122,20 @@ internal class OfflineJellyfinRepository
                     // Newest first already, so a group's surviving row is that show's latest download.
                     .distinctBy { it.groupId }
                     .take(limit)
-                    .let { groups -> latestCards(groups).asHomeCards() }
+                    .let { groups -> latestCards(owner, groups).asHomeCards() }
             }
 
-        private suspend fun latestCards(groups: List<LatestDownloadKey>): List<JellyfinItem> {
+        private suspend fun latestCards(
+            owner: SessionIdentity,
+            groups: List<LatestDownloadKey>,
+        ): List<JellyfinItem> {
             if (groups.isEmpty()) return emptyList()
             val ids = (groups.map { it.groupId } + groups.map { it.id }).distinct()
             // Not filtered to downloads: a group collapses into its parent series, the one
             // exception to the downloads-only rule.
-            val rows = itemDao.getItems(ids).associateBy { it.id }
+            val rows = itemDao.getItems(owner.serverId, ids).associateBy { it.id }
             val userData: Map<UUID, UserDataEntity> =
-                currentUserId()
-                    ?.let { userDataDao.getUserDataFor(ids, it) }
-                    ?.associateBy { it.itemId }
-                    .orEmpty()
+                userDataDao.getUserDataFor(ids, owner.userId).associateBy { it.itemId }
 
             return groups.mapNotNull { group ->
                 val card = rows[group.groupId]
@@ -176,6 +185,7 @@ internal class OfflineJellyfinRepository
 
         override suspend fun getItems(query: ItemQuery): AppResult<List<JellyfinItem>> =
             onIo {
+                val owner = currentIdentity() ?: return@onIo emptyList()
                 val requested = query.itemTypes.ifEmpty { LIST_ITEM_TYPES }
                 val term = query.searchTerm?.trim()
                 val rows =
@@ -183,11 +193,11 @@ internal class OfflineJellyfinRepository
                         // Deliberately library-wide and unfiltered: no surface sets both a search
                         // term and filters, and offline the item you downloaded matters more than
                         // which grid you were in.
-                        itemDao.searchDownloaded(ItemSource.DOWNLOAD, requested, term, query.limit)
+                        itemDao.searchDownloaded(owner.serverId, ItemSource.DOWNLOAD, requested, term, query.limit)
                     } else {
-                        gridPage(query, requested)
+                        gridPage(owner, query, requested)
                     }
-                rows.withLocalUserData(currentUserId())
+                rows.withLocalUserData(owner)
             }
 
         /**
@@ -197,16 +207,18 @@ internal class OfflineJellyfinRepository
          * `sortName` offline (known limitation).
          */
         private suspend fun gridPage(
+            owner: SessionIdentity,
             query: ItemQuery,
             requested: List<ItemType>,
         ): List<ItemEntity> {
-            val types = typesOf(query.parentId?.toUuidOrNull(), requested).ifEmpty { return emptyList() }
+            val types = typesOf(owner, query.parentId?.toUuidOrNull(), requested).ifEmpty { return emptyList() }
             val page =
                 itemDao
                     .downloadedListKeys(
+                        serverId = owner.serverId,
                         source = ItemSource.DOWNLOAD,
                         types = types,
-                        userId = currentUserId(),
+                        userId = owner.userId,
                         descending = query.sortOrder == SortOrder.DESCENDING,
                     ).filter { it.matches(query.filters) }
                     .drop(query.startIndex)
@@ -215,7 +227,7 @@ internal class OfflineJellyfinRepository
             if (page.isEmpty()) return emptyList()
 
             // `getItems` answers unordered; the statement's sort is re-imposed from the key list.
-            val rows = itemDao.getItems(page.map { it.id }).associateBy { it.id }
+            val rows = itemDao.getItems(owner.serverId, page.map { it.id }).associateBy { it.id }
             return page.mapNotNull { rows[it.id] }
         }
 
@@ -228,10 +240,11 @@ internal class OfflineJellyfinRepository
             itemTypes: List<ItemType>,
         ): AppResult<FilterFacets> =
             onIo {
+                val owner = currentIdentity() ?: return@onIo FilterFacets()
                 val types =
-                    typesOf(parentId?.toUuidOrNull(), itemTypes.ifEmpty { LIST_ITEM_TYPES })
+                    typesOf(owner, parentId?.toUuidOrNull(), itemTypes.ifEmpty { LIST_ITEM_TYPES })
                         .ifEmpty { return@onIo FilterFacets() }
-                val rows = itemDao.facetKeysBySource(ItemSource.DOWNLOAD, types)
+                val rows = itemDao.facetKeysBySource(owner.serverId, ItemSource.DOWNLOAD, types)
                 FilterFacets(
                     genres = rows.flatMap { it.genres }.distinct().sorted(),
                     years = rows.mapNotNull { it.productionYear }.distinct().sortedDescending(),
@@ -243,18 +256,20 @@ internal class OfflineJellyfinRepository
 
         override suspend fun getItem(id: String): AppResult<JellyfinItem> =
             onIo {
+                val owner = currentIdentity() ?: return@onIo unavailable(id)
                 val uuid = id.toUuidOrNull() ?: return@onIo unavailable(id)
-                val entity = itemDao.getItem(uuid) ?: return@onIo unavailable(id)
-                val userData = currentUserId()?.let { userDataDao.getUserData(uuid, it) }
+                val entity = itemDao.getItem(owner.serverId, uuid) ?: return@onIo unavailable(id)
+                val userData = userDataDao.getUserData(uuid, owner.userId)
                 mapper.toDomainOrNull(entity, userData) ?: unavailable(id)
             }
 
         override suspend fun getSeasons(seriesId: String): AppResult<List<JellyfinItem>> =
             onIo {
+                val owner = currentIdentity() ?: return@onIo emptyList()
                 val series = seriesId.toUuidOrNull() ?: return@onIo emptyList()
                 itemDao
-                    .seasonsOfSeries(ItemSource.DOWNLOAD, series, ItemType.SEASON)
-                    .withLocalUserData(currentUserId())
+                    .seasonsOfSeries(owner.serverId, ItemSource.DOWNLOAD, series, ItemType.SEASON)
+                    .withLocalUserData(owner)
             }
 
         override suspend fun getEpisodes(
@@ -262,32 +277,35 @@ internal class OfflineJellyfinRepository
             seasonId: String,
         ): AppResult<List<JellyfinItem>> =
             onIo {
+                val owner = currentIdentity() ?: return@onIo emptyList()
                 val season = seasonId.toUuidOrNull() ?: return@onIo emptyList()
                 itemDao
-                    .episodesOfSeason(ItemSource.DOWNLOAD, season, ItemType.EPISODE)
-                    .withLocalUserData(currentUserId())
+                    .episodesOfSeason(owner.serverId, ItemSource.DOWNLOAD, season, ItemType.EPISODE)
+                    .withLocalUserData(owner)
             }
 
         override suspend fun getSeriesEpisodes(seriesId: String): AppResult<List<JellyfinItem>> =
             onIo {
+                val owner = currentIdentity() ?: return@onIo emptyList()
                 val series = seriesId.toUuidOrNull() ?: return@onIo emptyList()
                 itemDao
-                    .episodesOfSeries(ItemSource.DOWNLOAD, series, ItemType.EPISODE)
-                    .withLocalUserData(currentUserId())
+                    .episodesOfSeries(owner.serverId, ItemSource.DOWNLOAD, series, ItemType.EPISODE)
+                    .withLocalUserData(owner)
             }
 
         override suspend fun getNextUpForSeries(seriesId: String): AppResult<JellyfinItem?> =
             onIo {
-                val userId = currentUserId() ?: return@onIo null
+                val owner = currentIdentity() ?: return@onIo null
                 val series = seriesId.toUuidOrNull() ?: return@onIo null
                 itemDao
                     .unwatchedDownloadedEpisodes(
+                        serverId = owner.serverId,
                         source = ItemSource.DOWNLOAD,
-                        userId = userId,
+                        userId = owner.userId,
                         episodeType = ItemType.EPISODE,
                         seriesId = series,
                     ).firstOrNull()
-                    ?.let { mapper.toDomainOrNull(it, userDataDao.getUserData(it.id, userId)) }
+                    ?.let { mapper.toDomainOrNull(it, userDataDao.getUserData(it.id, owner.userId)) }
             }
 
         /** Deliberately empty: a server recommendation over the whole library has no local stand-in. */
@@ -300,18 +318,20 @@ internal class OfflineJellyfinRepository
 
         override suspend fun getAlbumTracks(albumId: String): AppResult<List<JellyfinItem>> =
             onIo {
+                val owner = currentIdentity() ?: return@onIo emptyList()
                 val album = albumId.toUuidOrNull() ?: return@onIo emptyList()
                 itemDao
-                    .tracksOfAlbum(ItemSource.DOWNLOAD, album, ItemType.AUDIO)
-                    .withLocalUserData(currentUserId())
+                    .tracksOfAlbum(owner.serverId, ItemSource.DOWNLOAD, album, ItemType.AUDIO)
+                    .withLocalUserData(owner)
             }
 
         override suspend fun getArtistAlbums(artistId: String): AppResult<List<JellyfinItem>> =
             onIo {
+                val owner = currentIdentity() ?: return@onIo emptyList()
                 val artist = artistId.toUuidOrNull() ?: return@onIo emptyList()
                 itemDao
-                    .albumsOfArtist(ItemSource.DOWNLOAD, artist, ItemType.MUSIC_ALBUM)
-                    .withLocalUserData(currentUserId())
+                    .albumsOfArtist(owner.serverId, ItemSource.DOWNLOAD, artist, ItemType.MUSIC_ALBUM)
+                    .withLocalUserData(owner)
             }
 
         /**
@@ -323,12 +343,15 @@ internal class OfflineJellyfinRepository
             limit: Int,
         ): AppResult<List<JellyfinItem>> =
             onIo {
+                val owner = currentIdentity() ?: return@onIo emptyList()
                 val artist = artistId.toUuidOrNull() ?: return@onIo emptyList()
-                val albums = itemDao.albumsOfArtist(ItemSource.DOWNLOAD, artist, ItemType.MUSIC_ALBUM)
+                val albums = itemDao.albumsOfArtist(owner.serverId, ItemSource.DOWNLOAD, artist, ItemType.MUSIC_ALBUM)
                 val tracks =
-                    albums.flatMap { album -> itemDao.tracksOfAlbum(ItemSource.DOWNLOAD, album.id, ItemType.AUDIO) }
+                    albums.flatMap { album ->
+                        itemDao.tracksOfAlbum(owner.serverId, ItemSource.DOWNLOAD, album.id, ItemType.AUDIO)
+                    }
                 tracks
-                    .withLocalUserData(currentUserId())
+                    .withLocalUserData(owner)
                     .sortedByDescending { it.userData.playCount }
                     .take(limit)
             }
@@ -341,10 +364,10 @@ internal class OfflineJellyfinRepository
 
         override suspend fun getResumeAudioItems(limit: Int): AppResult<List<JellyfinItem>> =
             onIo {
-                val userId = currentUserId() ?: return@onIo emptyList()
+                val owner = currentIdentity() ?: return@onIo emptyList()
                 itemDao
-                    .resumeDownloadedAudio(ItemSource.DOWNLOAD, userId, ItemType.AUDIO, limit)
-                    .withLocalUserData(userId)
+                    .resumeDownloadedAudio(owner.serverId, ItemSource.DOWNLOAD, owner.userId, ItemType.AUDIO, limit)
+                    .withLocalUserData(owner)
                     .asHomeCards()
             }
 
@@ -365,13 +388,10 @@ internal class OfflineJellyfinRepository
         // ---- helpers -------------------------------------------------------------------------
 
         /** Offline, `user_data` outranks the cached blob: a position written offline exists nowhere else. */
-        private suspend fun List<ItemEntity>.withLocalUserData(userId: UUID?): List<JellyfinItem> {
+        private suspend fun List<ItemEntity>.withLocalUserData(owner: SessionIdentity): List<JellyfinItem> {
             if (isEmpty()) return emptyList()
             val userData: Map<UUID, UserDataEntity> =
-                userId
-                    ?.let { userDataDao.getUserDataFor(map { row -> row.id }, it) }
-                    ?.associateBy { it.itemId }
-                    .orEmpty()
+                userDataDao.getUserDataFor(map { row -> row.id }, owner.userId).associateBy { it.itemId }
             return mapper.toDomain(this, userData)
         }
 
@@ -384,13 +404,14 @@ internal class OfflineJellyfinRepository
          * an empty `IN` list to SQLite.
          */
         private suspend fun typesOf(
+            owner: SessionIdentity,
             libraryId: UUID?,
             requested: List<ItemType>,
         ): List<ItemType> {
             val id = libraryId ?: return requested
             val kind =
                 libraryViewDao
-                    .getAll()
+                    .getAll(owner.serverId, owner.userId)
                     .firstOrNull { it.id == id }
                     ?.let { view -> CollectionKind.entries.firstOrNull { it.name == view.collectionType } }
 
@@ -409,7 +430,7 @@ internal class OfflineJellyfinRepository
             return requested.filter { it in allowed }.ifEmpty { allowed }
         }
 
-        private fun currentUserId(): UUID? = (sessionRepository.sessionState.value as? SessionState.LoggedIn)?.userId
+        private fun currentIdentity(): SessionIdentity? = sessionRepository.sessionState.value.identity
 
         private suspend fun <T> onIo(block: suspend () -> T): AppResult<T> =
             withContext(ioDispatcher) {

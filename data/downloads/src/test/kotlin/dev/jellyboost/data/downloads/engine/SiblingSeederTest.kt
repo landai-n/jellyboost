@@ -9,6 +9,8 @@ import dev.jellyboost.core.database.entities.DownloadEntity
 import dev.jellyboost.core.database.entities.ItemEntity
 import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.data.downloads.DownloadFixtures.NOW
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_B
 import dev.jellyboost.data.downloads.DownloadFixtures.download
 import dev.jellyboost.data.downloads.DownloadFixtures.uuid
 import io.kotest.matchers.nulls.shouldBeNull
@@ -35,9 +37,9 @@ class SiblingSeederTest {
 
     @BeforeEach
     fun setUp() {
-        coEvery { downloadDao.completedSiblings(any(), any(), any()) } returns emptyList()
-        coEvery { downloadDao.unseededSiblings(any(), any()) } returns emptyList()
-        coEvery { itemDao.getItems(any()) } returns emptyList()
+        coEvery { downloadDao.completedSiblings(any(), any(), any(), any()) } returns emptyList()
+        coEvery { downloadDao.unseededSiblings(any(), any(), any()) } returns emptyList()
+        coEvery { itemDao.getItems(any(), any()) } returns emptyList()
     }
 
     // ---- one item -------------------------------------------------------------------------------
@@ -48,7 +50,8 @@ class SiblingSeederTest {
             // 100, 200 and 900 MB per hour: the median is 200, where the mean would be 400.
             givenFinished(uuid(31) to 100_000_000L, uuid(32) to 200_000_000L, uuid(33) to 900_000_000L)
 
-            seeder().seedFor(uuid(2), "Westworld", DownloadQuality.LOW, HOUR_MILLIS, CEILING) shouldBe 200_000_000L
+            seeder().seedFor(SERVER_A, uuid(2), "Westworld", DownloadQuality.LOW, HOUR_MILLIS, CEILING) shouldBe
+                200_000_000L
         }
 
     @Test
@@ -56,7 +59,7 @@ class SiblingSeederTest {
         runTest {
             givenFinished(uuid(31) to 200_000_000L)
 
-            seeder().seedFor(uuid(2), "Westworld", DownloadQuality.LOW, HOUR_MILLIS / 2, CEILING) shouldBe
+            seeder().seedFor(SERVER_A, uuid(2), "Westworld", DownloadQuality.LOW, HOUR_MILLIS / 2, CEILING) shouldBe
                 100_000_000L
         }
 
@@ -65,7 +68,7 @@ class SiblingSeederTest {
         runTest {
             givenFinished(uuid(31) to 90_000_000_000L)
 
-            seeder().seedFor(uuid(2), "Westworld", DownloadQuality.LOW, HOUR_MILLIS, CEILING) shouldBe CEILING
+            seeder().seedFor(SERVER_A, uuid(2), "Westworld", DownloadQuality.LOW, HOUR_MILLIS, CEILING) shouldBe CEILING
         }
 
     @Test
@@ -75,15 +78,23 @@ class SiblingSeederTest {
             // from those would seed the item with a fraction of its own unfinished size.
             givenFinished(uuid(2) to 100_000_000L)
 
-            seeder().seedFor(uuid(2), "Westworld", DownloadQuality.LOW, HOUR_MILLIS, CEILING).shouldBeNull()
+            seeder().seedFor(SERVER_A, uuid(2), "Westworld", DownloadQuality.LOW, HOUR_MILLIS, CEILING).shouldBeNull()
         }
 
     @Test
     fun `a film has no siblings and is never asked about`() =
         runTest {
-            seeder().seedFor(uuid(1), seriesName = null, DownloadQuality.LOW, HOUR_MILLIS, CEILING).shouldBeNull()
+            seeder()
+                .seedFor(
+                    SERVER_A,
+                    uuid(1),
+                    seriesName = null,
+                    DownloadQuality.LOW,
+                    HOUR_MILLIS,
+                    CEILING,
+                ).shouldBeNull()
 
-            coVerify(exactly = 0) { downloadDao.completedSiblings(any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.completedSiblings(any(), any(), any(), any()) }
         }
 
     @Test
@@ -92,19 +103,19 @@ class SiblingSeederTest {
             givenFinished(uuid(31) to 200_000_000L)
 
             seeder()
-                .seedFor(uuid(2), "Westworld", DownloadQuality.ORIGINAL, HOUR_MILLIS, CEILING)
+                .seedFor(SERVER_A, uuid(2), "Westworld", DownloadQuality.ORIGINAL, HOUR_MILLIS, CEILING)
                 .shouldBeNull()
 
-            coVerify(exactly = 0) { downloadDao.completedSiblings(any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.completedSiblings(any(), any(), any(), any()) }
         }
 
     @Test
     fun `a sibling whose runtime is not cached is skipped rather than guessed at`() =
         runTest {
             givenFinished(uuid(31) to 200_000_000L)
-            coEvery { itemDao.getItems(any()) } returns emptyList()
+            coEvery { itemDao.getItems(any(), any()) } returns emptyList()
 
-            seeder().seedFor(uuid(2), "Westworld", DownloadQuality.LOW, HOUR_MILLIS, CEILING).shouldBeNull()
+            seeder().seedFor(SERVER_A, uuid(2), "Westworld", DownloadQuality.LOW, HOUR_MILLIS, CEILING).shouldBeNull()
         }
 
     @Test
@@ -112,7 +123,15 @@ class SiblingSeederTest {
         runTest {
             givenFinished(uuid(31) to 200_000_000L)
 
-            seeder().seedFor(uuid(2), "Westworld", DownloadQuality.LOW, HOUR_MILLIS, ceilingBytes = 0L).shouldBeNull()
+            seeder()
+                .seedFor(
+                    SERVER_A,
+                    uuid(2),
+                    "Westworld",
+                    DownloadQuality.LOW,
+                    HOUR_MILLIS,
+                    ceilingBytes = 0L,
+                ).shouldBeNull()
         }
 
     // ---- the pass over waiting rows ---------------------------------------------------------------
@@ -125,8 +144,8 @@ class SiblingSeederTest {
 
             seeder().seedPendingSiblingsOf(finishedEpisode())
 
-            coVerify { downloadDao.setProjectedBytesIfAbsent(uuid(2), 200_000_000L, NOW) }
-            coVerify { downloadDao.setProjectedBytesIfAbsent(uuid(3), 200_000_000L, NOW) }
+            coVerify { downloadDao.setProjectedBytesIfAbsent(SERVER_A, uuid(2), 200_000_000L, NOW) }
+            coVerify { downloadDao.setProjectedBytesIfAbsent(SERVER_A, uuid(3), 200_000_000L, NOW) }
         }
 
     @Test
@@ -135,11 +154,12 @@ class SiblingSeederTest {
             givenFinished(uuid(31) to 200_000_000L)
             givenWaiting(uuid(2))
             // A double-length episode of the same show at the same measured bitrate.
-            coEvery { itemDao.getItems(listOf(uuid(2))) } returns listOf(cachedEpisode(uuid(2), HOUR_TICKS * 2))
+            coEvery { itemDao.getItems(SERVER_A, listOf(uuid(2))) } returns
+                listOf(cachedEpisode(uuid(2), HOUR_TICKS * 2))
 
             seeder().seedPendingSiblingsOf(finishedEpisode())
 
-            coVerify { downloadDao.setProjectedBytesIfAbsent(uuid(2), 400_000_000L, NOW) }
+            coVerify { downloadDao.setProjectedBytesIfAbsent(SERVER_A, uuid(2), 400_000_000L, NOW) }
         }
 
     @Test
@@ -150,7 +170,7 @@ class SiblingSeederTest {
 
             seeder().seedPendingSiblingsOf(finishedEpisode())
 
-            coVerify { downloadDao.setProjectedBytesIfAbsent(uuid(2), CEILING, NOW) }
+            coVerify { downloadDao.setProjectedBytesIfAbsent(SERVER_A, uuid(2), CEILING, NOW) }
         }
 
     @Test
@@ -163,33 +183,33 @@ class SiblingSeederTest {
 
             // The filtering is the query's — another show's rows, another quality's, the finished and
             // the failed, and anything that already has a projection.
-            coVerify { downloadDao.unseededSiblings("Westworld", DownloadQuality.LOW) }
+            coVerify { downloadDao.unseededSiblings(SERVER_A, "Westworld", DownloadQuality.LOW) }
         }
 
     @Test
     fun `a waiting row whose runtime is not cached is left on its ceiling`() =
         runTest {
             givenFinished(uuid(31) to 200_000_000L)
-            coEvery { downloadDao.unseededSiblings(any(), any()) } returns
+            coEvery { downloadDao.unseededSiblings(any(), any(), any()) } returns
                 listOf(download(itemId = uuid(2), bytesTotal = CEILING, quality = DownloadQuality.LOW))
-            coEvery { itemDao.getItems(listOf(uuid(2))) } returns emptyList()
+            coEvery { itemDao.getItems(SERVER_A, listOf(uuid(2))) } returns emptyList()
 
             seeder().seedPendingSiblingsOf(finishedEpisode())
 
-            coVerify(exactly = 0) { downloadDao.setProjectedBytesIfAbsent(any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.setProjectedBytesIfAbsent(any(), any(), any(), any()) }
         }
 
     @Test
     fun `a waiting row with no ceiling is left alone`() =
         runTest {
             givenFinished(uuid(31) to 200_000_000L)
-            coEvery { downloadDao.unseededSiblings(any(), any()) } returns
+            coEvery { downloadDao.unseededSiblings(any(), any(), any()) } returns
                 listOf(download(itemId = uuid(2), bytesTotal = 0L, quality = DownloadQuality.LOW))
-            coEvery { itemDao.getItems(listOf(uuid(2))) } returns listOf(cachedEpisode(uuid(2), HOUR_TICKS))
+            coEvery { itemDao.getItems(SERVER_A, listOf(uuid(2))) } returns listOf(cachedEpisode(uuid(2), HOUR_TICKS))
 
             seeder().seedPendingSiblingsOf(finishedEpisode())
 
-            coVerify(exactly = 0) { downloadDao.setProjectedBytesIfAbsent(any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.setProjectedBytesIfAbsent(any(), any(), any(), any()) }
         }
 
     @Test
@@ -200,8 +220,8 @@ class SiblingSeederTest {
             seeder().seedPendingSiblingsOf(finishedEpisode())
 
             // Not even the evidence is read: no waiting row means no question to answer.
-            coVerify(exactly = 0) { downloadDao.completedSiblings(any(), any(), any()) }
-            coVerify(exactly = 0) { downloadDao.setProjectedBytesIfAbsent(any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.completedSiblings(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.setProjectedBytesIfAbsent(any(), any(), any(), any()) }
         }
 
     @Test
@@ -209,7 +229,7 @@ class SiblingSeederTest {
         runTest {
             seeder().seedPendingSiblingsOf(download(itemId = uuid(1), quality = DownloadQuality.LOW))
 
-            coVerify(exactly = 0) { downloadDao.unseededSiblings(any(), any()) }
+            coVerify(exactly = 0) { downloadDao.unseededSiblings(any(), any(), any()) }
         }
 
     @Test
@@ -221,7 +241,7 @@ class SiblingSeederTest {
                 download(itemId = uuid(31), quality = DownloadQuality.ORIGINAL, seriesName = "Westworld"),
             )
 
-            coVerify(exactly = 0) { downloadDao.unseededSiblings(any(), any()) }
+            coVerify(exactly = 0) { downloadDao.unseededSiblings(any(), any(), any()) }
         }
 
     @Test
@@ -231,7 +251,7 @@ class SiblingSeederTest {
 
             seeder().seedPendingSiblingsOf(finishedEpisode())
 
-            coVerify(exactly = 0) { downloadDao.setProjectedBytesIfAbsent(any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.setProjectedBytesIfAbsent(any(), any(), any(), any()) }
         }
 
     // ---- music is out of reach ---------------------------------------------------------------------
@@ -245,7 +265,7 @@ class SiblingSeederTest {
                 download(itemId = uuid(30), quality = DownloadQuality.LOW, albumName = "Rumours"),
             )
 
-            coVerify(exactly = 0) { downloadDao.unseededSiblings(any(), any()) }
+            coVerify(exactly = 0) { downloadDao.unseededSiblings(any(), any(), any()) }
         }
 
     @Test
@@ -269,7 +289,8 @@ class SiblingSeederTest {
             )
 
             // A leaked track would drag the median to 120 MB.
-            seeder().seedFor(uuid(2), "Westworld", DownloadQuality.LOW, HOUR_MILLIS, CEILING) shouldBe 200_000_000L
+            seeder().seedFor(SERVER_A, uuid(2), "Westworld", DownloadQuality.LOW, HOUR_MILLIS, CEILING) shouldBe
+                200_000_000L
         }
 
     @Test
@@ -299,8 +320,52 @@ class SiblingSeederTest {
 
             seeder().seedPendingSiblingsOf(finishedEpisode())
 
-            coVerify { downloadDao.setProjectedBytesIfAbsent(uuid(2), 200_000_000L, NOW) }
-            coVerify(exactly = 0) { downloadDao.setProjectedBytesIfAbsent(uuid(30), any(), any()) }
+            coVerify { downloadDao.setProjectedBytesIfAbsent(SERVER_A, uuid(2), 200_000_000L, NOW) }
+            coVerify(exactly = 0) { downloadDao.setProjectedBytesIfAbsent(SERVER_A, uuid(30), any(), any()) }
+        }
+
+    // ---- two servers ----------------------------------------------------------------------------
+
+    @Test
+    fun `another server's finished episodes are not evidence for this server's`() =
+        runTest {
+            givenTable(
+                download(
+                    itemId = uuid(31),
+                    serverId = SERVER_B,
+                    status = DownloadStatus.DOWNLOADED,
+                    bytesDownloaded = 200_000_000L,
+                    quality = DownloadQuality.LOW,
+                    seriesName = "Westworld",
+                ),
+            )
+
+            seeder().seedFor(SERVER_A, uuid(2), "Westworld", DownloadQuality.LOW, HOUR_MILLIS, CEILING).shouldBeNull()
+        }
+
+    @Test
+    fun `a sibling landing on one server seeds no waiting row of another`() =
+        runTest {
+            givenTable(
+                download(
+                    itemId = uuid(31),
+                    status = DownloadStatus.DOWNLOADED,
+                    bytesDownloaded = 200_000_000L,
+                    quality = DownloadQuality.LOW,
+                    seriesName = "Westworld",
+                ),
+                download(
+                    itemId = uuid(2),
+                    serverId = SERVER_B,
+                    bytesTotal = CEILING,
+                    quality = DownloadQuality.LOW,
+                    seriesName = "Westworld",
+                ),
+            )
+
+            seeder().seedPendingSiblingsOf(finishedEpisode())
+
+            coVerify(exactly = 0) { downloadDao.setProjectedBytesIfAbsent(any(), any(), any(), any()) }
         }
 
     // ---- helpers --------------------------------------------------------------------------------
@@ -311,35 +376,41 @@ class SiblingSeederTest {
      * lives in `albumName`. The module has no Room instance to run the real SQL against.
      */
     private fun givenTable(vararg rows: DownloadEntity) {
-        coEvery { downloadDao.completedSiblings(any(), any(), any()) } answers {
-            val name = firstArg<String>()
-            val quality = secondArg<DownloadQuality>()
+        coEvery { downloadDao.completedSiblings(any(), any(), any(), any()) } answers {
+            val server = firstArg<UUID>()
+            val name = secondArg<String>()
+            val quality = thirdArg<DownloadQuality>()
             rows
                 .filter {
-                    it.seriesName == name && it.quality == quality && it.status == DownloadStatus.DOWNLOADED
+                    it.serverId == server &&
+                        it.seriesName == name &&
+                        it.quality == quality &&
+                        it.status == DownloadStatus.DOWNLOADED
                 }.sortedByDescending { it.updatedAt }
-                .take(thirdArg())
+                .take(arg(3))
         }
-        coEvery { downloadDao.unseededSiblings(any(), any()) } answers {
-            val name = firstArg<String>()
-            val quality = secondArg<DownloadQuality>()
+        coEvery { downloadDao.unseededSiblings(any(), any(), any()) } answers {
+            val server = firstArg<UUID>()
+            val name = secondArg<String>()
+            val quality = thirdArg<DownloadQuality>()
             rows
                 .filter {
-                    it.seriesName == name &&
+                    it.serverId == server &&
+                        it.seriesName == name &&
                         it.quality == quality &&
                         it.status in WAITING &&
                         it.projectedBytes == null &&
                         !it.sizeIsExact
                 }.sortedBy { it.queuePosition }
         }
-        coEvery { itemDao.getItems(any()) } answers {
-            firstArg<List<UUID>>().map { cachedEpisode(it, HOUR_TICKS) }
+        coEvery { itemDao.getItems(any(), any()) } answers {
+            secondArg<List<UUID>>().map { cachedEpisode(it, HOUR_TICKS, server = firstArg()) }
         }
     }
 
     /** Finished *Westworld* rows at `LOW`, each an hour long and each having landed at its size. */
     private fun givenFinished(vararg landed: Pair<UUID, Long>) {
-        coEvery { downloadDao.completedSiblings("Westworld", DownloadQuality.LOW, any()) } returns
+        coEvery { downloadDao.completedSiblings(SERVER_A, "Westworld", DownloadQuality.LOW, any()) } returns
             landed.map { (id, bytes) ->
                 download(
                     itemId = id,
@@ -349,13 +420,13 @@ class SiblingSeederTest {
                     seriesName = "Westworld",
                 )
             }
-        coEvery { itemDao.getItems(landed.map { it.first }) } returns
+        coEvery { itemDao.getItems(SERVER_A, landed.map { it.first }) } returns
             landed.map { (id, _) -> cachedEpisode(id, HOUR_TICKS) }
     }
 
     /** Hour-long *Westworld* rows still waiting at `LOW`, each with the same ceiling. */
     private fun givenWaiting(vararg ids: UUID) {
-        coEvery { downloadDao.unseededSiblings("Westworld", DownloadQuality.LOW) } returns
+        coEvery { downloadDao.unseededSiblings(SERVER_A, "Westworld", DownloadQuality.LOW) } returns
             ids.map { id ->
                 download(
                     itemId = id,
@@ -365,7 +436,7 @@ class SiblingSeederTest {
                     seriesName = "Westworld",
                 )
             }
-        coEvery { itemDao.getItems(ids.toList()) } returns ids.map { cachedEpisode(it, HOUR_TICKS) }
+        coEvery { itemDao.getItems(SERVER_A, ids.toList()) } returns ids.map { cachedEpisode(it, HOUR_TICKS) }
     }
 
     private fun finishedEpisode() =
@@ -379,8 +450,10 @@ class SiblingSeederTest {
     private fun cachedEpisode(
         id: UUID,
         runTimeTicks: Long,
+        server: UUID = SERVER_A,
     ) = ItemEntity(
         id = id,
+        serverId = server,
         name = "Sibling",
         sortName = "Sibling",
         type = ItemType.EPISODE,

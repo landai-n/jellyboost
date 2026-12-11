@@ -60,6 +60,7 @@ class OnlineJellyfinRepositoryPagingTest {
             mapper = ItemMapper(FakeImageUrlFactory()),
             browseCache = mockk(relaxed = true),
             musicApi = mockk(),
+            sessionGate = mockk(relaxed = true),
             ioDispatcher = UnconfinedTestDispatcher(),
         )
 

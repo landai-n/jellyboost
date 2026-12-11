@@ -12,7 +12,9 @@ import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadFixtures
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_A
 import dev.jellyboost.data.downloads.DownloadFixtures.NOW
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
 import dev.jellyboost.data.downloads.DownloadFixtures.audioStream
 import dev.jellyboost.data.downloads.DownloadFixtures.download
 import dev.jellyboost.data.downloads.DownloadFixtures.movie
@@ -81,14 +83,15 @@ class DownloadQueueAudioLaneTest {
         every { storage.prepareItemDirectory(any()) } returns File("/tmp/downloads")
         every { storage.resolve(any(), any()) } answers { File(directory, secondArg<String>()) }
         coEvery { downloadDao.insertFile(any()) } answers { nextFileId++ }
-        coEvery { downloadDao.get(any()) } returns download()
-        coEvery { itemDao.getItem(any()) } returns ITEM_ENTITY
+        coEvery { downloadDao.get(any(), any()) } returns download()
+        coEvery { itemDao.getItem(any(), any()) } returns ITEM_ENTITY
         every { urls.imageUrl(any(), any(), any(), any()) } returns IMAGE_URL
         every { urls.transcodedVideoUrl(any(), any(), any(), any()) } returns TRANSCODE_URL
         coEvery { downloader.download(any(), any(), any(), any(), any(), any()) } returns 100L
-        coEvery { sessionGate.ensureSession() } returns true
-        coEvery { downloadDao.markDownloadingIfRunnable(any(), any()) } returns 1
-        coEvery { seeder.seedFor(any(), any(), any(), any(), any()) } returns null
+        coEvery { sessionGate.activeIdentity() } returns IDENTITY_A
+        every { sessionGate.currentIdentity() } returns IDENTITY_A
+        coEvery { downloadDao.markDownloadingIfRunnable(any(), any(), any()) } returns 1
+        coEvery { seeder.seedFor(any(), any(), any(), any(), any(), any()) } returns null
         coEvery { sweeper.sweep() } returns 0L
         givenLanguages(2)
     }
@@ -197,7 +200,7 @@ class DownloadQueueAudioLaneTest {
             queue().drain(listener) shouldBe DrainOutcome.INCOMPLETE
 
             // The item fails exactly as it did before there was a lane to cancel.
-            coVerify { downloadDao.setStatus(uuid(1), DownloadStatus.ERROR, NOW, any()) }
+            coVerify { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.ERROR, NOW, any()) }
             // ERROR here would be a verdict on a row that was never allowed to finish, and the retry
             // re-plans rows rather than clearing error messages off them.
             coVerify(exactly = 0) { downloadDao.setFileStatus(AUDIO_FILE_ID, DownloadStatus.ERROR) }
@@ -221,7 +224,7 @@ class DownloadQueueAudioLaneTest {
             // film, and it is still missing only the one.
             coVerify { downloader.download(THIRD_AUDIO_URL, any(), any(), any(), any(), any()) }
             coVerify { downloadDao.setFileStatus(THIRD_AUDIO_FILE_ID, DownloadStatus.DOWNLOADED) }
-            coVerify { downloadDao.setStatus(uuid(1), DownloadStatus.DOWNLOADED, NOW, null) }
+            coVerify { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.DOWNLOADED, NOW, null) }
         }
 
     @Test
@@ -247,7 +250,7 @@ class DownloadQueueAudioLaneTest {
             // Both were genuinely in flight when the pause landed — otherwise the rest of this asserts
             // nothing about a lane that never ran.
             sidecarStarted.isCompleted shouldBe true
-            coVerify { downloadDao.requeueIfDownloading(uuid(1), NOW) }
+            coVerify { downloadDao.requeueIfDownloading(SERVER_A, uuid(1), NOW) }
             coVerify(exactly = 0) { downloadDao.setFileStatus(AUDIO_FILE_ID, DownloadStatus.ERROR) }
             partFile(2).exists() shouldBe false
         }
@@ -294,7 +297,7 @@ class DownloadQueueAudioLaneTest {
 
     private fun queueWith(vararg downloads: DownloadEntity) {
         val queued = downloads.map { DownloadWithFiles(download = it, files = emptyList()) }
-        coEvery { downloadDao.nextRunnable() } returnsMany (queued + null)
+        coEvery { downloadDao.nextRunnable(SERVER_A) } returnsMany (queued + null)
     }
 
     private companion object {
@@ -327,6 +330,7 @@ class DownloadQueueAudioLaneTest {
         val ITEM_ENTITY =
             ItemEntity(
                 id = uuid(1),
+                serverId = SERVER_A,
                 name = "Arrival",
                 sortName = "Arrival",
                 type = ItemType.MOVIE,

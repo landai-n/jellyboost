@@ -18,11 +18,17 @@ import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.database.entities.LatestDownloadKey
 import dev.jellyboost.core.database.entities.LibraryViewEntity
 import dev.jellyboost.core.network.SessionRepository
+import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.model.SessionState
+import dev.jellyboost.data.cache.CacheFixtures.IDENTITY_A
+import dev.jellyboost.data.cache.CacheFixtures.IDENTITY_B
 import dev.jellyboost.data.cache.CacheFixtures.MOVIES_LIBRARY
 import dev.jellyboost.data.cache.CacheFixtures.MUSIC_LIBRARY
 import dev.jellyboost.data.cache.CacheFixtures.NOW
+import dev.jellyboost.data.cache.CacheFixtures.SERVER_A
+import dev.jellyboost.data.cache.CacheFixtures.SERVER_B
 import dev.jellyboost.data.cache.CacheFixtures.SHOWS_LIBRARY
+import dev.jellyboost.data.cache.CacheFixtures.USER_B
 import dev.jellyboost.data.cache.CacheFixtures.USER_ID
 import dev.jellyboost.data.cache.CacheFixtures.albumDto
 import dev.jellyboost.data.cache.CacheFixtures.audioDto
@@ -82,7 +88,7 @@ class OfflineJellyfinRepositoryTest {
     fun setUp() {
         every { sessionRepository.sessionState } returns MutableStateFlow(loggedIn())
         // Every list scoped to a library resolves that library's kind, so the cache is always read.
-        coEvery { libraryViewDao.getAll() } returns
+        coEvery { libraryViewDao.getAll(SERVER_A, USER_ID) } returns
             listOf(
                 libraryRow(MOVIES_LIBRARY, "Films", CollectionKind.MOVIES, sortIndex = 0),
                 libraryRow(SHOWS_LIBRARY, "Séries", CollectionKind.TVSHOWS, sortIndex = 1),
@@ -98,7 +104,7 @@ class OfflineJellyfinRepositoryTest {
     @Test
     fun `serves the cached libraries in the order the server returned them`() =
         runTest {
-            coEvery { libraryViewDao.getAll() } returns
+            coEvery { libraryViewDao.getAll(SERVER_A, USER_ID) } returns
                 listOf(
                     libraryRow(MOVIES_LIBRARY, "Films", CollectionKind.MOVIES, sortIndex = 0),
                     libraryRow(SHOWS_LIBRARY, "Séries", CollectionKind.TVSHOWS, sortIndex = 1),
@@ -116,7 +122,7 @@ class OfflineJellyfinRepositoryTest {
     fun `continue watching lists downloads with a resume position`() =
         runTest {
             val movie = movieDto(uuid(1), "Arrival")
-            coEvery { itemDao.resumeDownloaded(ItemSource.DOWNLOAD, USER_ID, VIDEO_TYPES, 12) } returns
+            coEvery { itemDao.resumeDownloaded(SERVER_A, ItemSource.DOWNLOAD, USER_ID, VIDEO_TYPES, 12) } returns
                 listOf(entity(movie))
             coEvery { userDataDao.getUserDataFor(listOf(uuid(1)), USER_ID) } returns
                 listOf(userData(uuid(1), positionTicks = 30_000_000_000L))
@@ -137,7 +143,7 @@ class OfflineJellyfinRepositoryTest {
     fun `continue watching carries no overview offline either, matching the lean online card fields`() =
         runTest {
             val movie = movieDto(uuid(1), "Arrival").copy(overview = SYNOPSIS)
-            coEvery { itemDao.resumeDownloaded(ItemSource.DOWNLOAD, USER_ID, VIDEO_TYPES, 12) } returns
+            coEvery { itemDao.resumeDownloaded(SERVER_A, ItemSource.DOWNLOAD, USER_ID, VIDEO_TYPES, 12) } returns
                 listOf(entity(movie))
 
             val items = repository.getResumeItems(limit = 12).getOrNull()!!
@@ -153,7 +159,7 @@ class OfflineJellyfinRepositoryTest {
                 episodeDto(uuid(12), "Winter Is Coming", uuid(10), "Thrones", uuid(11), 1, 1)
                     .copy(overview = SYNOPSIS)
             coEvery {
-                itemDao.unwatchedDownloadedEpisodes(ItemSource.DOWNLOAD, USER_ID, ItemType.EPISODE, null)
+                itemDao.unwatchedDownloadedEpisodes(SERVER_A, ItemSource.DOWNLOAD, USER_ID, ItemType.EPISODE, null)
             } returns listOf(entity(episode))
             seedLatest(listOf(entity(movieDto(uuid(1), "Dune").copy(overview = SYNOPSIS))))
 
@@ -176,7 +182,7 @@ class OfflineJellyfinRepositoryTest {
         runTest {
             // Dropped from the *rows*, not the item: the offline detail screen has nowhere else to
             // read the synopsis from.
-            coEvery { itemDao.getItem(uuid(1)) } returns
+            coEvery { itemDao.getItem(SERVER_A, uuid(1)) } returns
                 entity(movieDto(uuid(1), "Arrival").copy(overview = SYNOPSIS))
 
             repository.getItem(uuid(1).toString()).getOrNull()!!.overview shouldBe SYNOPSIS
@@ -189,7 +195,7 @@ class OfflineJellyfinRepositoryTest {
 
             repository.getResumeItems(limit = 12).getOrNull()!!.shouldBeEmpty()
 
-            coVerify(exactly = 0) { itemDao.resumeDownloaded(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { itemDao.resumeDownloaded(any(), any(), any(), any(), any()) }
         }
 
     /**
@@ -203,7 +209,7 @@ class OfflineJellyfinRepositoryTest {
             val types = slot<List<ItemType>>()
             val episode = episodeDto(uuid(12), "Winter Is Coming", uuid(10), "Thrones", uuid(11), 1, 1)
             coEvery {
-                itemDao.resumeDownloaded(ItemSource.DOWNLOAD, USER_ID, capture(types), 12)
+                itemDao.resumeDownloaded(SERVER_A, ItemSource.DOWNLOAD, USER_ID, capture(types), 12)
             } returns listOf(entity(movieDto(uuid(1), "Arrival")), entity(episode))
 
             val items = repository.getResumeItems(limit = 12).getOrNull()!!
@@ -223,7 +229,7 @@ class OfflineJellyfinRepositoryTest {
             val dragonSeries = uuid(20)
             val dragonSeason = uuid(21)
             coEvery {
-                itemDao.unwatchedDownloadedEpisodes(ItemSource.DOWNLOAD, USER_ID, ItemType.EPISODE, null)
+                itemDao.unwatchedDownloadedEpisodes(SERVER_A, ItemSource.DOWNLOAD, USER_ID, ItemType.EPISODE, null)
             } returns
                 listOf(
                     entity(episodeDto(uuid(12), "Winter Is Coming", gotSeries, "Thrones", gotSeason, 1, 1)),
@@ -240,7 +246,7 @@ class OfflineJellyfinRepositoryTest {
     fun `next up honours the row limit`() =
         runTest {
             coEvery {
-                itemDao.unwatchedDownloadedEpisodes(any(), any(), any(), null)
+                itemDao.unwatchedDownloadedEpisodes(SERVER_A, any(), any(), any(), null)
             } returns
                 (1..5).map { index ->
                     entity(
@@ -374,8 +380,8 @@ class OfflineJellyfinRepositoryTest {
     fun `the series card is the cached series row, artwork and all`() =
         runTest {
             seedLatest(listOf(thronesEpisode(uuid(12), "Winter Is Coming", episodeNumber = 1)))
-            coEvery { itemDao.getItems(any()) } answers {
-                val ids = firstArg<List<UUID>>().toSet()
+            coEvery { itemDao.getItems(SERVER_A, any()) } answers {
+                val ids = secondArg<List<UUID>>().toSet()
                 listOf(
                     entity(seriesDto(THRONES, "Thrones", primaryImageTag = "series-tag")),
                     thronesEpisode(uuid(12), "Winter Is Coming", episodeNumber = 1),
@@ -584,14 +590,14 @@ class OfflineJellyfinRepositoryTest {
     fun `a search term routes to the downloaded-items search instead of the grid query`() =
         runTest {
             coEvery {
-                itemDao.searchDownloaded(ItemSource.DOWNLOAD, any(), "arri", 50)
+                itemDao.searchDownloaded(SERVER_A, ItemSource.DOWNLOAD, any(), "arri", 50)
             } returns listOf(entity(movieDto(uuid(1), "Arrival")))
 
             repository.getItems(ItemQuery(searchTerm = " arri ", limit = 50)).getOrNull()!! shouldHaveNames
                 listOf("Arrival")
 
             coVerify(exactly = 0) {
-                itemDao.downloadedListKeys(any(), any(), any(), any())
+                itemDao.downloadedListKeys(any(), any(), any(), any(), any())
             }
         }
 
@@ -611,7 +617,7 @@ class OfflineJellyfinRepositoryTest {
         runTest {
             // A projection, not whole rows: a facet list has no LIMIT, so entities would
             // deserialise every downloaded item's blob.
-            coEvery { itemDao.facetKeysBySource(ItemSource.DOWNLOAD, any()) } returns
+            coEvery { itemDao.facetKeysBySource(SERVER_A, ItemSource.DOWNLOAD, any()) } returns
                 listOf(
                     FacetKey(genres = listOf("Drama"), productionYear = 2016, officialRating = null),
                     FacetKey(
@@ -633,7 +639,7 @@ class OfflineJellyfinRepositoryTest {
     @Test
     fun `getItem serves a downloaded item`() =
         runTest {
-            coEvery { itemDao.getItem(uuid(1)) } returns entity(movieDto(uuid(1), "Arrival"))
+            coEvery { itemDao.getItem(SERVER_A, uuid(1)) } returns entity(movieDto(uuid(1), "Arrival"))
 
             val item = repository.getItem(uuid(1).toString()).getOrNull()!!
 
@@ -644,7 +650,7 @@ class OfflineJellyfinRepositoryTest {
     @Test
     fun `getItem also serves a browse-cached parent so a downloaded episode's series still opens`() =
         runTest {
-            coEvery { itemDao.getItem(uuid(10)) } returns
+            coEvery { itemDao.getItem(SERVER_A, uuid(10)) } returns
                 entity(seriesDto(uuid(10), "Thrones"), source = ItemSource.BROWSE_CACHE)
 
             val item = repository.getItem(uuid(10).toString()).getOrNull()!!
@@ -656,7 +662,7 @@ class OfflineJellyfinRepositoryTest {
     @Test
     fun `getItem answers with an unavailable item rather than an error for something we do not have`() =
         runTest {
-            coEvery { itemDao.getItem(any()) } returns null
+            coEvery { itemDao.getItem(any(), any()) } returns null
 
             val result = repository.getItem(uuid(99).toString())
 
@@ -676,7 +682,7 @@ class OfflineJellyfinRepositoryTest {
     @Test
     fun `getItem answers with an unavailable item when the cached blob is unreadable`() =
         runTest {
-            coEvery { itemDao.getItem(uuid(1)) } returns
+            coEvery { itemDao.getItem(SERVER_A, uuid(1)) } returns
                 entity(movieDto(uuid(1), "Arrival")).copy(dto = "not json")
 
             (repository.getItem(uuid(1).toString()) as AppResult.Success).value.available shouldBe false
@@ -685,7 +691,7 @@ class OfflineJellyfinRepositoryTest {
     @Test
     fun `getItem overlays this device's playback state`() =
         runTest {
-            coEvery { itemDao.getItem(uuid(1)) } returns entity(movieDto(uuid(1), "Arrival"))
+            coEvery { itemDao.getItem(SERVER_A, uuid(1)) } returns entity(movieDto(uuid(1), "Arrival"))
             coEvery { userDataDao.getUserData(uuid(1), USER_ID) } returns
                 userData(uuid(1), played = true)
 
@@ -698,9 +704,9 @@ class OfflineJellyfinRepositoryTest {
     @Test
     fun `seasons and episodes come from the downloaded rows`() =
         runTest {
-            coEvery { itemDao.seasonsOfSeries(ItemSource.DOWNLOAD, uuid(10), ItemType.SEASON) } returns
+            coEvery { itemDao.seasonsOfSeries(SERVER_A, ItemSource.DOWNLOAD, uuid(10), ItemType.SEASON) } returns
                 listOf(entity(seasonDto(uuid(11), "Season 1", uuid(10), 1)))
-            coEvery { itemDao.episodesOfSeason(ItemSource.DOWNLOAD, uuid(11), ItemType.EPISODE) } returns
+            coEvery { itemDao.episodesOfSeason(SERVER_A, ItemSource.DOWNLOAD, uuid(11), ItemType.EPISODE) } returns
                 listOf(entity(episodeDto(uuid(12), "Winter Is Coming", uuid(10), "Thrones", uuid(11), 1, 1)))
 
             repository.getSeasons(uuid(10).toString()).getOrNull()!! shouldHaveNames listOf("Season 1")
@@ -712,7 +718,7 @@ class OfflineJellyfinRepositoryTest {
     fun `next up for a series is its first unwatched downloaded episode`() =
         runTest {
             coEvery {
-                itemDao.unwatchedDownloadedEpisodes(ItemSource.DOWNLOAD, USER_ID, ItemType.EPISODE, uuid(10))
+                itemDao.unwatchedDownloadedEpisodes(SERVER_A, ItemSource.DOWNLOAD, USER_ID, ItemType.EPISODE, uuid(10))
             } returns
                 listOf(
                     entity(episodeDto(uuid(13), "The Kingsroad", uuid(10), "Thrones", uuid(11), 1, 2)),
@@ -725,7 +731,7 @@ class OfflineJellyfinRepositoryTest {
     @Test
     fun `next up for a fully watched series is null, not an error`() =
         runTest {
-            coEvery { itemDao.unwatchedDownloadedEpisodes(any(), any(), any(), any()) } returns emptyList()
+            coEvery { itemDao.unwatchedDownloadedEpisodes(any(), any(), any(), any(), any()) } returns emptyList()
 
             val result = repository.getNextUpForSeries(uuid(10).toString())
 
@@ -745,7 +751,7 @@ class OfflineJellyfinRepositoryTest {
     fun `getAlbumTracks reads the downloaded tracks of that album`() =
         runTest {
             val albumId = uuid(30)
-            coEvery { itemDao.tracksOfAlbum(ItemSource.DOWNLOAD, albumId, ItemType.AUDIO) } returns
+            coEvery { itemDao.tracksOfAlbum(SERVER_A, ItemSource.DOWNLOAD, albumId, ItemType.AUDIO) } returns
                 listOf(entity(audioDto(uuid(31), "Track 1", albumId = albumId, trackNumber = 1)))
 
             repository.getAlbumTracks(albumId.toString()).getOrNull()!! shouldHaveNames listOf("Track 1")
@@ -761,7 +767,7 @@ class OfflineJellyfinRepositoryTest {
     fun `getArtistAlbums reads the downloaded albums of that artist`() =
         runTest {
             val artistId = uuid(40)
-            coEvery { itemDao.albumsOfArtist(ItemSource.DOWNLOAD, artistId, ItemType.MUSIC_ALBUM) } returns
+            coEvery { itemDao.albumsOfArtist(SERVER_A, ItemSource.DOWNLOAD, artistId, ItemType.MUSIC_ALBUM) } returns
                 listOf(entity(albumDto(uuid(41), "The Bends", albumArtistId = artistId)))
 
             repository.getArtistAlbums(artistId.toString()).getOrNull()!! shouldHaveNames listOf("The Bends")
@@ -773,11 +779,11 @@ class OfflineJellyfinRepositoryTest {
             val artistId = uuid(50)
             val albumOne = uuid(51)
             val albumTwo = uuid(52)
-            coEvery { itemDao.albumsOfArtist(ItemSource.DOWNLOAD, artistId, ItemType.MUSIC_ALBUM) } returns
+            coEvery { itemDao.albumsOfArtist(SERVER_A, ItemSource.DOWNLOAD, artistId, ItemType.MUSIC_ALBUM) } returns
                 listOf(entity(albumDto(albumOne, "Album One")), entity(albumDto(albumTwo, "Album Two")))
-            coEvery { itemDao.tracksOfAlbum(ItemSource.DOWNLOAD, albumOne, ItemType.AUDIO) } returns
+            coEvery { itemDao.tracksOfAlbum(SERVER_A, ItemSource.DOWNLOAD, albumOne, ItemType.AUDIO) } returns
                 listOf(entity(audioDto(uuid(60), "Quiet Track", albumId = albumOne, playCount = 1)))
-            coEvery { itemDao.tracksOfAlbum(ItemSource.DOWNLOAD, albumTwo, ItemType.AUDIO) } returns
+            coEvery { itemDao.tracksOfAlbum(SERVER_A, ItemSource.DOWNLOAD, albumTwo, ItemType.AUDIO) } returns
                 listOf(entity(audioDto(uuid(61), "Loud Track", albumId = albumTwo, playCount = 9)))
 
             val tracks = repository.getArtistTopTracks(artistId.toString(), limit = 10).getOrNull()!!
@@ -790,9 +796,9 @@ class OfflineJellyfinRepositoryTest {
     fun `getArtistTopTracks honours the limit`() =
         runTest {
             val artistId = uuid(70)
-            coEvery { itemDao.albumsOfArtist(ItemSource.DOWNLOAD, artistId, ItemType.MUSIC_ALBUM) } returns
+            coEvery { itemDao.albumsOfArtist(SERVER_A, ItemSource.DOWNLOAD, artistId, ItemType.MUSIC_ALBUM) } returns
                 listOf(entity(albumDto(uuid(71), "Album")))
-            coEvery { itemDao.tracksOfAlbum(ItemSource.DOWNLOAD, uuid(71), ItemType.AUDIO) } returns
+            coEvery { itemDao.tracksOfAlbum(SERVER_A, ItemSource.DOWNLOAD, uuid(71), ItemType.AUDIO) } returns
                 (1..5).map { entity(audioDto(uuid(80 + it), "Track $it", albumId = uuid(71))) }
 
             repository.getArtistTopTracks(artistId.toString(), limit = 2).getOrNull()!! shouldHaveSize 2
@@ -803,7 +809,7 @@ class OfflineJellyfinRepositoryTest {
         runTest {
             repository.getPlaylistItems(uuid(1).toString()).getOrNull()!!.shouldBeEmpty()
 
-            coVerify(exactly = 0) { itemDao.getItem(any()) }
+            coVerify(exactly = 0) { itemDao.getItem(any(), any()) }
         }
 
     // ---- Continue Listening -------------------------------------------------------------------
@@ -812,8 +818,9 @@ class OfflineJellyfinRepositoryTest {
     fun `getResumeAudioItems lists downloaded tracks this device has a resume position for`() =
         runTest {
             val track = audioDto(uuid(90), "Fake Plastic Trees")
-            coEvery { itemDao.resumeDownloadedAudio(ItemSource.DOWNLOAD, USER_ID, ItemType.AUDIO, 12) } returns
-                listOf(entity(track))
+            coEvery {
+                itemDao.resumeDownloadedAudio(SERVER_A, ItemSource.DOWNLOAD, USER_ID, ItemType.AUDIO, 12)
+            } returns listOf(entity(track))
             coEvery { userDataDao.getUserDataFor(listOf(uuid(90)), USER_ID) } returns
                 listOf(userData(uuid(90), positionTicks = 30_000_000L))
 
@@ -830,7 +837,7 @@ class OfflineJellyfinRepositoryTest {
 
             repository.getResumeAudioItems(limit = 12).getOrNull()!!.shouldBeEmpty()
 
-            coVerify(exactly = 0) { itemDao.resumeDownloadedAudio(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { itemDao.resumeDownloadedAudio(any(), any(), any(), any(), any()) }
         }
 
     // ---- Instant Mix & lyrics -----------------------------------------------------------------
@@ -851,12 +858,108 @@ class OfflineJellyfinRepositoryTest {
             (result as AppResult.Failure).error.shouldBeInstanceOf<AppError.Network>()
         }
 
+    // ---- one identity's rows -------------------------------------------------------------------
+
+    @Test
+    fun `the same item id cached by two servers reads as the signed-in server's row`() =
+        runTest {
+            coEvery { itemDao.getItem(SERVER_A, uuid(1)) } returns entity(movieDto(uuid(1), "Arrival"))
+            coEvery { itemDao.getItem(SERVER_B, uuid(1)) } returns
+                entity(movieDto(uuid(1), "Arrival (B)"), serverId = SERVER_B)
+
+            repository.getItem(uuid(1).toString()).getOrNull()!!.name shouldBe "Arrival"
+
+            every { sessionRepository.sessionState } returns MutableStateFlow(loggedIn(IDENTITY_B))
+
+            repository.getItem(uuid(1).toString()).getOrNull()!!.name shouldBe "Arrival (B)"
+        }
+
+    @Test
+    fun `an item only another server cached is not available here`() =
+        runTest {
+            coEvery { itemDao.getItem(SERVER_A, uuid(1)) } returns null
+            coEvery { itemDao.getItem(SERVER_B, uuid(1)) } returns
+                entity(movieDto(uuid(1), "Arrival (B)"), serverId = SERVER_B)
+
+            repository.getItem(uuid(1).toString()).getOrNull()!!.available shouldBe false
+        }
+
+    @Test
+    fun `the playback state overlaid is the signed-in account's`() =
+        runTest {
+            every { sessionRepository.sessionState } returns MutableStateFlow(loggedIn(IDENTITY_B))
+            coEvery { itemDao.getItem(SERVER_B, uuid(1)) } returns
+                entity(movieDto(uuid(1), "Arrival"), serverId = SERVER_B)
+            coEvery { userDataDao.getUserData(uuid(1), USER_B) } returns
+                userData(uuid(1), played = true, owner = IDENTITY_B)
+
+            repository
+                .getItem(uuid(1).toString())
+                .getOrNull()!!
+                .userData.played shouldBe true
+            coVerify(exactly = 0) { userDataDao.getUserData(any(), USER_ID) }
+        }
+
+    @Test
+    fun `library views are per server and per account`() =
+        runTest {
+            val sameServerOtherAccount = SessionIdentity(serverId = SERVER_A, userId = USER_B)
+            coEvery { libraryViewDao.getAll(SERVER_B, USER_B) } returns
+                listOf(libraryRow(uuid(60), "Films (B)", CollectionKind.MOVIES, 0, owner = IDENTITY_B))
+            coEvery { libraryViewDao.getAll(SERVER_A, USER_B) } returns
+                listOf(
+                    libraryRow(uuid(61), "Kids", CollectionKind.MOVIES, 0, owner = sameServerOtherAccount),
+                )
+
+            repository.getUserViews().getOrNull()!!.map { it.name } shouldContainExactly
+                listOf("Films", "Séries", "Musique", "Photos")
+
+            every { sessionRepository.sessionState } returns MutableStateFlow(loggedIn(IDENTITY_B))
+            repository.getUserViews().getOrNull()!!.map { it.name } shouldContainExactly listOf("Films (B)")
+
+            every { sessionRepository.sessionState } returns MutableStateFlow(loggedIn(sameServerOtherAccount))
+            repository.getUserViews().getOrNull()!!.map { it.name } shouldContainExactly listOf("Kids")
+        }
+
+    @Test
+    fun `lists read the signed-in server's downloads only`() =
+        runTest {
+            every { sessionRepository.sessionState } returns MutableStateFlow(loggedIn(IDENTITY_B))
+            coEvery { libraryViewDao.getAll(SERVER_B, USER_B) } returns emptyList()
+            val grid =
+                stubGrid(
+                    itemDao,
+                    listOf(entity(movieDto(uuid(1), "Arrival (B)"), serverId = SERVER_B)),
+                    serverId = SERVER_B,
+                )
+
+            repository.getItems(ItemQuery(limit = 50)).getOrNull()!! shouldHaveNames listOf("Arrival (B)")
+
+            grid.types.single() shouldContainExactly listOf(ItemType.MOVIE, ItemType.SERIES, ItemType.EPISODE)
+            coVerify(exactly = 0) { itemDao.downloadedListKeys(SERVER_A, any(), any(), any(), any()) }
+            coVerify(exactly = 0) { itemDao.getItems(SERVER_A, any()) }
+        }
+
+    @Test
+    fun `nobody signed in reads nothing at all`() =
+        runTest {
+            every { sessionRepository.sessionState } returns MutableStateFlow(SessionState.LoggedOut)
+
+            repository.getUserViews().getOrNull()!!.shouldBeEmpty()
+            repository.getItems(ItemQuery(limit = 50)).getOrNull()!!.shouldBeEmpty()
+            repository.getItem(uuid(1).toString()).getOrNull()!!.available shouldBe false
+
+            coVerify(exactly = 0) { libraryViewDao.getAll(any(), any()) }
+            coVerify(exactly = 0) { itemDao.getItem(any(), any()) }
+            coVerify(exactly = 0) { itemDao.downloadedListKeys(any(), any(), any(), any(), any()) }
+        }
+
     // ---- failure modes ------------------------------------------------------------------------
 
     @Test
     fun `a database failure is reported as a storage error`() =
         runTest {
-            coEvery { libraryViewDao.getAll() } throws SQLiteException("database gone")
+            coEvery { libraryViewDao.getAll(SERVER_A, USER_ID) } throws SQLiteException("database gone")
 
             val result = repository.getUserViews()
 
@@ -894,10 +997,16 @@ class OfflineJellyfinRepositoryTest {
                 )
             }
         coEvery {
-            itemDao.latestDownloadedKeys(ItemSource.DOWNLOAD, capture(types), ItemType.EPISODE, ItemType.AUDIO)
+            itemDao.latestDownloadedKeys(
+                SERVER_A,
+                ItemSource.DOWNLOAD,
+                capture(types),
+                ItemType.EPISODE,
+                ItemType.AUDIO,
+            )
         } returns keys
-        coEvery { itemDao.getItems(any()) } answers {
-            val ids = firstArg<List<UUID>>().toSet()
+        coEvery { itemDao.getItems(SERVER_A, any()) } answers {
+            val ids = secondArg<List<UUID>>().toSet()
             cached.filter { it.id in ids }
         }
         return types
@@ -926,8 +1035,11 @@ class OfflineJellyfinRepositoryTest {
         name: String,
         kind: CollectionKind,
         sortIndex: Int,
+        owner: SessionIdentity = IDENTITY_A,
     ) = LibraryViewEntity(
         id = id,
+        serverId = owner.serverId,
+        userId = owner.userId,
         name = name,
         collectionType = kind.name,
         sortIndex = sortIndex,
@@ -951,10 +1063,10 @@ class OfflineJellyfinRepositoryTest {
                 "twelve mysterious spacecraft appear around the world."
     }
 
-    private fun loggedIn() =
+    private fun loggedIn(identity: SessionIdentity = IDENTITY_A) =
         SessionState.LoggedIn(
-            serverId = UUID.randomUUID(),
-            userId = USER_ID,
+            serverId = identity.serverId,
+            userId = identity.userId,
             userName = "casey",
             serverName = "test-server",
             serverVersion = "10.11.11",

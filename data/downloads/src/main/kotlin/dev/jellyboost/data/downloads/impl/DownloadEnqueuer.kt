@@ -12,6 +12,8 @@ import dev.jellyboost.core.database.dao.ItemDao
 import dev.jellyboost.core.database.entities.DownloadEntity
 import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.datastore.AppPreferences
+import dev.jellyboost.core.network.model.SessionIdentity
+import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadApi
 import dev.jellyboost.data.downloads.engine.SiblingSeeder
@@ -39,6 +41,10 @@ import javax.inject.Singleton
  *
  * A folder — season, series, album, artist, playlist — has no file to fetch and the server answers
  * `400`, so containers are expanded here, the one place the rule lives.
+ *
+ * Every row it writes — download, files, cached items — is stamped with the identity the enqueue
+ * started under, and the write refuses to happen if the session has moved since: the metadata in hand
+ * came from whichever server the client was pointed at, and must not be filed under another.
  */
 @Singleton
 internal class DownloadEnqueuer
@@ -54,16 +60,20 @@ internal class DownloadEnqueuer
         private val mapper: ItemEntityMapper,
         private val appPreferences: AppPreferences,
         private val seeder: SiblingSeeder,
+        private val sessionGate: SessionGate,
         private val transactionRunner: TransactionRunner,
         private val clock: Clock,
     ) {
         /**
          * Enqueues one item, or — for a container — every child under it. An empty success list means
-         * everything under it is already on the device.
+         * everything under it is already on [identity]'s server.
+         *
+         * @return [AppError.Unauthorized] when the session left [identity] before the rows were written;
+         *   nothing is written then.
          */
         suspend fun enqueue(
             itemId: UUID,
-            userId: UUID,
+            identity: SessionIdentity,
         ): AppResult<List<DownloadEntity>> {
             val fetched =
                 when (val result = api.getFullItems(listOf(itemId))) {
@@ -71,16 +81,16 @@ internal class DownloadEnqueuer
                     is AppResult.Success -> result.value.firstOrNull()
                 } ?: return AppResult.Failure(AppError.NotFound(itemId.toString()))
 
-            return if (fetched.isFolderItem) enqueueContainer(fetched, userId) else enqueueSingle(fetched, userId)
+            return if (fetched.isFolderItem) enqueueContainer(fetched, identity) else enqueueSingle(fetched, identity)
         }
 
         /** A movie or an episode: itself, plus its parents for offline upward navigation. */
         private suspend fun enqueueSingle(
             item: BaseItemDto,
-            userId: UUID,
+            identity: SessionIdentity,
         ): AppResult<List<DownloadEntity>> {
             val parents = fetchParents(listOf(item), exclude = setOf(item.id))
-            return write(userId, cache = listOf(item) + parents, targets = listOf(item))
+            return write(identity, cache = listOf(item) + parents, targets = listOf(item))
         }
 
         /**
@@ -94,7 +104,7 @@ internal class DownloadEnqueuer
         )
         private suspend fun enqueueContainer(
             container: BaseItemDto,
-            userId: UUID,
+            identity: SessionIdentity,
         ): AppResult<List<DownloadEntity>> {
             val episodeIds =
                 when (val result = childItemIds(container)) {
@@ -106,11 +116,12 @@ internal class DownloadEnqueuer
                 return AppResult.Failure(AppError.NotFound(container.id.toString()))
             }
 
-            removeDoomedContainerRow(container)
+            removeDoomedContainerRow(container, identity)
 
             // One read for the whole container, not one per child. An id with no row is absent from
-            // the answer, which `isRetryable` already reads as "yes".
-            val existing = downloadDao.getAll(episodeIds).associateBy { it.itemId }
+            // the answer, which `isRetryable` already reads as "yes". This server's rows only: another
+            // server's download of the same id is not this item on the device.
+            val existing = downloadDao.getAll(identity.serverId, episodeIds).associateBy { it.itemId }
             val pending = episodeIds.filter { existing[it].isRetryable() }
             if (pending.isEmpty()) return AppResult.Success(emptyList())
 
@@ -128,7 +139,7 @@ internal class DownloadEnqueuer
             // A playlist is not cached alongside what it expanded to: Room has no playlist-membership
             // relation, so the offline row would be a playlist with a permanently empty track list.
             val cached = if (container.type == BaseItemKind.PLAYLIST) emptyList() else listOf(container)
-            return write(userId, cache = cached + episodes + parents, targets = episodes)
+            return write(identity, cache = cached + episodes + parents, targets = episodes)
         }
 
         private suspend fun childItemIds(container: BaseItemDto): AppResult<List<UUID>> =
@@ -157,16 +168,29 @@ internal class DownloadEnqueuer
          * Removes a download row keyed on the container itself — it can never finish, so leaving it
          * keeps a permanent failure on the Downloads screen.
          */
-        private suspend fun removeDoomedContainerRow(container: BaseItemDto) {
-            if (downloadDao.get(container.id) == null) return
+        private suspend fun removeDoomedContainerRow(
+            container: BaseItemDto,
+            identity: SessionIdentity,
+        ) {
+            if (downloadDao.get(identity.serverId, container.id) == null) return
+            // The container in hand is the current server's answer; with the session elsewhere it says
+            // nothing about [identity]'s row, and [write] is about to refuse the enqueue anyway.
+            if (sessionGate.currentIdentity() != identity) return
 
             Timber.i("Removing the unusable download row of %s", container.name)
             @Suppress("TooGenericExceptionCaught")
             try {
                 // `deleteUnlessRunnable` skips rows the queue can still reach, and a doomed
                 // container row is usually QUEUED; claiming it first is what makes the delete take.
-                downloadDao.demoteRunnable(listOf(container.id), DownloadStatus.CANCELLED, clock.instant())
-                deleter.delete(container.id)
+                downloadDao.demoteRunnable(
+                    identity.serverId,
+                    listOf(container.id),
+                    DownloadStatus.CANCELLED,
+                    clock.instant(),
+                )
+                deleter.delete(DownloadRowId(identity.serverId, container.id))
+            } catch (cancellation: CancellationException) {
+                throw cancellation
             } catch (error: Exception) {
                 // Best effort: a stuck row must not stop the episodes the user asked for from queueing.
                 Timber.w(error, "Could not remove the download row of %s", container.name)
@@ -207,13 +231,18 @@ internal class DownloadEnqueuer
          * read once and stamped on every row — never re-read while a transfer it describes is
          * half-written.
          *
-         * One transaction, for three races: `DownloadDeleter.pruneOrphanedItems` landing between the
+         * One transaction, for four races: `DownloadDeleter.pruneOrphanedItems` landing between the
          * two upserts would delete metadata whose row is one statement away (the drain then fails
          * *permanently* with `MissingMetadataException`); `maxQueuePosition()` is read once and
-         * counted from; and the per-row `downloadDao.get` is what its own write is guarded on.
+         * counted from; the per-row `downloadDao.get` is what its own write is guarded on; and
+         * `allDirectoryNames()` is what a new row's directory is made unique against.
+         *
+         * The identity is re-checked as the transaction's first act: every fetch above went to the
+         * server the client was pointed at, and a session that moved since would file that server's
+         * metadata under [identity]'s.
          */
         private suspend fun write(
-            userId: UUID,
+            identity: SessionIdentity,
             cache: List<BaseItemDto>,
             targets: List<BaseItemDto>,
         ): AppResult<List<DownloadEntity>> {
@@ -222,7 +251,22 @@ internal class DownloadEnqueuer
             val quality = appPreferences.downloadQuality.first()
 
             return try {
-                AppResult.Success(transactionRunner.inTransaction { writeRows(userId, cache, targets, quality, now) })
+                val rows =
+                    transactionRunner.inTransaction {
+                        if (sessionGate.currentIdentity() != identity) {
+                            null
+                        } else {
+                            writeRows(identity, cache, targets, quality, now)
+                        }
+                    }
+                if (rows == null) {
+                    // Permanent for this attempt, honest about why: the user's tap belonged to a session
+                    // that is gone. Nothing was written, so a tap in the new session starts clean.
+                    Timber.w("The session moved while %s was being enqueued; nothing queued", targets.firstOrNull()?.id)
+                    AppResult.Failure(AppError.Unauthorized())
+                } else {
+                    AppResult.Success(rows)
+                }
             } catch (cancellation: CancellationException) {
                 // The enqueue runs in the caller's (ViewModel) scope: reporting a dead scope as
                 // `AppError.Storage` puts "could not download" on a screen the user has already left.
@@ -236,7 +280,7 @@ internal class DownloadEnqueuer
         }
 
         private suspend fun writeRows(
-            userId: UUID,
+            identity: SessionIdentity,
             cache: List<BaseItemDto>,
             targets: List<BaseItemDto>,
             quality: DownloadQuality,
@@ -244,14 +288,25 @@ internal class DownloadEnqueuer
         ): List<DownloadEntity> {
             // Straight to the DAO, not through `BrowseCacheWriter`: these DTOs carry
             // `DownloadApi.DOWNLOAD_FIELDS`, the rich blob later lean browse writes must not replace.
-            itemDao.upsert(cache.distinctBy { it.id }.map { mapper.toEntity(it, ItemSource.DOWNLOAD, now) })
+            itemDao.upsert(
+                cache.distinctBy { it.id }.map { dto ->
+                    mapper.toEntity(
+                        dto = dto,
+                        serverId = identity.serverId,
+                        source = ItemSource.DOWNLOAD,
+                        cachedAt = now,
+                    )
+                },
+            )
 
             // Counted here rather than re-read per row: `maxQueuePosition()` only moves once the
-            // previous row is committed.
+            // previous row is committed. Both are the device's: there is one queue, and one storage
+            // root every server's directories share.
             var nextPosition = (downloadDao.maxQueuePosition() ?: 0) + 1
+            val takenDirectories = downloadDao.allDirectoryNames().toMutableSet()
 
             return targets.mapNotNull { dto ->
-                val existing = downloadDao.get(dto.id)
+                val existing = downloadDao.get(identity.serverId, dto.id)
                 // Inside the transaction, the only place this holds: without it a second tap would
                 // rewrite a finished or in-flight row's quality and size from the current preference.
                 if (!existing.isRetryable()) {
@@ -260,9 +315,11 @@ internal class DownloadEnqueuer
                 }
                 // Per row, not per tap: a season's 4K episode can be worth transcoding while the SD one is not.
                 val (rowQuality, estimate) = dto.planQuality(quality)
+                val directory = uniqueDirectoryName(dto, existing, takenDirectories)
                 val row =
                     dto.toDownloadRow(
-                        userId = userId,
+                        identity = identity,
+                        directoryName = directory,
                         quality = rowQuality,
                         now = now,
                         existing = existing,
@@ -270,16 +327,37 @@ internal class DownloadEnqueuer
                         estimate = estimate,
                         // Read per row, so a season enqueued in one go seeds from what finished
                         // *before* the tap, never from a sibling this expansion has not fetched yet.
-                        projected = dto.siblingSeed(rowQuality, estimate),
+                        projected = dto.siblingSeed(identity.serverId, rowQuality, estimate),
                     )
                 downloadDao.upsert(row)
                 row
             }
         }
 
+        /**
+         * The directory a row's files go in, unique across **every** server's rows: the storage root is
+         * one tree, and two servers handing out the same episode would otherwise share one directory —
+         * and either's delete would take the other's files. A row being re-queued keeps the directory
+         * it already has, since its partial files are in it. A clash gets the first free ` (n)` suffix,
+         * which stays as readable on a computer as the name it qualifies.
+         */
+        private fun uniqueDirectoryName(
+            dto: BaseItemDto,
+            existing: DownloadEntity?,
+            taken: MutableSet<String>,
+        ): String {
+            existing?.let { return it.directoryName }
+            val base = DownloadPaths.itemDirectoryName(dto)
+            val suffixed = generateSequence(FIRST_DUPLICATE_SUFFIX) { it + 1 }.map { "$base ($it)" }
+            val name = (sequenceOf(base) + suffixed).first { it !in taken }
+            taken += name
+            return name
+        }
+
         @Suppress("LongParameterList")
         private fun BaseItemDto.toDownloadRow(
-            userId: UUID,
+            identity: SessionIdentity,
+            directoryName: String,
             quality: DownloadQuality,
             now: java.time.Instant,
             existing: DownloadEntity?,
@@ -289,7 +367,8 @@ internal class DownloadEnqueuer
         ): DownloadEntity =
             DownloadEntity(
                 itemId = id,
-                userId = userId,
+                serverId = identity.serverId,
+                userId = identity.userId,
                 status = DownloadStatus.QUEUED,
                 mediaSourceId = mediaSources?.firstOrNull()?.id,
                 quality = quality,
@@ -301,7 +380,7 @@ internal class DownloadEnqueuer
                 // records no pin, and its file holds every audio track of the source.
                 bakedAudioStreamIndex = downloadAudioStreamIndex.takeIf { quality.isTranscoded },
                 queuePosition = position,
-                directoryName = DownloadPaths.itemDirectoryName(this),
+                directoryName = directoryName,
                 itemName = name.orEmpty().ifBlank { id.toString() },
                 itemType = type.toItemType(),
                 seriesName = seriesName,
@@ -443,6 +522,7 @@ internal class DownloadEnqueuer
             "ReturnCount",
         )
         private suspend fun BaseItemDto.siblingSeed(
+            serverId: UUID,
             quality: DownloadQuality,
             estimate: SizeEstimate,
         ): Long? {
@@ -451,6 +531,7 @@ internal class DownloadEnqueuer
             val runtimeMillis = Ticks.positiveMillisOrNull(runTimeTicks) ?: return null
 
             return seeder.seedFor(
+                serverId = serverId,
                 itemId = id,
                 seriesName = seriesName,
                 quality = quality,
@@ -468,6 +549,9 @@ internal class DownloadEnqueuer
             this == null || status == DownloadStatus.ERROR || status == DownloadStatus.CANCELLED
 
         private companion object {
+            /** `Arrival (2016) (2)` is the first name tried after `Arrival (2016)` itself. */
+            const val FIRST_DUPLICATE_SUFFIX = 2
+
             /** The one input container `CanStreamCopyVideo` has a special case for. */
             const val AVI_CONTAINER = "avi"
 

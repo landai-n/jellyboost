@@ -5,6 +5,7 @@ import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.DownloadState
 import dev.jellyboost.core.common.model.ItemType
 import dev.jellyboost.core.common.model.JellyfinItem
+import dev.jellyboost.data.downloads.model.DownloadKey
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
@@ -277,7 +278,8 @@ internal class ItemDetailDownloadTest : ItemDetailViewModelFixture() {
             advanceUntilIdle()
 
             coVerify(exactly = 1) { downloads.enqueue(ITEM_ID) }
-            coVerify(exactly = 0) { downloads.resume(any()) }
+            coVerify(exactly = 0) { downloads.resume(any<String>()) }
+            coVerify(exactly = 0) { downloads.resume(any<DownloadKey>()) }
         }
 
     @Test

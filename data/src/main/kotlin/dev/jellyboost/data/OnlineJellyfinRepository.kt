@@ -13,7 +13,9 @@ import dev.jellyboost.core.common.model.ItemType
 import dev.jellyboost.core.common.model.JellyfinItem
 import dev.jellyboost.core.common.model.LibraryView
 import dev.jellyboost.core.common.music.Lyrics
+import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.runCatchingApi
+import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.BrowseCacheWriter
 import dev.jellyboost.data.mapper.ItemMapper
 import dev.jellyboost.data.mapper.toBaseItemKind
@@ -58,9 +60,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Leaving `userId` unset makes the server resolve the authenticated user, so this class needs no
- * session dependency. List calls stay lean (cards only); detail and playback calls fetch everything.
- * Every successful read is written through to Room as `BROWSE_CACHE`, fire-and-forget.
+ * Leaving `userId` unset makes the server resolve the authenticated user. List calls stay lean
+ * (cards only); detail and playback calls fetch everything. Every successful read is written
+ * through to Room as `BROWSE_CACHE`, fire-and-forget, under the identity [SessionGate] named when
+ * the request was sent.
  */
 @Singleton
 @Suppress(
@@ -73,12 +76,13 @@ internal class OnlineJellyfinRepository
         private val mapper: ItemMapper,
         private val browseCache: BrowseCacheWriter,
         private val musicApi: MusicApi,
+        private val sessionGate: SessionGate,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) : JellyfinRepository {
         override suspend fun getUserViews(): AppResult<List<LibraryView>> =
-            onIo {
+            onIo { fetchedAs ->
                 val response = apiClient.userViewsApi.getUserViews(includeHidden = false)
-                browseCache.cacheViews(response.content.items)
+                browseCache.cacheViews(fetchedAs, response.content.items)
                 val views = mapper.toLibraryViews(response.content.items)
                 coroutineScope {
                     views
@@ -127,7 +131,7 @@ internal class OnlineJellyfinRepository
             if (this == CollectionKind.MUSIC) MUSIC_LIBRARY_COUNT_TYPES else LIBRARY_COUNT_TYPES
 
         override suspend fun getResumeItems(limit: Int): AppResult<List<JellyfinItem>> =
-            onIo {
+            onIo { fetchedAs ->
                 val response =
                     apiClient.itemsApi.getResumeItems(
                         GetResumeItemsRequest(
@@ -144,12 +148,12 @@ internal class OnlineJellyfinRepository
                 // Re-checked client-side because the row cannot be honest about being video only
                 // while it trusts a server-side filter to have been applied.
                 val items = response.content.items.filterNot { it.type in AUDIO_RESUME_KINDS }
-                browseCache.cacheItems(items)
+                browseCache.cacheItems(fetchedAs, items)
                 mapper.toDomain(items)
             }
 
         override suspend fun getNextUp(limit: Int): AppResult<List<JellyfinItem>> =
-            onIo {
+            onIo { fetchedAs ->
                 val response =
                     apiClient.tvShowsApi.getNextUp(
                         GetNextUpRequest(
@@ -165,7 +169,7 @@ internal class OnlineJellyfinRepository
                             nextUpDateCutoff = LocalDateTime.now().minusDays(NEXT_UP_WINDOW_DAYS),
                         ),
                     )
-                browseCache.cacheItems(response.content.items)
+                browseCache.cacheItems(fetchedAs, response.content.items)
                 mapper.toDomain(response.content.items)
             }
 
@@ -173,7 +177,7 @@ internal class OnlineJellyfinRepository
             parentId: String,
             limit: Int,
         ): AppResult<List<JellyfinItem>> =
-            onIo {
+            onIo { fetchedAs ->
                 val response =
                     apiClient.userLibraryApi.getLatestMedia(
                         GetLatestMediaRequest(
@@ -185,7 +189,7 @@ internal class OnlineJellyfinRepository
                             enableUserData = true,
                         ),
                     )
-                browseCache.cacheItems(response.content)
+                browseCache.cacheItems(fetchedAs, response.content)
                 mapper.toDomain(response.content)
             }
 
@@ -230,12 +234,12 @@ internal class OnlineJellyfinRepository
          * so the flag — not the value — decides whether there is a number to report.
          */
         private suspend fun getItemsPage(query: ItemQuery): AppResult<ItemPage> =
-            onIo {
+            onIo { fetchedAs ->
                 val response =
                     apiClient.itemsApi.getItems(
                         query.toGetItemsRequest(fields = CARD_FIELDS, imageTypes = CARD_IMAGE_TYPES),
                     )
-                browseCache.cacheItems(response.content.items)
+                browseCache.cacheItems(fetchedAs, response.content.items)
                 ItemPage(
                     items = mapper.toDomain(response.content.items),
                     totalCount = if (query.includeTotalCount) response.content.totalRecordCount else null,
@@ -269,16 +273,16 @@ internal class OnlineJellyfinRepository
          * that always serialises the **complete** field set.
          */
         override suspend fun getItem(id: String): AppResult<JellyfinItem> =
-            onIo {
+            onIo { fetchedAs ->
                 val response = apiClient.userLibraryApi.getItem(itemId = UUID.fromString(id))
                 // The only complete DTO, so the only write allowed to replace a downloaded item's
                 // stored blob. Every other write here is lean and must preserve it.
-                browseCache.cacheItems(listOf(response.content), full = true)
+                browseCache.cacheItems(fetchedAs, listOf(response.content), full = true)
                 mapper.toDomain(response.content)
             }
 
         override suspend fun getSeasons(seriesId: String): AppResult<List<JellyfinItem>> =
-            onIo {
+            onIo { fetchedAs ->
                 val response =
                     apiClient.tvShowsApi.getSeasons(
                         GetSeasonsRequest(
@@ -292,7 +296,7 @@ internal class OnlineJellyfinRepository
                             isMissing = false,
                         ),
                     )
-                browseCache.cacheItems(response.content.items)
+                browseCache.cacheItems(fetchedAs, response.content.items)
                 mapper.toDomain(response.content.items)
             }
 
@@ -300,7 +304,7 @@ internal class OnlineJellyfinRepository
             seriesId: String,
             seasonId: String,
         ): AppResult<List<JellyfinItem>> =
-            onIo {
+            onIo { fetchedAs ->
                 val response =
                     apiClient.tvShowsApi.getEpisodes(
                         GetEpisodesRequest(
@@ -313,7 +317,7 @@ internal class OnlineJellyfinRepository
                             isMissing = false,
                         ),
                     )
-                browseCache.cacheItems(response.content.items)
+                browseCache.cacheItems(fetchedAs, response.content.items)
                 mapper.toDomain(response.content.items)
             }
 
@@ -322,7 +326,7 @@ internal class OnlineJellyfinRepository
          * order.
          */
         override suspend fun getSeriesEpisodes(seriesId: String): AppResult<List<JellyfinItem>> =
-            onIo {
+            onIo { fetchedAs ->
                 val response =
                     apiClient.tvShowsApi.getEpisodes(
                         GetEpisodesRequest(
@@ -334,7 +338,7 @@ internal class OnlineJellyfinRepository
                             isMissing = false,
                         ),
                     )
-                browseCache.cacheItems(response.content.items)
+                browseCache.cacheItems(fetchedAs, response.content.items)
                 mapper.toDomain(response.content.items)
             }
 
@@ -361,7 +365,7 @@ internal class OnlineJellyfinRepository
             id: String,
             limit: Int,
         ): AppResult<List<JellyfinItem>> =
-            onIo {
+            onIo { fetchedAs ->
                 val response =
                     apiClient.libraryApi.getSimilarItems(
                         GetSimilarItemsRequest(
@@ -370,7 +374,7 @@ internal class OnlineJellyfinRepository
                             fields = CARD_FIELDS,
                         ),
                     )
-                browseCache.cacheItems(response.content.items)
+                browseCache.cacheItems(fetchedAs, response.content.items)
                 mapper.toDomain(response.content.items)
             }
 
@@ -379,7 +383,7 @@ internal class OnlineJellyfinRepository
         // ---- music -----------------------------------------------------------------------------
 
         override suspend fun getAlbumTracks(albumId: String): AppResult<List<JellyfinItem>> =
-            onIo {
+            onIo { fetchedAs ->
                 val response =
                     apiClient.itemsApi.getItems(
                         GetItemsRequest(
@@ -395,12 +399,12 @@ internal class OnlineJellyfinRepository
                             enableUserData = true,
                         ),
                     )
-                browseCache.cacheItems(response.content.items)
+                browseCache.cacheItems(fetchedAs, response.content.items)
                 mapper.toDomain(response.content.items)
             }
 
         override suspend fun getArtistAlbums(artistId: String): AppResult<List<JellyfinItem>> =
-            onIo {
+            onIo { fetchedAs ->
                 val response =
                     apiClient.itemsApi.getItems(
                         GetItemsRequest(
@@ -417,7 +421,7 @@ internal class OnlineJellyfinRepository
                             enableUserData = true,
                         ),
                     )
-                browseCache.cacheItems(response.content.items)
+                browseCache.cacheItems(fetchedAs, response.content.items)
                 mapper.toDomain(response.content.items)
             }
 
@@ -425,7 +429,7 @@ internal class OnlineJellyfinRepository
             artistId: String,
             limit: Int,
         ): AppResult<List<JellyfinItem>> =
-            onIo {
+            onIo { fetchedAs ->
                 val response =
                     apiClient.itemsApi.getItems(
                         GetItemsRequest(
@@ -441,7 +445,7 @@ internal class OnlineJellyfinRepository
                             enableUserData = true,
                         ),
                     )
-                browseCache.cacheItems(response.content.items)
+                browseCache.cacheItems(fetchedAs, response.content.items)
                 mapper.toDomain(response.content.items)
             }
 
@@ -452,7 +456,7 @@ internal class OnlineJellyfinRepository
          * them (`SdkDownloadApi.getPlaylistTrackIds` drops them the same way).
          */
         override suspend fun getPlaylistItems(playlistId: String): AppResult<List<JellyfinItem>> =
-            onIo {
+            onIo { fetchedAs ->
                 val response =
                     apiClient.playlistsApi.getPlaylistItems(
                         GetPlaylistItemsRequest(
@@ -465,7 +469,7 @@ internal class OnlineJellyfinRepository
                         ),
                     )
                 val tracks = response.content.items.filter { it.type == BaseItemKind.AUDIO }
-                browseCache.cacheItems(tracks)
+                browseCache.cacheItems(fetchedAs, tracks)
                 mapper.toDomain(tracks)
             }
 
@@ -474,7 +478,7 @@ internal class OnlineJellyfinRepository
         // ---- Continue Listening ---------------------------------------------------------------
 
         override suspend fun getResumeAudioItems(limit: Int): AppResult<List<JellyfinItem>> =
-            onIo {
+            onIo { fetchedAs ->
                 val response =
                     apiClient.itemsApi.getResumeItems(
                         GetResumeItemsRequest(
@@ -488,7 +492,7 @@ internal class OnlineJellyfinRepository
                         ),
                     )
                 val items = response.content.items.filter { it.type in AUDIO_RESUME_KINDS }
-                browseCache.cacheItems(items)
+                browseCache.cacheItems(fetchedAs, items)
                 mapper.toDomain(items)
             }
 
@@ -500,9 +504,9 @@ internal class OnlineJellyfinRepository
             itemId: String,
             limit: Int,
         ): AppResult<List<JellyfinItem>> =
-            onIo {
+            onIo { fetchedAs ->
                 val dtos = musicApi.getInstantMix(UUID.fromString(itemId), limit)
-                browseCache.cacheItems(dtos)
+                browseCache.cacheItems(fetchedAs, dtos)
                 mapper.toDomain(dtos)
             }
 
@@ -517,8 +521,12 @@ internal class OnlineJellyfinRepository
          * The SDK's OkHttp backend reads response bodies on the *calling* thread, so a call launched
          * from `viewModelScope` dies with `NetworkOnMainThreadException` without this hop.
          */
-        private suspend fun <T> onIo(block: suspend () -> T): AppResult<T> =
-            withContext(ioDispatcher) { runCatchingApi { block() } }
+        private suspend fun <T> onIo(block: suspend (fetchedAs: SessionIdentity?) -> T): AppResult<T> {
+            // Read before the request goes out, never after: the response belongs to whoever the
+            // client was signed in as when it was sent.
+            val fetchedAs = sessionGate.currentIdentity()
+            return withContext(ioDispatcher) { runCatchingApi { block(fetchedAs) } }
+        }
 
         private companion object {
             /** The one field beyond the defaults a card needs: poster vs thumbnail. */

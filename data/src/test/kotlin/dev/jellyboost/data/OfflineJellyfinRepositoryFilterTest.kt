@@ -15,6 +15,7 @@ import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.data.cache.CacheFixtures.MOVIES_LIBRARY
 import dev.jellyboost.data.cache.CacheFixtures.NOW
+import dev.jellyboost.data.cache.CacheFixtures.SERVER_A
 import dev.jellyboost.data.cache.CacheFixtures.SHOWS_LIBRARY
 import dev.jellyboost.data.cache.CacheFixtures.USER_ID
 import dev.jellyboost.data.cache.CacheFixtures.entity
@@ -60,17 +61,17 @@ class OfflineJellyfinRepositoryFilterTest {
         every { sessionRepository.sessionState } returns
             MutableStateFlow(
                 SessionState.LoggedIn(
-                    serverId = UUID.randomUUID(),
+                    serverId = SERVER_A,
                     userId = USER_ID,
                     userName = "casey",
                     serverName = "test-server",
                     serverVersion = "10.11.11",
                 ),
             )
-        coEvery { libraryViewDao.getAll() } returns
+        coEvery { libraryViewDao.getAll(SERVER_A, USER_ID) } returns
             listOf(
-                LibraryViewEntity(MOVIES_LIBRARY, "Films", CollectionKind.MOVIES.name, 0, NOW),
-                LibraryViewEntity(SHOWS_LIBRARY, "Séries", CollectionKind.TVSHOWS.name, 1, NOW),
+                LibraryViewEntity(MOVIES_LIBRARY, SERVER_A, USER_ID, "Films", CollectionKind.MOVIES.name, 0, NOW),
+                LibraryViewEntity(SHOWS_LIBRARY, SERVER_A, USER_ID, "Séries", CollectionKind.TVSHOWS.name, 1, NOW),
             )
         coEvery { userDataDao.getUserDataFor(any(), any()) } returns emptyList()
     }
@@ -248,7 +249,7 @@ class OfflineJellyfinRepositoryFilterTest {
             // Ignoring `parentId` lets a film library be filtered by a genre only its downloaded TV
             // carried, emptying the grid.
             val types = mutableListOf<List<ItemType>>()
-            coEvery { itemDao.facetKeysBySource(ItemSource.DOWNLOAD, capture(types)) } returns emptyList()
+            coEvery { itemDao.facetKeysBySource(SERVER_A, ItemSource.DOWNLOAD, capture(types)) } returns emptyList()
 
             repository.getFilterFacets(MOVIES_LIBRARY.toString(), emptyList())
 

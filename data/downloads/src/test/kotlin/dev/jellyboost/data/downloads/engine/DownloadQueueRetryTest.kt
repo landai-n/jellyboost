@@ -12,7 +12,9 @@ import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadFixtures
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_A
 import dev.jellyboost.data.downloads.DownloadFixtures.NOW
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
 import dev.jellyboost.data.downloads.DownloadFixtures.download
 import dev.jellyboost.data.downloads.DownloadFixtures.movie
 import dev.jellyboost.data.downloads.DownloadFixtures.uuid
@@ -65,15 +67,16 @@ class DownloadQueueRetryTest {
         every { storage.prepareItemDirectory(any()) } returns File("/tmp/downloads")
         every { storage.resolve(any(), any()) } answers { File("/tmp/downloads/${secondArg<String>()}") }
         coEvery { downloadDao.insertFile(any()) } answers { nextFileId++ }
-        coEvery { downloadDao.get(any()) } returns download()
-        coEvery { itemDao.getItem(any()) } returns ITEM_ENTITY
+        coEvery { downloadDao.get(any(), any()) } returns download()
+        coEvery { itemDao.getItem(any(), any()) } returns ITEM_ENTITY
         every { itemMapper.toDtoOrNull(any()) } returns movie()
         every { urls.mediaUrl(any()) } returns "https://server/download"
         every { urls.imageUrl(any(), any(), any(), any()) } returns "https://server/image"
         coEvery { downloader.download(any(), any(), any(), any(), any(), any()) } returns 100L
-        coEvery { sessionGate.ensureSession() } returns true
-        coEvery { downloadDao.markDownloadingIfRunnable(any(), any()) } returns 1
-        coEvery { seeder.seedFor(any(), any(), any(), any(), any()) } returns null
+        coEvery { sessionGate.activeIdentity() } returns IDENTITY_A
+        every { sessionGate.currentIdentity() } returns IDENTITY_A
+        coEvery { downloadDao.markDownloadingIfRunnable(any(), any(), any()) } returns 1
+        coEvery { seeder.seedFor(any(), any(), any(), any(), any(), any()) } returns null
         coEvery { sweeper.sweep() } returns 0L
     }
 
@@ -90,8 +93,8 @@ class DownloadQueueRetryTest {
 
             queue().drain(listener) shouldBe DrainOutcome.RETRY
 
-            coVerify { downloadDao.requeueForRetry(uuid(1), 1, NOW) }
-            coVerify(exactly = 0) { downloadDao.setStatus(uuid(1), DownloadStatus.ERROR, any(), any()) }
+            coVerify { downloadDao.requeueForRetry(SERVER_A, uuid(1), 1, NOW) }
+            coVerify(exactly = 0) { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.ERROR, any(), any()) }
         }
 
     @Test
@@ -101,14 +104,14 @@ class DownloadQueueRetryTest {
             // so nothing after the first failure is even attempted.
             val first = download(itemId = uuid(1))
             val second = download(itemId = uuid(2), queuePosition = 1)
-            coEvery { downloadDao.nextRunnable() } returnsMany
+            coEvery { downloadDao.nextRunnable(SERVER_A) } returnsMany
                 listOf(withFiles(first), withFiles(second), null)
             coEvery { downloader.download(any(), any(), any(), any(), any(), any()) } throws IOException("502")
 
             queue().drain(listener) shouldBe DrainOutcome.RETRY
 
-            coVerify(exactly = 0) { downloadDao.markDownloadingIfRunnable(uuid(2), any()) }
-            coVerify(exactly = 0) { downloadDao.requeueForRetry(uuid(2), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.markDownloadingIfRunnable(SERVER_A, uuid(2), any()) }
+            coVerify(exactly = 0) { downloadDao.requeueForRetry(SERVER_A, uuid(2), any(), any()) }
         }
 
     @Test
@@ -125,7 +128,7 @@ class DownloadQueueRetryTest {
 
             queue().drain(listener) shouldBe DrainOutcome.COMPLETED
 
-            coVerify { downloadDao.setStatus(uuid(1), DownloadStatus.DOWNLOADED, NOW, null) }
+            coVerify { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.DOWNLOADED, NOW, null) }
         }
 
     @Test
@@ -138,7 +141,7 @@ class DownloadQueueRetryTest {
 
             queue().drain(listener)
 
-            coVerify { downloadDao.requeueForRetry(uuid(1), 3, NOW) }
+            coVerify { downloadDao.requeueForRetry(SERVER_A, uuid(1), 3, NOW) }
         }
 
     @Test
@@ -150,8 +153,8 @@ class DownloadQueueRetryTest {
 
             queue().drain(listener) shouldBe DrainOutcome.INCOMPLETE
 
-            coVerify { downloadDao.setStatus(uuid(1), DownloadStatus.ERROR, NOW, any()) }
-            coVerify(exactly = 0) { downloadDao.requeueForRetry(any(), any(), any()) }
+            coVerify { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.ERROR, NOW, any()) }
+            coVerify(exactly = 0) { downloadDao.requeueForRetry(any(), any(), any(), any()) }
         }
 
     @Test
@@ -161,18 +164,24 @@ class DownloadQueueRetryTest {
             // a whole queue.
             val first = download(itemId = uuid(1))
             val second = download(itemId = uuid(2), queuePosition = 1)
-            coEvery { downloadDao.nextRunnable() } returnsMany
+            coEvery { downloadDao.nextRunnable(SERVER_A) } returnsMany
                 listOf(withFiles(first), withFiles(second), null)
             coEvery { downloader.download(match { it.contains("download") }, any(), any(), any(), any(), any()) } throws
                 DownloadHttpException(code = 404, url = "https://server/download")
 
             queue().drain(listener) shouldBe DrainOutcome.INCOMPLETE
 
-            coVerify(exactly = 0) { downloadDao.requeueForRetry(any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.requeueForRetry(any(), any(), any(), any()) }
             coVerify {
-                downloadDao.setStatus(uuid(1), DownloadStatus.ERROR, NOW, "This item is no longer on the server.")
+                downloadDao.setStatus(
+                    SERVER_A,
+                    uuid(1),
+                    DownloadStatus.ERROR,
+                    NOW,
+                    "This item is no longer on the server.",
+                )
             }
-            coVerify { downloadDao.setStatus(uuid(2), DownloadStatus.ERROR, NOW, any()) }
+            coVerify { downloadDao.setStatus(SERVER_A, uuid(2), DownloadStatus.ERROR, NOW, any()) }
         }
 
     @Test
@@ -194,8 +203,8 @@ class DownloadQueueRetryTest {
 
             queue().drain(listener) shouldBe DrainOutcome.RETRY
 
-            coVerify { downloadDao.requeueForRetry(uuid(1), 1, NOW) }
-            coVerify(exactly = 0) { downloadDao.setStatus(uuid(1), DownloadStatus.ERROR, any(), any()) }
+            coVerify { downloadDao.requeueForRetry(SERVER_A, uuid(1), 1, NOW) }
+            coVerify(exactly = 0) { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.ERROR, any(), any()) }
             // The media file was never fetched onto the other volume.
             coVerify(exactly = 0) {
                 downloader.download("https://server/download", any(), any(), any(), any(), any())
@@ -210,27 +219,27 @@ class DownloadQueueRetryTest {
             // forty-episode queue into ERROR within seconds.
             val first = download(itemId = uuid(1))
             val second = download(itemId = uuid(2), queuePosition = 1)
-            coEvery { downloadDao.nextRunnable() } returnsMany
+            coEvery { downloadDao.nextRunnable(SERVER_A) } returnsMany
                 listOf(withFiles(first), withFiles(second), null)
             every { storage.prepareItemDirectory(any()) } throws
                 StorageUnavailableException("no volume mounted")
 
             queue().drain(listener) shouldBe DrainOutcome.RETRY
 
-            coVerify { downloadDao.requeueForRetry(uuid(1), 1, NOW) }
-            coVerify(exactly = 0) { downloadDao.setStatus(any(), DownloadStatus.ERROR, any(), any()) }
-            coVerify(exactly = 0) { downloadDao.markDownloadingIfRunnable(uuid(2), any()) }
+            coVerify { downloadDao.requeueForRetry(SERVER_A, uuid(1), 1, NOW) }
+            coVerify(exactly = 0) { downloadDao.setStatus(any(), any(), DownloadStatus.ERROR, any(), any()) }
+            coVerify(exactly = 0) { downloadDao.markDownloadingIfRunnable(SERVER_A, uuid(2), any()) }
         }
 
     @Test
     fun `an item whose metadata is gone is failed at once rather than retried forever`() =
         runTest {
             queueWith(download())
-            coEvery { itemDao.getItem(any()) } returns null
+            coEvery { itemDao.getItem(any(), any()) } returns null
 
             queue().drain(listener) shouldBe DrainOutcome.INCOMPLETE
 
-            coVerify(exactly = 0) { downloadDao.requeueForRetry(any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.requeueForRetry(any(), any(), any(), any()) }
         }
 
     @Test
@@ -244,8 +253,8 @@ class DownloadQueueRetryTest {
 
             assertThrows<CancellationException> { queue().drain(listener) }
 
-            coVerify(exactly = 0) { downloadDao.requeueForRetry(any(), any(), any()) }
-            coVerify(exactly = 0) { downloadDao.setStatus(uuid(1), DownloadStatus.ERROR, any(), any()) }
+            coVerify(exactly = 0) { downloadDao.requeueForRetry(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.setStatus(SERVER_A, uuid(1), DownloadStatus.ERROR, any(), any()) }
         }
 
     // ---- the drain lease --------------------------------------------------------------------------
@@ -311,7 +320,7 @@ class DownloadQueueRetryTest {
     @Test
     fun `a parked queue sweeps too, since orphans outlive a missing session`() =
         runTest {
-            coEvery { sessionGate.ensureSession() } returns false
+            coEvery { sessionGate.activeIdentity() } returns null
             queueWith(download())
 
             queue().drain(listener) shouldBe DrainOutcome.NO_SESSION
@@ -340,7 +349,7 @@ class DownloadQueueRetryTest {
 
     private fun queueWith(vararg downloads: DownloadEntity) {
         val queued = downloads.map(::withFiles)
-        coEvery { downloadDao.nextRunnable() } returnsMany (queued + null)
+        coEvery { downloadDao.nextRunnable(SERVER_A) } returnsMany (queued + null)
     }
 
     private fun withFiles(download: DownloadEntity) =
@@ -350,6 +359,7 @@ class DownloadQueueRetryTest {
         val ITEM_ENTITY =
             ItemEntity(
                 id = uuid(1),
+                serverId = SERVER_A,
                 name = "Arrival",
                 sortName = "Arrival",
                 type = ItemType.MOVIE,

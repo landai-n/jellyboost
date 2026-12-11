@@ -6,6 +6,7 @@ import android.content.Intent
 import dagger.hilt.android.AndroidEntryPoint
 import dev.jellyboost.core.common.di.ApplicationScope
 import dev.jellyboost.data.downloads.DownloadRepository
+import dev.jellyboost.data.downloads.model.DownloadKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -33,14 +34,16 @@ internal class DownloadActionReceiver : BroadcastReceiver() {
         intent: Intent,
     ) {
         val itemId = intent.getStringExtra(EXTRA_ITEM_ID) ?: return
+        val serverId = intent.getStringExtra(EXTRA_SERVER_ID) ?: return
         val action = intent.action ?: return
+        val row = DownloadKey(serverId = serverId, itemId = itemId)
 
         val pendingResult = goAsync()
         val job =
             scope.launch {
                 when (action) {
-                    ACTION_PAUSE -> downloads.pause(itemId)
-                    ACTION_CANCEL -> downloads.delete(itemId)
+                    ACTION_PAUSE -> downloads.pause(row)
+                    ACTION_CANCEL -> downloads.delete(row)
                     else -> Timber.w("Unknown download action %s", action)
                 }
             }
@@ -56,5 +59,8 @@ internal class DownloadActionReceiver : BroadcastReceiver() {
 
         /** Item id, as a string; a `UUID` cannot travel in an intent extra without parcelling. */
         const val EXTRA_ITEM_ID = "itemId"
+
+        /** The row's server, as a string: the item id alone may name another server's download. */
+        const val EXTRA_SERVER_ID = "serverId"
     }
 }

@@ -10,10 +10,13 @@ import dev.jellyboost.core.database.entities.DownloadEntity
 import dev.jellyboost.core.database.entities.ItemEntity
 import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.datastore.AppPreferences
+import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadApi
 import dev.jellyboost.data.downloads.DownloadFixtures
+import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_A
 import dev.jellyboost.data.downloads.DownloadFixtures.NOW
+import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
 import dev.jellyboost.data.downloads.DownloadFixtures.episode
 import dev.jellyboost.data.downloads.DownloadFixtures.movie
 import dev.jellyboost.data.downloads.DownloadFixtures.season
@@ -57,6 +60,7 @@ class DownloadEnqueuerSizeTest {
     private val downloadDao = mockk<DownloadDao>(relaxUnitFun = true)
     private val deleter = mockk<DownloadDeleter>()
     private val mapper = mockk<ItemEntityMapper>()
+    private val sessionGate = mockk<SessionGate>()
     private val downloadQuality = MutableStateFlow(DownloadQuality.ORIGINAL)
     private val appPreferences =
         mockk<AppPreferences> {
@@ -73,19 +77,21 @@ class DownloadEnqueuerSizeTest {
     fun setUp() {
         coEvery { itemDao.upsert(capture(upserted)) } just Runs
         coEvery { downloadDao.upsert(capture(rows)) } just Runs
-        coEvery { downloadDao.get(any()) } returns null
+        coEvery { downloadDao.get(any(), any()) } returns null
         // The season path reads its whole batch in one statement; routing it through the per-id stub
         // keeps every test below expressing its rows one at a time.
-        coEvery { downloadDao.getAll(any()) } coAnswers {
-            firstArg<List<UUID>>().mapNotNull { downloadDao.get(it) }
+        coEvery { downloadDao.getAll(any(), any()) } coAnswers {
+            secondArg<List<UUID>>().mapNotNull { downloadDao.get(firstArg(), it) }
         }
         coEvery { downloadDao.maxQueuePosition() } returns null
+        coEvery { downloadDao.allDirectoryNames() } returns emptyList()
+        every { sessionGate.currentIdentity() } returns IDENTITY_A
         // No finished siblings and no cached runtimes by default: seeding is opt-in per test.
-        coEvery { downloadDao.completedSiblings(any(), any(), any()) } returns emptyList()
-        coEvery { itemDao.getItems(any()) } returns emptyList()
+        coEvery { downloadDao.completedSiblings(any(), any(), any(), any()) } returns emptyList()
+        coEvery { itemDao.getItems(any(), any()) } returns emptyList()
         coEvery { deleter.delete(any()) } returns 0L
-        every { mapper.toEntity(any<BaseItemDto>(), any<ItemSource>(), any<Instant>()) } answers {
-            cachedItem(firstArg(), secondArg())
+        every { mapper.toEntity(any<BaseItemDto>(), any<UUID>(), any<ItemSource>(), any<Instant>()) } answers {
+            cachedItem(firstArg(), thirdArg())
         }
     }
 
@@ -96,7 +102,7 @@ class DownloadEnqueuerSizeTest {
         runTest {
             coEvery { api.getFullItems(any()) } returns AppResult.Success(listOf(movie()))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.sizeIsExact shouldBe true
         }
@@ -116,7 +122,7 @@ class DownloadEnqueuerSizeTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.sizeIsExact shouldBe false
         }
@@ -144,7 +150,7 @@ class DownloadEnqueuerSizeTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // `allowVideoStreamCopy=true` + h264 + height ≤ 1080 + bitrate ≤ cap: the server passes the
             // video through untouched and re-encodes only the audio.
@@ -171,7 +177,7 @@ class DownloadEnqueuerSizeTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // `SupportedVideoCodecs` is our `videoCodec=h264` and the server's test is exact string
             // equality, so an HEVC source is re-encoded however small it is — and the figure is the
@@ -195,7 +201,7 @@ class DownloadEnqueuerSizeTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.sizeIsExact shouldBe false
         }
@@ -215,7 +221,7 @@ class DownloadEnqueuerSizeTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.sizeIsExact shouldBe false
         }
@@ -236,7 +242,7 @@ class DownloadEnqueuerSizeTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // `CanStreamCopyVideo` fails a null stream bitrate outright (there is a live-stream escape
             // hatch, and a download has no live stream). Plenty of MKVs report no per-stream bitrate and
@@ -259,7 +265,7 @@ class DownloadEnqueuerSizeTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.sizeIsExact shouldBe false
         }
@@ -281,7 +287,7 @@ class DownloadEnqueuerSizeTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // `CanStreamCopyVideo` has a special case for an AVI input that can force a re-encode.
             row.sizeIsExact shouldBe false
@@ -301,7 +307,7 @@ class DownloadEnqueuerSizeTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // ORIGINAL never asks for a transcode, so there is nothing to copy: its size is the server's
             // own file size, untouched by any of this.
@@ -329,7 +335,7 @@ class DownloadEnqueuerSizeTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // One language is baked into the transcode; the other two are separate AAC downloads, and
             // leaving them out understated a three-language film by ~330 MB.
@@ -344,7 +350,7 @@ class DownloadEnqueuerSizeTest {
             coEvery { api.getFullItems(any()) } returns
                 AppResult.Success(listOf(multiLanguageRemuxSource(languages = 3)))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // The *file* the server stream-copies is still arithmetic; the sidecars beside it are
             // transcodes of their own, so the item's figure is a ceiling again.
@@ -359,7 +365,7 @@ class DownloadEnqueuerSizeTest {
             coEvery { api.getFullItems(any()) } returns
                 AppResult.Success(listOf(multiLanguageRemuxSource(languages = 1)))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.bytesTotal shouldBe REMUX_BYTES
             row.sizeIsExact shouldBe true
@@ -385,7 +391,7 @@ class DownloadEnqueuerSizeTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // Stamped `ORIGINAL`, so everything downstream follows from the row alone: the download
             // endpoint, a `Range`-resumable transfer, and the exact size the server measured.
@@ -414,7 +420,7 @@ class DownloadEnqueuerSizeTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.quality shouldBe DownloadQuality.LOW
             row.bytesTotal shouldBe ceiling
@@ -443,7 +449,7 @@ class DownloadEnqueuerSizeTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // The remux figure the comparison used is *not* what the row carries: the size that goes with
             // the quality actually stamped is the one that is stored.
@@ -467,7 +473,7 @@ class DownloadEnqueuerSizeTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             // The same source as the first case in this section, minus the one figure the comparison
             // needs. The preference is the default and a guess is not grounds for overriding it.
@@ -484,7 +490,7 @@ class DownloadEnqueuerSizeTest {
             coEvery { api.getFullItems(any()) } returns
                 AppResult.Success(listOf(movie(sizeBytes = 1_000_000L, runTimeTicks = null)))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.quality shouldBe DownloadQuality.LOW
             row.bytesTotal shouldBe 0L
@@ -506,7 +512,7 @@ class DownloadEnqueuerSizeTest {
                     ),
                 )
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.quality shouldBe DownloadQuality.ORIGINAL
             row.bytesTotal shouldBe SOURCE_BYTES_PER_HOUR
@@ -535,7 +541,7 @@ class DownloadEnqueuerSizeTest {
                 ),
             )
 
-            enqueuer().enqueue(uuid(11), USER)
+            enqueuer().enqueue(uuid(11), IDENTITY_A)
 
             // One tap, one preference — but the decision is taken per episode, because the episodes of one
             // season are not the same file twice.
@@ -561,7 +567,7 @@ class DownloadEnqueuerSizeTest {
             )
             givenTranscodedEpisode()
 
-            enqueuer().enqueue(uuid(2), USER)
+            enqueuer().enqueue(uuid(2), IDENTITY_A)
 
             row.projectedBytes shouldBe 200_000_000L
         }
@@ -573,7 +579,7 @@ class DownloadEnqueuerSizeTest {
             givenSiblings(uuid(31) to 100_000_000L, uuid(32) to 300_000_000L)
             givenTranscodedEpisode()
 
-            enqueuer().enqueue(uuid(2), USER)
+            enqueuer().enqueue(uuid(2), IDENTITY_A)
 
             row.projectedBytes shouldBe 200_000_000L
         }
@@ -586,7 +592,7 @@ class DownloadEnqueuerSizeTest {
             givenSiblings(uuid(31) to 200_000_000L)
             givenTranscodedEpisode(runTimeTicks = HOUR_TICKS / 2)
 
-            enqueuer().enqueue(uuid(2), USER)
+            enqueuer().enqueue(uuid(2), IDENTITY_A)
 
             row.projectedBytes shouldBe 100_000_000L
         }
@@ -599,7 +605,7 @@ class DownloadEnqueuerSizeTest {
             givenSiblings(uuid(31) to 90_000_000_000L)
             givenTranscodedEpisode()
 
-            enqueuer().enqueue(uuid(2), USER)
+            enqueuer().enqueue(uuid(2), IDENTITY_A)
 
             // The ceiling is still a promise. The seed may only move the figure down.
             row.projectedBytes shouldBe row.bytesTotal
@@ -611,12 +617,13 @@ class DownloadEnqueuerSizeTest {
             downloadQuality.value = DownloadQuality.LOW
             givenTranscodedEpisode()
             // The DAO is asked for LOW; the ORIGINAL rows sitting next to them never come back.
-            coEvery { downloadDao.completedSiblings("Westworld", DownloadQuality.LOW, any()) } returns emptyList()
+            coEvery { downloadDao.completedSiblings(SERVER_A, "Westworld", DownloadQuality.LOW, any()) } returns
+                emptyList()
 
-            enqueuer().enqueue(uuid(2), USER)
+            enqueuer().enqueue(uuid(2), IDENTITY_A)
 
             row.projectedBytes.shouldBeNull()
-            coVerify { downloadDao.completedSiblings("Westworld", DownloadQuality.LOW, any()) }
+            coVerify { downloadDao.completedSiblings(SERVER_A, "Westworld", DownloadQuality.LOW, any()) }
         }
 
     @Test
@@ -625,7 +632,7 @@ class DownloadEnqueuerSizeTest {
             downloadQuality.value = DownloadQuality.LOW
             givenTranscodedEpisode()
 
-            enqueuer().enqueue(uuid(2), USER)
+            enqueuer().enqueue(uuid(2), IDENTITY_A)
 
             row.projectedBytes.shouldBeNull()
         }
@@ -636,10 +643,10 @@ class DownloadEnqueuerSizeTest {
             downloadQuality.value = DownloadQuality.LOW
             givenSiblings(uuid(31) to 200_000_000L)
             // The item row is gone (a wiped cache), so bytes-per-millisecond cannot be computed.
-            coEvery { itemDao.getItems(any()) } returns emptyList()
+            coEvery { itemDao.getItems(any(), any()) } returns emptyList()
             givenTranscodedEpisode()
 
-            enqueuer().enqueue(uuid(2), USER)
+            enqueuer().enqueue(uuid(2), IDENTITY_A)
 
             row.projectedBytes.shouldBeNull()
         }
@@ -651,10 +658,10 @@ class DownloadEnqueuerSizeTest {
             coEvery { api.getFullItems(any()) } returns
                 AppResult.Success(listOf(movie(sourceBitRate = 3_000_000, runTimeTicks = HOUR_TICKS)))
 
-            enqueuer().enqueue(uuid(1), USER)
+            enqueuer().enqueue(uuid(1), IDENTITY_A)
 
             row.projectedBytes.shouldBeNull()
-            coVerify(exactly = 0) { downloadDao.completedSiblings(any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.completedSiblings(any(), any(), any(), any()) }
         }
 
     @Test
@@ -663,10 +670,10 @@ class DownloadEnqueuerSizeTest {
             givenSiblings(uuid(31) to 200_000_000L)
             givenTranscodedEpisode()
 
-            enqueuer().enqueue(uuid(2), USER)
+            enqueuer().enqueue(uuid(2), IDENTITY_A)
 
             row.projectedBytes.shouldBeNull()
-            coVerify(exactly = 0) { downloadDao.completedSiblings(any(), any(), any()) }
+            coVerify(exactly = 0) { downloadDao.completedSiblings(any(), any(), any(), any()) }
         }
 
     @Test
@@ -676,7 +683,7 @@ class DownloadEnqueuerSizeTest {
             givenSiblings(uuid(31) to 200_000_000L)
             givenTranscodedEpisode(streams = listOf(videoStream(bitRate = 4_000_000)))
 
-            enqueuer().enqueue(uuid(2), USER)
+            enqueuer().enqueue(uuid(2), IDENTITY_A)
 
             // A projection would replace an arithmetic answer with a guess, and flip the row's wording
             // from a plain figure to a hedged one.
@@ -740,7 +747,7 @@ class DownloadEnqueuerSizeTest {
      * every pair is a bytes-per-hour rate the seed can take a median of.
      */
     private fun givenSiblings(vararg landed: Pair<UUID, Long>) {
-        coEvery { downloadDao.completedSiblings("Westworld", any(), any()) } returns
+        coEvery { downloadDao.completedSiblings(SERVER_A, "Westworld", any(), any()) } returns
             landed.map { (id, bytes) ->
                 DownloadFixtures.download(
                     itemId = id,
@@ -749,7 +756,7 @@ class DownloadEnqueuerSizeTest {
                     seriesName = "Westworld",
                 )
             }
-        coEvery { itemDao.getItems(any()) } returns
+        coEvery { itemDao.getItems(any(), any()) } returns
             landed.map { (id, _) -> cachedEpisode(id) }
     }
 
@@ -764,6 +771,7 @@ class DownloadEnqueuerSizeTest {
             // The real seeder over the same mocked DAOs: the median it computes *is* what these tests are
             // about, so stubbing it would leave the arithmetic untested.
             seeder = SiblingSeeder(downloadDao = downloadDao, itemDao = itemDao, clock = clock),
+            sessionGate = sessionGate,
             transactionRunner = DownloadFixtures.directTransactionRunner,
             clock = clock,
         )
@@ -773,6 +781,7 @@ class DownloadEnqueuerSizeTest {
         source: ItemSource,
     ) = ItemEntity(
         id = dto.id,
+        serverId = SERVER_A,
         name = dto.name.orEmpty(),
         sortName = dto.name.orEmpty(),
         type = ItemType.MOVIE,
@@ -785,6 +794,7 @@ class DownloadEnqueuerSizeTest {
     private fun cachedEpisode(id: UUID) =
         ItemEntity(
             id = id,
+            serverId = SERVER_A,
             name = "Sibling",
             sortName = "Sibling",
             type = ItemType.EPISODE,
@@ -795,8 +805,6 @@ class DownloadEnqueuerSizeTest {
         )
 
     private companion object {
-        val USER = uuid(99)
-
         /** One hour in `runTimeTicks` (100 ns each). */
         const val HOUR_TICKS = 36_000_000_000L
 

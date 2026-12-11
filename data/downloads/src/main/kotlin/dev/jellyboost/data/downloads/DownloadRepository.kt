@@ -3,6 +3,7 @@ package dev.jellyboost.data.downloads
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.DownloadState
 import dev.jellyboost.data.downloads.model.DownloadItem
+import dev.jellyboost.data.downloads.model.DownloadKey
 import dev.jellyboost.data.downloads.model.StorageLocations
 import dev.jellyboost.data.downloads.model.StorageUsage
 import kotlinx.coroutines.flow.Flow
@@ -13,15 +14,22 @@ import kotlinx.coroutines.flow.Flow
  * of the database and stay correct across process death by construction.
  */
 interface DownloadRepository {
-    /** Items with no download row are absent from the map; callers default to [DownloadState.NotDownloaded]. */
+    /**
+     * The active server's download states, keyed by item id: a card is an item of the server being
+     * browsed, and another server's download of the same id is not this item's. Items with no row are
+     * absent from the map; callers default to [DownloadState.NotDownloaded]. Empty while signed out.
+     */
     fun observeStates(): Flow<Map<String, DownloadState>>
 
-    /** Every download, queue order first — the Downloads screen's two tabs come from this one list. */
+    /**
+     * Every download on the device, every server's, queue order first — the Downloads screen's two tabs
+     * come from this one list, and each row carries its own [DownloadItem.serverId].
+     */
     fun observeDownloads(): Flow<List<DownloadItem>>
 
     fun observeStorage(): Flow<StorageUsage>
 
-    /** Bytes [itemId] occupies on disk, or `null` when nothing of it is downloaded. */
+    /** Bytes the active server's [itemId] occupies on disk, or `null` when nothing of it is downloaded. */
     fun observeBytesOnDisk(itemId: String): Flow<Long?>
 
     fun observeStorageLocations(): Flow<StorageLocations>
@@ -59,52 +67,77 @@ interface DownloadRepository {
      * Re-fetches [itemId] in full, caches it and its parents as downloaded, queues it and makes sure
      * the queue is running. A container — season, series, album, artist, playlist — is expanded into
      * one download per child in the server's own order, skipping what is already on the device, so
-     * callers never have to check the item's type.
+     * callers never have to check the item's type. Always the active server's item.
      */
     suspend fun enqueue(itemId: String): AppResult<Unit>
 
-    /** Stops the queue and marks [itemId] paused; its partial files stay on disk. */
-    suspend fun pause(itemId: String): AppResult<Unit>
-
+    /** Puts the active server's download of [itemId] back in the queue — the detail screen's retry. */
     suspend fun resume(itemId: String): AppResult<Unit>
 
     /**
-     * Pauses several items at once. Not a loop over [pause], and that is the entire point: every
-     * single-item mutation stops and restarts the WorkManager job, so a bulk action built out of them
-     * issued forty overlapping `REPLACE` enqueues, each drain running `requeueInterrupted` over rows
-     * another was still writing. Ids that name nothing are not matched; the call still succeeds.
-     */
-    suspend fun pauseAll(itemIds: List<String>): AppResult<Unit>
-
-    /** Puts several paused or failed items back in the queue — one transition, one restart. */
-    suspend fun resumeAll(itemIds: List<String>): AppResult<Unit>
-
-    /**
-     * Removes several items entirely. The queue is stopped **once**, before anything is unlinked, and
-     * started again once at the end; the files still go one item at a time, each with its own cascade.
+     * Removes the active server's downloads of [itemIds] — the detail screen's cancel and delete, which
+     * act on the item being browsed. One batch, for [deleteRows]' reason.
      *
      * @return total bytes freed on disk.
      */
     suspend fun deleteAll(itemIds: List<String>): AppResult<Long>
 
+    /** Stops the queue and marks [row] paused; its partial files stay on disk. */
+    suspend fun pause(row: DownloadKey): AppResult<Unit>
+
+    suspend fun resume(row: DownloadKey): AppResult<Unit>
+
     /**
-     * Removes [itemId] entirely — files, rows and orphaned metadata. The same operation backs *Cancel*
-     * on a queued item and *Delete* on a finished one.
+     * Pauses several rows at once. Not a loop over [pause], and that is the entire point: every
+     * single-item mutation stops and restarts the WorkManager job, so a bulk action built out of them
+     * issued forty overlapping `REPLACE` enqueues, each drain running `requeueInterrupted` over rows
+     * another was still writing. Rows that name nothing are not matched; the call still succeeds.
+     */
+    suspend fun pauseAll(rows: List<DownloadKey>): AppResult<Unit>
+
+    /** Puts several paused or failed rows back in the queue — one transition, one restart. */
+    suspend fun resumeAll(rows: List<DownloadKey>): AppResult<Unit>
+
+    /**
+     * Removes several rows entirely, whichever servers they belong to. The queue is stopped **once**,
+     * before anything is unlinked, and started again once at the end; the files still go one item at a
+     * time, each with its own cascade.
+     *
+     * @return total bytes freed on disk.
+     */
+    suspend fun deleteRows(rows: List<DownloadKey>): AppResult<Long>
+
+    /**
+     * Removes [row] entirely — files, rows and orphaned metadata. The same operation backs *Cancel* on
+     * a queued item and *Delete* on a finished one.
      *
      * @return bytes freed on disk.
      */
-    suspend fun delete(itemId: String): AppResult<Long>
+    suspend fun delete(row: DownloadKey): AppResult<Long>
 
     /**
-     * Moves [itemId] into the queue place [targetItemId] holds, renumbering the rest.
+     * Removes every download [userId] enqueued on [serverId] — what *delete downloads too* means at
+     * sign-out. The account is the caller's to capture before the session ends; other accounts'
+     * downloads stay.
      *
-     * A **target id, not an index**: the caller's list and the queue this renumbers are different
+     * @return total bytes freed on disk.
+     */
+    suspend fun deleteOwnedBy(
+        serverId: String,
+        userId: String,
+    ): AppResult<Long>
+
+    /**
+     * Moves [row] into the queue place [target] holds, renumbering the rest. The queue is the device's
+     * one queue, every server's rows in it.
+     *
+     * A **target, not an index**: the caller's list and the queue this renumbers are different
      * projections of the table — the screen shows every unfinished row, this one orders the rows the
      * engine can actually pick up — so the same integer names two different rows. Only identity
      * survives the gap. A target that is no longer pending leaves the queue untouched.
      */
     suspend fun move(
-        itemId: String,
-        targetItemId: String,
+        row: DownloadKey,
+        target: DownloadKey,
     ): AppResult<Unit>
 }

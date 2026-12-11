@@ -10,8 +10,10 @@ import dev.jellyboost.core.database.dao.UserDataDao
 import dev.jellyboost.core.database.entities.UserDataEntity
 import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
-import dev.jellyboost.core.network.model.SessionState
+import dev.jellyboost.core.network.model.SessionIdentity
+import dev.jellyboost.core.network.model.identity
 import dev.jellyboost.core.network.runCatchingApi
+import dev.jellyboost.core.network.session.SessionGate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.SharedFlow
@@ -33,6 +35,10 @@ import javax.inject.Singleton
  *
  * Steps 1 and 2 are the contract; 3 and 4 are best effort — a failing push is a logged warning and
  * a scheduled retry, never a failed operation, because the change is already durable and on screen.
+ *
+ * A row belongs to the identity signed in when it was written, and is pushed and cleared only while
+ * [SessionGate.currentIdentity] still names that identity; otherwise it stays pending and the drain is
+ * scheduled, since a client that is merely not carrying the session yet is a transient state.
  */
 @Singleton
 internal class UserDataRepositoryImpl
@@ -44,6 +50,7 @@ internal class UserDataRepositoryImpl
         private val userDataDao: UserDataDao,
         private val apiClient: ApiClient,
         private val sessionRepository: SessionRepository,
+        private val sessionGate: SessionGate,
         private val eventBus: UserDataEventBus,
         private val syncScheduler: UserDataSyncScheduler,
         private val connectionState: ConnectionStateProvider,
@@ -106,11 +113,11 @@ internal class UserDataRepositoryImpl
             edit: (UserDataEntity) -> UserDataEntity,
             push: suspend (UserDataEntity) -> Unit,
         ): AppResult<UserData> {
-            val userId = currentUserId() ?: return AppResult.Failure(AppError.Unauthorized())
+            val owner = currentIdentity() ?: return AppResult.Failure(AppError.Unauthorized())
             val id = itemId.toUuidOrNull() ?: return AppResult.Failure(AppError.NotFound(itemId))
 
             val stored =
-                when (val result = storeLocally(id, userId, edit)) {
+                when (val result = storeLocally(id, owner, edit)) {
                     is AppResult.Failure -> return result
                     is AppResult.Success -> result.value
                 }
@@ -131,7 +138,7 @@ internal class UserDataRepositoryImpl
          */
         private suspend fun storeLocally(
             id: UUID,
-            userId: UUID,
+            owner: SessionIdentity,
             edit: (UserDataEntity) -> UserDataEntity,
         ): AppResult<UserDataEntity> =
             withContext(ioDispatcher) {
@@ -139,11 +146,16 @@ internal class UserDataRepositoryImpl
                     val next =
                         transactionRunner.inTransaction {
                             val current =
-                                userDataDao.getUserData(id, userId)
-                                    ?: UserDataEntity(itemId = id, userId = userId, updatedAt = clock.instant())
-                            edit(current).copy(toBeSynced = true, updatedAt = clock.instant()).also {
-                                userDataDao.upsert(it)
-                            }
+                                userDataDao.getUserData(id, owner.userId)
+                                    ?: UserDataEntity(
+                                        itemId = id,
+                                        userId = owner.userId,
+                                        serverId = owner.serverId,
+                                        updatedAt = clock.instant(),
+                                    )
+                            edit(current)
+                                .copy(serverId = owner.serverId, toBeSynced = true, updatedAt = clock.instant())
+                                .also { userDataDao.upsert(it) }
                         }
                     AppResult.Success(next)
                 } catch (cancellation: CancellationException) {
@@ -170,11 +182,26 @@ internal class UserDataRepositoryImpl
                 Timber.d("User data for %s stays pending (offline, not pushing)", row.itemId)
                 return
             }
+            val owner = SessionIdentity(serverId = row.serverId, userId = row.userId)
+            if (sessionGate.currentIdentity() != owner) {
+                Timber.i("User data for %s stays pending (the client is not signed in as its owner)", row.itemId)
+                syncScheduler.enqueue()
+                return
+            }
 
             val pushed = withContext(ioDispatcher) { runCatchingApi { push(row) } }
 
             when (pushed) {
-                is AppResult.Success -> clearPendingFlag(row)
+                // Which server answered is unknowable once the session moved, so the row stays
+                // pending and its owner's drain settles it.
+                is AppResult.Success ->
+                    if (sessionGate.currentIdentity() == owner) {
+                        clearPendingFlag(row)
+                    } else {
+                        Timber.i("User data for %s stays pending (the session changed during the push)", row.itemId)
+                        syncScheduler.enqueue()
+                    }
+
                 is AppResult.Failure -> {
                     Timber.w("User data for %s stays pending: %s", row.itemId, pushed.error)
                     syncScheduler.enqueue()
@@ -196,7 +223,7 @@ internal class UserDataRepositoryImpl
             }
         }
 
-        private fun currentUserId(): UUID? = (sessionRepository.sessionState.value as? SessionState.LoggedIn)?.userId
+        private fun currentIdentity(): SessionIdentity? = sessionRepository.sessionState.value.identity
     }
 
 private fun String.toUuidOrNull(): UUID? = runCatching { UUID.fromString(this) }.getOrNull()

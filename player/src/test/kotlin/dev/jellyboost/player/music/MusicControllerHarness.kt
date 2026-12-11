@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.jellyfin.sdk.model.api.PlaybackOrder
 import org.jellyfin.sdk.model.api.RepeatMode
+import kotlin.random.Random
 
 /**
  * [MusicPlaybackControllerTest]'s plumbing for the test classes that outgrew it. [sessionScope] is
@@ -32,6 +33,9 @@ internal class MusicControllerHarness {
     val reporter = mockk<PlaybackReporter>()
     val handover = PlaybackHandover()
     val syncPlay = SyncPlayStatusHolder()
+
+    /** The shuffle's dice; a test that pins a start swaps in a stub. */
+    var random: Random = Random(seed = 7)
 
     val reports = mutableListOf<String>()
 
@@ -62,6 +66,7 @@ internal class MusicControllerHarness {
             syncPlay = syncPlay,
             scope = sessionScope,
             mainDispatcher = mainDispatcher,
+            random = random,
         ).also { scheduler.runCurrent() }
     }
 

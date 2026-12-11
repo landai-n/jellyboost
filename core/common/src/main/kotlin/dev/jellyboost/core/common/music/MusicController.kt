@@ -25,13 +25,15 @@ interface MusicController {
     val messages: Flow<MusicMessage>
 
     /**
+     * @param startIndex the track to start on; `null` for no particular track — the first, or with [shuffled]
+     *   a random one, so a header's Shuffle does not open on the same track every time.
      * @param startPositionMs ignored for every entry but the first — a queue has one start position, not one
      *   per track. `0` for an ordinary track tap; Home's *Continue Listening* row is the caller that resumes.
      * @return `false` when the attempt was refused or nothing could be resolved, with a [MusicMessage] to say why.
      */
     suspend fun play(
         queue: List<JellyfinItem>,
-        startIndex: Int = 0,
+        startIndex: Int? = 0,
         shuffled: Boolean = false,
         startPositionMs: Long = 0L,
     ): Boolean

@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import timber.log.Timber
 import javax.inject.Singleton
+import kotlin.random.Random
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -49,4 +50,8 @@ internal object MusicScopeModule {
                     Timber.e(error, "Uncaught exception in a music-session coroutine")
                 },
         )
+
+    /** The shuffle's dice: a binding so a test can make them deterministic. */
+    @Provides
+    fun provideShuffleRandom(): Random = Random.Default
 }

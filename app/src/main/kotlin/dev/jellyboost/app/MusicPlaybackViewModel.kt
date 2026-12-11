@@ -52,9 +52,10 @@ class MusicPlaybackViewModel
         /**
          * One call rather than `play` then `setShuffle(true)`: the two-step version starts the first
          * track in queue order and only then reshuffles, so the album's opener plays first every time.
+         * No start index: the controller picks the first track at random.
          */
         fun shuffle(tracks: List<JellyfinItem>) {
-            viewModelScope.launch { controller.play(tracks, startIndex = 0, shuffled = true) }
+            viewModelScope.launch { controller.play(tracks, startIndex = null, shuffled = true) }
         }
 
         /** Resumes [item] from its saved position — Home's *Continue Listening* row. */

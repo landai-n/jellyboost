@@ -33,6 +33,7 @@ import org.jellyfin.sdk.model.api.PlaybackOrder
 import org.jellyfin.sdk.model.api.RepeatMode
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
+import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -50,6 +51,7 @@ class MusicPlaybackControllerTest {
     private val sessionScope = CoroutineScope(dispatcher + SupervisorJob())
 
     private val port = FakeMusicPlayerPort()
+    private val random = Random(seed = 7)
     private val downloads = mockk<DownloadedMediaProvider>()
     private val reporter = mockk<PlaybackReporter>()
     private val handover = PlaybackHandover()
@@ -716,6 +718,7 @@ class MusicPlaybackControllerTest {
             syncPlay = syncPlay,
             scope = sessionScope,
             mainDispatcher = dispatcher,
+            random = random,
         ).also { scheduler.runCurrent() }
     }
 

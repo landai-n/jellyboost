@@ -25,6 +25,10 @@ internal class FakeMusicPlayerPort : MusicPlayerPort {
         private set
     var shuffleEnabled: Boolean = false
         private set
+
+    /** The order the last [setQueue] asked for; `null` leaves the player's own. */
+    var shuffleOrder: List<Int>? = null
+        private set
     var repeatMode: MusicRepeatMode = MusicRepeatMode.OFF
         private set
     var released = false
@@ -47,9 +51,11 @@ internal class FakeMusicPlayerPort : MusicPlayerPort {
         startIndex: Int,
         startPositionMs: Long,
         playWhenReady: Boolean,
+        shuffleOrder: List<Int>?,
     ) {
         calls += "setQueue(${entries.size}, $startIndex, $startPositionMs, $playWhenReady)"
         queue = entries
+        this.shuffleOrder = shuffleOrder
         released = false
         currentSnapshot =
             currentSnapshot.copy(

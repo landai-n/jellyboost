@@ -7,12 +7,18 @@ import kotlinx.coroutines.flow.Flow
 internal interface MusicPlayerPort {
     val events: Flow<MusicPlayerEvent>
 
-    /** Also claims the shared player: attaches the listener, swaps audio attributes, starts the session service. */
+    /**
+     * Also claims the shared player: attaches the listener, swaps audio attributes, starts the session service.
+     *
+     * @param shuffleOrder the play order while shuffle is on, beginning with [startIndex]; `null` leaves the
+     *   player's own, which Media3 draws without regard to the start index.
+     */
     fun setQueue(
         entries: List<MusicQueueEntry>,
         startIndex: Int,
         startPositionMs: Long,
         playWhenReady: Boolean,
+        shuffleOrder: List<Int>? = null,
     )
 
     fun play()

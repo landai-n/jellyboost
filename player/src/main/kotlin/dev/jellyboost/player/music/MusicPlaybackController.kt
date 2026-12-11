@@ -40,6 +40,7 @@ import javax.inject.Singleton
 import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -64,6 +65,7 @@ internal class MusicPlaybackController
         private val syncPlay: SyncPlayStatusHolder,
         @MusicSessionScope private val scope: CoroutineScope,
         @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
+        private val random: Random,
     ) : MusicController {
         private val _state = MutableStateFlow<MusicPlaybackState>(MusicPlaybackState.Idle)
         override val state: StateFlow<MusicPlaybackState> = _state.asStateFlow()
@@ -104,7 +106,7 @@ internal class MusicPlaybackController
 
         override suspend fun play(
             queue: List<JellyfinItem>,
-            startIndex: Int,
+            startIndex: Int?,
             shuffled: Boolean,
             startPositionMs: Long,
         ): Boolean = scope.async { startQueue(queue, startIndex, shuffled, startPositionMs) }.await()
@@ -274,7 +276,7 @@ internal class MusicPlaybackController
 
         private suspend fun startQueue(
             queue: List<JellyfinItem>,
-            startIndex: Int,
+            startIndex: Int?,
             shuffled: Boolean,
             startPositionMs: Long = 0L,
         ): Boolean {
@@ -297,8 +299,13 @@ internal class MusicPlaybackController
                 _messages.tryEmit(MusicMessage.TrackUnavailable(it.first.name))
             }
 
-            val wanted = queue.getOrNull(startIndex)?.id
-            val start = playable.indexOfFirst { it.first.id == wanted }.takeIf { it >= 0 } ?: 0
+            val wanted = startIndex?.let { queue.getOrNull(it) }?.id
+            val start =
+                when {
+                    wanted != null -> playable.indexOfFirst { it.first.id == wanted }.takeIf { it >= 0 } ?: 0
+                    shuffled -> random.nextInt(playable.size)
+                    else -> 0
+                }
 
             // Must complete before anything below touches the player: video closes its session here.
             handover.claim(PlaybackKind.MUSIC, ::relinquishToOther)
@@ -318,7 +325,13 @@ internal class MusicPlaybackController
             onPlayer {
                 setShuffleEnabled(shuffled)
                 setRepeatMode(repeatMode)
-                setQueue(entries, start, startPositionMs = startPositionMs, playWhenReady = true)
+                setQueue(
+                    entries,
+                    start,
+                    startPositionMs = startPositionMs,
+                    playWhenReady = true,
+                    shuffleOrder = shuffleOrderFrom(start),
+                )
             }
             publish(index = start, isPlaying = true, positionMs = startPositionMs, durationMs = 0L)
             reportSessionStart(opened, positionTicks = startPositionMs.millisToTicks(), isPaused = false)
@@ -341,13 +354,26 @@ internal class MusicPlaybackController
         private suspend fun restartQueue() {
             atQueueEnd = false
             needsPrepare = false
-            currentIndex = 0
-            val opened = markSessionOpen(0)
-            onPlayer { setQueue(entries, 0, startPositionMs = 0L, playWhenReady = true) }
-            publish(index = 0, isPlaying = true, positionMs = 0L)
+            val start = if (shuffleEnabled && entries.isNotEmpty()) random.nextInt(entries.size) else 0
+            currentIndex = start
+            val opened = markSessionOpen(start)
+            onPlayer {
+                setQueue(
+                    entries,
+                    start,
+                    startPositionMs = 0L,
+                    playWhenReady = true,
+                    shuffleOrder = shuffleOrderFrom(start),
+                )
+            }
+            publish(index = start, isPlaying = true, positionMs = 0L)
             reportSessionStart(opened, positionTicks = 0L, isPaused = false)
             startTicker()
         }
+
+        /** The whole queue in a fresh random order that begins on [start]; `null` while shuffle is off. */
+        private fun shuffleOrderFrom(start: Int): List<Int>? =
+            if (shuffleEnabled) listOf(start) + entries.indices.filter { it != start }.shuffled(random) else null
 
         /** Refused in a SyncPlay group: a parked queue reaches the player here, bypassing [startQueue]'s guard. */
         private suspend fun reclaimAndResume() {

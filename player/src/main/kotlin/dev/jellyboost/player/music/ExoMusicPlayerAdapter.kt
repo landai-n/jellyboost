@@ -9,6 +9,8 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
 import dev.jellyboost.core.common.music.MusicRepeatMode
 import dev.jellyboost.player.PlayMethod
 import dev.jellyboost.player.session.ExoPlayerHandle
@@ -93,6 +95,7 @@ internal class ExoMusicPlayerAdapter
             startIndex: Int,
             startPositionMs: Long,
             playWhenReady: Boolean,
+            shuffleOrder: List<Int>?,
         ) {
             claim()
             with(player()) {
@@ -101,6 +104,10 @@ internal class ExoMusicPlayerAdapter
                     startIndex.coerceIn(0, (entries.size - 1).coerceAtLeast(0)),
                     startPositionMs.coerceAtLeast(0L),
                 )
+                if (shuffleOrder != null && shuffleOrder.size == entries.size) {
+                    // The seed only shapes orders Media3 derives later (an item added); this one is used as given.
+                    setShuffleOrder(DefaultShuffleOrder(shuffleOrder.toIntArray(), shuffleOrder.hashCode().toLong()))
+                }
                 this.playWhenReady = playWhenReady
                 prepare()
             }
@@ -221,7 +228,7 @@ internal class ExoMusicPlayerAdapter
         }
 
         /** Identity-checked (see [claimedPlayer]): a rebuilt instance is treated as unclaimed. */
-        private fun player(): Player {
+        private fun player(): ExoPlayer {
             val current = playerHandle.requirePlayer()
             if (claimed && current !== claimedPlayer) {
                 Timber.i("The shared player was rebuilt underneath the music claim; treating it as unclaimed")

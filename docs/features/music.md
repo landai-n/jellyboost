@@ -142,6 +142,19 @@ without the controller being asked:
 
 A new queue (a track row, Shuffle, Start radio) always goes through `setQueue`, which prepares.
 
+### Where a shuffled queue starts
+
+A header's Shuffle calls `play(tracks, startIndex = null, shuffled = true)`: no track is named, so
+the controller draws the first one (`random.nextInt`, the `Random` a Hilt binding so tests pin it).
+A tapped track with shuffle on (`startIndex = n`) still starts on track *n*. Both pass `setQueue` an
+explicit play order that **begins on the start** and covers the whole queue
+(`DefaultShuffleOrder` with that order), rather than leaving Media3 to draw a permutation without
+regard to the start. Before, Shuffle passed `startIndex = 0`, so the album's first track opened every
+shuffle (M13 walk, 4 of 4 taps).
+Replaying an exhausted queue with shuffle on draws a fresh start the same way. A resume that rebuilds
+the player (`reprepareFromState`, `reclaimAndResume`) keeps the current track and leaves Media3's order.
+Pinned by `MusicShuffleStartTest`.
+
 ## Video ⇄ music handoff
 
 Starting a video while music plays claims the player for `PlaybackKind.VIDEO`; `PlaybackHandover`

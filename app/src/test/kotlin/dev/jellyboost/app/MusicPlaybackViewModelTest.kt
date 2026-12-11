@@ -61,13 +61,13 @@ class MusicPlaybackViewModelTest {
         }
 
     @Test
-    fun `shuffle starts the queue at index zero, shuffled`() =
+    fun `shuffle starts the queue shuffled on no particular track`() =
         runTest(dispatcher) {
             val tracks = listOf(track())
             viewModel().shuffle(tracks)
             advanceUntilIdle()
 
-            coVerify(exactly = 1) { controller.play(tracks, 0, true, 0L) }
+            coVerify(exactly = 1) { controller.play(tracks, null, true, 0L) }
         }
 
     @Test

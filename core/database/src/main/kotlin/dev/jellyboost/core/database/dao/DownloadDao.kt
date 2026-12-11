@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
+import dev.jellyboost.core.common.model.DownloadFileType
 import dev.jellyboost.core.common.model.DownloadQuality
 import dev.jellyboost.core.common.model.DownloadStatus
 import dev.jellyboost.core.common.model.ItemType
@@ -66,6 +67,28 @@ interface DownloadDao {
         serverId: UUID,
         itemIds: List<UUID>,
     ): List<DownloadEntity>
+
+    /**
+     * The stored artwork that can stand in for one image URL: the item's own file of [ownType], or any file of
+     * [types] fetched from a URL containing [urlNeedle] (an album cover stored beside each of its tracks).
+     * Any status: the caller keeps only a finished file still on disk.
+     */
+    @Query(
+        """
+        SELECT * FROM download_files
+        WHERE serverId = :serverId AND (
+          (itemId = :ownerId AND type = :ownType)
+          OR (type IN (:types) AND instr(url, :urlNeedle) > 0)
+        )
+        """,
+    )
+    suspend fun artworkFiles(
+        serverId: UUID,
+        ownerId: UUID,
+        ownType: DownloadFileType,
+        types: List<DownloadFileType>,
+        urlNeedle: String,
+    ): List<DownloadFileEntity>
 
     /** Every server's row for one item id — more than one only when two servers hand out the same id. */
     @Query("SELECT * FROM downloads WHERE itemId = :itemId")

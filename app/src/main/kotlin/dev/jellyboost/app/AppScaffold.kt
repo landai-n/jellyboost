@@ -63,6 +63,7 @@ import dev.jellyboost.core.common.music.MusicPlaybackState
 import dev.jellyboost.core.network.ConnectionState
 import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.core.ui.component.JellyboostSnackbarHost
+import dev.jellyboost.core.ui.component.LocalNetworkAvailable
 import dev.jellyboost.core.ui.theme.ChromeBackdrop
 import dev.jellyboost.core.ui.theme.Dimens
 import dev.jellyboost.core.ui.theme.JellyfinGradients
@@ -226,6 +227,7 @@ internal fun AppScaffold(
             LocalHazeState provides hazeState,
             LocalAppChromePadding provides chromePadding,
             LocalChromeBackdrop provides chromeBackdrop,
+            LocalNetworkAvailable provides connectionState.isOnline,
         ) {
             JellyfinNavHost(
                 startsSignedIn = startsSignedIn,

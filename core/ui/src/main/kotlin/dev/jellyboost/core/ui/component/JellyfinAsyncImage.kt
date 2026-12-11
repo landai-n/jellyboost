@@ -9,7 +9,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,7 +35,8 @@ private val PlaceholderGlyphTint: Color
 
 /**
  * Takes an already-built URL: assembling them is the data layer's job, so `:core:ui` stays free of
- * Jellyfin API knowledge. A `null` or blank [url] draws the gradient placeholder.
+ * Jellyfin API knowledge. A `null` or blank [url] draws the gradient placeholder. A load that failed is
+ * retried when [LocalNetworkAvailable] next turns true.
  *
  * @param alignment where Coil anchors the source image before [contentScale] applies — matters once
  *   the box's aspect ratio differs from the artwork's (a 2:3 poster in a wide backdrop slot).
@@ -72,13 +76,20 @@ fun JellyfinAsyncImage(
                 )
             }
         } else {
-            AsyncImage(
-                model = url,
-                contentDescription = contentDescription,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = contentScale,
-                alignment = alignment,
-            )
+            val online = LocalNetworkAvailable.current
+            val retry = remember(url) { ReconnectRetry() }
+            LaunchedEffect(retry, online) { retry.onConnectivity(online) }
+            key(retry.attempt) {
+                AsyncImage(
+                    model = url,
+                    contentDescription = contentDescription,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = contentScale,
+                    alignment = alignment,
+                    onSuccess = { retry.onSuccess() },
+                    onError = { retry.onError() },
+                )
+            }
         }
         overlay()
     }

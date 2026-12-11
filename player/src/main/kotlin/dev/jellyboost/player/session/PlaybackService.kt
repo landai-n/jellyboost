@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Intent
 import androidx.annotation.RequiresApi
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.CacheBitmapLoader
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
@@ -76,6 +77,7 @@ internal class PlaybackService :
             MediaSession
                 .Builder(this, sessionPlayer)
                 .setCallback(musicSessionCallback)
+                .setBitmapLoader(CacheBitmapLoader(ImageLoaderBitmapLoader(this, serviceScope)))
                 .apply { launchIntent()?.let(::setSessionActivity) }
                 .build()
         mediaSession = session

@@ -180,7 +180,86 @@ class DownloadedMediaProvider
                 ?.flatMap { byWidth -> byWidth.values }
                 ?.firstOrNull { it.width == width }
 
+        /**
+         * The stored artwork file that can stand in for [imageUrl] — a server `/Items/{id}/Images/{type}`
+         * URL — or `null`. The item's own file wins (a track stores its album's cover as its primary), then
+         * any download's file fetched from the same address (an album cover beside every track, a series
+         * poster beside every episode). Answers for the active server only, and only with a file still on
+         * disk; the tag and width may differ from the URL's, which is what a fallback is for.
+         */
+        suspend fun artworkFile(imageUrl: String): File? =
+            withContext(ioDispatcher) {
+                val serverId =
+                    sessionRepository.sessionState.value.identity
+                        ?.serverId ?: return@withContext null
+                val address = ArtworkAddress.parse(imageUrl) ?: return@withContext null
+                downloadDao
+                    .artworkFiles(
+                        serverId = serverId,
+                        ownerId = address.ownerId,
+                        ownType = address.ownType,
+                        types = address.types,
+                        urlNeedle = address.needle,
+                    ).filter { address.isOwn(it) || address.addresses(it.url) }
+                    .sortedByDescending { address.isOwn(it) }
+                    .firstNotNullOfOrNull { file -> file.takeIfOnDisk()?.let { File(it.path) } }
+            }
+
         /** The row, but only when its bytes are both complete and still there. */
         private fun DownloadFileEntity.takeIfOnDisk(): DownloadFileEntity? =
             takeIf { it.status == DownloadStatus.DOWNLOADED && File(it.path).isFile }
     }
+
+/** The parts of a server image URL that name which stored file could stand in for it. */
+private class ArtworkAddress(
+    val ownerId: UUID,
+    val ownType: DownloadFileType,
+    val types: List<DownloadFileType>,
+    val needle: String,
+) {
+    fun isOwn(file: DownloadFileEntity): Boolean = file.itemId == ownerId && file.type == ownType
+
+    /** [needle] must end at a path or query boundary, or `…/Images/Primary` would match `…/PrimaryX`. */
+    fun addresses(url: String): Boolean {
+        val at = url.indexOf(needle)
+        if (at < 0) return false
+        val next = url.getOrNull(at + needle.length)
+        return next == null || next == '/' || next == '?'
+    }
+
+    companion object {
+        private val IMAGE_PATH = Regex("""/Items/([0-9A-Fa-f-]{32,36})/Images/(Primary|Backdrop)(?=[/?]|$)""")
+
+        fun parse(url: String): ArtworkAddress? {
+            val match = IMAGE_PATH.find(url) ?: return null
+            val (segment, kind) = match.destructured
+            val ownerId = segment.toUuidOrNull() ?: return null
+            val needle = "/Items/$segment/Images/$kind"
+            return when (kind) {
+                "Primary" ->
+                    ArtworkAddress(
+                        ownerId = ownerId,
+                        ownType = DownloadFileType.IMAGE_PRIMARY,
+                        types = listOf(DownloadFileType.IMAGE_PRIMARY, DownloadFileType.IMAGE_SERIES_PRIMARY),
+                        needle = needle,
+                    )
+                else ->
+                    ArtworkAddress(
+                        ownerId = ownerId,
+                        ownType = DownloadFileType.IMAGE_BACKDROP,
+                        types = listOf(DownloadFileType.IMAGE_BACKDROP),
+                        needle = needle,
+                    )
+            }
+        }
+
+        private val HEX_UUID = Regex("""(\p{XDigit}{8})(\p{XDigit}{4})(\p{XDigit}{4})(\p{XDigit}{4})(\p{XDigit}{12})""")
+
+        /** Dashed or dash-less, as the SDK may spell it in a path. */
+        private fun String.toUuidOrNull(): UUID? {
+            val hex = replace("-", "")
+            if (!HEX_UUID.matches(hex)) return null
+            return UUID.fromString(HEX_UUID.replace(hex, "$1-$2-$3-$4-$5"))
+        }
+    }
+}

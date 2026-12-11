@@ -13,9 +13,11 @@ import coil3.request.crossfade
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import dev.jellyboost.core.common.di.ApplicationScope
+import dev.jellyboost.core.common.di.IoDispatcher
 import dev.jellyboost.core.common.di.MainDispatcher
 import dev.jellyboost.data.cache.BrowseCacheMaintenance
 import dev.jellyboost.data.downloads.DownloadedMetadataRefresher
+import dev.jellyboost.data.downloads.offline.DownloadedMediaProvider
 import dev.jellyboost.data.downloads.work.DownloadSessionTrigger
 import dev.jellyboost.data.userdata.UserDataSyncTrigger
 import dev.jellyboost.player.cast.CastSessionCoordinator
@@ -55,6 +57,14 @@ class JellyboostApplication :
     @Inject
     @MainDispatcher
     lateinit var mainDispatcher: CoroutineDispatcher
+
+    @Inject
+    @IoDispatcher
+    lateinit var ioDispatcher: CoroutineDispatcher
+
+    /** Lazy for the same reason as the collaborators below: only the first failed image load builds it. */
+    @Inject
+    lateinit var downloadedMedia: Lazy<DownloadedMediaProvider>
 
     // The five below are injected here rather than from a ViewModel because each has to run whether
     // or not a screen is showing.
@@ -111,6 +121,12 @@ class JellyboostApplication :
                     .directory(context.cacheDir.resolve(IMAGE_CACHE_DIRECTORY))
                     .maxSizeBytes(DISK_CACHE_MAX_BYTES)
                     .build()
+            }.components {
+                add(
+                    DownloadedArtworkInterceptor { url ->
+                        withContext(ioDispatcher) { downloadedMedia.get().artworkFile(url) }
+                    },
+                )
             }.crossfade(CROSSFADE_MILLIS)
             .build()
 

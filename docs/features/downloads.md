@@ -574,6 +574,31 @@ Everything on this screen is Room-only — it never touches the network and beha
 online and offline. Enqueueing needs a server (it re-fetches the item); pause, resume, reorder and
 delete do not.
 
+### Stored artwork stands in for the server's
+
+Every surface draws artwork from a server URL through the one Coil loader, so offline a picture
+used to exist only if Coil's URL-keyed disk cache happened to hold it — and a track first shown
+offline drew an empty square. The image files the plan stores are now the fallback:
+`DownloadedArtworkInterceptor` (`:app`, registered on the loader) lets a URL load first, and only
+when that fails asks `DownloadedMediaProvider.artworkFile(url)` for a stored file.
+
+- The URL must name an item image (`/Items/{id}/Images/Primary|Backdrop`, dashed or dash-less id).
+  The item's **own** file of that kind wins (a track's `primary.webp` is its album's cover); else
+  any download's file fetched from the **same address** (an album cover stored beside every track,
+  a series poster beside every episode). An episode's own still is never answered with its series
+  poster.
+- Active server only (keyed by `(serverId, itemId)`); signed out, nothing. Only a file still on disk.
+- A fallback, not a first choice: the stored copy is one fixed width (480 px primary), and online
+  the URL's own size wins. Tag and width may differ from the URL's — that is what a fallback is for.
+- The media notification and lock screen load through the same loader
+  (`ImageLoaderBitmapLoader` on the `MediaSession`), so they get the fallback too; Media3's own
+  HTTP loader shared neither the cache nor the fallback.
+
+A load that failed is retried when the connection comes back: `JellyfinAsyncImage` re-keys its
+request on the next `LocalNetworkAvailable` true edge (the app root provides it from
+`ConnectionStateProvider`). Before, a cover that failed offline stayed blank until its host left
+composition. (DECISIONS 2026-12-11.)
+
 ---
 
 ## Tests
@@ -581,6 +606,9 @@ delete do not.
 | Suite | Covers |
 |---|---|
 | `DownloadPathsTest` | naming, exFAT sanitising, the ` - ` separator, filename fallbacks |
+| `DownloadedArtworkTest` | stored artwork for a server image URL: own file first, a shared address second, series poster never for an episode still, the on-disk check, the address boundary, dash-less ids, active server only |
+| `DownloadedArtworkInterceptorTest` (`:app`) | the URL first, the stored file only on failure, the original error when nothing is stored |
+| `ReconnectRetryTest` (`:core:ui`) | a failed image retries once per reconnect, a loaded one never |
 | `DownloadFilePlannerTest` | plan order, essential split, subtitle/trickplay selection, the 403 fallback URL, the embedded-subtitle sidecars a transcode adds (and an `ORIGINAL` download does not), `supportsExternalStream = false` and bitmap codecs excluded at every quality, the baked `audioStreamIndex` |
 | `FileDownloaderTest` | `200` / `206` / `416` / error, the `Range` header, the auth header, resume offsets, cancellation leaving the partial file |
 | `ProgressThrottleTest` | the 500 ms-or-1 % rule, unknown totals |

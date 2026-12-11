@@ -481,7 +481,7 @@ before the walk (DECISIONS 2026-08-28).
 
 ## Planned milestone: M13 — Music (approved 2026-08-05; all 6 phases landed, code complete; device DoD owed)
 
-**2026-12-11 — findings F1–F5 from the M13 device walk, fixed on a worktree branch (gate green;
+**2026-12-11 — findings F1–F7 from the M13 device walk, fixed on a worktree branch (gate green;
 device re-walk owed).**
 - **F1 (high): Play did nothing after a system stop.** The controller never learnt of an outside
   `stop()` (player `STATE_IDLE`, playlist kept), so its Play was a bare `play()` on an idle
@@ -505,6 +505,16 @@ device re-walk owed).**
   streamed tracks (pinned end to end); a downloaded queue reports nothing to the server by design,
   which is the likely cause on the walk (the F2 album was downloaded). Confirm with logcat
   "from local storage".
+- **F6 (high, user-reported): a downloaded track played offline had no cover**, and none after
+  Wi-Fi returned. Offline artwork depended entirely on Coil's URL-keyed disk cache: nothing read
+  the `IMAGE_*` files the downloads store. A Coil interceptor on the shared loader now falls back
+  to the stored file (own file first, then a copy fetched from the same address; active server,
+  on disk) when a URL fails; the media session loads artwork through the same loader; a failed
+  `JellyfinAsyncImage` load retries when the network comes back. DECISIONS 2026-12-11.
+- **F7 (medium): an album header's Shuffle always opened on track 1** (DoD item 4). Shuffle passed
+  `startIndex = 0`. It now passes `null` and the controller draws the start from an injected
+  `Random`; a tapped track with shuffle on still starts there; the app hands Media3 an order that
+  begins on the start. Replaying an exhausted shuffled queue draws again. DECISIONS 2026-12-11.
 - **Known, not fixed here:** the video twin of F1 (the service released the player, and Play then
   builds an empty one — `PlayerViewModel` has no rebuild path); a music error closes the session
   and a notification Play revives it without a new start report.

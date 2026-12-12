@@ -137,7 +137,27 @@ Waves 0–6 per `docs/notes/jellyboost-m15-plan.md`; stock-Jellyfin compatibilit
   music claim, the playlist after the film, a cast flip with no intro left, the pill's state on
   the focused node and its own label; a server `-1` subtitle default and Off reported as `-1`;
   the artwork refresh on an unmounted volume. `SkipIntrosButtonA11yTest` compiles, not yet run.
-- **Next:** the Wave 1 tablet walk on a stock and a Jellyboost server. The first wave that consumes the
+- **Wave 1 tablet walk (test tablet, test-server — the Jellyboost server, with an intro provider; build `e7cc19c3`):**
+
+  | # | Check | Result |
+  |---|---|---|
+  | 1 | Fresh open from 0: `GET /Items/{id}/Intros`, the film's PlaybackInfo, then the intro's; the intro plays first | PASS |
+  | 2 | "Skip to the film" pill shown while the intro plays | PASS |
+  | 3 | Reports in order: intro start, intro stop, film start, film progress | PASS |
+  | 4 | Resume opens with no `/Intros` request (intros skipped) | PASS |
+  | 5 | Audio picker: one row per language, dialect named ("Canadian French"), server default selected | PASS |
+  | 6 | Subtitle picker: Off / French / English, server default (French) selected | PASS |
+  | 7 | Subtitles Off, close, resume: Off still selected (the server remembered `-1`) | PASS |
+
+  Not walked: a stock Jellyfin server (none stood up yet; the stock paths are covered by
+  `ServerChosenTracksTest`, `TranslatedImagesStockServerTest`, `IntroStockServerTest`); translated
+  artwork and the per-account image cache (nothing visible to compare on one server language); the
+  instrumented a11y suites of track 1 and wave 1 (`PlayerTrackDialogsA11yTest`,
+  `SkipIntrosButtonA11yTest`, the saved-accounts and switcher tests) — `connectedDebugAndroidTest`
+  uninstalls the app under test, so it needs a session where losing the sign-ins is fine. In
+  uiautomator the picker's selected flag sits on an unlabelled node beside the labelled row: the
+  ATF run should confirm TalkBack reads "selected" on the row itself.
+- **Next:** Wave 2 (per-user languages in Settings; Claude Design canvas first). The first wave that consumes the
   gate from `:data` makes it public (a deliberate `public-toplevel-layered` baseline bump)
   and moves the fakes to a shared test-fixtures source set.
 

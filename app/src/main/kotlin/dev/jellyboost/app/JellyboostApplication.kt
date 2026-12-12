@@ -15,6 +15,8 @@ import dagger.hilt.android.HiltAndroidApp
 import dev.jellyboost.core.common.di.ApplicationScope
 import dev.jellyboost.core.common.di.IoDispatcher
 import dev.jellyboost.core.common.di.MainDispatcher
+import dev.jellyboost.core.network.SessionRepository
+import dev.jellyboost.core.network.model.identity
 import dev.jellyboost.data.cache.BrowseCacheMaintenance
 import dev.jellyboost.data.downloads.DownloadedMetadataRefresher
 import dev.jellyboost.data.downloads.offline.DownloadedMediaProvider
@@ -66,6 +68,10 @@ class JellyboostApplication :
     @Inject
     lateinit var downloadedMedia: Lazy<DownloadedMediaProvider>
 
+    /** Lazy like [downloadedMedia]; by the first network image the session restore has long built it. */
+    @Inject
+    lateinit var sessionRepository: Lazy<SessionRepository>
+
     // The five below are injected here rather than from a ViewModel because each has to run whether
     // or not a screen is showing.
     @Inject
@@ -106,6 +112,8 @@ class JellyboostApplication :
      * Coil 3 gives a hand-built loader **no** disk cache and no transition unless told to, so without
      * these every poster that scrolls out of the memory cache is re-fetched and pops in. The sizes
      * are modest because `SdkImageUrlFactory` requests artwork at fixed widths.
+     *
+     * The account scope goes first so every later interceptor, and both caches, see the scoped keys.
      */
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader
@@ -122,6 +130,13 @@ class JellyboostApplication :
                     .maxSizeBytes(DISK_CACHE_MAX_BYTES)
                     .build()
             }.components {
+                add(
+                    AccountScopedImageCacheInterceptor {
+                        sessionRepository
+                            .get()
+                            .sessionState.value.identity
+                    },
+                )
                 add(
                     DownloadedArtworkInterceptor { url ->
                         withContext(ioDispatcher) { downloadedMedia.get().artworkFile(url) }

@@ -21,8 +21,10 @@ internal data class LanguageOption(
 )
 
 /**
- * One option per two-letter language (the server lists some once per region; the first listing wins), named in
- * [locale] and sorted by that name the way [locale] sorts.
+ * One option per language, named in [locale] and sorted by that name the way [locale] sorts. The server also
+ * lists regions under their own codes (`fr-ca` as `frc`, `pt-br` as `pob`); those fold into their language and
+ * take its plain listing's codes, since a regional three-letter code is not one the stock track preferences
+ * understand. A language listed only by region gets no three-letter code.
  */
 internal fun languageOptions(
     cultures: List<LanguageCulture>,
@@ -30,12 +32,13 @@ internal fun languageOptions(
 ): List<LanguageOption> {
     val collator = Collator.getInstance(locale)
     return cultures
-        .distinctBy { it.twoLetterCode.lowercase() }
-        .map { culture ->
+        .groupBy { baseLanguage(it.twoLetterCode) }
+        .map { (base, listings) ->
+            val plain = listings.firstOrNull { it.twoLetterCode.equals(base, ignoreCase = true) }
             LanguageOption(
-                code = culture.twoLetterCode,
-                threeLetterCode = culture.threeLetterCode,
-                name = languageName(culture.twoLetterCode, locale, fallback = culture.displayName),
+                code = plain?.twoLetterCode ?: base,
+                threeLetterCode = plain?.threeLetterCode,
+                name = languageName(base, locale, fallback = plain?.displayName ?: listings.first().displayName),
             )
         }.sortedWith(compareBy(collator) { it.name })
 }

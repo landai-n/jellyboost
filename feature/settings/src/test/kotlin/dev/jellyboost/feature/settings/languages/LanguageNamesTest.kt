@@ -21,6 +21,28 @@ class LanguageNamesTest {
     }
 
     @Test
+    fun `a regional listing folds into its language, keeping the plain listing's codes`() {
+        val options =
+            languageOptions(
+                listOf(
+                    LanguageCulture("pt-br", "pob", "Portuguese (Brazil)"),
+                    LanguageCulture("fr", "fre", "French"),
+                    LanguageCulture("fr-ca", "frc", "French (Canada)"),
+                    LanguageCulture("pt", "por", "Portuguese"),
+                    LanguageCulture("es-419", "spa", "Spanish; Latin"),
+                ),
+                Locale.ENGLISH,
+            )
+
+        options.map { Triple(it.code, it.threeLetterCode, it.name) } shouldContainExactly
+            listOf(
+                Triple("fr", "fre", "French"),
+                Triple("pt", "por", "Portuguese"),
+                Triple("es", null, "Spanish"),
+            )
+    }
+
+    @Test
     fun `the languages are named and sorted in the device's language, capitalised`() {
         languageOptions(cultures, Locale.FRENCH).map { it.name } shouldContainExactly
             listOf("Allemand", "Anglais", "Français")

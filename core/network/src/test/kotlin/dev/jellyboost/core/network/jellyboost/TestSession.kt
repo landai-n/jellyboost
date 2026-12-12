@@ -8,6 +8,7 @@ import io.mockk.every
 import io.mockk.mockk
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.model.ClientInfo
 import org.jellyfin.sdk.model.DeviceInfo
@@ -68,11 +69,16 @@ internal class TestSession {
         holder.update(SessionState.LoggedOut)
     }
 
+    /** Runs after a seam request is built and before the auth interceptor sees it, e.g. to move the address. */
+    @Volatile
+    var beforeAuth: (Request) -> Unit = {}
+
     /** A seam client whose calls complete on the calling thread, answered by [server]. */
     fun client(server: FakeServer): OkHttpClient =
         OkHttpClient
             .Builder()
             .dispatcher(Dispatcher(DirectExecutor()))
+            .addInterceptor { chain -> chain.proceed(chain.request().also { beforeAuth(it) }) }
             .addInterceptor(JellyboostAuthInterceptor(provider))
             .addInterceptor(server)
             .build()
@@ -81,6 +87,7 @@ internal class TestSession {
 
     companion object {
         const val SERVER_URL = "http://192.168.1.10:8096"
+        const val OTHER_ADDRESS = "https://test-server:8920"
         const val TOKEN = "seam-test-access-token"
         val SERVER_A: UUID = UUID.fromString("aaaaaaaa-0000-0000-0000-000000000001")
         val SERVER_B: UUID = UUID.fromString("bbbbbbbb-0000-0000-0000-000000000002")

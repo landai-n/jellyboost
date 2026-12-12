@@ -8,6 +8,7 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -40,7 +41,7 @@ class JellyboostAuthInterceptorTest {
                 .Builder()
                 .url(url)
                 .apply { presetAuthorization?.let { header("Authorization", it) } }
-                .apply { boundTo?.let { tag(SessionIdentity::class.java, it) } }
+                .apply { boundTo?.let { tag(SeamCall::class.java, SeamCall(it, SERVER_ORIGIN)) } }
                 .build()
         client.newCall(request).execute().close()
         return server.requests.last()
@@ -89,5 +90,24 @@ class JellyboostAuthInterceptorTest {
             send("${TestSession.SERVER_URL}/Jellyboost/Languages/Users/${identity.userId}")
         }
         server.requests.shouldBeEmpty()
+    }
+
+    @Test
+    fun `a request built for an address the client has since left is refused, not sent without auth`() {
+        session.provider.useAddress(TestSession.OTHER_ADDRESS, identity) shouldBe true
+
+        assertThrows<AddressChangedException> {
+            send("${TestSession.SERVER_URL}/Jellyboost/Languages/Users/${identity.userId}")
+        }
+        server.requests.shouldBeEmpty()
+    }
+
+    @Test
+    fun `a call's description does not name the server`() {
+        SeamCall(identity, SERVER_ORIGIN).toString().contains("192.168.1.10") shouldBe false
+    }
+
+    private companion object {
+        val SERVER_ORIGIN = TestSession.SERVER_URL.toHttpUrl()
     }
 }

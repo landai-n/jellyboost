@@ -54,6 +54,11 @@ The token goes in the `Authorization` header, never in a query parameter. A requ
 (another host such as `image.tmdb.org`, the same host on another port, `http` against an `https` server)
 leaves with no `Authorization` header, even one the caller set; the interceptor runs per redirect hop.
 
+Each request is tagged with the origin its URL was built from (`SeamCall`). If the client moved to another
+address of the same server (LAN ↔ remote) after that, the request is refused before sending with
+`AddressChangedException` — a network error, so the probe retries at the new address — rather than sent
+without auth, whose 401 would read as an inconclusive answer for the whole session.
+
 ### Classification
 
 One probe per session: `GET /Jellyboost/Languages/Users/{self}`.
@@ -62,7 +67,7 @@ One probe per session: `GET /Jellyboost/Languages/Users/{self}`.
 |---|---|---|---|
 | 200 with the fork's body | `JELLYBOOST`, confirmed | no | yes |
 | 404 | `STOCK`, confirmed | no | yes |
-| no answer, 5xx, 408, 429 | last known value, unconfirmed | yes: 2 s doubling to 5 min, while observed | no |
+| no answer (incl. an address change mid-call), 5xx, 408, 429 | last known value, unconfirmed | yes: 2 s doubling to 5 min, while observed | no |
 | 401/403, another 4xx, a 200 that does not decode | last known value, unconfirmed | no, for this session | no |
 
 "Last known value" is the one stored for the same server **and** user, or `UNKNOWN`. Only a definite
@@ -113,15 +118,16 @@ and user (unconfirmed) and retries with backoff while observed. An account never
   switch dropped, a call for a stale or signed-out session never sent, failure text free of the token
   and the server address.
 - `jellyboost/JellyboostAuthInterceptorTest.kt`: no token to `image.tmdb.org` (a caller-set header is
-  stripped), another port or scheme, an unbound request; a stale binding refused before sending.
+  stripped), another port or scheme, an unbound request; a stale binding or a left address refused
+  before sending; `SeamCall.toString()` does not name the server.
 - `capabilities/ServerCapabilitiesRepositoryTest.kt`: 200 / 404 / transient / inconclusive
   classification, the backoff schedule, the offline seed, switch reset (Turbine), A → B → A re-probe,
-  per server + user storage, an answer arriving after a switch attributed to nobody, the lazy start and
+  per server + user storage, an address change mid-probe retried to a confirmed answer, an answer arriving after a switch attributed to nobody, the lazy start and
   the reset after the last subscriber leaves.
 - `capabilities/SharedPreferencesCapabilityStoreTest.kt`: keys per server + user, `UNKNOWN` never
   written, an undecodable stored name reads as absent.
 
-No type added here carries a token or a URL, so there is no redacting `toString()` to pin;
+`SeamCall` carries the server origin and redacts it from `toString()` (pinned); no type carries the token.
 `JellyboostHttpException`'s message carries only the status and the reason.
 
 **Gaps:** the fakes live in `:core:network`'s test sources; the first `:data` consumer needs them

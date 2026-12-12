@@ -57,7 +57,8 @@ internal class StockServerFake : FakeServer() {
 }
 
 /**
- * A Jellyboost server. Answers queued with [enqueue] (a status and body, or [NetworkDown]) are served first,
+ * A Jellyboost server. Like a real one it answers 401 to a request without `Authorization`.
+ * Answers queued with [enqueue] (a status and body, or [NetworkDown]) are served first,
  * in order; after that every known route answers with its default body.
  */
 internal class JellyboostServerFake : FakeServer() {
@@ -75,6 +76,7 @@ internal class JellyboostServerFake : FakeServer() {
 
     override fun answer(request: Request): Pair<Int, String> {
         check(isForkRoute(request)) { "JellyboostServerFake only serves the fork's routes: ${request.url.encodedPath}" }
+        if (request.header("Authorization") == null) return 401 to ""
         when (val next = synchronized(queued) { queued.removeFirstOrNull() }) {
             NetworkDown -> throw IOException("connection reset")
             is Pair<*, *> -> return (next.first as Int) to (next.second as String)

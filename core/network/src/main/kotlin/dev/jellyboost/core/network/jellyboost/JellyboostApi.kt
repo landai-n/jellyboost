@@ -9,6 +9,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.DeserializationStrategy
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -57,13 +58,13 @@ internal class JellyboostApi
             path: String,
         ): Request {
             if (apiClientProvider.sessionIdentity != identity) throw SessionChangedException()
-            val url = apiClientProvider.apiClient.createUrl(path)
+            val url = apiClientProvider.apiClient.createUrl(path).toHttpUrl()
             if (apiClientProvider.sessionIdentity != identity) throw SessionChangedException()
             return Request
                 .Builder()
                 .url(url)
                 .header("Accept", CAMEL_CASE_JSON)
-                .tag(SessionIdentity::class.java, identity)
+                .tag(SeamCall::class.java, SeamCall(identity, url))
                 .build()
         }
 

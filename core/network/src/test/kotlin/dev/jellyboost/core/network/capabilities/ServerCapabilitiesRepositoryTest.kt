@@ -130,6 +130,31 @@ class ServerCapabilitiesRepositoryTest {
             store.values.shouldBeEmpty()
         }
 
+    @Test
+    fun `an address change during the probe is retried at the new address, not left unknown`() =
+        runTest {
+            val repository = repository()
+            val identity = session.signIn()
+            session.beforeAuth = {
+                session.beforeAuth = {}
+                session.provider.useAddress(TestSession.OTHER_ADDRESS, identity)
+            }
+
+            observe(repository)
+            settle()
+            repository.capabilities.value shouldBe ServerCapabilities(identity, ServerKind.UNKNOWN, confirmed = false)
+
+            advanceTimeBy(2.seconds)
+            runCurrent()
+
+            repository.capabilities.value shouldBe ServerCapabilities(identity, ServerKind.JELLYBOOST, confirmed = true)
+            server.requests
+                .single()
+                .url
+                .toString() shouldBe
+                "${TestSession.OTHER_ADDRESS}/Jellyboost/Languages/Users/${identity.userId}"
+        }
+
     // ---- session scoping ---------------------------------------------------------------------
 
     @Test

@@ -26,6 +26,12 @@ internal class JellyboostHttpException(
 internal class SessionChangedException : IOException("The session changed while a Jellyboost call was in flight")
 
 /**
+ * Thrown when the client moved to another address of the same server after a call's URL was built. Transient:
+ * the next attempt builds its URL from the new address.
+ */
+internal class AddressChangedException : IOException("The server address changed under a Jellyboost call")
+
+/**
  * Reads the fork's `{reason, message}` body. ProblemDetails' `detail`/`title` stand in for a missing message,
  * and a bare JSON string (`BadRequest("…")`) is the message itself.
  */

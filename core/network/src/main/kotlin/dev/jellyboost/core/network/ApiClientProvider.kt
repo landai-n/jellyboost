@@ -28,11 +28,18 @@ import javax.inject.Singleton
  */
 @Singleton
 class ApiClientProvider
-    @Inject
-    constructor(
-        @ApplicationContext private val applicationContext: Context,
+    internal constructor(
+        private val applicationContext: Context,
         private val deviceIdProvider: DeviceIdProvider,
+        /** How each of the two clients is built; a JVM test passes doubles, since the real ones need a device. */
+        newClient: (ApiClientProvider) -> ApiClient,
     ) {
+        @Inject
+        constructor(
+            @ApplicationContext applicationContext: Context,
+            deviceIdProvider: DeviceIdProvider,
+        ) : this(applicationContext, deviceIdProvider, { it.jellyfin.createApi() })
+
         /** Exposed for `jellyfin.discovery`; not for issuing API calls. */
         val jellyfin: Jellyfin by lazy {
             createJellyfin {
@@ -46,7 +53,7 @@ class ApiClientProvider
             }
         }
 
-        val apiClient: ApiClient by lazy { jellyfin.createApi() }
+        val apiClient: ApiClient by lazy { newClient(this) }
 
         /**
          * A random UUID persisted on first run, not the SDK's `ANDROID_ID` default: the SSAID is scoped per
@@ -73,7 +80,7 @@ class ApiClientProvider
          * another server — while a session is active leaves that session's client alone until the new one
          * succeeds; it never carries a token.
          */
-        val authClient: ApiClient by lazy { jellyfin.createApi() }
+        val authClient: ApiClient by lazy { newClient(this) }
 
         /** Points [authClient] at a server for the pre-authentication calls; the session client is untouched. */
         fun useServer(baseUrl: String) {

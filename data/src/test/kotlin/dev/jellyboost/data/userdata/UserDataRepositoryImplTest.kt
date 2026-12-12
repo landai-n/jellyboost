@@ -593,6 +593,20 @@ class UserDataRepositoryImplTest {
             verify(exactly = 1) { syncScheduler.enqueue() }
         }
 
+    @Test
+    fun `a push answered after a switch away and back does not clear the pending flag`() =
+        runTest {
+            // A → B → A: the same account again, but not the session the push went out under.
+            every { sessionGate.currentIdentity() } returnsMany
+                listOf(identity.copy(generation = 1), identity.copy(generation = 2))
+
+            repository.setPlayed(itemId, played = true)
+
+            coVerify(exactly = 1) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
+            verify(exactly = 1) { syncScheduler.enqueue() }
+        }
+
     // ---- helpers ----------------------------------------------------------------------------
 
     private fun loggedIn(owner: SessionIdentity = identity) =

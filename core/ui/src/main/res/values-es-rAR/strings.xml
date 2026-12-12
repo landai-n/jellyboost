@@ -91,4 +91,8 @@
     <string name="account_chip_remove">Quitar de este dispositivo</string>
     <string name="account_chip_action_sign_in">Iniciar sesión</string>
     <string name="account_chip_action_switch">Cambiar a esta cuenta</string>
+    <string name="stop_and_switch_title">¿Cambiar a %1$s?</string>
+    <string name="stop_and_switch_body_titled">La reproducción se detendrá. La posición de %1$s en %2$s se guarda en %3$s.</string>
+    <string name="stop_and_switch_body">La reproducción se detendrá. La posición de %1$s se guarda en %2$s.</string>
+    <string name="stop_and_switch_confirm">Detener y cambiar</string>
 </resources>

@@ -78,6 +78,19 @@ class SavedServersViewModelTest {
         }
 
     @Test
+    fun `a download delete that fails does not stop the forget`() =
+        runTest {
+            coEvery { downloads.deleteRows(any()) } returns AppResult.Failure(AppError.Unknown())
+            val viewModel = viewModel()
+            viewModel.requestForget(saved.value[1])
+            viewModel.confirmForget(deleteDownloads = true)
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { savedAccounts.forgetServer(AWAY) }
+            viewModel.uiState.value.forgetFailed shouldBe false
+        }
+
+    @Test
     fun `forgetting with downloads deletes only that server's rows, before the server goes`() =
         runTest {
             val viewModel = viewModel()

@@ -57,12 +57,15 @@ private const val DISABLED_ALPHA = 0.45f
  * One saved account: avatar, name, and a second line that says what a tap will do. Shared by the
  * saved-accounts screen and the account switcher, so the two can never describe an account differently.
  *
- * One spoken sentence: the whole chip is a single node whose description is the name and the second
- * line, its state a [stateDescription], and *Remove* a custom action so it is reachable without a
- * long-press.
+ * One spoken sentence: the whole chip is a single node. When the second line is news (switching,
+ * needs a sign-in) it is the node's [stateDescription] and the description is the name alone, so it is
+ * spoken once; otherwise the description is the name and the second line. *Remove* is a custom action
+ * so it is reachable without a long-press.
  *
  * @param detail the second line in the [AccountChipState.READY] state ("Last used today", "Current").
  * @param onRemove `null` when the account cannot be removed here (the active one).
+ * @param onClickLabel what a tap does, when the caller's tap is not the state's own (the current
+ *   account in the switcher closes it).
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -77,6 +80,7 @@ fun AccountChip(
     enabled: Boolean = true,
     onLongPress: (() -> Unit)? = null,
     onRemove: (() -> Unit)? = null,
+    onClickLabel: String? = null,
     trailing: @Composable (() -> Unit)? = null,
 ) {
     val secondLine =
@@ -87,9 +91,9 @@ fun AccountChip(
             AccountChipState.CONFIRM_REMOVE -> stringResource(R.string.account_chip_remove_question)
         }
     val removeLabel = stringResource(R.string.account_chip_remove)
-    val description = "$name, $secondLine"
+    val spoken = AccountChipSpeech.of(name, secondLine, state)
     val clickLabel =
-        when (state) {
+        onClickLabel ?: when (state) {
             AccountChipState.CONFIRM_REMOVE -> removeLabel
             AccountChipState.NEEDS_SIGN_IN -> stringResource(R.string.account_chip_action_sign_in)
             else -> stringResource(R.string.account_chip_action_switch)
@@ -108,8 +112,8 @@ fun AccountChip(
                     onLongClick = onLongPress,
                     onClick = onClick,
                 ).accountChipSemantics(
-                    description = description,
-                    announced = secondLine.takeIf { state.isNews },
+                    description = spoken.description,
+                    announced = spoken.announced,
                     clickLabel = clickLabel.takeIf { enabled },
                     onClick = onClick,
                     remove = removeAction(onRemove.takeIf { enabled && state.offersRemove }, removeLabel),
@@ -148,6 +152,24 @@ fun AccountChip(
             }
             if (trailing != null) trailing() else ChipTrailing(state)
         }
+    }
+}
+
+/**
+ * What the chip's one node says: [announced] is its state description (and live region), and is never
+ * repeated in [description].
+ */
+internal data class AccountChipSpeech(
+    val description: String,
+    val announced: String?,
+) {
+    companion object {
+        fun of(
+            name: String,
+            secondLine: String,
+            state: AccountChipState,
+        ): AccountChipSpeech =
+            if (state.isNews) AccountChipSpeech(name, secondLine) else AccountChipSpeech("$name, $secondLine", null)
     }
 }
 

@@ -440,8 +440,14 @@ private fun SettingsCategory.route(): Any =
         SettingsCategory.ABOUT -> Routes.SettingsAbout
     }
 
-/** Navigates to [route] and drops everything behind it — used at both ends of the auth flow. */
-private fun NavController.navigateClearingBackStack(route: Any) {
+/**
+ * Navigates to [route] and drops everything behind it — used at both ends of the auth flow and on an
+ * account switch. A pop does not touch the tabs' *saved* stacks (`topLevelNavOptions` saves them), and
+ * a tab tapped afterwards would restore the previous account's screens and view models, so those go
+ * too.
+ */
+internal fun NavController.navigateClearingBackStack(route: Any) {
+    TopLevelTab.entries.forEach { clearBackStack(it.route) }
     navigate(route) {
         popUpTo(graph.id) { inclusive = true }
         launchSingleTop = true

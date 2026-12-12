@@ -4,10 +4,13 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
+import dev.jellyboost.core.common.playback.ActivePlayback
+import dev.jellyboost.core.common.playback.NowPlaying
 import dev.jellyboost.core.network.SavedAccountsRepository
 import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.model.SavedAccount
 import dev.jellyboost.core.network.model.SavedServer
+import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.core.network.model.SwitchResult
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
@@ -35,7 +38,25 @@ class SavedAccountsViewModelTest {
     private val servers = MutableStateFlow(listOf(server(ready(SAM), signedOut(ALEX))))
     private val savedAccounts =
         mockk<SavedAccountsRepository>(relaxed = true) { every { observeSavedServers() } returns servers }
-    private val sessionRepository = mockk<SessionRepository>()
+    private val sessionRepository =
+        mockk<SessionRepository> {
+            every { sessionState } returns
+                MutableStateFlow(
+                    SessionState.LoggedIn(
+                        serverId = SERVER,
+                        userId = UUID(0L, 9L),
+                        userName = "Casey",
+                        serverName = "test-server",
+                        serverVersion = null,
+                        generation = 1,
+                    ),
+                )
+        }
+    private var playing: NowPlaying? = null
+    private val activePlayback =
+        object : ActivePlayback {
+            override fun current(): NowPlaying? = playing
+        }
 
     private fun viewModel() =
         SavedAccountsViewModel(
@@ -43,6 +64,7 @@ class SavedAccountsViewModelTest {
             savedAccounts = savedAccounts,
             sessionRepository = sessionRepository,
             clock = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC),
+            activePlayback = activePlayback,
         )
 
     @Test
@@ -57,6 +79,40 @@ class SavedAccountsViewModelTest {
                 awaitItem() shouldBe SavedAccountsEvent.Switched
             }
             viewModel.uiState.value.switchingTo shouldBe null
+        }
+
+    @Test
+    fun `playing, a switch asks first and only the confirm switches`() =
+        runTest {
+            playing = NowPlaying(NowPlaying.Kind.MUSIC, "A song")
+            coEvery { sessionRepository.switchTo(SERVER, SAM) } returns SwitchResult.Switched
+            val viewModel = viewModel()
+            backgroundScope.launch { viewModel.uiState.collect {} }
+
+            viewModel.onAccountClick(ready(SAM))
+            advanceUntilIdle()
+            viewModel.uiState.value.pendingStop shouldBe PendingStop(ready(SAM), "Casey", "test-server", "A song")
+            coVerify(exactly = 0) { sessionRepository.switchTo(any(), any()) }
+
+            viewModel.navigationEvents.test {
+                viewModel.confirmStop()
+                awaitItem() shouldBe SavedAccountsEvent.Switched
+            }
+        }
+
+    @Test
+    fun `declining the stop switches nothing`() =
+        runTest {
+            playing = NowPlaying(NowPlaying.Kind.VIDEO, null)
+            val viewModel = viewModel()
+            backgroundScope.launch { viewModel.uiState.collect {} }
+
+            viewModel.onAccountClick(ready(SAM))
+            viewModel.dismissStop()
+            advanceUntilIdle()
+
+            viewModel.uiState.value.pendingStop shouldBe null
+            coVerify(exactly = 0) { sessionRepository.switchTo(any(), any()) }
         }
 
     @Test

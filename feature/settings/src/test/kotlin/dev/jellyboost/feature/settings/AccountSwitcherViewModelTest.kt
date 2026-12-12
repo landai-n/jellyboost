@@ -162,14 +162,37 @@ class AccountSwitcherViewModelTest {
         }
 
     @Test
-    fun `tapping the current account does nothing`() =
+    fun `tapping the current account switches nothing and closes the sheet`() =
         runTest {
             val viewModel = viewModel()
 
-            viewModel.onAccountClick(server, server.accounts.first())
-            advanceUntilIdle()
+            viewModel.navigationEvents.test {
+                viewModel.onAccountClick(server, server.accounts.first())
+                awaitItem() shouldBe AccountSwitcherEvent.Closed
+            }
 
             coVerify(exactly = 0) { sessionRepository.switchTo(any(), any()) }
+        }
+
+    @Test
+    fun `what the last opening said is gone when the sheet closes`() =
+        runTest {
+            coEvery { sessionRepository.switchTo(SERVER, MIKA) } returns SwitchResult.Failed(AppError.Unknown())
+            val viewModel = viewModel()
+            backgroundScope.launch { viewModel.uiState.collect {} }
+            viewModel.onAccountClick(server, target)
+            advanceUntilIdle()
+            playing = NowPlaying(NowPlaying.Kind.MUSIC, null)
+            viewModel.onAccountClick(server, target)
+            viewModel.uiState.value.failed shouldBe true
+            viewModel.uiState.value.pending shouldNotBe null
+
+            viewModel.onSheetClosed()
+            advanceUntilIdle()
+
+            viewModel.uiState.value.failed shouldBe false
+            viewModel.uiState.value.pending shouldBe null
+            viewModel.uiState.value.refused shouldBe null
         }
 
     @Test

@@ -58,6 +58,9 @@ sealed interface AccountSwitcherEvent {
 
     data object AddServer : AccountSwitcherEvent
 
+    /** The current account was tapped: there is nothing to switch to, so the sheet closes. */
+    data object Closed : AccountSwitcherEvent
+
     data class SignIn(
         val serverId: String,
         val userName: String?,
@@ -89,12 +92,19 @@ class AccountSwitcherViewModel
             server: SavedServer,
             account: SavedAccount,
         ) {
-            if (local.value.switchingTo != null || account.isActive) return
             val refusedHere = local.value.refused?.userId == account.userId
-            if (!account.canSwitchDirectly || refusedHere) {
-                signIn(server.id, account.name)
-                return
+            when {
+                local.value.switchingTo != null -> Unit
+                account.isActive -> viewModelScope.launch { events.send(AccountSwitcherEvent.Closed) }
+                !account.canSwitchDirectly || refusedHere -> signIn(server.id, account.name)
+                else -> switchOrAsk(server, account)
             }
+        }
+
+        private fun switchOrAsk(
+            server: SavedServer,
+            account: SavedAccount,
+        ) {
             val playing = activePlayback.current()
             val outgoing = sessionRepository.sessionState.value as? SessionState.LoggedIn
             if (playing != null && outgoing != null) {
@@ -125,6 +135,15 @@ class AccountSwitcherViewModel
 
         fun dismissPending() {
             local.update { it.copy(pending = null) }
+        }
+
+        /**
+         * This view model outlives the sheet (it belongs to the Settings entry), so what the last opening
+         * said — a refusal, a failure, a pending stop — is dropped when the sheet goes, not shown again on
+         * the next one.
+         */
+        fun onSheetClosed() {
+            local.update { it.copy(refused = null, failed = false, pending = null) }
         }
 
         fun addServer() {

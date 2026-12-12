@@ -76,13 +76,27 @@ class AccountSwitcherA11yTest {
             )
         }
 
+        val switching = rule.activity.getString(dev.jellyboost.core.ui.R.string.account_chip_switching)
+
+        // Mika's chip itself announces the switch — not merely any two live regions on the sheet.
+        val chip =
+            rule
+                .onNode(
+                    SemanticsMatcher("Mika's chip") { node ->
+                        node.config
+                            .getOrNull(SemanticsProperties.ContentDescription)
+                            .orEmpty()
+                            .any { it.startsWith("Mika") }
+                    },
+                ).fetchSemanticsNode()
+        assertEquals(switching, chip.config.getOrNull(SemanticsProperties.StateDescription))
+        assertEquals(LiveRegionMode.Polite, chip.config.getOrNull(SemanticsProperties.LiveRegion))
         val live =
             rule
                 .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
                 .fetchSemanticsNodes()
                 .map { it.config.getOrNull(SemanticsProperties.LiveRegion) }
-        assertTrue("no live region for the switch and the refusal: $live", live.size >= 2)
-        assertEquals(true, live.all { it == LiveRegionMode.Polite || it == LiveRegionMode.Assertive })
+        assertTrue("no live region for the refusal besides the switch: $live", live.size >= 2)
     }
 
     @Composable

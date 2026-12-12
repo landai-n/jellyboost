@@ -91,4 +91,8 @@
     <string name="account_chip_remove">Retirer de cet appareil</string>
     <string name="account_chip_action_sign_in">Se connecter</string>
     <string name="account_chip_action_switch">Passer à ce compte</string>
+    <string name="stop_and_switch_title">Passer à %1$s ?</string>
+    <string name="stop_and_switch_body_titled">La lecture va s’arrêter. La position de %1$s dans %2$s est enregistrée sur %3$s.</string>
+    <string name="stop_and_switch_body">La lecture va s’arrêter. La position de %1$s est enregistrée sur %2$s.</string>
+    <string name="stop_and_switch_confirm">Arrêter et changer</string>
 </resources>

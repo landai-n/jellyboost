@@ -97,4 +97,8 @@
     <string name="account_chip_remove">Von diesem Gerät entfernen</string>
     <string name="account_chip_action_sign_in">Anmelden</string>
     <string name="account_chip_action_switch">Zu diesem Konto wechseln</string>
+    <string name="stop_and_switch_title">Zu %1$s wechseln?</string>
+    <string name="stop_and_switch_body_titled">Die Wiedergabe wird beendet. Die Position von %1$s in %2$s wird auf %3$s gespeichert.</string>
+    <string name="stop_and_switch_body">Die Wiedergabe wird beendet. Die Position von %1$s wird auf %2$s gespeichert.</string>
+    <string name="stop_and_switch_confirm">Beenden &amp; wechseln</string>
 </resources>

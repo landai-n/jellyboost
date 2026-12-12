@@ -96,10 +96,6 @@
     <string name="switcher_sign_in">Se connecter</string>
     <string name="switcher_add_server">Ajouter un autre serveur</string>
     <string name="switcher_footer">Les téléchargements de cet appareil sont partagés entre les comptes.</string>
-    <string name="switcher_stop_title">Passer à %1$s ?</string>
-    <string name="switcher_stop_body_titled">La lecture va s’arrêter. La position de %1$s dans %2$s est enregistrée sur %3$s.</string>
-    <string name="switcher_stop_body">La lecture va s’arrêter. La position de %1$s est enregistrée sur %2$s.</string>
-    <string name="switcher_stop_confirm">Arrêter et changer</string>
     <plurals name="settings_account_count">
         <item quantity="one">%d compte</item>
         <item quantity="many">%d comptes</item>
@@ -110,4 +106,5 @@
         <item quantity="many">%d serveurs</item>
         <item quantity="other">%d serveurs</item>
     </plurals>
+    <string name="switcher_close">Fermer</string>
 </resources>

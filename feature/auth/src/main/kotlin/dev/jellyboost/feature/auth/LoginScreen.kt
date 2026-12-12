@@ -74,6 +74,7 @@ import dev.jellyboost.core.ui.component.JellyboostAlertDialog
 import dev.jellyboost.core.ui.component.JellyfinAsyncImage
 import dev.jellyboost.core.ui.component.JellyfinTextField
 import dev.jellyboost.core.ui.component.PrimaryPillButton
+import dev.jellyboost.core.ui.component.StopAndSwitchDialog
 import dev.jellyboost.core.ui.theme.Dimens
 import dev.jellyboost.core.ui.theme.GlassDefaults
 import dev.jellyboost.core.ui.theme.JellyfinTheme
@@ -170,6 +171,17 @@ fun LoginScreen(
         },
         modifier = modifier,
     )
+
+    uiState.pendingStop?.let { pending ->
+        StopAndSwitchDialog(
+            incomingName = pending.incomingName,
+            outgoingUserName = pending.outgoingUserName,
+            outgoingServerName = pending.outgoingServerName,
+            playingTitle = pending.playingTitle,
+            onConfirm = viewModel::confirmStop,
+            onDismiss = viewModel::dismissStop,
+        )
+    }
 }
 
 @Composable

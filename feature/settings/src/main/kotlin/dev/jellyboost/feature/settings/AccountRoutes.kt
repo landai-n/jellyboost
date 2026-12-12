@@ -75,17 +75,24 @@ internal fun AccountSwitcherScope(
         val viewModel: AccountSwitcherViewModel = hiltViewModel()
         val state by viewModel.uiState.collectAsStateWithLifecycle()
         OnSwitcherEvent(viewModel.navigationEvents) { event ->
+            viewModel.onSheetClosed()
             switcherOpen = false
             when (event) {
                 AccountSwitcherEvent.Switched -> navigation.onSwitched()
                 AccountSwitcherEvent.AddServer -> navigation.onManageServers()
+                AccountSwitcherEvent.Closed -> Unit
                 is AccountSwitcherEvent.SignIn -> navigation.onSignIn(event.serverId, event.userName)
             }
         }
         AccountSwitcherHost(
             state = state,
             // A running switch cannot be abandoned half-way; the sheet stays until it answers.
-            onDismiss = { if (state.switchingTo == null) switcherOpen = false },
+            onDismiss = {
+                if (state.switchingTo == null) {
+                    viewModel.onSheetClosed()
+                    switcherOpen = false
+                }
+            },
             onAccountClick = viewModel::onAccountClick,
             onSignInAgain = viewModel::signInAgain,
             onAddServer = viewModel::addServer,

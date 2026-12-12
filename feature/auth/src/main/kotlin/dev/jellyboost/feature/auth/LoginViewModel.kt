@@ -4,10 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.jellyboost.core.common.AppResult
+import dev.jellyboost.core.common.playback.ActivePlayback
 import dev.jellyboost.core.network.AuthRepository
+import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.model.PublicUserInfo
 import dev.jellyboost.core.network.model.QuickConnectState
 import dev.jellyboost.core.network.model.ResolvedServer
+import dev.jellyboost.core.network.model.SessionState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -52,6 +55,8 @@ internal data class LoginUiState(
     val isSigningIn: Boolean = false,
     val quickConnect: QuickConnectUiState? = null,
     val error: AuthErrorMessage? = null,
+    /** A sign-in over an account whose playback it would stop, waiting on "Playback will stop". */
+    val pendingStop: LoginPendingStop? = null,
 ) {
     /** Jellyfin allows blank passwords, so only a username is required. */
     val canSignIn: Boolean get() = username.isNotBlank() && !isSigningIn
@@ -68,8 +73,17 @@ internal data class LoginUiState(
             "isLoadingContext=$isLoadingContext, publicUsers=$publicUsers, " +
             "loginDisclaimer=$loginDisclaimer, quickConnectEnabled=$quickConnectEnabled, " +
             "username='$username', password=<redacted>, isSigningIn=$isSigningIn, " +
-            "quickConnect=$quickConnect, error=$error)"
+            "quickConnect=$quickConnect, error=$error, pendingStop=$pendingStop)"
 }
+
+/** The sign-in waiting on the confirm, and the names the dialog states. */
+internal data class LoginPendingStop(
+    val viaQuickConnect: Boolean,
+    val incomingName: String,
+    val outgoingUserName: String,
+    val outgoingServerName: String,
+    val playingTitle: String?,
+)
 
 internal sealed interface LoginNavigationEvent {
     data object LoggedIn : LoginNavigationEvent
@@ -89,6 +103,8 @@ internal class LoginViewModel
     constructor(
         private val authRepository: AuthRepository,
         private val pendingServerStore: PendingServerStore,
+        private val sessionRepository: SessionRepository,
+        private val activePlayback: ActivePlayback,
     ) : ViewModel() {
         private val server: ResolvedServer? = pendingServerStore.server
 
@@ -144,8 +160,55 @@ internal class LoginViewModel
             mutableUiState.update { it.copy(username = user.name, error = null) }
         }
 
+        /**
+         * Signing in over another account leaves it, stopping its playback (`SessionRepository.leaveForSignIn`)
+         * — so, playing, it asks first, as every switch does.
+         */
         fun signIn() {
             val resolved = server ?: return
+            val state = mutableUiState.value
+            if (!state.canSignIn || signInJob?.isActive == true) return
+            if (askBeforeLeaving(viaQuickConnect = false, incomingName = state.username.trim())) return
+            proceedWithPassword(resolved)
+        }
+
+        fun confirmStop() {
+            val pending = mutableUiState.value.pendingStop ?: return
+            mutableUiState.update { it.copy(pendingStop = null) }
+            val resolved = server ?: return
+            if (pending.viaQuickConnect) proceedWithQuickConnect(resolved) else proceedWithPassword(resolved)
+        }
+
+        fun dismissStop() {
+            mutableUiState.update { it.copy(pendingStop = null) }
+        }
+
+        private fun askBeforeLeaving(
+            viaQuickConnect: Boolean,
+            incomingName: String,
+        ): Boolean {
+            val playing = activePlayback.current()
+            val outgoing =
+                (sessionRepository.sessionState.value as? SessionState.LoggedIn)?.takeUnless {
+                    it.serverId == server?.serverId && it.userName.equals(incomingName, ignoreCase = true)
+                }
+            if (playing == null || outgoing == null) return false
+            mutableUiState.update {
+                it.copy(
+                    pendingStop =
+                        LoginPendingStop(
+                            viaQuickConnect = viaQuickConnect,
+                            incomingName = incomingName,
+                            outgoingUserName = outgoing.userName,
+                            outgoingServerName = outgoing.serverName,
+                            playingTitle = playing.title,
+                        ),
+                )
+            }
+            return true
+        }
+
+        private fun proceedWithPassword(resolved: ResolvedServer) {
             val state = mutableUiState.value
             if (!state.canSignIn || signInJob?.isActive == true) return
 
@@ -165,6 +228,13 @@ internal class LoginViewModel
         /** The polling flow is finite; cancelling the job is what stops the 5s polling early. */
         fun startQuickConnect() {
             val resolved = server ?: return
+            if (quickConnectJob?.isActive == true) return
+            // Nobody is named yet: the dialog names the server the approval will sign in to.
+            if (askBeforeLeaving(viaQuickConnect = true, incomingName = resolved.name)) return
+            proceedWithQuickConnect(resolved)
+        }
+
+        private fun proceedWithQuickConnect(resolved: ResolvedServer) {
             if (quickConnectJob?.isActive == true) return
 
             quickConnectJob =

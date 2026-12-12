@@ -156,4 +156,8 @@
     <string name="account_chip_remove">Remove from this device</string>
     <string name="account_chip_action_sign_in">Sign in</string>
     <string name="account_chip_action_switch">Switch to this account</string>
+    <string name="stop_and_switch_title">Switch to %1$s?</string>
+    <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
+    <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
+    <string name="stop_and_switch_confirm">Stop &amp; switch</string>
 </resources>

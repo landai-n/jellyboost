@@ -3,13 +3,17 @@ package dev.jellyboost.feature.auth
 import app.cash.turbine.test
 import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
+import dev.jellyboost.core.common.playback.ActivePlayback
+import dev.jellyboost.core.common.playback.NowPlaying
 import dev.jellyboost.core.network.AuthRepository
+import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.model.AuthenticatedSession
 import dev.jellyboost.core.network.model.LoginContext
 import dev.jellyboost.core.network.model.PublicUserInfo
 import dev.jellyboost.core.network.model.QuickConnectSession
 import dev.jellyboost.core.network.model.QuickConnectState
 import dev.jellyboost.core.network.model.ResolvedServer
+import dev.jellyboost.core.network.model.SessionState
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
@@ -20,6 +24,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -44,7 +49,96 @@ class LoginViewModelTest {
         coEvery { authRepository.fetchLoginContext(SERVER) } returns AppResult.Success(LOGIN_CONTEXT)
     }
 
-    private fun viewModel() = LoginViewModel(authRepository = authRepository, pendingServerStore = pendingServerStore)
+    private val sessionState = MutableStateFlow<SessionState>(SessionState.LoggedOut)
+    private val sessionRepository =
+        mockk<SessionRepository> {
+            every { sessionState } returns
+                this@LoginViewModelTest.sessionState
+        }
+    private var playing: NowPlaying? = null
+    private val activePlayback =
+        object : ActivePlayback {
+            override fun current(): NowPlaying? = playing
+        }
+
+    private fun viewModel() =
+        LoginViewModel(
+            authRepository = authRepository,
+            pendingServerStore = pendingServerStore,
+            sessionRepository = sessionRepository,
+            activePlayback = activePlayback,
+        )
+
+    private fun signedInElsewhere() {
+        sessionState.value =
+            SessionState.LoggedIn(
+                serverId = UUID(0L, 77L),
+                userId = UUID(0L, 78L),
+                userName = "Sam",
+                serverName = "test-server-2",
+                serverVersion = null,
+                generation = 1,
+            )
+    }
+
+    @Test
+    @DisplayName("signing in over an account that is playing asks first, and only the confirm signs in")
+    fun signInOverPlaybackAsksFirst() =
+        runTest {
+            signedInElsewhere()
+            playing = NowPlaying(NowPlaying.Kind.MUSIC, "A song")
+            coEvery { authRepository.loginWithPassword(any(), any(), any()) } returns AppResult.Success(SESSION)
+            val viewModel = viewModel()
+            advanceUntilIdle()
+            viewModel.onUsernameChange(USER_NAME)
+
+            viewModel.signIn()
+            advanceUntilIdle()
+
+            viewModel.uiState.value.pendingStop shouldBe
+                LoginPendingStop(false, USER_NAME, "Sam", "test-server-2", "A song")
+            coVerify(exactly = 0) { authRepository.loginWithPassword(any(), any(), any()) }
+
+            viewModel.confirmStop()
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { authRepository.loginWithPassword(any(), any(), any()) }
+        }
+
+    @Test
+    @DisplayName("declining the stop leaves the other account signed in and playing")
+    fun signInOverPlaybackDeclined() =
+        runTest {
+            signedInElsewhere()
+            playing = NowPlaying(NowPlaying.Kind.VIDEO, null)
+            val viewModel = viewModel()
+            advanceUntilIdle()
+            viewModel.onUsernameChange(USER_NAME)
+
+            viewModel.signIn()
+            viewModel.dismissStop()
+            advanceUntilIdle()
+
+            viewModel.uiState.value.pendingStop shouldBe null
+            coVerify(exactly = 0) { authRepository.loginWithPassword(any(), any(), any()) }
+        }
+
+    @Test
+    @DisplayName("Quick Connect over an account that is playing asks first too")
+    fun quickConnectOverPlaybackAsksFirst() =
+        runTest {
+            signedInElsewhere()
+            playing = NowPlaying(NowPlaying.Kind.MUSIC, null)
+            val viewModel = viewModel()
+            advanceUntilIdle()
+
+            viewModel.startQuickConnect()
+            advanceUntilIdle()
+
+            viewModel.uiState.value.pendingStop
+                ?.viaQuickConnect shouldBe true
+            coVerify(exactly = 0) { authRepository.initiateQuickConnect() }
+        }
 
     @Test
     @DisplayName("the login context populates users, disclaimer and the Quick Connect flag")

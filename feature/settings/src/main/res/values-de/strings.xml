@@ -100,10 +100,6 @@
     <string name="switcher_sign_in">Anmelden</string>
     <string name="switcher_add_server">Weiteren Server hinzufügen</string>
     <string name="switcher_footer">Downloads auf diesem Gerät werden von allen Konten geteilt.</string>
-    <string name="switcher_stop_title">Zu %1$s wechseln?</string>
-    <string name="switcher_stop_body_titled">Die Wiedergabe wird beendet. Die Position von %1$s in %2$s wird auf %3$s gespeichert.</string>
-    <string name="switcher_stop_body">Die Wiedergabe wird beendet. Die Position von %1$s wird auf %2$s gespeichert.</string>
-    <string name="switcher_stop_confirm">Beenden &amp; wechseln</string>
     <plurals name="settings_account_count">
         <item quantity="one">%d Konto</item>
         <item quantity="other">%d Konten</item>
@@ -112,4 +108,5 @@
         <item quantity="one">%d Server</item>
         <item quantity="other">%d Server</item>
     </plurals>
+    <string name="switcher_close">Schließen</string>
 </resources>

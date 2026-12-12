@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -119,20 +120,7 @@ private fun SavedServerCardView(
     Surface(
         modifier =
             Modifier
-                .fillMaxWidth()
-                .semantics(mergeDescendants = true) {
-                    customActions =
-                        listOf(
-                            CustomAccessibilityAction(someoneElse) {
-                                onSignInAsSomeoneElse()
-                                true
-                            },
-                            CustomAccessibilityAction(forget) {
-                                onForget()
-                                true
-                            },
-                        )
-                },
+                .fillMaxWidth(),
         shape = shape,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(GlassDefaults.HairlineWidth, GlassDefaults.PanelHairline),
@@ -144,7 +132,20 @@ private fun SavedServerCardView(
                         role = Role.Button,
                         onClick = onOpen,
                         onLongClick = { menuOpen = true },
-                    ).padding(start = Dimens.SpaceLarge, top = Dimens.SpaceMedium, bottom = Dimens.SpaceMedium),
+                    ).semantics {
+                        // On the node TalkBack focuses, and only what the long-press menu offers.
+                        customActions =
+                            listOfNotNull(
+                                CustomAccessibilityAction(someoneElse) {
+                                    onSignInAsSomeoneElse()
+                                    true
+                                },
+                                CustomAccessibilityAction(forget) {
+                                    onForget()
+                                    true
+                                }.takeUnless { server.isActive },
+                            )
+                    }.padding(start = Dimens.SpaceLarge, top = Dimens.SpaceMedium, bottom = Dimens.SpaceMedium),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium),
         ) {
@@ -226,17 +227,19 @@ private fun StatusPill(
     ) {
         if (live) {
             val pulse = rememberInfiniteTransition(label = "live")
-            val alpha by pulse.animateFloat(
-                initialValue = 1f,
-                targetValue = PULSE_MIN_ALPHA,
-                animationSpec = infiniteRepeatable(tween(PULSE_MILLIS), RepeatMode.Reverse),
-                label = "live-alpha",
-            )
+            val alpha =
+                pulse.animateFloat(
+                    initialValue = 1f,
+                    targetValue = PULSE_MIN_ALPHA,
+                    animationSpec = infiniteRepeatable(tween(PULSE_MILLIS), RepeatMode.Reverse),
+                    label = "live-alpha",
+                )
             Box(
                 modifier =
                     Modifier
                         .size(LiveDotSize)
-                        .alpha(alpha)
+                        // Read in the draw phase; read in composition it would recompose the pill every frame.
+                        .graphicsLayer { this.alpha = alpha.value }
                         .background(MaterialTheme.colorScheme.primary, CircleShape),
             )
         }

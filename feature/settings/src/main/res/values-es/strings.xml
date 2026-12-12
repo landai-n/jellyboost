@@ -96,10 +96,6 @@
     <string name="switcher_sign_in">Iniciar sesión</string>
     <string name="switcher_add_server">Añadir otro servidor</string>
     <string name="switcher_footer">Las descargas de este dispositivo se comparten entre cuentas.</string>
-    <string name="switcher_stop_title">¿Cambiar a %1$s?</string>
-    <string name="switcher_stop_body_titled">La reproducción se detendrá. La posición de %1$s en %2$s se guarda en %3$s.</string>
-    <string name="switcher_stop_body">La reproducción se detendrá. La posición de %1$s se guarda en %2$s.</string>
-    <string name="switcher_stop_confirm">Detener y cambiar</string>
     <plurals name="settings_account_count">
         <item quantity="one">%d cuenta</item>
         <item quantity="many">%d cuentas</item>
@@ -110,4 +106,5 @@
         <item quantity="many">%d servidores</item>
         <item quantity="other">%d servidores</item>
     </plurals>
+    <string name="switcher_close">Cerrar</string>
 </resources>

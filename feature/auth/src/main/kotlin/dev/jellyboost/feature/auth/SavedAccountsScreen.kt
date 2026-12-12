@@ -28,6 +28,7 @@ import dev.jellyboost.core.ui.component.AccountChip
 import dev.jellyboost.core.ui.component.AccountChipState
 import dev.jellyboost.core.ui.component.ErrorBanner
 import dev.jellyboost.core.ui.component.GhostPillButton
+import dev.jellyboost.core.ui.component.StopAndSwitchDialog
 import dev.jellyboost.core.ui.theme.Dimens
 import dev.jellyboost.core.ui.theme.JellyfinTypeExtras
 import java.util.UUID
@@ -62,7 +63,6 @@ fun SavedAccountsScreen(
                 SavedAccountsActions(
                     onAccountClick = viewModel::onAccountClick,
                     onAccountLongPress = viewModel::onAccountLongPress,
-                    onRemove = viewModel::remove,
                     onCancelRemoval = viewModel::cancelRemoval,
                     onSomeoneElse = viewModel::signInAsSomeoneElse,
                 )
@@ -70,13 +70,23 @@ fun SavedAccountsScreen(
         onUseDifferentServer = onUseDifferentServer,
         modifier = modifier,
     )
+
+    state.pendingStop?.let { pending ->
+        StopAndSwitchDialog(
+            incomingName = pending.account.name,
+            outgoingUserName = pending.outgoingUserName,
+            outgoingServerName = pending.outgoingServerName,
+            playingTitle = pending.playingTitle,
+            onConfirm = viewModel::confirmStop,
+            onDismiss = viewModel::dismissStop,
+        )
+    }
 }
 
 /** The screen's callbacks, built once so the chips can skip recomposition. */
 internal class SavedAccountsActions(
     val onAccountClick: (SavedAccount) -> Unit,
     val onAccountLongPress: (SavedAccount) -> Unit,
-    val onRemove: (SavedAccount) -> Unit,
     val onCancelRemoval: () -> Unit,
     val onSomeoneElse: () -> Unit,
 )
@@ -114,7 +124,8 @@ internal fun SavedAccountsContent(
                 enabled = state.switchingTo == null || state.switchingTo == account.userId,
                 onClick = { actions.onAccountClick(account) },
                 onLongPress = { actions.onAccountLongPress(account) },
-                onRemove = if (account.isActive) null else ({ actions.onRemove(account) }),
+                // The accessibility action asks, as the long-press does; the confirming tap removes.
+                onRemove = if (account.isActive) null else ({ actions.onAccountLongPress(account) }),
             )
         }
         if (state.confirmingRemoval != null) {

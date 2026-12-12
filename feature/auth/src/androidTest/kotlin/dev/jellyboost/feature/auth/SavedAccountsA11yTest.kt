@@ -8,10 +8,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -19,6 +25,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.jellyboost.core.network.model.SavedAccount
 import dev.jellyboost.core.network.model.SavedServer
 import dev.jellyboost.core.ui.theme.JellyfinTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -64,12 +71,55 @@ class SavedAccountsA11yTest {
     @Test
     fun aSwitchingChipAndAFailureAreAnnounced() {
         rule.setContent { Accounts(COMPACT, state = STATE.copy(switchingTo = SAM, failed = true)) }
+        val switching = rule.activity.getString(dev.jellyboost.core.ui.R.string.account_chip_switching)
 
-        val live =
+        // The switching chip itself, not just any two live regions on screen.
+        rule
+            .onNode(
+                hasContentDescriptionStartingWith("Sam") and
+                    SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion) and
+                    SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, switching),
+            ).assertExists()
+    }
+
+    @Test
+    fun theRemoveActionAsksFirstAsTheLongPressDoes() {
+        val asked = mutableListOf<String>()
+        rule.setContent {
+            Accounts(COMPACT, actions = SavedAccountsActions({}, { asked += it.name }, {}, {}))
+        }
+        val remove = rule.activity.getString(dev.jellyboost.core.ui.R.string.account_chip_remove)
+
+        val action =
             rule
-                .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
-                .fetchSemanticsNodes()
-        assertTrue("the switch and the failure need a live region each, found ${live.size}", live.size >= 2)
+                .onNode(hasContentDescriptionStartingWith("Alex"))
+                .fetchSemanticsNode()
+                .config[SemanticsActions.CustomActions]
+                .single { it.label == remove }
+        rule.runOnIdle { action.action() }
+
+        // Into the "Remove from this device?" state, which offers Keep — never straight to the removal.
+        assertEquals(listOf("Alex"), asked)
+    }
+
+    @Test
+    fun aSavedServerCardCarriesItsActionsOnTheNodeThatIsFocused() {
+        rule.setContent { Cards(COMPACT) }
+        val forget = rule.activity.getString(R.string.saved_servers_forget)
+        val someoneElse = rule.activity.getString(R.string.saved_accounts_someone_else)
+
+        fun actionsOf(name: String): List<String> =
+            rule
+                .onNode(hasText(name, substring = false) and hasClickAction(), useUnmergedTree = false)
+                .fetchSemanticsNode()
+                .config
+                .getOrNull(SemanticsActions.CustomActions)
+                .orEmpty()
+                .map { it.label }
+
+        // The active server cannot be forgotten, so it is not offered; the other one is.
+        assertEquals(listOf(someoneElse), actionsOf("test-server"))
+        assertEquals(listOf(someoneElse, forget), actionsOf("test-server-2"))
     }
 
     @Test
@@ -105,7 +155,15 @@ class SavedAccountsA11yTest {
                 ForgetServerDialog(serverName = "test-server-2", onDismiss = {}, onConfirm = {})
             }
         }
-        checks.assertClean()
+        val label = rule.activity.getString(R.string.saved_servers_forget_downloads)
+        val row = rule.onNode(hasText(label) and SemanticsMatcher.keyIsDefined(SemanticsProperties.ToggleableState))
+        row.assertIsOff()
+
+        // An action on a dialog node is what runs the installed validator on the *dialog's* window;
+        // the activity's content view holds nothing of it.
+        row.performClick()
+
+        row.assertIsOn()
     }
 
     @Composable
@@ -113,11 +171,12 @@ class SavedAccountsA11yTest {
         size: Pair<Dp, Dp>,
         fontScale: Float = 1f,
         state: SavedAccountsUiState = STATE,
+        actions: SavedAccountsActions = SavedAccountsActions({}, {}, {}, {}),
     ) {
         Viewport(size, fontScale) {
             SavedAccountsContent(
                 state = state,
-                actions = SavedAccountsActions({}, {}, {}, {}, {}),
+                actions = actions,
                 onUseDifferentServer = {},
             )
         }
@@ -133,7 +192,7 @@ class SavedAccountsA11yTest {
                 SavedServersSection(
                     cards =
                         listOf(
-                            SavedServerCard(SERVER, onNetwork = true, nowMillis = NOW),
+                            SavedServerCard(SERVER.copy(isActive = true), onNetwork = true, nowMillis = NOW),
                             SavedServerCard(
                                 SERVER.copy(id = UUID(0L, 11L), name = "test-server-2", isActive = false),
                                 onNetwork = false,
@@ -161,6 +220,14 @@ class SavedAccountsA11yTest {
             }
         }
     }
+
+    private fun hasContentDescriptionStartingWith(prefix: String) =
+        SemanticsMatcher("content description starts with $prefix") { node ->
+            node.config
+                .getOrNull(SemanticsProperties.ContentDescription)
+                .orEmpty()
+                .any { it.startsWith(prefix) }
+        }
 
     private companion object {
         val COMPACT = 400.dp to 900.dp

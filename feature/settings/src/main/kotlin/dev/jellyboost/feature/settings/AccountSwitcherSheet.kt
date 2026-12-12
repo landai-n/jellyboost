@@ -36,8 +36,8 @@ import dev.jellyboost.core.network.model.SavedAccount
 import dev.jellyboost.core.network.model.SavedServer
 import dev.jellyboost.core.ui.component.AccountChip
 import dev.jellyboost.core.ui.component.AccountChipState
-import dev.jellyboost.core.ui.component.ConfirmDialog
 import dev.jellyboost.core.ui.component.ErrorBanner
+import dev.jellyboost.core.ui.component.StopAndSwitchDialog
 import dev.jellyboost.core.ui.theme.Dimens
 import dev.jellyboost.core.ui.theme.JellyfinTypeExtras
 import java.util.UUID
@@ -78,7 +78,14 @@ fun AccountSwitcherHost(
     }
 
     state.pending?.let { pending ->
-        StopAndSwitchDialog(pending = pending, onConfirm = onConfirmStop, onDismiss = onDismissStop)
+        StopAndSwitchDialog(
+            incomingName = pending.userName,
+            outgoingUserName = pending.outgoingUserName,
+            outgoingServerName = pending.outgoingServerName,
+            playingTitle = pending.nowPlaying.title,
+            onConfirm = onConfirmStop,
+            onDismiss = onDismissStop,
+        )
     }
 }
 
@@ -176,6 +183,8 @@ private fun SwitcherAccountChip(
             stringResource(if (account.isActive) R.string.switcher_current else R.string.switcher_ready),
         enabled = switchingTo == null || switchingTo == account.userId,
         onClick = { if (refused) onSignInAgain() else onClick(server, account) },
+        // Tapping the account already in use closes the sheet; it must not promise a switch.
+        onClickLabel = if (account.isActive) stringResource(R.string.switcher_close) else null,
         trailing =
             when {
                 account.isActive -> ({ CurrentPill() })
@@ -231,31 +240,4 @@ private fun AddServerRow(
             color = MaterialTheme.colorScheme.primary,
         )
     }
-}
-
-/** Surface 5's confirm-and-stop: the stop report saves the outgoing account's place before the switch. */
-@Composable
-private fun StopAndSwitchDialog(
-    pending: PendingSwitch,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val title = pending.nowPlaying.title
-    ConfirmDialog(
-        title = stringResource(R.string.switcher_stop_title, pending.userName),
-        text =
-            if (title != null) {
-                stringResource(
-                    R.string.switcher_stop_body_titled,
-                    pending.outgoingUserName,
-                    title,
-                    pending.outgoingServerName,
-                )
-            } else {
-                stringResource(R.string.switcher_stop_body, pending.outgoingUserName, pending.outgoingServerName)
-            },
-        confirmLabel = stringResource(R.string.switcher_stop_confirm),
-        onConfirm = onConfirm,
-        onDismiss = onDismiss,
-    )
 }

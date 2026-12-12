@@ -97,14 +97,11 @@
     <string name="switcher_sign_in">Sign in</string>
     <string name="switcher_add_server">Add another server</string>
     <string name="switcher_footer">Downloads on this device are shared across accounts.</string>
-    <string name="switcher_stop_title">Switch to %1$s?</string>
-    <string name="switcher_stop_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
-    <string name="switcher_stop_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
-    <string name="switcher_stop_confirm">Stop &amp; switch</string>
     <plurals name="settings_account_count">
         <item quantity="other">%d accounts</item>
     </plurals>
     <plurals name="settings_server_count">
         <item quantity="other">%d servers</item>
     </plurals>
+    <string name="switcher_close">Close</string>
 </resources>

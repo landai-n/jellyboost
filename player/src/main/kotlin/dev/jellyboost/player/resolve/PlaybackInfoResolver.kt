@@ -370,6 +370,13 @@ internal fun MediaStream.toTrack(
         codec = codec,
         isDefault = index == defaultIndex,
         isExternal = sideLoaded,
+        title = title,
+        isForced = isForced,
+        isHearingImpaired = isHearingImpaired,
+        isTextSubtitle = isTextSubtitleStream,
+        isDefaultFlagged = isDefault,
+        isExternalFile = isExternal,
+        channels = channels,
     )
 
 /**

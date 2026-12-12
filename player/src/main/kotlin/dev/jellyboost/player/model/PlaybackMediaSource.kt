@@ -222,6 +222,11 @@ internal data class TrickplayThumbnail(
 /**
  * [index] is the **absolute** Jellyfin `MediaStream.index`, never a position in the filtered audio
  * or subtitle list — confusing the two silently plays the wrong language.
+ *
+ * @property isDefault whether the server chose this stream to start with, not the container's flag
+ *   ([isDefaultFlagged]).
+ * @property isExternal whether the player side-loads it; [isExternalFile] is whether the source is a
+ *   separate file on the server. The two differ for every sidecar a transcoded download fetched.
  */
 data class PlaybackTrack(
     val index: Int,
@@ -230,6 +235,13 @@ data class PlaybackTrack(
     val codec: String?,
     val isDefault: Boolean = false,
     val isExternal: Boolean = false,
+    val title: String? = null,
+    val isForced: Boolean = false,
+    val isHearingImpaired: Boolean = false,
+    val isTextSubtitle: Boolean = false,
+    val isDefaultFlagged: Boolean = false,
+    val isExternalFile: Boolean = isExternal,
+    val channels: Int? = null,
 )
 
 /** Also carries subtitles the server *extracts* while transcoding (`SubtitleDeliveryMethod.EXTERNAL`). */

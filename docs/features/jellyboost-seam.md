@@ -1,0 +1,129 @@
+# Jellyboost seam and capability gate (M15 wave 0)
+
+## What it does
+
+The app talks to two kinds of server: an unmodified Jellyfin server, and a Jellyboost server (the
+owner's fork, which adds routes under `/Jellyboost/`). This is the plumbing every Jellyboost-only
+feature goes through. It has no screen and no user-visible behaviour yet: no feature reads it, so a
+build with it makes no fork request at all.
+
+- **The seam** (`core/network/.../jellyboost/`) is the only package allowed to name a `/Jellyboost/`
+  route (`scripts/check_stock_compat.py`, governance rule 7). It makes raw authenticated calls on its
+  own OkHttp client and decodes kotlinx.serialization DTOs.
+- **The capability gate** (`core/network/.../capabilities/`) asks once per session whether the server
+  is a Jellyboost one, and exposes the answer as a `StateFlow` scoped to the session. Features are to
+  observe it rather than probe on their own.
+
+Everything here is `internal` to `:core:network` today. The first consumer outside the module (wave 2's
+languages repository in `:data`) makes `ServerCapabilitiesRepository` and the calls it needs public,
+which is a deliberate `public-toplevel-layered` baseline bump in `scripts/check_patterns.py`.
+`feature/*` and `player` never import the seam package; they see capability-gated repositories only.
+
+## Key classes
+
+| Class | Path | Role |
+|---|---|---|
+| `JellyboostApi` | `core/network/src/main/kotlin/dev/jellyboost/core/network/jellyboost/JellyboostApi.kt` | Builds each call from the session client's base URL (`ApiClient.createUrl`), sends `Accept: application/json; profile="CamelCase"`, runs it through `runCatchingApi`. Binds every call to a `SessionIdentity`. |
+| `JellyboostAuthInterceptor` | `…/jellyboost/JellyboostAuthInterceptor.kt` | Network interceptor: adds the `Authorization` header only to a request tagged with the session it belongs to, on the server's own origin. Strips it from everything else. |
+| `JellyboostHttpClient` / `JellyboostModule` | `…/jellyboost/di/JellyboostModule.kt` | The qualified OkHttp client every seam call shares. |
+| `JellyboostHttpException`, `SessionChangedException`, `parseJellyboostError` | `…/jellyboost/JellyboostErrors.kt` | A non-2xx answer with the fork's `{reason, message}` body; a call whose session changed under it. |
+| `JellyboostUserLanguagesDto`, `JellyboostJson` | `…/jellyboost/JellyboostDtos.kt` | DTOs; unknown keys ignored. |
+| `toAppError` | `core/network/.../ApiCalls.kt` | Maps a `JellyboostHttpException` like an SDK status (401/403 → `Unauthorized`, 404 → `NotFound`, else `Server`), carrying the fork's `reason` on the `AppError`. |
+| `ServerCapabilities`, `ServerKind` | `core/network/.../capabilities/ServerCapabilities.kt` | `UNKNOWN` / `STOCK` / `JELLYBOOST`, the identity it is for, and whether this session confirmed it. |
+| `ServerCapabilitiesRepository` | `…/capabilities/ServerCapabilitiesRepository.kt` | The gate: probe, classification, retry, session scoping. |
+| `CapabilityStore`, `SharedPreferencesCapabilityStore` | `…/capabilities/CapabilityStore.kt` | Last confirmed kind per server + user, in its own preferences file (`server_capabilities`). |
+
+### Session binding
+
+A seam call carries the `SessionIdentity` (server, user, generation) it was made for, as an OkHttp
+request tag:
+
+1. Before sending, it is refused if `ApiClientProvider.sessionIdentity` is already another session.
+2. The interceptor attaches the token only while that identity is still the carried one, read on both
+   sides of the token read (`useSession` clears the identity before swapping the token).
+3. When the answer arrives, it is dropped as `SessionChangedException` if the session changed in
+   between. A response therefore never lands on the account that replaced the one that asked, including
+   a new session of the same account (A → B → A).
+
+`SessionChangedException` maps to `AppError.Network`; a caller re-checks its identity before writing
+anything anyway.
+
+### Auth and third-party hosts
+
+The token goes in the `Authorization` header, never in a query parameter. A request to another origin
+(another host such as `image.tmdb.org`, the same host on another port, `http` against an `https` server)
+leaves with no `Authorization` header, even one the caller set; the interceptor runs per redirect hop.
+
+### Classification
+
+One probe per session: `GET /Jellyboost/Languages/Users/{self}`.
+
+| Answer | Result | Retried | Stored |
+|---|---|---|---|
+| 200 with the fork's body | `JELLYBOOST`, confirmed | no | yes |
+| 404 | `STOCK`, confirmed | no | yes |
+| no answer, 5xx, 408, 429 | last known value, unconfirmed | yes: 2 s doubling to 5 min, while observed | no |
+| 401/403, another 4xx, a 200 that does not decode | last known value, unconfirmed | no, for this session | no |
+
+"Last known value" is the one stored for the same server **and** user, or `UNKNOWN`. Only a definite
+answer is ever stored, so a network error or a 5xx can never make a server look stock.
+
+### Session scoping
+
+`capabilities` follows `SessionStateHolder.state`: a switch, a sign-out or a new session of the same
+account cancels the probe in flight and starts from that account's own stored value; a sign-out reads
+`NoSession`. A confirmed answer is reused for the rest of its session (same generation) and re-probed in
+the next. The probe runs only while `capabilities` has a subscriber; five seconds after the last one
+leaves, the value drops back to `NoSession`, so a late subscriber never sees an earlier session's answer.
+
+### Extension point: per-feature flags
+
+`ServerCapabilities` carries only the server kind today. Per-feature flags (404 absent, 503 grab not
+configured, pruning disabled) are to join it as fields, each learned from that feature's own first
+call and reset with the session like `kind`. No feature has one yet.
+
+## Server endpoints used
+
+- `GET /Jellyboost/Languages/Users/{userId}` (fork only), the capability probe. Response
+  `{metadataLanguage, understoodLanguages, libraryLanguages}`; 403 somebody else's, 404 no such user
+  (on a stock server: no such route).
+
+No jellyfin-sdk-kotlin API call is added; the SDK's `ApiClient` is used only for its base URL, token and
+`createUrl`.
+
+## Offline behavior
+
+Offline, the probe fails as a network error: the gate reports the kind last confirmed for this server
+and user (unconfirmed) and retries with backoff while observed. An account never probed online reads
+`UNKNOWN`, under which every fork-only surface stays hidden.
+
+## Test coverage
+
+`core/network/src/test/kotlin/dev/jellyboost/core/network/`:
+
+- `jellyboost/FakeServers.kt`: `StockServerFake` (every fork route → 404 with ASP.NET's ProblemDetails
+  body) and `JellyboostServerFake` (default answers per route, plus queued statuses and network drops).
+  Both are in-process OkHttp interceptors; no socket is opened, no library was added.
+- `jellyboost/TestSession.kt`: the real `ApiClientProvider` and `SessionStateHolder` over a stubbed
+  SDK client, and a seam client whose calls complete on the calling thread.
+- `jellyboost/LanguagesStockServerTest.kt`: the `Languages` area's stock proof: `NotFound` with no
+  reason, one request, `STOCK` confirmed and stored, nothing more after six hours.
+- `jellyboost/JellyboostApiTest.kt`: request shape (URL, `Accept`, token in a header, no query), DTO
+  decoding, `{reason, message}` mapping in both casings and from non-fork bodies, a response after a
+  switch dropped, a call for a stale or signed-out session never sent, failure text free of the token
+  and the server address.
+- `jellyboost/JellyboostAuthInterceptorTest.kt`: no token to `image.tmdb.org` (a caller-set header is
+  stripped), another port or scheme, an unbound request; a stale binding refused before sending.
+- `capabilities/ServerCapabilitiesRepositoryTest.kt`: 200 / 404 / transient / inconclusive
+  classification, the backoff schedule, the offline seed, switch reset (Turbine), A → B → A re-probe,
+  per server + user storage, an answer arriving after a switch attributed to nobody, the lazy start and
+  the reset after the last subscriber leaves.
+- `capabilities/SharedPreferencesCapabilityStoreTest.kt`: keys per server + user, `UNKNOWN` never
+  written, an undecodable stored name reads as absent.
+
+No type added here carries a token or a URL, so there is no redacting `toString()` to pin;
+`JellyboostHttpException`'s message carries only the status and the reason.
+
+**Gaps:** the fakes live in `:core:network`'s test sources; the first `:data` consumer needs them
+shared (a test-fixtures source set). No device walk: there is nothing to see until a feature observes
+the gate.

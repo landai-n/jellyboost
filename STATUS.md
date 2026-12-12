@@ -96,8 +96,19 @@ Known issues / owed:
 Waves 0–6 per `docs/notes/jellyboost-m15-plan.md`; stock-Jellyfin compatibility is a gate
 (`scripts/check_stock_compat.py`). Started before `m14` is tagged by owner direction
 (DECISIONS 2026-12-12).
-- **Next:** Wave 0 — the `/Jellyboost/*` seam in `core/network/.../jellyboost/`, the
-  `ServerCapabilities` probe, stock and Jellyboost server fakes.
+- **Wave 0 — done (2026-12-12, gate green; no device walk: nothing observes the gate yet):**
+  the seam `core/network/.../jellyboost/` (`JellyboostApi` on its own OkHttp client, a
+  session-bound same-origin auth interceptor, CamelCase JSON, the fork's `{reason, message}`
+  carried as `AppError.reason`); the capability gate `core/network/.../capabilities/`
+  (`ServerCapabilitiesRepository`: one probe per session on the Languages route, 404 = stock,
+  network/5xx/408/429 retried and never stored, last confirmed value per server + user,
+  reset on switch and sign-out); `StockServerFake` / `JellyboostServerFake`;
+  `LanguagesStockServerTest`. Internal to `:core:network` and dormant until observed
+  (DECISIONS 2026-12-12, wave 0). Doc: `docs/features/jellyboost-seam.md`.
+- **Next:** Wave 1 — stock-compatible wins (server-chosen tracks, plain-language pickers,
+  DTO image tags, server+user cache keys, seamless intro). The first wave that consumes the
+  gate from `:data` makes it public (a deliberate `public-toplevel-layered` baseline bump)
+  and moves the fakes to a shared test-fixtures source set.
 
 ## Milestone: M14 — Breadth & theming (paused 2026-12-12: tracks 1, 4 and 6 landed; tracks 2, 3, 5 and track 6's owed checks deferred to after M15; `m14` not yet tagged)
 

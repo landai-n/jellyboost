@@ -135,6 +135,18 @@ internal class FileDownloadStorage
     }
 
 /**
+ * Whether [directoryName] is on the volume downloads are written to now. `false` while the volume a download
+ * was made on is unmounted: the active root has fallen back to another volume (`StorageLocationManager`), so
+ * a file missing there says the volume is away, not that the file is gone. A refresh then skips the item for
+ * now — transient — rather than fetching its files again onto a volume the user did not choose, where
+ * neither the delete nor the orphan sweep would ever find them.
+ */
+internal fun DownloadStorage.holdsItemDirectory(directoryName: String): Boolean {
+    val root = rootPath ?: return false
+    return File(root, directoryName).isDirectory
+}
+
+/**
  * Total size of a file, or of every file underneath a directory. `walkBottomUp` rather than
  * `listFiles` recursion so a deep tree cannot blow the stack, and `runCatching` because a file the
  * queue is writing can disappear between the walk and the `length` call.

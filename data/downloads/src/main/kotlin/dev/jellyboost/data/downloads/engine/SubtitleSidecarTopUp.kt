@@ -14,6 +14,7 @@ import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.downloads.plan.DownloadFilePlanner
 import dev.jellyboost.data.downloads.plan.PlannedFile
 import dev.jellyboost.data.downloads.storage.DownloadStorage
+import dev.jellyboost.data.downloads.storage.holdsItemDirectory
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import org.jellyfin.sdk.model.api.BaseItemDto
@@ -98,7 +99,11 @@ internal class SubtitleSidecarTopUp
             identity: SessionIdentity,
             item: BaseItemDto,
         ): Int {
-            val stored = finishedDownload(identity.serverId, item.id) ?: return 0
+            // A volume that is away is not a sidecar that is missing ([holdsItemDirectory]).
+            val stored =
+                finishedDownload(identity.serverId, item.id)
+                    ?.takeIf { topUpOrNull { storage.holdsItemDirectory(it.download.directoryName) } == true }
+                    ?: return 0
             val missing = missingSidecars(item, stored.download, stored.files)
             if (missing.isEmpty()) return 0
 

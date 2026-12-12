@@ -15,6 +15,7 @@ import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.downloads.plan.DownloadFilePlanner
 import dev.jellyboost.data.downloads.plan.PlannedFile
 import dev.jellyboost.data.downloads.storage.DownloadStorage
+import dev.jellyboost.data.downloads.storage.holdsItemDirectory
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import okhttp3.HttpUrl
@@ -39,6 +40,8 @@ import javax.inject.Singleton
  *   rewritten only after that, in a transaction that re-reads it: a failed fetch leaves the old image
  *   and the old tag, so the next pass simply tries again.
  * - Only [DownloadStatus.DOWNLOADED] rows — anything still queued is the queue's.
+ * - Only a download on the volume in use ([holdsItemDirectory]), and an image is replaced where it is: a
+ *   row is never pointed at another volume.
  * - Only [identity][refresh]'s server, and only while the session is still that identity.
  * - Nothing on a metered connection for a Wi-Fi-only user, as [SubtitleSidecarTopUp].
  * - Never throws.
@@ -89,6 +92,10 @@ internal class DownloadedArtworkRefresh
             item: BaseItemDto,
         ): Int {
             val stored = finishedDownload(identity.serverId, item.id) ?: return 0
+            if (orNull { storage.holdsItemDirectory(stored.download.directoryName) } != true) {
+                Timber.i("%s is not on the volume in use; its artwork waits for it", stored.download.itemName)
+                return 0
+            }
             val stale = staleArtwork(item, stored)
             return stale.count { planned -> fetch(identity, stored, planned) }
         }
@@ -137,6 +144,11 @@ internal class DownloadedArtworkRefresh
                     storage.prepareItemDirectory(download.directoryName)
                     val previous = stored.files.firstOrNull { it.type == planned.type }
                     val target = storage.resolve(download.directoryName, previous?.fileName ?: planned.fileName)
+                    val elsewhere = previous != null && File(previous.path).absoluteFile.parentFile != target.parentFile
+                    if (elsewhere) {
+                        Timber.w("A stored image of %s lives outside its directory; left there", download.itemName)
+                        return@orNull false
+                    }
                     val fresh = File(target.path + STAGING_SUFFIX).also { staging = it }
                     // A staging file left by an interrupted pass would be resumed with a `Range` into other bytes.
                     if (fresh.exists()) fresh.delete()

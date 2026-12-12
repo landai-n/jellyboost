@@ -49,8 +49,12 @@ import java.util.UUID
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SubtitleSidecarTopUpTest {
+    /** The downloads root of the volume in use. */
     @TempDir
-    lateinit var directory: File
+    lateinit var root: File
+
+    /** The item's directory under [root], as `FileDownloadStorage` lays it out for the fixture's download. */
+    private val directory: File by lazy { File(root, "Arrival (2016)").apply { mkdirs() } }
 
     private val downloadDao = mockk<DownloadDao>(relaxUnitFun = true)
     private val storage = mockk<DownloadStorage>()
@@ -88,6 +92,7 @@ class SubtitleSidecarTopUpTest {
                 download = download(itemId = uuid(1), status = status, quality = quality),
                 files = files,
             )
+        every { storage.rootPath } answers { root.absolutePath }
         every { storage.prepareItemDirectory(any()) } returns directory
         every { storage.resolve(any(), any()) } answers { File(directory, secondArg<String>()) }
         coEvery { downloadDao.insertFile(capture(inserted)) } returns FILE_ID
@@ -219,6 +224,25 @@ class SubtitleSidecarTopUpTest {
             ) shouldBe
                 1
         }
+
+    @Test
+    fun `a download on a volume that is not mounted is left for later, not fetched onto the fallback one`(
+        @TempDir fallback: File,
+    ) = runTest {
+        given(
+            files = listOf(mediaFile(), subtitleRow(streamIndex = 6, path = File(directory, "gone.srt").absolutePath)),
+        )
+        every { storage.rootPath } returns fallback.absolutePath
+
+        topUp().topUp(
+            IDENTITY_A,
+            listOf(movie(streams = listOf(subtitleStream(index = 6, external = false)))),
+        ) shouldBe 0
+
+        requested.shouldBeEmpty()
+        updated.shouldBeEmpty()
+        fallback.listFiles().orEmpty().shouldBeEmpty()
+    }
 
     // ---- what it leaves alone ---------------------------------------------------------------------
 

@@ -47,8 +47,12 @@ import java.util.UUID
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DownloadedArtworkRefreshTest {
+    /** The downloads root of the volume in use. */
     @TempDir
-    lateinit var directory: File
+    lateinit var root: File
+
+    /** The item's directory under [root], as `FileDownloadStorage` lays it out for the fixture's download. */
+    private val directory: File by lazy { File(root, "Arrival (2016)").apply { mkdirs() } }
 
     private val downloadDao = mockk<DownloadDao>(relaxUnitFun = true)
     private val storage = mockk<DownloadStorage>()
@@ -86,6 +90,7 @@ class DownloadedArtworkRefreshTest {
                 download = download(itemId = itemId, status = status, quality = DownloadQuality.ORIGINAL),
                 files = files,
             )
+        every { storage.rootPath } answers { root.absolutePath }
         every { storage.prepareItemDirectory(any()) } returns directory
         every { storage.resolve(any(), any()) } answers { File(directory, secondArg<String>()) }
         coEvery { downloadDao.insertFile(capture(inserted)) } returns NEW_FILE_ID
@@ -255,6 +260,51 @@ class DownloadedArtworkRefreshTest {
 
             coVerify(exactly = 0) { downloader.download(any(), any(), any(), any(), any(), any()) }
         }
+
+    @Test
+    fun `a download on a volume that is not mounted is skipped, never fetched onto the fallback one`(
+        @TempDir fallback: File,
+    ) = runTest {
+        // The chosen card is out: the active root has fallen back to another volume, where the item's
+        // directory does not exist and its poster is "missing".
+        val stored = primaryRow(tag = "tag-en").copy(path = File(root, "card/Arrival (2016)/primary.webp").path)
+        given(files = listOf(stored))
+        every { storage.rootPath } returns fallback.absolutePath
+
+        refresh().refresh(IDENTITY_A, listOf(movie(primaryTag = "tag-fr"))) shouldBe 0
+
+        requested.shouldBeEmpty()
+        updated.shouldBeEmpty()
+        inserted.shouldBeEmpty()
+        fallback.listFiles().orEmpty().shouldBeEmpty()
+    }
+
+    @Test
+    fun `no volume at all is a pass skipped, not artwork lost`() =
+        runTest {
+            given(files = listOf(primaryRow(tag = "tag-en")))
+            every { storage.rootPath } returns null
+
+            refresh().refresh(IDENTITY_A, listOf(movie(primaryTag = "tag-fr"))) shouldBe 0
+
+            requested.shouldBeEmpty()
+        }
+
+    @Test
+    fun `an image stored outside the item's directory is never re-pointed there`(
+        @TempDir elsewhere: File,
+    ) = runTest {
+        val stored =
+            primaryRow(tag = "tag-en").let {
+                it.copy(path = File(elsewhere, "primary.webp").apply { writeText(OLD_BYTES) }.absolutePath)
+            }
+        given(files = listOf(stored))
+
+        refresh().refresh(IDENTITY_A, listOf(movie(primaryTag = "tag-fr"))) shouldBe 0
+
+        updated.shouldBeEmpty()
+        File(stored.path).readText() shouldBe OLD_BYTES
+    }
 
     // ---- helpers ---------------------------------------------------------------------------------
 

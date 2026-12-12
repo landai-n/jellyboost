@@ -149,15 +149,30 @@ Waves 0–6 per `docs/notes/jellyboost-m15-plan.md`; stock-Jellyfin compatibilit
   | 6 | Subtitle picker: Off / French / English, server default (French) selected | PASS |
   | 7 | Subtitles Off, close, resume: Off still selected (the server remembered `-1`) | PASS |
 
-  Not walked: a stock Jellyfin server (none stood up yet; the stock paths are covered by
-  `ServerChosenTracksTest`, `TranslatedImagesStockServerTest`, `IntroStockServerTest`); translated
-  artwork and the per-account image cache (nothing visible to compare on one server language); the
+  **Stock walk (the public Jellyfin demo server, stock 12.4.0, its public `demo` account, added as a
+  second server from the switcher):**
+
+  | # | Check | Result |
+  |---|---|---|
+  | S1 | Add server by address, connect, sign in with the public profile; Home loads | PASS |
+  | S2 | No `/Jellyboost/*` request anywhere (nothing consumes the probe before Wave 2) | PASS |
+  | S3 | Fresh open: `GET /Items/{id}/Intros` answers empty, the film plays at once, no pill | PASS |
+  | S4 | One audio track and no subtitles: the Audio and Subtitles buttons are hidden | PASS |
+  | S5 | Switch back to the dev server account | PASS |
+
+  Not on stock: the picker rows and Off-as-`-1` (no demo title has two audio tracks or any
+  subtitle; covered by `ServerChosenTracksTest`). Found: the login screen prints the server's
+  branding disclaimer with its literal `<br/>` tags (stock servers send HTML there) — open bug,
+  not Wave 1's.
+
+  Not walked: translated artwork and the per-account image cache — both accounts on the tablet
+  read metadata in English, so it needs a French-configured account signed in; the
   instrumented a11y suites of track 1 and wave 1 (`PlayerTrackDialogsA11yTest`,
   `SkipIntrosButtonA11yTest`, the saved-accounts and switcher tests) — `connectedDebugAndroidTest`
   uninstalls the app under test, so it needs a session where losing the sign-ins is fine. In
   uiautomator the picker's selected flag sits on an unlabelled node beside the labelled row: the
   ATF run should confirm TalkBack reads "selected" on the row itself.
-- **Next:** Wave 2 (per-user languages in Settings; Claude Design canvas first). The first wave that consumes the
+- **Next:** Wave 2 (per-user languages in Settings), from the "Jellyboost M15 Wave 2 — Languages settings" canvas (seeded 2026-12-12, awaiting review). The first wave that consumes the
   gate from `:data` makes it public (a deliberate `public-toplevel-layered` baseline bump)
   and moves the fakes to a shared test-fixtures source set.
 

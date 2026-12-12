@@ -599,6 +599,29 @@ request on the next `LocalNetworkAvailable` true edge (the app root provides it 
 `ConnectionStateProvider`). Before, a cover that failed offline stayed blank until its host left
 composition. (DECISIONS 2026-12-11.)
 
+### Stored artwork follows the image tag (M15 wave 1)
+
+A stored image records the tag it was fetched under in its `download_files.url`
+(`…/Images/Primary?tag=…`); there is no separate column. `DownloadedArtworkRefresh`
+(`:data:downloads` `engine/`) runs on every `DownloadedMetadataRefresher` pass — once per online
+stretch and after each account switch — with the same fresh DTOs the sidecar top-up gets, and
+re-plans each **finished** download from its row's own quality. A planned `IMAGE_PRIMARY`,
+`IMAGE_BACKDROP` or `IMAGE_SERIES_PRIMARY` is fetched again when the stored row is missing, not
+whole on disk, or names another image: a different `/Items/{id}/Images/{type}` path or a different
+`tag`. The origin is ignored, so the reachability probe moving between LAN and remote is not new
+artwork.
+
+- Why: a stock server changes the tag when the artwork changes; a Jellyboost server serves
+  per-user-language artwork under a per-language tag. Downloads belong to the device per server
+  (not per account), so on a Jellyboost server the stored poster follows whichever account last
+  refreshed online — the active one.
+- The new bytes go to `<file>.refresh` and replace the old file only once complete; the row is
+  rewritten afterwards inside a transaction that re-reads the download and gives up if it was
+  deleted or is no longer `DOWNLOADED`. A failed fetch, a moved session or a deleted download keeps
+  the old file, the old row and the old tag, and the next pass retries.
+- Wi-Fi-only on a metered connection: nothing, as for the sidecar top-up. Never throws; a failure
+  costs neither the metadata write nor the sidecars.
+
 ---
 
 ## Tests
@@ -608,6 +631,7 @@ composition. (DECISIONS 2026-12-11.)
 | `DownloadPathsTest` | naming, exFAT sanitising, the ` - ` separator, filename fallbacks |
 | `DownloadedArtworkTest` | stored artwork for a server image URL: own file first, a shared address second, series poster never for an episode still, the on-disk check, the address boundary, dash-less ids, active server only |
 | `DownloadedArtworkInterceptorTest` (`:app`) | the URL first, the stored file only on failure, the original error when nothing is stored |
+| `DownloadedArtworkRefreshTest` | a stored image under today's tag left alone, a changed tag re-fetched and recorded, an origin move ignored, the series poster following the episode's series tag, a missing backdrop inserted, only artwork fetched, a failed fetch / deleted download / moved session keeping the old file and row, queued rows and Wi-Fi-only skipped |
 | `ReconnectRetryTest` (`:core:ui`) | a failed image retries once per reconnect, a loaded one never |
 | `DownloadFilePlannerTest` | plan order, essential split, subtitle/trickplay selection, the 403 fallback URL, the embedded-subtitle sidecars a transcode adds (and an `ORIGINAL` download does not), `supportsExternalStream = false` and bitmap codecs excluded at every quality, the baked `audioStreamIndex` |
 | `FileDownloaderTest` | `200` / `206` / `416` / error, the `Range` header, the auth header, resume offsets, cancellation leaving the partial file |

@@ -105,6 +105,14 @@ Waves 0–6 per `docs/notes/jellyboost-m15-plan.md`; stock-Jellyfin compatibilit
   reset on switch and sign-out); `StockServerFake` / `JellyboostServerFake`;
   `LanguagesStockServerTest`. Internal to `:core:network` and dormant until observed
   (DECISIONS 2026-12-12, wave 0). Doc: `docs/features/jellyboost-seam.md`.
+- **Wave 1 — images and per-user image caches: done on branch (2026-12-12, gate green; device
+  walk owed with the rest of the wave):** every image URL builder audited — all already pass the
+  DTO's tag; the primary chain gains the album step; tag-less only for trickplay (no tag in the
+  DTO). Coil memory and disk keys scoped to server + user (`AccountScopedImageCacheInterceptor`,
+  stable across restarts). Downloaded artwork re-fetched when its tag changes
+  (`DownloadedArtworkRefresh`, on the metadata-refresh pass). Downloads and the item cache stay
+  per server (DECISIONS 2026-12-12, wave 1 images). Docs: `server-scoping.md` (Images),
+  `downloads.md`. Tracks, pickers and the seamless intro are a separate track of this wave.
 - **Next:** Wave 1 — stock-compatible wins (server-chosen tracks, plain-language pickers,
   DTO image tags, server+user cache keys, seamless intro). The first wave that consumes the
   gate from `:data` makes it public (a deliberate `public-toplevel-layered` baseline bump)

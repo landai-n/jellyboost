@@ -77,6 +77,51 @@ Device-wide on purpose: the Downloads tab list, the queue order and reorder, dir
 the storage root, the orphan sweep, browse-cache age and size eviction, and requeueing interrupted
 rows at worker start.
 
+## Images (M15 wave 1)
+
+### Cache keys
+
+The one Coil loader (`JellyboostApplication.newImageLoader`) files every `http(s)` image under the
+account that loaded it: `AccountScopedImageCacheInterceptor` (`:app`, first interceptor) adds a
+`jellyboost.account` memory-cache key extra and prefixes the disk-cache key with
+`<serverId>/<userId>|`. A Jellyboost server can answer one URL with per-user artwork, so after a
+switch the incoming account never draws the outgoing one's translated art from either cache.
+
+- The scope is the server and user id only, never `SessionIdentity.generation`: one account's keys
+  are identical across sessions and restarts, so its hit rate is unchanged. Two accounts on one
+  server each hold their own copy.
+- A caller's explicit disk key (the trickplay tiles' token-stripped key) is scoped, not replaced by
+  the URL. With no session (the sign-in screens) and for non-network data (a stored download file)
+  the request is untouched. Every surface loads through this loader — cards, heroes, rows, the
+  mini-player, the media notification and lock screen (`ImageLoaderBitmapLoader`), trickplay.
+- Upgrading drops the URL-keyed entries written before it once (they age out of the 256 MB LRU).
+
+Other in-memory caches were audited for item-id-only keys: the download metadata and season
+artwork memos are keyed by `(serverId, itemId)` + `revisedAt`; the rest (`knownUserData`,
+`favoriteOverrides`, `lyricsByTrackId`, `downloadStates`, the SyncPlay queue items, the download
+speed/ratchet maps) are `ViewModel`-scoped, and a switch drops every tab's back stack. No
+process-wide cache is keyed by item id alone.
+
+### Every image URL carries the DTO's tag
+
+`SdkImageUrlFactory` returns no URL without a tag. Every builder and what it passes:
+
+| Builder | Images and tags |
+|---|---|
+| `ItemMapper` (every card, hero, row, search result, home row, music, people, the player title art, cast metadata, the SyncPlay queue, up-next) | primary: own `ImageTags.Primary` → album `AlbumPrimaryImageTag` → series `SeriesPrimaryImageTag` → parent `ParentPrimaryImageTag`; backdrop: own `BackdropImageTags[0]` → `ParentBackdropImageTags[0]`; thumb: own → `SeriesThumbImageTag` → `ParentThumbImageTag`; logo: own → `ParentLogoImageTag`; a person's headshot: `BaseItemPerson.PrimaryImageTag` |
+| `ItemEntityMapper` (offline) | items: the blob through `ItemMapper`; the series/album fallback cards: `SeriesPrimaryImageTag`/`SeriesThumbImageTag`, `AlbumPrimaryImageTag`; library tiles: the stored own primary/thumb tags |
+| `DownloadFilePlanner` (stored artwork) | own primary, own first backdrop, `SeriesPrimaryImageTag`, a track's `AlbumPrimaryImageTag`; refreshed on tag change (see [downloads.md](downloads.md)) |
+| `SavedServer.avatarUrlOf`, `publicUserAvatarUrl` (`LoginViewModel`) (user avatars) | the user's `PrimaryImageTag`; no URL without one |
+
+Tag-less on purpose, because the DTO has no tag for them:
+
+- **Trickplay tiles** (online and downloaded): `TrickplayInfo` carries no tag; the URL is keyed by
+  item, width and tile index.
+- **The post-switch notice and the Settings identity row** draw no avatar (an initial): the session
+  state carries no image tag, so no URL is built.
+- The **video** media notification sets no artwork at all; the music one uses the track's tagged
+  `primaryImageUrl`.
+
 ## Held downloads
 
 A queued row of a server other than the signed-in one is never picked: it keeps its status, its
@@ -103,3 +148,9 @@ The multi-slot credential store, the switch operation, the switching surfaces, t
   `BrowseCacheWriterTest`, `OfflineJellyfinRepositoryTest`, `OnlineJellyfinRepositoryTest`,
   `DownloadQueueServerScopeTest`, `DownloadSessionTriggerTest`, and the enqueuer, deleter, refresher,
   top-up, repository and media-provider suites under `data/downloads`.
+- Images: `AccountScopedImageCacheInterceptorTest` (`:app`: two accounts never share an entry, one
+  account's keys stable across sessions, an explicit key scoped not replaced, no session and stored
+  files untouched, the fetched URL unchanged); `TranslatedImagesStockServerTest` (`:data`: the real
+  `SdkImageUrlFactory` builds the stock `/Items/…/Images/…?tag=` route with each DTO's own tag);
+  `ItemMapperTest` (album and parent-logo fallbacks, a changed tag is a changed URL for every
+  inherited image); `DownloadedArtworkRefreshTest`.

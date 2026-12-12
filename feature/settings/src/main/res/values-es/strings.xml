@@ -84,4 +84,30 @@
     <string name="settings_eyebrow_over_the_network">A través de la red</string>
     <string name="settings_eyebrow_quality">Calidad</string>
     <string name="settings_section_network">Red</string>
+    <string name="settings_switch_account">Cambiar de cuenta</string>
+    <string name="settings_manage_servers">Gestionar servidores</string>
+    <string name="settings_switch_account_summary">%1$s en %2$s</string>
+    <string name="switcher_title">Cambiar de cuenta</string>
+    <string name="switcher_refused">%1$s cerró la sesión de %2$s. Vuelve a iniciar sesión para terminar el cambio.</string>
+    <string name="switcher_failed">No se pudo cambiar de cuenta. Inténtalo de nuevo.</string>
+    <string name="switcher_current">Sesión iniciada ahora</string>
+    <string name="switcher_ready">Listo para cambiar</string>
+    <string name="switcher_current_pill">Actual</string>
+    <string name="switcher_sign_in">Iniciar sesión</string>
+    <string name="switcher_add_server">Añadir otro servidor</string>
+    <string name="switcher_footer">Las descargas de este dispositivo se comparten entre cuentas.</string>
+    <string name="switcher_stop_title">¿Cambiar a %1$s?</string>
+    <string name="switcher_stop_body_titled">La reproducción se detendrá. La posición de %1$s en %2$s se guarda en %3$s.</string>
+    <string name="switcher_stop_body">La reproducción se detendrá. La posición de %1$s se guarda en %2$s.</string>
+    <string name="switcher_stop_confirm">Detener y cambiar</string>
+    <plurals name="settings_account_count">
+        <item quantity="one">%d cuenta</item>
+        <item quantity="many">%d cuentas</item>
+        <item quantity="other">%d cuentas</item>
+    </plurals>
+    <plurals name="settings_server_count">
+        <item quantity="one">%d servidor</item>
+        <item quantity="many">%d servidores</item>
+        <item quantity="other">%d servidores</item>
+    </plurals>
 </resources>

@@ -10,7 +10,10 @@ import dev.jellyboost.core.common.model.SubtitleBackground
 import dev.jellyboost.core.common.model.SubtitleTextSize
 import dev.jellyboost.core.common.model.ThemeMode
 import dev.jellyboost.core.datastore.AppPreferences
+import dev.jellyboost.core.network.SavedAccountsRepository
 import dev.jellyboost.core.network.SessionRepository
+import dev.jellyboost.core.network.model.SavedAccount
+import dev.jellyboost.core.network.model.SavedServer
 import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.data.downloads.DownloadRepository
 import dev.jellyboost.data.downloads.model.DownloadItem
@@ -61,6 +64,8 @@ class SettingsViewModelTest {
     private val appPreferences = mockk<AppPreferences>(relaxUnitFun = true)
     private val sessionRepository = mockk<SessionRepository>(relaxUnitFun = true)
     private val downloads = mockk<DownloadRepository>(relaxUnitFun = true)
+    private val savedServers = MutableStateFlow<List<SavedServer>>(emptyList())
+    private val savedAccounts = mockk<SavedAccountsRepository> { every { observeSavedServers() } returns savedServers }
 
     @RegisterExtension
     val mainDispatcher = MainDispatcherExtension(dispatcher)
@@ -123,6 +128,62 @@ class SettingsViewModelTest {
                 cancelAndIgnoreRemainingEvents()
             }
         }
+
+    @Test
+    fun `the account row carries the active server's address and the device's saved counts`() {
+        val active = UUID.fromString("00000000-0000-0000-0000-00000000000a")
+        val other = UUID.fromString("00000000-0000-0000-0000-00000000000b")
+        val session =
+            SessionState.LoggedIn(
+                serverId = active,
+                userId = UUID.fromString("00000000-0000-0000-0000-000000000001"),
+                userName = "Sam",
+                serverName = "test-server",
+                serverVersion = null,
+                generation = 1,
+            )
+        val saved =
+            listOf(
+                savedServer(active, "test-server", accounts = 3),
+                savedServer(other, "test-server-2", accounts = 1),
+            )
+
+        val info = accountInfoOf(session, saved)
+
+        info shouldBe
+            AccountInfo(
+                userName = "Sam",
+                serverName = "test-server",
+                serverAddress = "http://192.168.1.10:8096",
+                savedAccountCount = 4,
+                savedServerNames = listOf("test-server", "test-server-2"),
+            )
+        accountInfoOf(SessionState.LoggedOut, saved) shouldBe null
+    }
+
+    private fun savedServer(
+        id: UUID,
+        name: String,
+        accounts: Int,
+    ) = SavedServer(
+        id = id,
+        name = name,
+        version = null,
+        address = "http://192.168.1.10:8096",
+        accounts =
+            List(accounts) { index ->
+                SavedAccount(
+                    serverId = id,
+                    userId = UUID(0L, index.toLong()),
+                    name = "Account $index",
+                    primaryImageTag = null,
+                    lastUsedAt = null,
+                    canSwitchDirectly = true,
+                    isActive = false,
+                )
+            },
+        isActive = false,
+    )
 
     @Test
     fun `a preference changed upstream is picked up while the screen is open`() =
@@ -535,6 +596,7 @@ class SettingsViewModelTest {
             appPreferences = appPreferences,
             sessionRepository = sessionRepository,
             downloads = downloads,
+            savedAccounts = savedAccounts,
             appScope = CoroutineScope(StandardTestDispatcher(testScheduler) + SupervisorJob()),
         )
 

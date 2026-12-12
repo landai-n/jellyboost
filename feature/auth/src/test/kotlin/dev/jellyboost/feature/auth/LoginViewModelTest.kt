@@ -347,6 +347,22 @@ class LoginViewModelTest {
             viewModel.uiState.value.error shouldBe AuthErrorMessage.ServerFailure(statusCode = 500)
         }
 
+    @Test
+    @DisplayName("a saved account's sign-in opens with its username filled in")
+    fun prefilledUserNameSeedsTheField() =
+        runTest {
+            pendingServerStore.set(SERVER, prefilledUserName = USER_NAME)
+
+            viewModel().uiState.value.username shouldBe USER_NAME
+        }
+
+    @Test
+    @DisplayName("a server reached by address opens with an empty username")
+    fun noPrefillLeavesTheFieldEmpty() =
+        runTest {
+            viewModel().uiState.value.username shouldBe ""
+        }
+
     /** One waiting emission per poll interval, then exactly one [terminal] state. */
     private fun pollingFlow(terminal: QuickConnectState): Flow<QuickConnectState> =
         flow {

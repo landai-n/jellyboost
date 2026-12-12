@@ -88,4 +88,26 @@
     <string name="settings_eyebrow_over_the_network">Желі арқылы</string>
     <string name="settings_eyebrow_quality">Сапа</string>
     <string name="settings_section_network">Желі</string>
+    <string name="settings_switch_account">Switch account</string>
+    <string name="settings_manage_servers">Manage servers</string>
+    <string name="settings_switch_account_summary">%1$s on %2$s</string>
+    <string name="switcher_title">Switch account</string>
+    <string name="switcher_refused">%1$s signed %2$s out. Sign in again to finish switching.</string>
+    <string name="switcher_failed">Couldn\'t switch accounts. Try again.</string>
+    <string name="switcher_current">Signed in now</string>
+    <string name="switcher_ready">Ready to switch</string>
+    <string name="switcher_current_pill">Current</string>
+    <string name="switcher_sign_in">Sign in</string>
+    <string name="switcher_add_server">Add another server</string>
+    <string name="switcher_footer">Downloads on this device are shared across accounts.</string>
+    <string name="switcher_stop_title">Switch to %1$s?</string>
+    <string name="switcher_stop_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
+    <string name="switcher_stop_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
+    <string name="switcher_stop_confirm">Stop &amp; switch</string>
+    <plurals name="settings_account_count">
+        <item quantity="other">%d accounts</item>
+    </plurals>
+    <plurals name="settings_server_count">
+        <item quantity="other">%d servers</item>
+    </plurals>
 </resources>

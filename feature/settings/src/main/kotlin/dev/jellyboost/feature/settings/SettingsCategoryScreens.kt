@@ -92,16 +92,19 @@ fun SettingsAccountScreen(
     onBack: () -> Unit,
     appVersion: String,
     modifier: Modifier = Modifier,
+    accountNavigation: AccountNavigation = AccountNavigation(),
 ) {
-    SettingsPageScaffold(
-        pane = SettingsPane.ACCOUNT,
-        viewModel = viewModel,
-        onBack = onBack,
-        onOpenLicence = {},
-        onOpenThirdPartyLicences = {},
-        appVersion = appVersion,
-        modifier = modifier,
-    )
+    AccountSwitcherScope(navigation = accountNavigation) {
+        SettingsPageScaffold(
+            pane = SettingsPane.ACCOUNT,
+            viewModel = viewModel,
+            onBack = onBack,
+            onOpenLicence = {},
+            onOpenThirdPartyLicences = {},
+            appVersion = appVersion,
+            modifier = modifier,
+        )
+    }
 }
 
 @Composable
@@ -652,17 +655,17 @@ private fun AccountPage(
     var confirmingSignOut by rememberSaveable { mutableStateOf(false) }
 
     SettingsPanel {
-        SettingsInfoRow(
-            label = stringResource(R.string.settings_account_user),
-            value = account?.userName ?: stringResource(R.string.settings_account_unknown),
-        )
         if (account != null) {
-            SettingsRowSeparator()
+            AccountIdentityRow(account = account)
+        } else {
             SettingsInfoRow(
-                label = stringResource(R.string.settings_account_server),
-                value = account.serverName,
+                label = stringResource(R.string.settings_account_user),
+                value = stringResource(R.string.settings_account_unknown),
             )
         }
+    }
+    if (account != null) {
+        SettingsPanel { AccountSwitchingRows(account = account) }
     }
     GhostPillButton(
         text = stringResource(R.string.settings_sign_out),

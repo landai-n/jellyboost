@@ -32,4 +32,5 @@
     <string name="mini_player_open_now_playing">開啟正在播放</string>
     <string name="casting_bar_open_player">開啟播放器</string>
     <string name="casting_bar_description">%1$s, %2$s</string>
+    <string name="account_switch_notice">Now watching as %1$s · %2$s</string>
 </resources>

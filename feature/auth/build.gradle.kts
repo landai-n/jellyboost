@@ -8,6 +8,8 @@ android {
 
 dependencies {
     implementation(projects.core.network)
+    // Forgetting a saved server may take its downloads with it.
+    implementation(projects.data.downloads)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.timber)
 }

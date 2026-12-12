@@ -58,7 +58,14 @@ internal val TEST_STATE =
                 rootPath = "/storage/emulated/0/Android/data/dev.jellyboost.app/files/downloads",
             ),
         storageLocations = TWO_VOLUMES,
-        account = AccountInfo(userName = "casey", serverName = "test-server"),
+        account =
+            AccountInfo(
+                userName = "casey",
+                serverName = "test-server",
+                serverAddress = "http://192.168.1.10:8096",
+                savedAccountCount = 3,
+                savedServerNames = listOf("test-server", "test-server-2"),
+            ),
     )
 
 internal val NO_OP_ACTIONS =

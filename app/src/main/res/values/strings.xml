@@ -52,4 +52,5 @@
       %2$s the bar's status line ("Casting to Living Room TV" or "Reconnecting to …").
     -->
     <string name="casting_bar_description">%1$s, %2$s</string>
+    <string name="account_switch_notice">Now watching as %1$s · %2$s</string>
 </resources>

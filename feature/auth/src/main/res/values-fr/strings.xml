@@ -41,4 +41,30 @@
     <string name="auth_error_quick_connect_expired">Ce code a expiré. Demandez-en un nouveau et réessayez.</string>
     <string name="auth_error_server">Le serveur a répondu avec une erreur. Réessayez.</string>
     <string name="auth_error_server_with_code">Le serveur a répondu avec une erreur (%1$d). Réessayez.</string>
+    <string name="saved_accounts_caption">Sur cet appareil</string>
+    <string name="saved_accounts_switch_failed">Impossible de changer de compte. Réessayez.</string>
+    <string name="saved_accounts_keep">Garder</string>
+    <string name="saved_accounts_someone_else">Se connecter avec un autre compte</string>
+    <string name="saved_accounts_different_server">Utiliser un autre serveur</string>
+    <string name="saved_accounts_current">Connecté actuellement</string>
+    <string name="saved_accounts_never_used">Connecté sur cet appareil</string>
+    <string name="saved_accounts_last_used">Dernière utilisation : %1$s</string>
+    <string name="saved_accounts_version">Version %1$s</string>
+    <string name="saved_accounts_or">Ou</string>
+    <string name="saved_servers_title">Enregistrés</string>
+    <string name="saved_servers_on_network">Sur ce réseau</string>
+    <string name="saved_servers_last_used">Dernière utilisation : %1$s</string>
+    <string name="saved_servers_more">Plus d’options pour %1$s</string>
+    <string name="saved_servers_forget">Oublier ce serveur</string>
+    <string name="saved_servers_forget_title">Oublier %1$s ?</string>
+    <string name="saved_servers_forget_body">Retire ce serveur et ses connexions enregistrées de cet appareil. Rien ne change sur le serveur lui-même.</string>
+    <string name="saved_servers_forget_downloads">Supprimer aussi les téléchargements de ce serveur</string>
+    <string name="saved_servers_forget_confirm">Oublier</string>
+    <string name="saved_servers_forget_failed">Impossible d’oublier le serveur. Réessayez.</string>
+    <string name="saved_servers_current">Actuel</string>
+    <plurals name="saved_servers_account_count">
+        <item quantity="one">%d compte</item>
+        <item quantity="many">%d comptes</item>
+        <item quantity="other">%d comptes</item>
+    </plurals>
 </resources>

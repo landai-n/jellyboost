@@ -58,6 +58,22 @@ object Routes {
     @Serializable
     data object Login
 
+    /** One saved server's accounts on this device (multi-server surface 2). */
+    @Serializable
+    data class SavedAccounts(
+        val serverId: String,
+    )
+
+    /**
+     * Sign-in on a saved server without resolving it again: the re-auth path of a saved account
+     * ([userName] filled in) and "Sign in as someone else" ([userName] `null`).
+     */
+    @Serializable
+    data class SignInAs(
+        val serverId: String,
+        val userName: String? = null,
+    )
+
     @Serializable
     data object SyncPlay
 

@@ -99,6 +99,7 @@ internal class LoginViewModel
                     serverVersion = server?.version,
                     serverAddress = server?.address,
                     isLoadingContext = server != null,
+                    username = pendingServerStore.prefilledUserName.orEmpty(),
                 ),
             )
 

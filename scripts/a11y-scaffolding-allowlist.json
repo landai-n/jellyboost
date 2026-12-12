@@ -10,7 +10,6 @@
     "module grows a suite (a stale entry is a failure).",
     "Keys are Gradle paths as declared in settings.gradle.kts; values are reason + owed-since."
   ],
-  ":feature:auth": "Wave 4 fixed error/progress live regions, Quick Connect grouping, the user picker's selectable group and password/autofill semantics — all of it in components no test composes. Owed since 2026-08-05.",
   ":feature:home": "The hero's fontScale-aware shed threshold, MediaRow headings and the N identical 'See all' labels were fixed by reading; the row is also the app's densest card surface (CR-6). Owed since 2026-08-05.",
   ":feature:library": "PillChip's selectable semantics land here across eleven filter chips plus the sort menu's active tick — the exact case ATF's own checks would have caught. Owed since 2026-08-05.",
   ":feature:music": "Queue and now-playing sheets carry the same row/selection patterns the audit flagged elsewhere; no suite followed the fixes. Owed since 2026-08-05.",

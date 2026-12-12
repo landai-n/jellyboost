@@ -32,4 +32,5 @@
     <string name="mini_player_open_now_playing">இப்போது இயங்குவதைத் திற</string>
     <string name="casting_bar_open_player">பிளேயரைத் திற</string>
     <string name="casting_bar_description">%1$s, %2$s</string>
+    <string name="account_switch_notice">Now watching as %1$s · %2$s</string>
 </resources>

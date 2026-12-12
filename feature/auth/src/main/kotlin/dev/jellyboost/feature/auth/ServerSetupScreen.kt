@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -136,19 +137,50 @@ private val AuthPanelInnerGap = 14.dp
 fun ServerSetupScreen(
     onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenSavedServer: (serverId: String) -> Unit = {},
+    onSignInAs: (serverId: String) -> Unit = {},
 ) {
     val viewModel: ServerSetupViewModel = hiltViewModel()
+    val savedViewModel: SavedServersViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val savedState by savedViewModel.uiState.collectAsStateWithLifecycle()
 
     OnNavigationEvent(viewModel.navigateToLogin, onNavigateToLogin)
 
+    val (savedCards, discovered) =
+        remember(savedState.servers, uiState.discoveredServers, savedState.nowMillis) {
+            mergeSavedAndDiscovered(savedState.servers, uiState.discoveredServers, savedState.nowMillis)
+        }
+
     ServerSetupContent(
-        state = uiState,
+        state = uiState.copy(discoveredServers = discovered),
         onAddressChange = viewModel::onAddressChange,
         onConnect = viewModel::connect,
         onDiscoveredServerClick = { server -> viewModel.connectTo(server.address) },
         modifier = modifier,
+        savedSection = {
+            SavedServersSection(
+                cards = savedCards,
+                onOpen = { server -> onOpenSavedServer(server.id.toString()) },
+                onSignInAsSomeoneElse = { server -> onSignInAs(server.id.toString()) },
+                onForget = savedViewModel::requestForget,
+            )
+            if (savedState.forgetFailed) {
+                ErrorBanner(
+                    message = stringResource(R.string.saved_servers_forget_failed),
+                    modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+        },
     )
+
+    savedState.forgetting?.let { server ->
+        ForgetServerDialog(
+            serverName = server.name,
+            onDismiss = savedViewModel::cancelForget,
+            onConfirm = savedViewModel::confirmForget,
+        )
+    }
 }
 
 @Composable
@@ -158,6 +190,7 @@ private fun ServerSetupContent(
     onConnect: () -> Unit,
     onDiscoveredServerClick: (DiscoveredServer) -> Unit,
     modifier: Modifier = Modifier,
+    savedSection: @Composable () -> Unit = {},
 ) {
     AuthScreenScaffold(
         header = { BrandHero() },
@@ -173,6 +206,8 @@ private fun ServerSetupContent(
             // Above the form, not in the error slot below it: it must not read as the last attempt failing.
             SessionLostBanner()
         }
+
+        savedSection()
 
         DiscoveredServersSection(
             servers = state.discoveredServers,

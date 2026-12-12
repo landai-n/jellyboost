@@ -85,4 +85,10 @@
     <string name="error_storage">Impossible de lire les données locales.</string>
     <string name="media_episode_label">S%1$d · E%2$d</string>
     <string name="media_episode_label_short">E%1$d</string>
+    <string name="account_chip_needs_sign_in">Déconnecté — touchez pour vous reconnecter</string>
+    <string name="account_chip_switching">Changement…</string>
+    <string name="account_chip_remove_question">Retirer de cet appareil ?</string>
+    <string name="account_chip_remove">Retirer de cet appareil</string>
+    <string name="account_chip_action_sign_in">Se connecter</string>
+    <string name="account_chip_action_switch">Passer à ce compte</string>
 </resources>

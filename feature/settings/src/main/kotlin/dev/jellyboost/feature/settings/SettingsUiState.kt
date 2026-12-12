@@ -38,10 +38,16 @@ data class SettingsUiState(
 )
 
 /**
- * The server *address* is deliberately absent: it is not on the session state, and exposing it
- * would mean widening `:core:network`'s API for a line of text.
+ * The signed-in account and what the device holds besides it: the Account page's identity row and its
+ * Switch account / Manage servers summaries.
+ *
+ * @property serverAddress the address the session was restored or switched onto; `null` until the saved
+ *   servers have been read.
  */
 data class AccountInfo(
     val userName: String,
     val serverName: String,
+    val serverAddress: String? = null,
+    val savedAccountCount: Int = 1,
+    val savedServerNames: List<String> = emptyList(),
 )

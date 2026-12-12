@@ -699,6 +699,25 @@ class SessionRepositoryTest {
         }
 
     @Test
+    @DisplayName("a completed switch is announced once; a no-op or refused one is not")
+    fun switchIsAnnouncedOnlyWhenItHappens() =
+        runTest {
+            val repository = signedIn()
+            givenOtherAccountRows()
+
+            repository.switched.test {
+                repository.switchTo(SERVER_ID, USER_ID)
+                expectNoEvents()
+
+                repository.switchTo(OTHER_SERVER_ID, OTHER_USER_ID)
+                val notice = awaitItem()
+                notice.userId shouldBe OTHER_USER_ID
+                notice.serverId shouldBe OTHER_SERVER_ID
+                expectNoEvents()
+            }
+        }
+
+    @Test
     @DisplayName("a sign-in over another account runs its hooks and forgets its cache, keeping its token")
     fun leaveForSignInKeepsTheOutgoingToken() =
         runTest {

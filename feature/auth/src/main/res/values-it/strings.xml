@@ -41,4 +41,30 @@
     <string name="auth_error_quick_connect_expired">Il codice è scaduto. Richiedine uno nuovo e riprova.</string>
     <string name="auth_error_server">Il server ha risposto con un errore. Riprova.</string>
     <string name="auth_error_server_with_code">Il server ha risposto con un errore (%1$d). Riprova.</string>
+    <string name="saved_accounts_caption">Su questo dispositivo</string>
+    <string name="saved_accounts_switch_failed">Impossibile cambiare account. Riprova.</string>
+    <string name="saved_accounts_keep">Mantieni</string>
+    <string name="saved_accounts_someone_else">Accedi con un altro account</string>
+    <string name="saved_accounts_different_server">Usa un altro server</string>
+    <string name="saved_accounts_current">Connesso ora</string>
+    <string name="saved_accounts_never_used">Connesso su questo dispositivo</string>
+    <string name="saved_accounts_last_used">Ultimo utilizzo: %1$s</string>
+    <string name="saved_accounts_version">Versione %1$s</string>
+    <string name="saved_accounts_or">Oppure</string>
+    <string name="saved_servers_title">Salvati</string>
+    <string name="saved_servers_on_network">Su questa rete</string>
+    <string name="saved_servers_last_used">Ultimo utilizzo: %1$s</string>
+    <string name="saved_servers_more">Altre opzioni per %1$s</string>
+    <string name="saved_servers_forget">Dimentica questo server</string>
+    <string name="saved_servers_forget_title">Dimenticare %1$s?</string>
+    <string name="saved_servers_forget_body">Rimuove questo server e i suoi accessi salvati da questo dispositivo. Sul server non cambia nulla.</string>
+    <string name="saved_servers_forget_downloads">Elimina anche i download da questo server</string>
+    <string name="saved_servers_forget_confirm">Dimentica</string>
+    <string name="saved_servers_forget_failed">Impossibile dimenticare il server. Riprova.</string>
+    <string name="saved_servers_current">Attuale</string>
+    <plurals name="saved_servers_account_count">
+        <item quantity="one">%d account</item>
+        <item quantity="many">%d account</item>
+        <item quantity="other">%d account</item>
+    </plurals>
 </resources>

@@ -15,6 +15,21 @@ data class SavedServer(
     val isActive: Boolean,
 ) {
     val lastUsedAt: Instant? get() = accounts.mapNotNull { it.lastUsedAt }.maxOrNull()
+
+    /**
+     * The account's server-side picture, or `null` with no image tag or address. The image endpoint is
+     * public on a stock server, so the URL carries no credential.
+     */
+    fun avatarUrlOf(account: SavedAccount): String? {
+        val tag = account.primaryImageTag?.takeIf { it.isNotBlank() } ?: return null
+        val base = address?.trimEnd('/')?.takeIf { it.isNotBlank() } ?: return null
+        return "$base/Users/${account.userId}/Images/Primary?tag=$tag&maxWidth=$AVATAR_MAX_WIDTH_PX"
+    }
+
+    private companion object {
+        /** ~3x the 40dp avatar slot at xxhdpi. */
+        const val AVATAR_MAX_WIDTH_PX = 168
+    }
 }
 
 /** An account that signed in on this device. Carries no credential; [canSwitchDirectly] says whether one is held. */

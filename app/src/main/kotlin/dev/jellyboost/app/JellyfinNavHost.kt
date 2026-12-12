@@ -26,7 +26,9 @@ import dev.jellyboost.core.common.model.LibraryView
 import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.core.ui.theme.LocalHazeState
 import dev.jellyboost.feature.auth.LoginScreen
+import dev.jellyboost.feature.auth.SavedAccountsScreen
 import dev.jellyboost.feature.auth.ServerSetupScreen
+import dev.jellyboost.feature.auth.SignInAsScreen
 import dev.jellyboost.feature.detail.ItemDetailScreen
 import dev.jellyboost.feature.downloads.DownloadsScreen
 import dev.jellyboost.feature.home.HomeActions
@@ -39,6 +41,7 @@ import dev.jellyboost.feature.music.MusicLibraryScreen
 import dev.jellyboost.feature.music.PlaylistDetailScreen
 import dev.jellyboost.feature.music.nowplaying.NowPlayingScreen
 import dev.jellyboost.feature.search.SearchScreen
+import dev.jellyboost.feature.settings.AccountNavigation
 import dev.jellyboost.feature.settings.LicenceScreen
 import dev.jellyboost.feature.settings.SettingsAccountScreen
 import dev.jellyboost.feature.settings.SettingsCategory
@@ -91,6 +94,27 @@ internal fun JellyfinNavHost(
         composable<Routes.ServerSetup> {
             ServerSetupScreen(
                 onNavigateToLogin = { navController.navigate(Routes.Login) },
+                onOpenSavedServer = { serverId -> navController.navigate(Routes.SavedAccounts(serverId)) },
+                onSignInAs = { serverId -> navController.navigate(Routes.SignInAs(serverId)) },
+            )
+        }
+
+        composable<Routes.SavedAccounts> {
+            SavedAccountsScreen(
+                onSwitched = { navController.navigateClearingBackStack(Routes.Home) },
+                onSignIn = { serverId, userName -> navController.navigate(Routes.SignInAs(serverId, userName)) },
+                onUseDifferentServer = { navController.popBackStack() },
+            )
+        }
+
+        composable<Routes.SignInAs> {
+            SignInAsScreen(
+                onReady = {
+                    navController.navigate(Routes.Login) {
+                        popUpTo<Routes.SignInAs> { inclusive = true }
+                    }
+                },
+                onGone = { navController.popBackStack() },
             )
         }
 
@@ -170,6 +194,7 @@ internal fun JellyfinNavHost(
                 onOpenLicence = { navController.navigate(Routes.Licence) },
                 onOpenThirdPartyLicences = { navController.navigate(Routes.ThirdPartyLicences) },
                 appVersion = BuildConfig.VERSION_NAME,
+                accountNavigation = navController.accountNavigation(),
             )
         }
 
@@ -178,6 +203,7 @@ internal fun JellyfinNavHost(
                 viewModel = hiltViewModel(),
                 onBack = { navController.popBackStack() },
                 appVersion = BuildConfig.VERSION_NAME,
+                accountNavigation = navController.accountNavigation(),
             )
         }
 
@@ -310,6 +336,17 @@ internal fun JellyfinNavHost(
 }
 
 /**
+ * A switch lands on Home with nothing behind it: the screens below belonged to the other account. The
+ * switcher's sign-in and server paths go through the auth flow, which can be backed out of.
+ */
+private fun NavHostController.accountNavigation(): AccountNavigation =
+    AccountNavigation(
+        onSwitched = { navigateClearingBackStack(Routes.Home) },
+        onSignIn = { serverId, userName -> navigate(Routes.SignInAs(serverId, userName)) },
+        onManageServers = { navigate(Routes.ServerSetup) },
+    )
+
+/**
  * Written against the live session rather than the sign-out button so it also covers logouts the UI
  * did not ask for, such as a rejected token. The auth flow is exempt: logged out is normal there.
  */
@@ -321,7 +358,10 @@ private fun LogoutRedirectEffect(
     val currentEntry by navController.currentBackStackEntryAsState()
     val destination = currentEntry?.destination
     val inAuthFlow =
-        destination?.hasRoute<Routes.ServerSetup>() == true || destination?.hasRoute<Routes.Login>() == true
+        destination?.hasRoute<Routes.ServerSetup>() == true ||
+            destination?.hasRoute<Routes.Login>() == true ||
+            destination?.hasRoute<Routes.SavedAccounts>() == true ||
+            destination?.hasRoute<Routes.SignInAs>() == true
 
     LaunchedEffect(sessionState, destination) {
         if (sessionState is SessionState.LoggedOut && destination != null && !inAuthFlow) {

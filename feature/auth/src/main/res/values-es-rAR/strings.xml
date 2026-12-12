@@ -42,4 +42,30 @@ Revisá el nombre de host y tu conexión de red.</string>
     <string name="auth_error_quick_connect_expired">Ese código caducó. Solicitá uno nuevo e intentalo de nuevo.</string>
     <string name="auth_error_server">El servidor respondió con un error. Intentalo de nuevo.</string>
     <string name="auth_error_server_with_code">El servidor respondió con un error (%1$d). Intentalo de nuevo.</string>
+    <string name="saved_accounts_caption">En este dispositivo</string>
+    <string name="saved_accounts_switch_failed">No se pudo cambiar de cuenta. Inténtalo de nuevo.</string>
+    <string name="saved_accounts_keep">Conservar</string>
+    <string name="saved_accounts_someone_else">Iniciar sesión con otra cuenta</string>
+    <string name="saved_accounts_different_server">Usar otro servidor</string>
+    <string name="saved_accounts_current">Sesión iniciada ahora</string>
+    <string name="saved_accounts_never_used">Sesión iniciada en este dispositivo</string>
+    <string name="saved_accounts_last_used">Último uso: %1$s</string>
+    <string name="saved_accounts_version">Versión %1$s</string>
+    <string name="saved_accounts_or">O</string>
+    <string name="saved_servers_title">Guardados</string>
+    <string name="saved_servers_on_network">En esta red</string>
+    <string name="saved_servers_last_used">Último uso: %1$s</string>
+    <string name="saved_servers_more">Más opciones para %1$s</string>
+    <string name="saved_servers_forget">Olvidar este servidor</string>
+    <string name="saved_servers_forget_title">¿Olvidar %1$s?</string>
+    <string name="saved_servers_forget_body">Quita este servidor y sus inicios de sesión guardados de este dispositivo. No cambia nada en el propio servidor.</string>
+    <string name="saved_servers_forget_downloads">Eliminar también las descargas de este servidor</string>
+    <string name="saved_servers_forget_confirm">Olvidar</string>
+    <string name="saved_servers_forget_failed">No se pudo olvidar el servidor. Inténtalo de nuevo.</string>
+    <string name="saved_servers_current">Actual</string>
+    <plurals name="saved_servers_account_count">
+        <item quantity="one">%d cuenta</item>
+        <item quantity="many">%d cuentas</item>
+        <item quantity="other">%d cuentas</item>
+    </plurals>
 </resources>

@@ -70,20 +70,24 @@ fun SettingsScreen(
     onOpenThirdPartyLicences: () -> Unit,
     appVersion: String,
     modifier: Modifier = Modifier,
+    accountNavigation: AccountNavigation = AccountNavigation(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    SettingsContent(
-        state = state,
-        actions = rememberSettingsActions(viewModel),
-        onBack = onBack,
-        onOpenCategory = onOpenCategory,
-        onOpenAccount = onOpenAccount,
-        onOpenLicence = onOpenLicence,
-        onOpenThirdPartyLicences = onOpenThirdPartyLicences,
-        appVersion = appVersion,
-        modifier = modifier,
-    )
+    // The tablet two-pane draws the Account page in place, so the switcher must be reachable here too.
+    AccountSwitcherScope(navigation = accountNavigation) {
+        SettingsContent(
+            state = state,
+            actions = rememberSettingsActions(viewModel),
+            onBack = onBack,
+            onOpenCategory = onOpenCategory,
+            onOpenAccount = onOpenAccount,
+            onOpenLicence = onOpenLicence,
+            onOpenThirdPartyLicences = onOpenThirdPartyLicences,
+            appVersion = appVersion,
+            modifier = modifier,
+        )
+    }
 }
 
 data class SettingsActions(

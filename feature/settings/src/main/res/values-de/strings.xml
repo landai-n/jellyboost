@@ -88,4 +88,28 @@
     <string name="settings_eyebrow_over_the_network">Über das Netzwerk</string>
     <string name="settings_eyebrow_quality">Qualität</string>
     <string name="settings_section_network">Netzwerk</string>
+    <string name="settings_switch_account">Konto wechseln</string>
+    <string name="settings_manage_servers">Server verwalten</string>
+    <string name="settings_switch_account_summary">%1$s auf %2$s</string>
+    <string name="switcher_title">Konto wechseln</string>
+    <string name="switcher_refused">%1$s hat %2$s abgemeldet. Erneut anmelden, um den Wechsel abzuschließen.</string>
+    <string name="switcher_failed">Kontowechsel fehlgeschlagen. Erneut versuchen.</string>
+    <string name="switcher_current">Derzeit angemeldet</string>
+    <string name="switcher_ready">Bereit zum Wechseln</string>
+    <string name="switcher_current_pill">Aktuell</string>
+    <string name="switcher_sign_in">Anmelden</string>
+    <string name="switcher_add_server">Weiteren Server hinzufügen</string>
+    <string name="switcher_footer">Downloads auf diesem Gerät werden von allen Konten geteilt.</string>
+    <string name="switcher_stop_title">Zu %1$s wechseln?</string>
+    <string name="switcher_stop_body_titled">Die Wiedergabe wird beendet. Die Position von %1$s in %2$s wird auf %3$s gespeichert.</string>
+    <string name="switcher_stop_body">Die Wiedergabe wird beendet. Die Position von %1$s wird auf %2$s gespeichert.</string>
+    <string name="switcher_stop_confirm">Beenden &amp; wechseln</string>
+    <plurals name="settings_account_count">
+        <item quantity="one">%d Konto</item>
+        <item quantity="other">%d Konten</item>
+    </plurals>
+    <plurals name="settings_server_count">
+        <item quantity="one">%d Server</item>
+        <item quantity="other">%d Server</item>
+    </plurals>
 </resources>

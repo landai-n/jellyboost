@@ -45,4 +45,29 @@
     <string name="auth_error_quick_connect_expired">Der Code ist abgelaufen. Fordere einen neuen an und versuche es erneut.</string>
     <string name="auth_error_server">Der Server hat mit einem Fehler geantwortet. Versuche es erneut.</string>
     <string name="auth_error_server_with_code">Der Server hat mit einem Fehler geantwortet (%1$d). Versuche es erneut.</string>
+    <string name="saved_accounts_caption">Auf diesem Gerät</string>
+    <string name="saved_accounts_switch_failed">Kontowechsel fehlgeschlagen. Erneut versuchen.</string>
+    <string name="saved_accounts_keep">Behalten</string>
+    <string name="saved_accounts_someone_else">Als jemand anderes anmelden</string>
+    <string name="saved_accounts_different_server">Anderen Server verwenden</string>
+    <string name="saved_accounts_current">Derzeit angemeldet</string>
+    <string name="saved_accounts_never_used">Auf diesem Gerät angemeldet</string>
+    <string name="saved_accounts_last_used">Zuletzt verwendet: %1$s</string>
+    <string name="saved_accounts_version">Version %1$s</string>
+    <string name="saved_accounts_or">Oder</string>
+    <string name="saved_servers_title">Gespeichert</string>
+    <string name="saved_servers_on_network">In diesem Netzwerk</string>
+    <string name="saved_servers_last_used">Zuletzt verwendet: %1$s</string>
+    <string name="saved_servers_more">Weitere Optionen für %1$s</string>
+    <string name="saved_servers_forget">Diesen Server vergessen</string>
+    <string name="saved_servers_forget_title">%1$s vergessen?</string>
+    <string name="saved_servers_forget_body">Entfernt diesen Server und seine gespeicherten Anmeldungen von diesem Gerät. Auf dem Server selbst ändert sich nichts.</string>
+    <string name="saved_servers_forget_downloads">Auch Downloads von diesem Server löschen</string>
+    <string name="saved_servers_forget_confirm">Vergessen</string>
+    <string name="saved_servers_forget_failed">Server konnte nicht vergessen werden. Erneut versuchen.</string>
+    <string name="saved_servers_current">Aktuell</string>
+    <plurals name="saved_servers_account_count">
+        <item quantity="one">%d Konto</item>
+        <item quantity="other">%d Konten</item>
+    </plurals>
 </resources>

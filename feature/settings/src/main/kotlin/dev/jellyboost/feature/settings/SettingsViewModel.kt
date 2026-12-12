@@ -11,7 +11,9 @@ import dev.jellyboost.core.common.model.SubtitleBackground
 import dev.jellyboost.core.common.model.SubtitleTextSize
 import dev.jellyboost.core.common.model.ThemeMode
 import dev.jellyboost.core.datastore.AppPreferences
+import dev.jellyboost.core.network.SavedAccountsRepository
 import dev.jellyboost.core.network.SessionRepository
+import dev.jellyboost.core.network.model.SavedServer
 import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.core.network.model.identity
 import dev.jellyboost.data.downloads.DownloadRepository
@@ -38,6 +40,7 @@ class SettingsViewModel
         private val appPreferences: AppPreferences,
         private val sessionRepository: SessionRepository,
         private val downloads: DownloadRepository,
+        private val savedAccounts: SavedAccountsRepository,
         @ApplicationScope private val appScope: CoroutineScope,
     ) : ViewModel() {
         /** Never reset once set: the only way out is the session flipping to `LoggedOut`. */
@@ -48,9 +51,9 @@ class SettingsViewModel
                 preferences(),
                 downloads.observeStorage(),
                 downloads.observeStorageLocations(),
-                sessionRepository.sessionState,
+                combine(sessionRepository.sessionState, savedAccounts.observeSavedServers(), ::accountInfoOf),
                 signingOut,
-            ) { prefs, storage, locations, session, signingOut ->
+            ) { prefs, storage, locations, account, signingOut ->
                 SettingsUiState(
                     introSkipMode = prefs.introSkipMode,
                     outroSkipMode = prefs.outroSkipMode,
@@ -65,7 +68,7 @@ class SettingsViewModel
                     dynamicColorEnabled = prefs.dynamicColorEnabled,
                     storage = storage,
                     storageLocations = locations,
-                    account = session.toAccountInfo(),
+                    account = account,
                     signingOut = signingOut,
                 )
             }.catch { error ->
@@ -252,8 +255,18 @@ class SettingsViewModel
         }
     }
 
-private fun SessionState.toAccountInfo(): AccountInfo? =
-    when (this) {
-        is SessionState.LoggedIn -> AccountInfo(userName = userName, serverName = serverName)
+internal fun accountInfoOf(
+    session: SessionState,
+    saved: List<SavedServer>,
+): AccountInfo? =
+    when (session) {
+        is SessionState.LoggedIn ->
+            AccountInfo(
+                userName = session.userName,
+                serverName = session.serverName,
+                serverAddress = saved.firstOrNull { it.id == session.serverId }?.address,
+                savedAccountCount = saved.sumOf { it.accounts.size }.coerceAtLeast(1),
+                savedServerNames = saved.map { it.name },
+            )
         SessionState.LoggedOut, SessionState.Unknown -> null
     }

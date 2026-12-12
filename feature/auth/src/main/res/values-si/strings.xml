@@ -41,4 +41,28 @@
     <string name="auth_error_quick_connect_expired">එම කේතයේ කාලය ඉකුත් විය. නව එකක් ඉල්ලා නැවත උත්සාහ කරන්න.</string>
     <string name="auth_error_server">සේවාදායකය දෝෂයක් සමඟ පිළිතුරු දුන්නේය. නැවත උත්සාහ කරන්න.</string>
     <string name="auth_error_server_with_code">සේවාදායකය දෝෂයක් (%1$d) සමඟ පිළිතුරු දුන්නේය. නැවත උත්සාහ කරන්න.</string>
+    <string name="saved_accounts_caption">On this device</string>
+    <string name="saved_accounts_switch_failed">Couldn\'t switch accounts. Try again.</string>
+    <string name="saved_accounts_keep">Keep</string>
+    <string name="saved_accounts_someone_else">Sign in as someone else</string>
+    <string name="saved_accounts_different_server">Use a different server</string>
+    <string name="saved_accounts_current">Signed in now</string>
+    <string name="saved_accounts_never_used">Signed in on this device</string>
+    <string name="saved_accounts_last_used">Last used: %1$s</string>
+    <string name="saved_accounts_version">Version %1$s</string>
+    <string name="saved_accounts_or">Or</string>
+    <string name="saved_servers_title">Saved</string>
+    <string name="saved_servers_on_network">On this network</string>
+    <string name="saved_servers_last_used">Last used: %1$s</string>
+    <string name="saved_servers_more">More options for %1$s</string>
+    <string name="saved_servers_forget">Forget this server</string>
+    <string name="saved_servers_forget_title">Forget %1$s?</string>
+    <string name="saved_servers_forget_body">Removes this server and its saved sign-ins from this device. Nothing changes on the server itself.</string>
+    <string name="saved_servers_forget_downloads">Also delete downloads from this server</string>
+    <string name="saved_servers_forget_confirm">Forget</string>
+    <string name="saved_servers_forget_failed">Couldn’t forget the server. Try again.</string>
+    <string name="saved_servers_current">Current</string>
+    <plurals name="saved_servers_account_count">
+        <item quantity="other">%d accounts</item>
+    </plurals>
 </resources>

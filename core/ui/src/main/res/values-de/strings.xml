@@ -91,4 +91,10 @@
     <string name="error_storage">Lokale Daten konnten nicht gelesen werden.</string>
     <string name="media_episode_label">S%1$d · E%2$d</string>
     <string name="media_episode_label_short">E%1$d</string>
+    <string name="account_chip_needs_sign_in">Abgemeldet – zum erneuten Anmelden tippen</string>
+    <string name="account_chip_switching">Wird gewechselt…</string>
+    <string name="account_chip_remove_question">Von diesem Gerät entfernen?</string>
+    <string name="account_chip_remove">Von diesem Gerät entfernen</string>
+    <string name="account_chip_action_sign_in">Anmelden</string>
+    <string name="account_chip_action_switch">Zu diesem Konto wechseln</string>
 </resources>

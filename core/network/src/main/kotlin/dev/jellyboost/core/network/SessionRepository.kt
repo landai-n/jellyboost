@@ -19,7 +19,10 @@ import dev.jellyboost.core.network.model.SwitchResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -62,6 +65,11 @@ class SessionRepository
         val sessionState: StateFlow<SessionState> = sessionStateHolder.state
 
         private val involuntarySignOut = AtomicBoolean(false)
+
+        private val switchedSessions = MutableSharedFlow<SessionState.LoggedIn>(extraBufferCapacity = 1)
+
+        /** One per completed [switchTo], never replayed: what the app's "Now watching as …" notice says. */
+        val switched: SharedFlow<SessionState.LoggedIn> = switchedSessions.asSharedFlow()
 
         /** Sign-out and switch both leave a session; two of them interleaving would leave it twice. */
         private val transitions = Mutex()
@@ -236,7 +244,7 @@ class SessionRepository
                     generation = sessionStateHolder.nextGeneration(),
                 )
             apiClientProvider.useSession(target.address, target.stored.accessToken, identity)
-            sessionStateHolder.update(
+            val switchedTo =
                 SessionState.LoggedIn(
                     serverId = target.server.id,
                     userId = target.user.id,
@@ -244,8 +252,9 @@ class SessionRepository
                     serverName = target.server.name,
                     serverVersion = target.server.version,
                     generation = identity.generation,
-                ),
-            )
+                )
+            sessionStateHolder.update(switchedTo)
+            switchedSessions.tryEmit(switchedTo)
             markUsed(target.user.id)
             // The username is deliberately not logged.
             Timber.i("Switched session to an account on '%s'", target.server.name)

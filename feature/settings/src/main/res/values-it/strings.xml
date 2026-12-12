@@ -84,4 +84,30 @@
     <string name="settings_eyebrow_over_the_network">Sulla rete</string>
     <string name="settings_eyebrow_quality">Qualità</string>
     <string name="settings_section_network">Rete</string>
+    <string name="settings_switch_account">Cambia account</string>
+    <string name="settings_manage_servers">Gestisci server</string>
+    <string name="settings_switch_account_summary">%1$s su %2$s</string>
+    <string name="switcher_title">Cambia account</string>
+    <string name="switcher_refused">%1$s ha disconnesso %2$s. Accedi di nuovo per completare il cambio.</string>
+    <string name="switcher_failed">Impossibile cambiare account. Riprova.</string>
+    <string name="switcher_current">Connesso ora</string>
+    <string name="switcher_ready">Pronto per il cambio</string>
+    <string name="switcher_current_pill">Attuale</string>
+    <string name="switcher_sign_in">Accedi</string>
+    <string name="switcher_add_server">Aggiungi un altro server</string>
+    <string name="switcher_footer">I download su questo dispositivo sono condivisi tra gli account.</string>
+    <string name="switcher_stop_title">Passare a %1$s?</string>
+    <string name="switcher_stop_body_titled">La riproduzione si fermerà. La posizione di %1$s in %2$s è salvata su %3$s.</string>
+    <string name="switcher_stop_body">La riproduzione si fermerà. La posizione di %1$s è salvata su %2$s.</string>
+    <string name="switcher_stop_confirm">Ferma e cambia</string>
+    <plurals name="settings_account_count">
+        <item quantity="one">%d account</item>
+        <item quantity="many">%d account</item>
+        <item quantity="other">%d account</item>
+    </plurals>
+    <plurals name="settings_server_count">
+        <item quantity="one">%d server</item>
+        <item quantity="many">%d server</item>
+        <item quantity="other">%d server</item>
+    </plurals>
 </resources>

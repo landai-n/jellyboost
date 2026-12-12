@@ -19,11 +19,23 @@ internal class PendingServerStore
         val server: ResolvedServer?
             get() = pending
 
-        fun set(resolved: ResolvedServer) {
+        @Volatile
+        private var userName: String? = null
+
+        /** The username a saved account's chip handed over, for Login to fill in; `null` otherwise. */
+        val prefilledUserName: String?
+            get() = userName
+
+        fun set(
+            resolved: ResolvedServer,
+            prefilledUserName: String? = null,
+        ) {
             pending = resolved
+            userName = prefilledUserName
         }
 
         fun clear() {
             pending = null
+            userName = null
         }
     }

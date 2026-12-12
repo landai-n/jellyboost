@@ -180,6 +180,7 @@ internal fun AppScaffold(
 
     MusicMessageEffect(snackbarHostState = snackbarHostState)
     GroupPlayMessageEffect(snackbarHostState = snackbarHostState)
+    AccountSwitchNoticeEffect(snackbarHostState = snackbarHostState)
     CastNoticeEffect(notices = castingViewModel.notices, snackbarHostState = snackbarHostState)
     CastingStoppedEffect(
         casting = casting,

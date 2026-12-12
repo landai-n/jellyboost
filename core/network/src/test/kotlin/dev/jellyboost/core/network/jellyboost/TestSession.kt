@@ -25,10 +25,17 @@ internal class TestSession {
 
     @Volatile private var token: String? = null
 
+    /** Runs whenever the client's token is read, e.g. to switch the session between two identity reads. */
+    @Volatile
+    var onTokenRead: () -> Unit = {}
+
     val apiClient: ApiClient =
         mockk {
             every { baseUrl } answers { this@TestSession.baseUrl }
-            every { accessToken } answers { token }
+            every { accessToken } answers {
+                onTokenRead()
+                token
+            }
             every { clientInfo } returns ClientInfo(name = "Jellyboost", version = "1.0")
             every { deviceInfo } returns DeviceInfo(id = "device-id", name = "test tablet")
             every { update(any(), any(), any(), any()) } answers {

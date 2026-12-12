@@ -13,10 +13,15 @@ internal val JellyboostJson: Json =
         explicitNulls = false
     }
 
-/** `GET /Jellyboost/Languages/Users/{userId}`. [metadataLanguage] `null` means "the library's language". */
+/**
+ * `GET /Jellyboost/Languages/Users/{userId}`. [metadataLanguage] `null` means "the library's language".
+ *
+ * The two lists have no default: the fork always sends both, and the capability probe relies on a body
+ * without them failing to decode, so that a proxy's `{}` is never taken for the fork.
+ */
 @Serializable
 internal data class JellyboostUserLanguagesDto(
     val metadataLanguage: String? = null,
-    val understoodLanguages: List<String> = emptyList(),
-    val libraryLanguages: List<String> = emptyList(),
+    val understoodLanguages: List<String>,
+    val libraryLanguages: List<String>,
 )

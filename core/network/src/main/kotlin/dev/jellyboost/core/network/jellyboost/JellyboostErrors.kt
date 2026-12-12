@@ -32,6 +32,14 @@ internal class SessionChangedException : IOException("The session changed while 
 internal class AddressChangedException : IOException("The server address changed under a Jellyboost call")
 
 /**
+ * A transport failure of a seam call. OkHttp's own messages name the server (`Failed to connect to
+ * /host:port`), so neither the message nor the original exception is kept: only its type.
+ */
+internal class JellyboostTransportException(
+    failure: IOException,
+) : IOException("Jellyboost call failed in transport: ${failure::class.java.simpleName}")
+
+/**
  * Reads the fork's `{reason, message}` body. ProblemDetails' `detail`/`title` stand in for a missing message,
  * and a bare JSON string (`BadRequest("…")`) is the message itself.
  */

@@ -14,6 +14,10 @@ import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
+import java.net.ConnectException
+import java.net.UnknownHostException
 
 class JellyboostApiTest {
     private val session = TestSession()
@@ -41,15 +45,27 @@ class JellyboostApiTest {
         }
 
     @Test
-    fun `a library-default metadata language arrives as null and missing lists as empty`() =
+    fun `a library-default metadata language arrives as null, and a field from a later server is ignored`() =
         runTest {
             val identity = session.signIn()
-            server.languagesBody = """{"metadataLanguage":null,"newFieldFromALaterServer":1}"""
+            server.languagesBody =
+                """{"metadataLanguage":null,"understoodLanguages":[],"libraryLanguages":["en"],"newField":1}"""
 
             api
                 .userLanguages(identity)
                 .shouldBeInstanceOf<AppResult.Success<JellyboostUserLanguagesDto>>()
-                .value shouldBe JellyboostUserLanguagesDto()
+                .value shouldBe
+                JellyboostUserLanguagesDto(understoodLanguages = emptyList(), libraryLanguages = listOf("en"))
+        }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["{}", """{"status":"ok"}""", """{"metadataLanguage":"fr","understoodLanguages":[]}"""])
+    fun `a JSON object without both of the fork's language lists is not the fork's answer`(body: String) =
+        runTest {
+            val identity = session.signIn()
+            server.languagesBody = body
+
+            api.userLanguages(identity).shouldBeInstanceOf<AppResult.Failure>()
         }
 
     @Test
@@ -131,15 +147,23 @@ class JellyboostApiTest {
         runTest {
             val identity = session.signIn()
             server.enqueue(500, """{"reason":"unreachable","message":"down"}""")
-            server.enqueueNetworkDown()
+            server.enqueueFailure(ConnectException("Failed to connect to /192.168.1.10:8096 with $TOKEN"))
+            server.enqueueFailure(UnknownHostException("192.168.1.10: no address"))
 
             val failures =
-                listOf(api.userLanguages(identity), api.userLanguages(identity))
+                List(3) { api.userLanguages(identity) }
                     .map { it.shouldBeInstanceOf<AppResult.Failure>().error }
-            failures shouldHaveSize 2
+            failures shouldHaveSize 3
+            failures[1].shouldBeInstanceOf<AppError.Network>()
 
             failures.forEach { error ->
-                val text = error.toString() + ((error as? AppError.Server)?.cause?.message ?: "")
+                val cause =
+                    when (error) {
+                        is AppError.Server -> error.cause
+                        is AppError.Network -> error.cause
+                        else -> null
+                    }
+                val text = error.toString() + cause?.message + cause?.cause?.toString()
                 text shouldNotContain TOKEN
                 text shouldNotContain "192.168.1.10"
             }

@@ -13,9 +13,12 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -128,6 +131,124 @@ class ServerCapabilitiesRepositoryTest {
             repository.capabilities.value shouldBe ServerCapabilities(identity, ServerKind.UNKNOWN, confirmed = false)
             server.requests shouldHaveSize 1
             store.values.shouldBeEmpty()
+        }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["{}", """{"status":"ok"}"""])
+    fun `a 200 with a JSON object that is not the fork's is inconclusive, not Jellyboost`(body: String) =
+        runTest {
+            val repository = repository()
+            val identity = session.signIn()
+            server.languagesBody = body
+
+            observe(repository)
+            settle()
+            advanceTimeBy(1.hours)
+            runCurrent()
+
+            repository.capabilities.value shouldBe ServerCapabilities(identity, ServerKind.UNKNOWN, confirmed = false)
+            server.requests shouldHaveSize 1
+            store.values.shouldBeEmpty()
+        }
+
+    @ParameterizedTest
+    @ValueSource(ints = [408, 429, 502])
+    fun `timeouts, rate limits and gateway errors are retried`(status: Int) =
+        runTest {
+            val repository = repository()
+            val identity = session.signIn()
+            server.enqueue(status)
+
+            observe(repository)
+            settle()
+            repository.capabilities.value.confirmed shouldBe false
+            advanceTimeBy(2.seconds)
+            runCurrent()
+
+            repository.capabilities.value shouldBe ServerCapabilities(identity, ServerKind.JELLYBOOST, confirmed = true)
+            server.requests shouldHaveSize 2
+        }
+
+    @ParameterizedTest
+    @ValueSource(ints = [400, 403, 405])
+    fun `other refusals are inconclusive and not retried`(status: Int) =
+        runTest {
+            val repository = repository()
+            val identity = session.signIn()
+            server.enqueue(status)
+
+            observe(repository)
+            settle()
+            advanceTimeBy(1.hours)
+            runCurrent()
+
+            repository.capabilities.value shouldBe ServerCapabilities(identity, ServerKind.UNKNOWN, confirmed = false)
+            server.requests shouldHaveSize 1
+            store.values.shouldBeEmpty()
+        }
+
+    @Test
+    fun `the backoff doubles up to five minutes and stays there`() =
+        runTest {
+            val repository = repository()
+            session.signIn()
+            repeat(12) { server.enqueueNetworkDown() }
+
+            observe(repository)
+            settle()
+            val sentAt = mutableListOf(currentTime)
+            var seen = 1
+            while (seen < 11) {
+                advanceTimeBy(1.seconds)
+                runCurrent()
+                if (server.requests.size > seen) {
+                    seen = server.requests.size
+                    sentAt += currentTime
+                }
+            }
+
+            sentAt.zipWithNext { a, b -> b - a } shouldBe
+                listOf(2_000L, 4_000L, 8_000L, 16_000L, 32_000L, 64_000L, 128_000L, 256_000L, 300_000L, 300_000L)
+        }
+
+    @Test
+    fun `a returning subscriber reuses this session's inconclusive verdict without asking again`() =
+        runTest {
+            val repository = repository()
+            val identity = session.signIn()
+            server.enqueue(401)
+
+            val first = observe(repository)
+            settle()
+            first.cancel()
+            advanceTimeBy(1.hours)
+            runCurrent()
+            repository.capabilities.value shouldBe ServerCapabilities.NoSession
+
+            observe(repository)
+            settle()
+
+            repository.capabilities.value shouldBe ServerCapabilities(identity, ServerKind.UNKNOWN, confirmed = false)
+            server.requests shouldHaveSize 1
+        }
+
+    @Test
+    fun `a returning subscriber reuses this session's confirmed answer without asking again`() =
+        runTest {
+            val repository = repository()
+            val identity = session.signIn()
+
+            val first = observe(repository)
+            settle()
+            first.cancel()
+            advanceTimeBy(1.hours)
+            runCurrent()
+
+            observe(repository)
+            settle()
+
+            repository.capabilities.value shouldBe ServerCapabilities(identity, ServerKind.JELLYBOOST, confirmed = true)
+            server.requests shouldHaveSize 1
         }
 
     @Test

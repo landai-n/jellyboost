@@ -36,9 +36,14 @@ import javax.inject.Singleton
  * - 200 → [ServerKind.JELLYBOOST], 404 → [ServerKind.STOCK]: definite for the session's identity
  *   (generation included), persisted per server + user;
  * - no answer, 5xx, 408, 429 → transient: the last known value stays, unconfirmed, and the probe retries with
- *   capped exponential backoff while anyone observes. Never recorded as stock;
- * - any other answer (401/403, another 4xx, a 200 that is not the fork's body) → the last known value stays,
- *   unconfirmed, with no retry for this session: asking again gets the same answer.
+ *   capped exponential backoff while anyone observes; a later subscriber starts the backoff over. Never
+ *   recorded as stock;
+ * - any other answer (401/403, another 4xx, a 200 without the fork's body) → the last known value stays,
+ *   unconfirmed, with no retry for this session, later subscribers included: asking again gets the same
+ *   answer.
+ *
+ * A definite or inconclusive verdict is kept for the rest of its session (same generation), so a
+ * resubscription reuses it without a request.
  *
  * A switch, a sign-out or a new session of the same account cancels the probe in flight and starts over from
  * that account's remembered value. The probe runs only while [capabilities] has a subscriber; after the last
@@ -56,7 +61,7 @@ internal class ServerCapabilitiesRepository
         @ApplicationScope scope: CoroutineScope,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ) {
-        private val confirmedThisSession = AtomicReference<ServerCapabilities?>(null)
+        private val settledThisSession = AtomicReference<ServerCapabilities?>(null)
 
         val capabilities: StateFlow<ServerCapabilities> =
             sessionStateHolder.state
@@ -74,7 +79,7 @@ internal class ServerCapabilitiesRepository
 
         private fun capabilitiesOf(identity: SessionIdentity): Flow<ServerCapabilities> =
             flow {
-                confirmedThisSession.get()?.takeIf { it.identity == identity }?.let {
+                settledThisSession.get()?.takeIf { it.identity == identity }?.let {
                     emit(it)
                     return@flow
                 }
@@ -87,7 +92,7 @@ internal class ServerCapabilitiesRepository
                         is Probe.Answered -> {
                             if (sessionStateHolder.identity != identity) return@flow
                             val confirmed = ServerCapabilities(identity, outcome.kind, confirmed = true)
-                            confirmedThisSession.set(confirmed)
+                            settledThisSession.set(confirmed)
                             store.write(identity.serverId, identity.userId, outcome.kind)
                             emit(confirmed)
                             return@flow
@@ -98,7 +103,12 @@ internal class ServerCapabilitiesRepository
                             backoff = (backoff * 2).coerceAtMost(MAX_BACKOFF_MS)
                         }
 
-                        Probe.Inconclusive -> return@flow
+                        Probe.Inconclusive -> {
+                            if (sessionStateHolder.identity == identity) {
+                                settledThisSession.set(ServerCapabilities(identity, lastKnown, confirmed = false))
+                            }
+                            return@flow
+                        }
                     }
                 }
             }

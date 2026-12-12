@@ -27,7 +27,7 @@ which is a deliberate `public-toplevel-layered` baseline bump in `scripts/check_
 | `JellyboostAuthInterceptor` | `…/jellyboost/JellyboostAuthInterceptor.kt` | Network interceptor: adds the `Authorization` header only to a request tagged with the session it belongs to, on the server's own origin. Strips it from everything else. |
 | `JellyboostHttpClient` / `JellyboostModule` | `…/jellyboost/di/JellyboostModule.kt` | The qualified OkHttp client every seam call shares. |
 | `JellyboostHttpException`, `SessionChangedException`, `parseJellyboostError` | `…/jellyboost/JellyboostErrors.kt` | A non-2xx answer with the fork's `{reason, message}` body; a call whose session changed under it. |
-| `JellyboostUserLanguagesDto`, `JellyboostJson` | `…/jellyboost/JellyboostDtos.kt` | DTOs; unknown keys ignored. |
+| `JellyboostUserLanguagesDto`, `JellyboostJson` | `…/jellyboost/JellyboostDtos.kt` | DTOs; unknown keys ignored. `understoodLanguages` and `libraryLanguages` are required: the fork always sends both. |
 | `toAppError` | `core/network/.../ApiCalls.kt` | Maps a `JellyboostHttpException` like an SDK status (401/403 → `Unauthorized`, 404 → `NotFound`, else `Server`), carrying the fork's `reason` on the `AppError`. |
 | `ServerCapabilities`, `ServerKind` | `core/network/.../capabilities/ServerCapabilities.kt` | `UNKNOWN` / `STOCK` / `JELLYBOOST`, the identity it is for, and whether this session confirmed it. |
 | `ServerCapabilitiesRepository` | `…/capabilities/ServerCapabilitiesRepository.kt` | The gate: probe, classification, retry, session scoping. |
@@ -65,10 +65,10 @@ One probe per session: `GET /Jellyboost/Languages/Users/{self}`.
 
 | Answer | Result | Retried | Stored |
 |---|---|---|---|
-| 200 with the fork's body | `JELLYBOOST`, confirmed | no | yes |
+| 200 with the fork's body (both language lists present) | `JELLYBOOST`, confirmed | no | yes |
 | 404 | `STOCK`, confirmed | no | yes |
-| no answer (incl. an address change mid-call), 5xx, 408, 429 | last known value, unconfirmed | yes: 2 s doubling to 5 min, while observed | no |
-| 401/403, another 4xx, a 200 that does not decode | last known value, unconfirmed | no, for this session | no |
+| no answer (incl. an address change mid-call), 5xx, 408, 429 | last known value, unconfirmed | yes: 2 s doubling to 5 min, while observed; a later subscriber starts the backoff over | no |
+| 401/403, another 4xx, a 200 without the fork's body (HTML, `{}`, any other JSON object) | last known value, unconfirmed | no, for this session, later subscribers included | no |
 
 "Last known value" is the one stored for the same server **and** user, or `UNKNOWN`. Only a definite
 answer is ever stored, so a network error or a 5xx can never make a server look stock.
@@ -77,8 +77,8 @@ answer is ever stored, so a network error or a 5xx can never make a server look 
 
 `capabilities` follows `SessionStateHolder.state`: a switch, a sign-out or a new session of the same
 account cancels the probe in flight and starts from that account's own stored value; a sign-out reads
-`NoSession`. A confirmed answer is reused for the rest of its session (same generation) and re-probed in
-the next. The probe runs only while `capabilities` has a subscriber; five seconds after the last one
+`NoSession`. A confirmed or inconclusive verdict is reused for the rest of its session (same generation),
+by later subscribers too, and re-probed in the next. The probe runs only while `capabilities` has a subscriber; five seconds after the last one
 leaves, the value drops back to `NoSession`, so a late subscriber never sees an earlier session's answer.
 
 ### Extension point: per-feature flags
@@ -114,21 +114,30 @@ and user (unconfirmed) and retries with backoff while observed. An account never
 - `jellyboost/LanguagesStockServerTest.kt`: the `Languages` area's stock proof: `NotFound` with no
   reason, one request, `STOCK` confirmed and stored, nothing more after six hours.
 - `jellyboost/JellyboostApiTest.kt`: request shape (URL, `Accept`, token in a header, no query), DTO
-  decoding, `{reason, message}` mapping in both casings and from non-fork bodies, a response after a
-  switch dropped, a call for a stale or signed-out session never sent, failure text free of the token
-  and the server address.
+  decoding, a JSON object without both language lists refused, `{reason, message}` mapping in both
+  casings and from non-fork bodies, a response after a switch dropped, a call for a stale or signed-out
+  session never sent, failure text free of the token and the server address — including transport
+  failures whose OkHttp message names them (`ConnectException`, `UnknownHostException`).
+- `jellyboost/ProductionClientTest.kt`: the client as `JellyboostModule` provides it (network
+  interceptor, OkHttp's dispatcher) against `LoopbackHttpServer`, a plain HTTP server on the loopback
+  interface: the asynchronous probe, every on-server redirect hop authenticated and an off-server hop
+  not, cancelling the caller cancels the call.
 - `jellyboost/JellyboostAuthInterceptorTest.kt`: no token to `image.tmdb.org` (a caller-set header is
   stripped), another port or scheme, an unbound request; a stale binding or a left address refused
-  before sending; `SeamCall.toString()` does not name the server.
-- `capabilities/ServerCapabilitiesRepositoryTest.kt`: 200 / 404 / transient / inconclusive
-  classification, the backoff schedule, the offline seed, switch reset (Turbine), A → B → A re-probe,
-  per server + user storage, an address change mid-probe retried to a confirmed answer, an answer arriving after a switch attributed to nobody, the lazy start and
-  the reset after the last subscriber leaves.
+  before sending; a switch between the two identity reads refused; `SeamCall.toString()` does not name
+  the server.
+- `capabilities/ServerCapabilitiesRepositoryTest.kt`: classification of 200, 404, `{}` and other
+  non-fork JSON, 401/400/403/405, network/408/429/5xx; the backoff schedule up to its 5-minute cap; the
+  offline seed; switch reset (Turbine); A → B → A re-probe; per server + user storage; an address change
+  mid-probe retried to a confirmed answer; an answer arriving after a switch attributed to nobody; the
+  lazy start, the reset after the last subscriber leaves, and a returning subscriber reusing the
+  session's confirmed or inconclusive verdict without a request.
 - `capabilities/SharedPreferencesCapabilityStoreTest.kt`: keys per server + user, `UNKNOWN` never
   written, an undecodable stored name reads as absent.
 
 `SeamCall` carries the server origin and redacts it from `toString()` (pinned); no type carries the token.
-`JellyboostHttpException`'s message carries only the status and the reason.
+`JellyboostHttpException`'s message carries only the status and the reason; a transport failure reaches
+callers as `JellyboostTransportException`, which keeps only the original exception's type.
 
 **Gaps:** the fakes live in `:core:network`'s test sources; the first `:data` consumer needs them
 shared (a test-fixtures source set). No device walk: there is nothing to see until a feature observes

@@ -80,6 +80,13 @@ private class RawAnswer(
     val body: String,
 )
 
+/** The seam's own exceptions pass through; any other transport failure loses its message, which names host:port. */
+private fun IOException.redacted(): IOException =
+    when (this) {
+        is SessionChangedException, is AddressChangedException -> this
+        else -> JellyboostTransportException(this)
+    }
+
 /** Cancelling the coroutine cancels the call. */
 private suspend fun Call.await(): RawAnswer =
     suspendCancellableCoroutine { continuation ->
@@ -90,7 +97,7 @@ private suspend fun Call.await(): RawAnswer =
                     call: Call,
                     e: IOException,
                 ) {
-                    continuation.resumeWithException(e)
+                    continuation.resumeWithException(e.redacted())
                 }
 
                 override fun onResponse(
@@ -101,7 +108,7 @@ private suspend fun Call.await(): RawAnswer =
                         try {
                             response.use { RawAnswer(it.code, it.body.string()) }
                         } catch (e: IOException) {
-                            continuation.resumeWithException(e)
+                            continuation.resumeWithException(e.redacted())
                             return
                         }
                     continuation.resume(answer)

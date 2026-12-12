@@ -103,6 +103,19 @@ class JellyboostAuthInterceptorTest {
     }
 
     @Test
+    fun `a switch between reading the identity and reading the token is refused, not sent with the new token`() {
+        session.onTokenRead = {
+            session.onTokenRead = {}
+            session.signIn(userId = USER_SAM, accessToken = "another-token")
+        }
+
+        assertThrows<SessionChangedException> {
+            send("${TestSession.SERVER_URL}/Jellyboost/Languages/Users/${identity.userId}")
+        }
+        server.requests.shouldBeEmpty()
+    }
+
+    @Test
     fun `a call's description does not name the server`() {
         SeamCall(identity, SERVER_ORIGIN).toString().contains("192.168.1.10") shouldBe false
     }

@@ -241,6 +241,71 @@ class ItemMapperTest {
     }
 
     @Test
+    fun `falls back to the album cover, under the album's own tag, for a track without its own`() {
+        val albumId = UUID.fromString("44444444-4444-4444-4444-444444444444")
+        val dto =
+            BaseItemDto(
+                id = movieId,
+                type = BaseItemKind.AUDIO,
+                albumId = albumId,
+                albumPrimaryImageTag = "album-tag",
+            )
+
+        val url = mapper.toDomain(dto).primaryImageUrl
+
+        url!! shouldContain albumId.toString()
+        url shouldContain "tag=album-tag"
+    }
+
+    @Test
+    fun `falls back to the parent logo under the parent logo tag`() {
+        val dto =
+            BaseItemDto(
+                id = movieId,
+                type = BaseItemKind.EPISODE,
+                parentLogoItemId = parentId,
+                parentLogoImageTag = "parent-logo",
+            )
+
+        val url = mapper.toDomain(dto).logoImageUrl
+
+        url!! shouldContain parentId.toString()
+        url shouldContain "tag=parent-logo"
+    }
+
+    @Test
+    fun `a changed tag is a changed url, for every image and every inherited one`() {
+        fun dto(tag: String) =
+            BaseItemDto(
+                id = movieId,
+                type = BaseItemKind.EPISODE,
+                seriesId = seriesId,
+                seriesPrimaryImageTag = "series-$tag",
+                parentBackdropItemId = parentId,
+                parentBackdropImageTags = listOf("backdrop-$tag"),
+                parentThumbItemId = parentId,
+                parentThumbImageTag = "thumb-$tag",
+                parentLogoItemId = parentId,
+                parentLogoImageTag = "logo-$tag",
+                people = listOf(BaseItemPerson(id = parentId, name = "Ada", primaryImageTag = "person-$tag")),
+            )
+
+        val english = mapper.toDomain(dto("en"))
+        val french = mapper.toDomain(dto("fr"))
+
+        listOf(
+            english.primaryImageUrl to french.primaryImageUrl,
+            english.backdropImageUrl to french.backdropImageUrl,
+            english.thumbImageUrl to french.thumbImageUrl,
+            english.logoImageUrl to french.logoImageUrl,
+            english.people.single().primaryImageUrl to french.people.single().primaryImageUrl,
+        ).forEach { (before, after) ->
+            before!! shouldContain "-en"
+            after!! shouldContain "-fr"
+        }
+    }
+
+    @Test
     fun `returns null image urls when the server has no artwork at all`() {
         val item = mapper.toDomain(BaseItemDto(id = movieId, type = BaseItemKind.MOVIE))
 

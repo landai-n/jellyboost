@@ -51,7 +51,8 @@ data class DownloadItem(
     val seasonArtworkUrl: String? = null,
     /**
      * The row belongs to a server other than the signed-in one (or nobody is signed in). A finished one
-     * still plays, from disk; an unfinished one waits for its server, and can only be deleted.
+     * still plays, from disk; an unfinished one waits for its server — the queue holds it until that
+     * account is active again — and every row action (pause, resume, reorder, delete) still applies.
      */
     val foreign: Boolean = false,
     /**

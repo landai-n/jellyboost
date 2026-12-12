@@ -93,6 +93,20 @@ Known issues / owed:
 
 ## Current milestone: M14 — Breadth & theming (approved 2026-08-28; tracks 4 and 6 landed, gate green; Settings hub landed on `m14/settings-hub`)
 
+**Track 1 (multi-server and account switching), review fixes (2026-12-12, branch
+`m14-track1-switching-ui`; device walk owed).** Every way of leaving an account (switcher, saved
+accounts, sign-in over, sign-out) asks first while anything plays, ends the outgoing account's
+video, music and detached cast with their stop reports, and no longer lets a late report or cache
+write land under the incoming account. DECISIONS.md 2026-12-12, *M14 track 1 review fixes*.
+- **Known issue — `:feature:auth` a11y debt:** the module left the a11y scaffolding allowlist when
+  its first instrumented suite landed (the script works per module), but that suite covers only the
+  saved-server cards, the saved-accounts screen and the Forget dialog. Login (error and progress
+  states, the public-user picker, the password field) and Quick Connect have no ATF case yet; owner:
+  the next `:feature:auth` change.
+- **Device walk owed:** switch while a film casts with the player closed (the TV stops, no report
+  under the new account); switch from Saved accounts and sign in over an account while music plays
+  (both ask); tap Libraries after a switch (fresh screen).
+
 **Cast wave: device walk on the test tablet with a Chromecast Ultra (2026-09-27, all merged on
 main).** Walked and passing: a paused receiver loads playing and the transport toggles it; a
 quality change mid-cast reloads it playing at the same position; subtitles turned off in place,

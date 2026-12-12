@@ -18,6 +18,7 @@ import dev.jellyboost.core.network.model.identity
 import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.cache.ItemEntityMapper.Companion.creditedArtistIds
+import dev.jellyboost.data.downloads.engine.DownloadedArtworkRefresh
 import dev.jellyboost.data.downloads.engine.SubtitleSidecarTopUp
 import dev.jellyboost.data.mapper.toItemType
 import kotlinx.coroutines.CancellationException
@@ -55,7 +56,8 @@ import javax.inject.Singleton
  *
  * Each pass also hands its fresh DTOs to [SubtitleSidecarTopUp]: the *file plan* moves as well and an
  * optional file is allowed to fail outright, so a row on disk would otherwise stay permanently poorer
- * than the same item downloaded today.
+ * than the same item downloaded today. [DownloadedArtworkRefresh] gets them too, so a stored poster
+ * follows a changed image tag — new artwork, or another account's language on a Jellyboost server.
  *
  * Runs on [onEachOnlineStretch], at most once per stretch — a flag set on attempt and cleared when the
  * connection drops — and is never retried within one. Rows keep their **original**
@@ -83,6 +85,7 @@ class DownloadedMetadataRefresher
         private val itemDao: ItemDao,
         private val mapper: ItemEntityMapper,
         private val sidecars: SubtitleSidecarTopUp,
+        private val artwork: DownloadedArtworkRefresh,
         private val transactionRunner: TransactionRunner,
         private val clock: Clock,
         @ApplicationScope private val scope: CoroutineScope,
@@ -170,6 +173,15 @@ class DownloadedMetadataRefresher
                 throw cancellation
             } catch (error: Exception) {
                 Timber.w(error, "Could not top up the files of %d downloaded item(s)", items.size)
+            }
+            // Independent of the sidecars for the same reason: one failure costs only its own files.
+            @Suppress("TooGenericExceptionCaught")
+            try {
+                artwork.refresh(identity, items)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                Timber.w(error, "Could not refresh the stored artwork of %d downloaded item(s)", items.size)
             }
         }
 

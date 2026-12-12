@@ -31,6 +31,7 @@ import dev.jellyboost.data.downloads.DownloadFixtures.season
 import dev.jellyboost.data.downloads.DownloadFixtures.series
 import dev.jellyboost.data.downloads.DownloadFixtures.track
 import dev.jellyboost.data.downloads.DownloadFixtures.uuid
+import dev.jellyboost.data.downloads.engine.DownloadedArtworkRefresh
 import dev.jellyboost.data.downloads.engine.SubtitleSidecarTopUp
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
@@ -86,6 +87,7 @@ class DownloadedMetadataRefresherTest {
     private val itemDao = mockk<ItemDao>(relaxUnitFun = true)
     private val mapper = mockk<ItemEntityMapper>()
     private val sidecars = mockk<SubtitleSidecarTopUp>()
+    private val artwork = mockk<DownloadedArtworkRefresh>()
     private val clock = Clock.fixed(REFRESHED_AT, ZoneOffset.UTC)
 
     private val upserted = slot<List<ItemEntity>>()
@@ -100,6 +102,7 @@ class DownloadedMetadataRefresherTest {
         coEvery { downloadDao.backfillGrouping(any(), any(), any(), any(), any(), any(), any()) } just Runs
         coEvery { downloadDao.backfillArtist(any(), any(), any()) } just Runs
         coEvery { sidecars.topUp(any(), any()) } returns 0
+        coEvery { artwork.refresh(any(), any()) } returns 0
         // `toEntity` is overloaded (items and library views), so the argument types are explicit.
         every { mapper.toEntity(any<BaseItemDto>(), any<UUID>(), any<ItemSource>(), any<Instant>()) } answers {
             entity(firstArg(), thirdArg(), arg(3), serverId = secondArg())
@@ -619,6 +622,34 @@ class DownloadedMetadataRefresherTest {
         }
 
     @Test
+    fun `each pass offers its fresh downloads, not their parents, to the artwork refresh`() =
+        runTest {
+            givenDownloadedIds(listOf(uuid(2)))
+            coEvery { api.getFullItems(listOf(uuid(2))) } returns AppResult.Success(listOf(episode()))
+            coEvery { api.getFullItems(listOf(uuid(10), uuid(11))) } returns
+                AppResult.Success(listOf(series(), season()))
+
+            refresher().refresh()
+
+            // The episode's DTO carries the series poster's tag too; the parents have no files to refresh.
+            coVerify(exactly = 1) {
+                artwork.refresh(IDENTITY_A, match { items -> items.map { it.id } == listOf(uuid(2)) })
+            }
+        }
+
+    @Test
+    fun `a failing artwork refresh costs neither the metadata write nor the sidecars`() =
+        runTest {
+            givenDownloads(uuid(1))
+            coEvery { artwork.refresh(any(), any()) } throws IOException("no storage volume")
+
+            refresher().refresh()
+
+            coVerify(exactly = 1) { itemDao.upsert(any()) }
+            coVerify(exactly = 1) { sidecars.topUp(IDENTITY_A, any()) }
+        }
+
+    @Test
     fun `a failing fetch tops up nothing either`() =
         runTest {
             givenDownloads(uuid(1))
@@ -854,6 +885,7 @@ class DownloadedMetadataRefresherTest {
             itemDao = itemDao,
             mapper = mapper,
             sidecars = sidecars,
+            artwork = artwork,
             transactionRunner = transactionRunner,
             clock = clock,
             scope = backgroundScope,

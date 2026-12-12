@@ -23,7 +23,6 @@ import org.jellyfin.sdk.model.api.BaseItemDto
 import timber.log.Timber
 import java.io.File
 import java.io.IOException
-import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -220,7 +219,7 @@ internal class DownloadedArtworkRefresh
                 val before = stored.toHttpUrlOrNull()
                 val after = planned.toHttpUrlOrNull()
                 if (before == null || after == null) return stored == planned
-                return before.imagePath() == after.imagePath() &&
+                return before.imagePath().equals(after.imagePath(), ignoreCase = true) &&
                     before.queryParameter("tag") == after.queryParameter("tag")
             }
 
@@ -228,7 +227,7 @@ internal class DownloadedArtworkRefresh
             private fun HttpUrl.imagePath(): String {
                 val path = encodedPath
                 val at = path.lastIndexOf("/Items/", ignoreCase = true)
-                return (if (at >= 0) path.substring(at) else path).lowercase(Locale.ROOT)
+                return if (at >= 0) path.substring(at) else path
             }
         }
     }

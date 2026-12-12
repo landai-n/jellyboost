@@ -754,3 +754,21 @@ music, offline Instant Mix/lyrics, offline playlist membership, audio download t
 gapless/crossfade tuning are all recorded deferred items — see `docs/features/music.md`'s
 "deliberately not supported" table and `docs/notes/music-m13-plan.md`'s deferred list.
 <!-- END: Music (M13) -->
+
+<!-- BEGIN: Account switching (M14 track 1) -->
+## Account switching (M14 track 1)
+
+Feature doc: `docs/features/account-switching.md`. **No new module.** Two edges and two shared components.
+
+| change | where | why |
+|---|---|---|
+| `:feature:auth` -> `:data:downloads` | `feature/auth/build.gradle.kts` | Forgetting a saved server may delete its downloads in the same action. |
+| `StopAndSwitchDialog`, `AccountChip` | `:core:ui` `component/` | One confirm-and-stop wording for the three surfaces that leave an account (switcher in `:feature:settings`, saved accounts and sign-in in `:feature:auth`); one chip for the account states. |
+| `ActivePlayback` / `NowPlaying` | `:core:common` `playback/` | The `MusicController` precedent: the surfaces ask "is anything playing" without depending on `:player`; bound by `HandoverActivePlayback` in `:player`. |
+| `SignOutHook` implemented by `PlaybackStopSignOutHook` | `:player` -> `:core:network` seam | Every way of leaving an account (switch, sign-in over, sign-out) stops playback while the outgoing token is valid. |
+
+Cross-cutting: `CredentialSlots` (`:core:datastore`, one token per account plus an active pointer),
+`SessionRepository`'s single `transitions` mutex over switch, sign-in-over, sign-out and restore,
+`SessionIdentity.generation`, and a second token-less `ApiClient` (`ApiClientProvider.authClient`) for the
+pre-auth calls. Room schema is **v16** (`users.lastUsedAt`).
+<!-- END: Account switching (M14 track 1) -->

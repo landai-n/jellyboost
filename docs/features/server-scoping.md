@@ -1,7 +1,8 @@
 # Server scoping (M14 track 1 backend)
 
 More than one server, and more than one account, can have left data on the device. This is the
-backend that keeps them apart. It has no screen of its own; the switching UI builds on it.
+backend that keeps them apart. It has no screen of its own; the switching UI
+([account-switching.md](account-switching.md)) builds on it.
 
 ## Why a server id is in the keys
 
@@ -83,12 +84,11 @@ queue position and its attempt count. `DownloadSessionTrigger` reacts to each ne
 restarts the worker when that identity has queued rows and stops a transfer that belongs to another
 server.
 
-## Not here yet
+## Built on this
 
-- The multi-slot credential store and the switch operation.
-- Navigation carrying a server id: a download of a non-active server is listed and deletable, but
-  cannot be opened or played.
-- The "Waiting for <server>" state and the provenance label.
+The multi-slot credential store, the switch operation, the switching surfaces, the "Waiting for
+<server>" state, the provenance label and playing another server's download are in
+[account-switching.md](account-switching.md).
 
 ## Tests
 

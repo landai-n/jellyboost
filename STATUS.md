@@ -165,8 +165,16 @@ Waves 0–6 per `docs/notes/jellyboost-m15-plan.md`; stock-Jellyfin compatibilit
   branding disclaimer with its literal `<br/>` tags (stock servers send HTML there) — open bug,
   not Wave 1's.
 
-  Not walked: translated artwork and the per-account image cache — both accounts on the tablet
-  read metadata in English, so it needs a French-configured account signed in; the
+  **Translated artwork (test-server, the test account set to French metadata, admin left on the
+  English library default):**
+
+  | # | Check | Result |
+  |---|---|---|
+  | T1 | French account: title, tagline, synopsis and genres in French on Home, search and detail | PASS |
+  | T2 | French account gets the French poster ("28 Ans plus tard"), admin the English one | PASS |
+  | T3 | Switch French → English → French: each account gets its own poster, no cache bleed | PASS |
+
+  Not walked: the
   instrumented a11y suites of track 1 and wave 1 (`PlayerTrackDialogsA11yTest`,
   `SkipIntrosButtonA11yTest`, the saved-accounts and switcher tests) — `connectedDebugAndroidTest`
   uninstalls the app under test, so it needs a session where losing the sign-ins is fine. In

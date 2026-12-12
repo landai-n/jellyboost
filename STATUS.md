@@ -128,10 +128,16 @@ Waves 0–6 per `docs/notes/jellyboost-m15-plan.md`; stock-Jellyfin compatibilit
   progress, stop, saved position, segment or up-next decision is taken for the film from an
   intro's reading; intros report as their own items, server only, start and stop. Skipped on
   resume, downloaded/offline, SyncPlay (also when joined mid-intro), casting; any Intros failure
-  plays the film. "Skip intro" pill with an "Intro 1 of 2 playing" state. No cinema-mode
+  plays the film. "Skip to the film" pill with an "Intro 1 of 2 playing" state. No cinema-mode
   setting exists, none added (DECISIONS 2026-12-12, seamless intro). Doc: `playback.md`.
   Owed: the tablet walk, which needs an intro provider installed on the Jellyboost server.
-- **Next:** Wave 1's adversarial review and the tablet walk on a stock and a Jellyboost server. The first wave that consumes the
+- **Wave 1 adversarial review: done (2026-12-12).** 13 confirmed findings, all fixed on the
+  intro branch with tests seen red without their fix (DECISIONS 2026-12-12, wave 1 adversarial
+  review): the intro exit run twice on skip, start/stop ordering, later intros' encoders on a
+  music claim, the playlist after the film, a cast flip with no intro left, the pill's state on
+  the focused node and its own label; a server `-1` subtitle default and Off reported as `-1`;
+  the artwork refresh on an unmounted volume. `SkipIntrosButtonA11yTest` compiles, not yet run.
+- **Next:** the Wave 1 tablet walk on a stock and a Jellyboost server. The first wave that consumes the
   gate from `:data` makes it public (a deliberate `public-toplevel-layered` baseline bump)
   and moves the fakes to a shared test-fixtures source set.
 

@@ -619,7 +619,11 @@ re-plans each **finished** download from its row's own quality. A planned `IMAGE
 `IMAGE_BACKDROP` or `IMAGE_SERIES_PRIMARY` is fetched again when the stored row is missing, not
 whole on disk, or names another image: a different `/Items/{id}/Images/{type}` path or a different
 `tag`. The origin is ignored, so the reachability probe moving between LAN and remote is not new
-artwork.
+artwork. A download is refreshed only while its directory is on the volume in use
+(`DownloadStorage.holdsItemDirectory`): with the chosen volume unmounted the active root falls back to
+another one, where every file looks missing, so the item is skipped until its volume is back — never
+re-fetched onto the fallback, out of reach of the delete and the orphan sweep. An image is replaced in
+place; a row is never re-pointed to another directory. The sidecar top-up follows the same rule.
 
 - Why: a stock server changes the tag when the artwork changes; a Jellyboost server serves
   per-user-language artwork under a per-language tag. Downloads belong to the device per server
@@ -641,7 +645,7 @@ artwork.
 | `DownloadPathsTest` | naming, exFAT sanitising, the ` - ` separator, filename fallbacks |
 | `DownloadedArtworkTest` | stored artwork for a server image URL: own file first, a shared address second, series poster never for an episode still, the on-disk check, the address boundary, dash-less ids, active server only |
 | `DownloadedArtworkInterceptorTest` (`:app`) | the URL first, the stored file only on failure, the original error when nothing is stored |
-| `DownloadedArtworkRefreshTest` | a stored image under today's tag left alone, a changed tag re-fetched and recorded, an origin move ignored, the series poster following the episode's series tag, a missing backdrop inserted, only artwork fetched, a failed fetch / deleted download / moved session keeping the old file and row, queued rows and Wi-Fi-only skipped |
+| `DownloadedArtworkRefreshTest` | a stored image under today's tag left alone, a changed tag re-fetched and recorded, an origin move ignored, the series poster following the episode's series tag, a missing backdrop inserted, only artwork fetched, a failed fetch / deleted download / moved session keeping the old file and row, queued rows and Wi-Fi-only skipped, a download on an unmounted volume (or with no volume) skipped, an image outside its directory never re-pointed |
 | `ReconnectRetryTest` (`:core:ui`) | a failed image retries once per reconnect, a loaded one never |
 | `DownloadFilePlannerTest` | plan order, essential split, subtitle/trickplay selection, the 403 fallback URL, the embedded-subtitle sidecars a transcode adds (and an `ORIGINAL` download does not), `supportsExternalStream = false` and bitmap codecs excluded at every quality, the baked `audioStreamIndex` |
 | `FileDownloaderTest` | `200` / `206` / `416` / error, the `Range` header, the auth header, resume offsets, cancellation leaving the partial file |

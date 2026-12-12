@@ -159,13 +159,18 @@ The open never names a track: `PlaybackInfo` is posted with no `AudioStreamIndex
 `SubtitleStreamIndex`, and the session starts on the source's `DefaultAudioStreamIndex` /
 `DefaultSubtitleStreamIndex` — what the server computed from the signed-in user's language and
 subtitle-mode preferences (10.9+ reads the user off the token, so no `userId` is sent). A forced
-subtitle the server picks is played like any other; the subtitle picker shows it as **Off**.
+subtitle the server picks is played like any other; the subtitle picker shows it as **Off**. A
+`DefaultSubtitleStreamIndex` of **`-1`** — a user's Off remembered by the server — opens with subtitles
+off (`null`), exactly as a request's own `-1` does, never on an index no stream has.
 
 Every **re-negotiation** after that (quality change, a track switch the stream cannot make, a cast
 transfer either way, a decoder fallback, a resend to a receiver) is built by `asRequest` from what is
 playing, and it names both indices. Subtitles off is sent as **`-1`**, never `null`: `null` lets the
 server choose its default again, which used to turn subtitles back on after a quality change or a cast
-transfer, and on every audio switch the stream could not make in place. The next episode (`playNextEpisode`)
+transfer, and on every audio switch the stream could not make in place. Start and progress
+**reports** send Off as `-1` as well, as jellyfin-web does: with `RememberSubtitleSelections` on (the
+stock default) the server stores what each progress report says, and a stored `null` would bring its
+default subtitle back at the next open, here or on the web. The next episode (`playNextEpisode`)
 and a SyncPlay item swap deliberately start from the new item's server defaults.
 
 Nothing else overrides the server: no track choice is stored per item, ExoPlayer is given no
@@ -240,18 +245,27 @@ comes from an intro, and `vouchedReading` answers the film's own start while one
 `reportIntroStop` at the intro's runtime when it played out, at its position when skipped — to the
 server only: no progress ticks, no local `user_data` write. The film's start report, its progress
 ticker and its pending track selection all wait for the playlist to reach it
-(`PlayerEvent.MediaItemChanged` → `enterFeature`).
+(`PlayerEvent.MediaItemChanged` → `enterFeature`). Every start that follows an intro — the next
+intro's, or the film's — waits for that intro's stop (`PlaybackReporter` orders both start reports behind every intro close): a stock
+server's stop clears the session's "now playing" whichever item it names. Once the film is reached the
+intros leave the playlist (`PlayerHandle.dropIntros`), so a media-session "previous" has none to replay.
 
 **Exits.** Skip (`skipIntros` → `PlayerHandle.skipToFeature`, no re-negotiation), a track, quality or
 fallback change (re-negotiates the film from its start, alone), leaving the screen, a cast transfer
 (the film goes to the receiver from its start), a new item, a SyncPlay group joined mid-intro (the
-film starts at once) and a music claim each stop the intro on screen as itself and kill the encoders of
-whatever was queued after it, film included — a playlist buffers its next entry early. An intro that
+film starts at once) and a music claim or sign-out each stop the intro on screen as itself and kill the
+encoders of whatever was queued after it, later intros and film included — a playlist buffers its next
+entry early. Skip leaves the intro phase *before* the player seeks: ExoPlayer reports the seek's item
+transition from inside the call, and that report must find nothing left to close. A cast session that
+starts or ends while the intros are listed or negotiated re-opens the film alone for the right player,
+whether or not any intro survived. An intro that
 fails while playing re-negotiates the film alone; only the film's own failure reaches the fallback
 ladder.
 
-**Screen.** While an intro plays, the segment-skip pill's place holds a "Skip intro" pill in the same
-style whose state reads "Intro 1 of 2 playing" (`stateDescription`, polite live region); the seek bar
+**Screen.** While an intro plays, the segment-skip pill's place holds a **"Skip to the film"** pill
+(`player_skip_to_film`, its own string: "Skip intro" reads "skip the opening credits" in several
+languages) in the same style. Its state reads "Intro 1 of 2 playing" on the button node a screen reader
+focuses (`GhostPillButton(stateDescription =)`, a polite live region there; `SkipIntrosButtonA11yTest`); the seek bar
 reads the intro, trickplay is hidden, and no segment or up-next card is decided.
 
 ## Subtitles on a transcode

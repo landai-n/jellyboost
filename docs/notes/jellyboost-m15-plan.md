@@ -30,6 +30,8 @@ login label. This plan brings the app to viewer-side parity.
 4. M14: build the unstarted tracks — 1 multi-server (server-scoping backend first),
    2 BoxSets, 3 chapter UI, 5 pinch-zoom/swipe-seek — plus track 6's three owed checks →
    tag `m14`. Track 1's server+user scoping is also what M15's per-user caches need.
+   **Amended 2026-12-12 (DECISIONS):** track 1 is merged and walked; tracks 2, 3, 5 and
+   track 6's checks move to after M15, and `m14` is tagged then. M15 starts now.
 5. Other owed walks listed in STATUS (Up Next, episode rows, subtitle drift, cast caps,
    auto quality, batch selection) and doc drift (ARCHITECTURE M14 section, stale "Current
    milestone" headings, `/milestone` skill range, the `jellyboost-server` path wording).

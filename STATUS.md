@@ -91,7 +91,15 @@ Known issues / owed:
 - Flaky: `MusicPlaybackViewModelTest` ("play forwards the track list …") failed once in a
   local gate run on this tree and passed on every other run the same day; not investigated.
 
-## Current milestone: M14 — Breadth & theming (approved 2026-08-28; tracks 4 and 6 landed, gate green; Settings hub landed on `m14/settings-hub`)
+## Current milestone: M15 — Jellyboost parity (started 2026-12-12)
+
+Waves 0–6 per `docs/notes/jellyboost-m15-plan.md`; stock-Jellyfin compatibility is a gate
+(`scripts/check_stock_compat.py`). Started before `m14` is tagged by owner direction
+(DECISIONS 2026-12-12).
+- **Next:** Wave 0 — the `/Jellyboost/*` seam in `core/network/.../jellyboost/`, the
+  `ServerCapabilities` probe, stock and Jellyboost server fakes.
+
+## Milestone: M14 — Breadth & theming (paused 2026-12-12: tracks 1, 4 and 6 landed; tracks 2, 3, 5 and track 6's owed checks deferred to after M15; `m14` not yet tagged)
 
 **Track 1 (multi-server and account switching), review fixes (2026-12-12, merged to `main` as
 `9f094a5a`; device walk done, cast row dropped by the owner).** Every way of leaving an account (switcher, saved

@@ -84,6 +84,11 @@ class MusicPlaybackViewModel
         ) {
             viewModelScope.launch {
                 val startPositionMs = Ticks.ticksToMillis(startPositionTicks)
+                if (item.ownerServerId != null) {
+                    // Another server's track: its album cannot be asked of the signed-in server.
+                    controller.play(listOf(item), startIndex = 0, startPositionMs = startPositionMs)
+                    return@launch
+                }
                 val albumTracks =
                     item.albumId?.let { albumId ->
                         when (val result = repository.getAlbumTracks(albumId)) {

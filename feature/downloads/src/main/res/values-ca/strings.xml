@@ -75,4 +75,7 @@
         <item quantity="one">S\'ha posat en pausa %1$d — %2$d transcodificació continua baixant-se (una transcodificació no es pot posar en pausa).</item>
         <item quantity="other">S\'han posat en pausa %1$d — %2$d transcodificacions continuen baixant-se (una transcodificació no es pot posar en pausa).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

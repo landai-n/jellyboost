@@ -15,6 +15,7 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -660,7 +661,7 @@ class MusicPlaybackControllerTest {
             val controller = controller()
             // A fully downloaded queue: every entry's playSessionId is null, so any lookup by
             // session id matches the *first* entry, wherever the open session really sits.
-            val downloadedTrack = mockk<DownloadedMedia>()
+            val downloadedTrack = mockk<DownloadedMedia> { every { foreign } returns false }
             coEvery { downloadedTrack.mediaUri } returns "file:///music/track.flac"
             coEvery { downloadedTrack.mediaSourceId } returns "source-1"
             coEvery { downloadedTrack.runTimeTicks } returns MusicFixtures.RUN_TIME_TICKS

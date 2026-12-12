@@ -337,6 +337,31 @@ class SchemaMigrationTest {
         val defaultValue: String?,
     )
 
+    @Test
+    fun `v15 to v16 adds the last-used column to users and touches nothing else`() {
+        val before = columns(15, "users")
+        val after = columns(16, "users")
+
+        (after.keys - before.keys) shouldContainExactly setOf("lastUsedAt")
+        (before.keys - after.keys).shouldBeEmpty()
+        before.forEach { (name, column) -> after.getValue(name) shouldBe column }
+    }
+
+    @Test
+    fun `lastUsedAt is nullable, so an account saved before v16 simply has no last use`() {
+        val column = columns(16, "users").getValue("lastUsedAt")
+
+        column.affinity shouldBe "INTEGER"
+        column.notNull shouldBe false
+        column.defaultValue shouldBe null
+    }
+
+    @Test
+    fun `v16 adds no table, removes none and changes no other table's columns`() {
+        tables(16) shouldContainExactly tables(15)
+        (tables(15) - "users").forEach { table -> columns(16, table) shouldBe columns(15, table) }
+    }
+
     private fun schema(version: Int): JsonObject {
         val file = File(SCHEMA_DIR, "$version.json")
         check(file.exists()) { "No exported schema at ${file.absolutePath}; run a build first." }

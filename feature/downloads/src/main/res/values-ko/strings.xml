@@ -78,4 +78,7 @@
     <plurals name="downloads_message_paused_keeping_transcodes">
         <item quantity="other">%1$d개를 일시정지했습니다 — 트랜스코딩 %2$d개는 계속 다운로드됩니다(트랜스코딩은 일시정지할 수 없습니다).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

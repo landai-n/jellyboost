@@ -54,7 +54,7 @@ class DownloadsUiStateTest {
         val state =
             DownloadsUiState(
                 queue = listOf(queued("1"), queued("2"), queued("3")),
-                speeds = mapOf("1" to 1_000_000L, "2" to 2_500_000L),
+                speeds = mapOf("$SERVER_A/1" to 1_000_000L, "$SERVER_A/2" to 2_500_000L),
                 // "3" has no entry yet: contributes zero rather than crashing.
             )
 
@@ -68,7 +68,7 @@ class DownloadsUiStateTest {
         val state =
             DownloadsUiState(
                 queue = listOf(queued("1")),
-                speeds = mapOf("1" to 1_000_000L, "stale" to 9_000_000L),
+                speeds = mapOf("$SERVER_A/1" to 1_000_000L, "stale" to 9_000_000L),
             )
 
         state.queueStats.bytesPerSecond shouldBe 1_000_000L
@@ -91,7 +91,7 @@ class DownloadsUiStateTest {
         val state =
             DownloadsUiState(
                 queue = listOf(queued("1", bytesDownloaded = 300L, bytesTotal = 300L)),
-                speeds = mapOf("1" to 1_000_000L),
+                speeds = mapOf("$SERVER_A/1" to 1_000_000L),
             )
 
         state.queueStats.isIdle shouldBe false
@@ -103,7 +103,7 @@ class DownloadsUiStateTest {
         val state =
             DownloadsUiState(
                 queue = listOf(queued("1", bytesDownloaded = 400L, bytesTotal = 500L)), // 100 remaining
-                speeds = mapOf("1" to 10L),
+                speeds = mapOf("$SERVER_A/1" to 10L),
             )
 
         state.queueStats.etaSeconds shouldBe 10L
@@ -114,7 +114,7 @@ class DownloadsUiStateTest {
         val state =
             DownloadsUiState(
                 queue = listOf(queued("1", bytesDownloaded = 399L, bytesTotal = 500L)), // 101 remaining
-                speeds = mapOf("1" to 10L),
+                speeds = mapOf("$SERVER_A/1" to 10L),
             )
 
         state.queueStats.etaSeconds shouldBe 11L
@@ -125,7 +125,7 @@ class DownloadsUiStateTest {
         val state =
             DownloadsUiState(
                 queue = listOf(queued("1", bytesDownloaded = 0L, bytesTotal = 86_401L)),
-                speeds = mapOf("1" to 1L),
+                speeds = mapOf("$SERVER_A/1" to 1L),
             )
 
         state.queueStats.etaSeconds shouldBe null
@@ -136,7 +136,7 @@ class DownloadsUiStateTest {
         val state =
             DownloadsUiState(
                 queue = listOf(queued("1", bytesDownloaded = 0L, bytesTotal = 86_400L)),
-                speeds = mapOf("1" to 1L),
+                speeds = mapOf("$SERVER_A/1" to 1L),
             )
 
         state.queueStats.etaSeconds shouldBe 86_400L

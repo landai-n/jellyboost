@@ -8,6 +8,7 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
@@ -22,7 +23,7 @@ class MusicStreamResolverTest {
     @Test
     fun `a downloaded track plays from disk, direct, with no server session`() =
         runTest {
-            val downloaded = mockk<DownloadedMedia>()
+            val downloaded = mockk<DownloadedMedia> { every { foreign } returns false }
             coEvery { downloaded.mediaUri } returns "file:///storage/music/track.flac"
             coEvery { downloaded.mediaSourceId } returns "source-1"
             coEvery { downloaded.runTimeTicks } returns 1_234L

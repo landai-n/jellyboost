@@ -2,6 +2,7 @@ package dev.jellyboost.player.ui
 
 import androidx.lifecycle.SavedStateHandle
 import dev.jellyboost.player.model.PlaybackSnapshot
+import java.util.UUID
 
 /**
  * The handle holds two kinds of value under one type: the route's `ARG_` arguments, read-only and to be left
@@ -16,6 +17,16 @@ internal class PlayerSessionStore(
         }
 
     val mediaSourceId: String? = handle[PlayerViewModel.ARG_MEDIA_SOURCE_ID]
+
+    /** The server the item's download belongs to, when the route named one (a Downloads-tab row). */
+    val ownerServerId: UUID? =
+        handle.get<String>(PlayerViewModel.ARG_SERVER_ID)?.let { id ->
+            try {
+                UUID.fromString(id)
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        }
 
     /** Non-null only after a process death, from what the last progress tick wrote ([rememberLivePosition]). */
     private val restoredPositionTicks: Long? = handle[PlayerViewModel.KEY_LIVE_POSITION_TICKS]

@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import java.time.Instant
 import java.util.UUID
 
 /**
@@ -31,4 +32,9 @@ data class UserEntity(
     val serverId: UUID,
     val name: String,
     val primaryImageTag: String?,
+    /**
+     * When this account last became the active session on this device — a sign-in, a switch to it or a
+     * restore. Orders the saved-account lists; `null` on a row written before v16.
+     */
+    val lastUsedAt: Instant? = null,
 )

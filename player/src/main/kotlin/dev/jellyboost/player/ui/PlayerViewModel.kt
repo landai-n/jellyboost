@@ -303,7 +303,7 @@ internal class PlayerViewModel
                         itemId = sessionStore.itemId,
                         mediaSourceId = sessionStore.mediaSourceId,
                         startPositionTicks = sessionStore.startPositionTicks,
-                    ).copy(castTarget = isCasting),
+                    ).copy(castTarget = isCasting, ownerServerId = sessionStore.ownerServerId),
                     // In a group, **paused**: the group decides when playback starts, and a member that
                     // started on its own would be out of sync from the first frame.
                     playWhenReady = sessionStore.playWhenReady && !syncPlay.isInGroup,
@@ -319,6 +319,9 @@ internal class PlayerViewModel
          * @param itemId whatever the group just moved to on [loadItem], not the navigation argument.
          */
         private fun loadTitleAndArtwork(itemId: String = sessionStore.itemId) {
+            // A play of another server's download is titled from its own cached metadata once it opens
+            // (`loadPlaybackExtras`); the signed-in server holds nothing under this id worth asking about.
+            if (sessionStore.ownerServerId != null) return
             metadataLoad =
                 viewModelScope.launch {
                     val item = repository.getItem(itemId).getOrNull() ?: return@launch
@@ -1275,6 +1278,19 @@ internal class PlayerViewModel
             updateSession { it.copy(segments = emptyList(), upNext = null) }
             _uiState.update { it.copy(trickplay = null, skippableSegment = null, upNext = null) }
 
+            if (resolved is LocalPlaybackMediaSource && sessionStore.ownerServerId != null) {
+                // Local decorations only: segments and up-next are server questions, and the server
+                // signed in to is not the one this item belongs to — or, if it is, a downloaded play
+                // still has its title to show.
+                _uiState.update { state -> state.copy(title = state.title.ifEmpty { resolved.title.orEmpty() }) }
+                if (resolved.foreign) {
+                    viewModelScope.launch {
+                        _uiState.update { it.copy(trickplay = trickplayResolver.resolve(resolved)) }
+                    }
+                    return
+                }
+            }
+
             viewModelScope.launch {
                 _uiState.update { it.copy(trickplay = trickplayResolver.resolve(resolved)) }
             }
@@ -1537,6 +1553,7 @@ internal class PlayerViewModel
             const val ARG_ITEM_ID = "itemId"
             const val ARG_MEDIA_SOURCE_ID = "mediaSourceId"
             const val ARG_START_TICKS = "startPositionTicks"
+            const val ARG_SERVER_ID = "serverId"
 
             /**
              * Written back into the handle, unlike the `ARG_` keys: [ARG_START_TICKS] is what the
@@ -1639,6 +1656,8 @@ private fun PlaybackMediaSource.asRequest(
         castTarget = castTarget,
         // A track change on an Auto stream is still an Auto stream; the resolver re-fills the cap.
         autoBitrate = (this as? RemotePlaybackMediaSource)?.autoBitrate ?: false,
+        // Another server's download stays one through every re-resolve: local-only, never negotiated.
+        ownerServerId = (this as? LocalPlaybackMediaSource)?.ownerServerId,
     )
 
 /** A `null` index is "nothing being asked for" on either side, and needs no stream to satisfy. */

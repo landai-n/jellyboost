@@ -83,4 +83,7 @@
         <item quantity="one">%1$d थांबवले — %2$d ट्रान्सकोड डाउनलोड होतच राहील (ट्रान्सकोड थांबवता येत नाही).</item>
         <item quantity="other">%1$d थांबवले — %2$d ट्रान्सकोड डाउनलोड होतच राहतील (ट्रान्सकोड थांबवता येत नाहीत).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

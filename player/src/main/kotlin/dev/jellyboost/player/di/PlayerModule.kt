@@ -11,6 +11,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
+import dev.jellyboost.core.common.playback.ActivePlayback
+import dev.jellyboost.core.network.SignOutHook
 import dev.jellyboost.player.api.PlayerApi
 import dev.jellyboost.player.api.SdkPlayerApi
 import dev.jellyboost.player.api.SdkStreamUrlFactory
@@ -25,7 +28,9 @@ import dev.jellyboost.player.cast.SyncPlayCastExclusion
 import dev.jellyboost.player.deviceprofile.MediaCodecProbe
 import dev.jellyboost.player.deviceprofile.PlatformMediaCodecProbe
 import dev.jellyboost.player.session.ExoPlayerHandle
+import dev.jellyboost.player.session.HandoverActivePlayback
 import dev.jellyboost.player.session.JellyfinAuthInterceptor
+import dev.jellyboost.player.session.PlaybackStopSignOutHook
 import dev.jellyboost.player.session.PlayerHandle
 import dev.jellyboost.player.session.RoutingPlayerHandle
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -43,6 +48,15 @@ internal interface PlayerBindingsModule {
     @Binds
     @Singleton
     fun bindMediaCodecProbe(impl: PlatformMediaCodecProbe): MediaCodecProbe
+
+    /** Leaving a session stops what plays under it, while its token can still carry the stop report. */
+    @Binds
+    @IntoSet
+    fun bindPlaybackStopSignOutHook(impl: PlaybackStopSignOutHook): SignOutHook
+
+    @Binds
+    @Singleton
+    fun bindActivePlayback(impl: HandoverActivePlayback): ActivePlayback
 
     @Binds
     @Singleton

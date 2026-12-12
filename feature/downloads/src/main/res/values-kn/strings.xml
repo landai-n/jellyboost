@@ -83,4 +83,7 @@
         <item quantity="one">%1$d ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ — %2$d ಟ್ರಾನ್ಸ್‌ಕೋಡ್ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಲೇ ಇದೆ (ಟ್ರಾನ್ಸ್‌ಕೋಡ್ ಅನ್ನು ವಿರಾಮಗೊಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ).</item>
         <item quantity="other">%1$d ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ — %2$d ಟ್ರಾನ್ಸ್‌ಕೋಡ್‌ಗಳು ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಲೇ ಇವೆ (ಟ್ರಾನ್ಸ್‌ಕೋಡ್ ಅನ್ನು ವಿರಾಮಗೊಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

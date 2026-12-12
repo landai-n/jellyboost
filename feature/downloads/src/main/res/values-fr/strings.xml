@@ -75,4 +75,7 @@
         <item quantity="one">%1$d suspendu — %2$d transcodage continue (un transcodage ne peut pas être suspendu).</item>
         <item quantity="other">%1$d suspendus — %2$d transcodages continuent (un transcodage ne peut pas être suspendu).</item>
     </plurals>
+    <string name="downloads_row_from_server">Depuis %1$s</string>
+    <string name="downloads_status_waiting_for_server">En attente de %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">En attente de son serveur</string>
 </resources>

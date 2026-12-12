@@ -79,12 +79,15 @@ object Routes {
      * @param mediaSourceId `null` lets the server pick the default one (see `PlaybackInfoResolver`'s dash-less
      *   media-source-id quirk).
      * @param startPositionTicks in Jellyfin ticks; `0` for Play from the beginning.
+     * @param serverId set only for a download of a server **other than the signed-in one**: the item is
+     *   played from disk, reported nowhere, and never negotiated with the signed-in server.
      */
     @Serializable
     data class Player(
         val itemId: String,
         val mediaSourceId: String? = null,
         val startPositionTicks: Long = 0L,
+        val serverId: String? = null,
     )
 
     // Only the grid needs a route of its own: it carries the library name for its top bar, and a second

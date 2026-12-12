@@ -56,6 +56,21 @@ class PlaybackHandover
             }
         }
 
+        /**
+         * Runs [kind]'s relinquish as a claim by somebody else would — its stop report and all — and
+         * leaves the player unowned. A no-op when [kind] does not own the player. How leaving a session
+         * stops a film with its position saved on the server it is playing from.
+         */
+        suspend fun stopOwner(kind: PlaybackKind) {
+            mutex.withLock {
+                if (owner != kind) return@withLock
+                val callback = relinquish
+                owner = null
+                relinquish = null
+                callback?.invoke()
+            }
+        }
+
         /** A no-op when [kind] is no longer the owner: its relinquish has already run. */
         suspend fun release(kind: PlaybackKind) {
             mutex.withLock { clear(kind) }

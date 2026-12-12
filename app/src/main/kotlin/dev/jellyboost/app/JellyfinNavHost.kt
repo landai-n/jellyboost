@@ -139,12 +139,21 @@ internal fun JellyfinNavHost(
         composable<Routes.Downloads> {
             DownloadsScreen(
                 viewModel = hiltViewModel(),
-                onPlay = { itemId, startPositionTicks, item ->
+                onPlay = { itemId, startPositionTicks, item, ownerServerId ->
                     // A wiped cache row leaves the kind unknowable, and only then does the video
                     // route act as the fallback.
                     val route = item?.let { playbackRouteFor(it.type) } ?: PlaybackRoute.VIDEO_PLAYER
                     if (item != null && route == PlaybackRoute.MUSIC_QUEUE) {
-                        music.playDownloadedAudio(item, startPositionTicks)
+                        music.playDownloadedAudio(item.copy(ownerServerId = ownerServerId), startPositionTicks)
+                    } else if (ownerServerId != null) {
+                        // Another server's download plays from disk, without asking anyone.
+                        navController.navigate(
+                            Routes.Player(
+                                itemId = itemId,
+                                startPositionTicks = startPositionTicks,
+                                serverId = ownerServerId,
+                            ),
+                        )
                     } else {
                         videoLaunch.play(itemId, startPositionTicks, item)
                     }

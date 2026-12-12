@@ -83,4 +83,7 @@
         <item quantity="one">%1$d pausiert – %2$d Transkodierung wird weiter heruntergeladen (eine Transkodierung kann nicht pausiert werden).</item>
         <item quantity="other">%1$d pausiert – %2$d Transkodierungen werden weiter heruntergeladen (eine Transkodierung kann nicht pausiert werden).</item>
     </plurals>
+    <string name="downloads_row_from_server">Von %1$s</string>
+    <string name="downloads_status_waiting_for_server">Wartet auf %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Wartet auf seinen Server</string>
 </resources>

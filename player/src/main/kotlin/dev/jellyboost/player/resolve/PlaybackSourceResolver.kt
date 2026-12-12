@@ -2,7 +2,9 @@ package dev.jellyboost.player.resolve
 
 import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
+import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
+import dev.jellyboost.core.network.model.identity
 import dev.jellyboost.data.JellyfinRepository
 import dev.jellyboost.player.model.PlaybackMediaSource
 import kotlinx.coroutines.withTimeoutOrNull
@@ -28,8 +30,24 @@ internal class PlaybackSourceResolver
         private val local: LocalPlaybackResolver,
         private val remote: PlaybackInfoResolver,
         private val connectionState: ConnectionStateProvider,
+        private val sessionRepository: SessionRepository,
     ) {
+        private fun isForeign(request: PlaybackResolveRequest): Boolean {
+            val owner = request.ownerServerId ?: return false
+            return owner !=
+                sessionRepository.sessionState.value.identity
+                    ?.serverId
+        }
+
+        @Suppress("ReturnCount")
         suspend fun resolve(request: PlaybackResolveRequest): AppResult<PlaybackMediaSource> {
+            if (isForeign(request)) {
+                // The signed-in server does not hold this item; there is nothing to negotiate, cast or
+                // fall back to. Played from disk, or not at all.
+                return local.resolve(request)?.let { AppResult.Success(it) }
+                    ?: AppResult.Failure(AppError.NotFound(id = request.itemId.toString()))
+            }
+
             if (request.enableDirectPlay != false && !request.forceRemote && !request.castTarget) {
                 local.resolve(request)?.let { return AppResult.Success(it) }
             }

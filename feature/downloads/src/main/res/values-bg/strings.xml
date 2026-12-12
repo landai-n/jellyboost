@@ -83,4 +83,7 @@
         <item quantity="one">Паузирани %1$d — %2$d транскодиране продължава да се изтегля (транскодиране не може да се паузира).</item>
         <item quantity="other">Паузирани %1$d — %2$d транскодирания продължават да се изтеглят (транскодиране не може да се паузира).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

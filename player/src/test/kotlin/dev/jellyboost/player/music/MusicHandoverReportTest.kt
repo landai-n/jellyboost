@@ -82,7 +82,7 @@ class MusicHandoverReportTest {
     fun `a downloaded queue tells the server nothing across the handover and still keeps its position`() =
         harness.test {
             val controller = streamedController()
-            val downloaded = mockk<DownloadedMedia>()
+            val downloaded = mockk<DownloadedMedia> { every { foreign } returns false }
             coEvery { downloaded.mediaUri } returns "file:///music/track.flac"
             coEvery { downloaded.mediaSourceId } returns "source-1"
             coEvery { downloaded.runTimeTicks } returns MusicFixtures.RUN_TIME_TICKS

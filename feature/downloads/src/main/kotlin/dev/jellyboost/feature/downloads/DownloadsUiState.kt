@@ -84,7 +84,7 @@ data class DownloadsUiState(
      */
     val expandedGroups: Set<String> = emptySet(),
     val queue: List<DownloadItem> = emptyList(),
-    /** Bytes per second, keyed by item id; a key is **absent** while that row is not moving. */
+    /** Bytes per second, keyed by `rowKey` (server and item); a key is **absent** while that row is not moving. */
     val speeds: Map<String, Long> = emptyMap(),
     /**
      * [DownloadProgressRatchet]'s answer, not `DownloadItem.progress`, so a growing projection
@@ -168,7 +168,7 @@ data class DownloadsUiState(
             // negative remainder.
             val remaining =
                 queue.sumOf { (it.displayTotalBytes - it.bytesDownloaded).coerceAtLeast(0L) }
-            val bytesPerSecond = queue.sumOf { speeds[it.itemId] ?: 0L }
+            val bytesPerSecond = queue.sumOf { speeds[it.rowKey] ?: 0L }
             val eta =
                 if (bytesPerSecond > 0L && remaining > 0L) {
                     // Same ceiling division and guard as DownloadItem.etaSeconds (DownloadRows.kt);

@@ -26,18 +26,18 @@ internal class DownloadProgressRatchet {
      */
     fun update(queue: List<DownloadItem>): Map<String, Float> {
         // Gone rows must be forgotten, or a re-download after a delete inherits the old bar.
-        shown.keys.retainAll(queue.mapTo(mutableSetOf()) { it.itemId })
+        shown.keys.retainAll(queue.mapTo(mutableSetOf()) { it.rowKey })
 
         return queue.associate { item ->
-            item.itemId to
+            item.rowKey to
                 // `toQueue()` never hands this a finished row; the guard is for a caller that
                 // passes the whole table, which would ratchet a completed bar to 99 % and hold it.
                 if (item.status == DownloadStatus.DOWNLOADED) {
-                    shown.remove(item.itemId)
+                    shown.remove(item.rowKey)
                     1f
                 } else {
-                    val value = maxOf(item.progress, shown[item.itemId] ?: 0f).coerceAtMost(HOLD_AT)
-                    shown[item.itemId] = value
+                    val value = maxOf(item.progress, shown[item.rowKey] ?: 0f).coerceAtMost(HOLD_AT)
+                    shown[item.rowKey] = value
                     value
                 }
         }

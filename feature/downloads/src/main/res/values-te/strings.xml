@@ -83,4 +83,7 @@
         <item quantity="one">%1$d పాజ్ చేయబడింది — %2$d ట్రాన్స్‌కోడ్ డౌన్‌లోడ్ కొనసాగుతోంది (ట్రాన్స్‌కోడ్‌ను పాజ్ చేయలేరు).</item>
         <item quantity="other">%1$d పాజ్ చేయబడ్డాయి — %2$d ట్రాన్స్‌కోడ్‌లు డౌన్‌లోడ్ కొనసాగుతున్నాయి (ట్రాన్స్‌కోడ్‌ను పాజ్ చేయలేరు).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

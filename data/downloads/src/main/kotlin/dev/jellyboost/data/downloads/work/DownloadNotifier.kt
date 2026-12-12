@@ -81,7 +81,7 @@ internal class DownloadNotifier
             bytesDownloaded: Long,
             bytesTotal: Long,
         ): ForegroundInfo? {
-            val progress = notificationProgressOf(itemId, title, bytesDownloaded, bytesTotal)
+            val progress = notificationProgressOf(serverId, itemId, title, bytesDownloaded, bytesTotal)
             if (progress == lastPosted) return null
             lastPosted = progress
             return foregroundInfo(serverId, itemId, title, bytesDownloaded, bytesTotal)
@@ -122,7 +122,7 @@ internal class DownloadNotifier
             bytesDownloaded: Long,
             bytesTotal: Long,
         ): Notification {
-            val progress = notificationProgressOf(itemId, title, bytesDownloaded, bytesTotal)
+            val progress = notificationProgressOf(serverId, itemId, title, bytesDownloaded, bytesTotal)
 
             // The real title names what the user is downloading, which is exactly what "sensitive
             // content" lockscreen settings exist to hide: VISIBILITY_PRIVATE plus a generic public
@@ -202,9 +202,12 @@ internal class DownloadNotifier
 /**
  * What a downloads notification renders that the user can actually see. Byte counts are deliberately
  * absent: they change on every throttled progress write, and `percent` rounds almost all of those
- * away. Two of these being `==` is the whole of [DownloadNotifier.foregroundInfoIfChanged]'s guard.
+ * away. Two of these being `==` is the whole of [DownloadNotifier.foregroundInfoIfChanged]'s guard, which is
+ * why the server is part of it: the same item id on two servers is two downloads, and the second one's first
+ * sample must not be swallowed as the first one's.
  */
 internal data class NotificationProgress(
+    val serverId: UUID,
     val itemId: UUID,
     val title: String,
     val percent: Int,
@@ -213,6 +216,7 @@ internal data class NotificationProgress(
 
 /** [NotificationProgress] for one progress report, rounding to the same whole percent the bar shows. */
 internal fun notificationProgressOf(
+    serverId: UUID,
     itemId: UUID,
     title: String,
     bytesDownloaded: Long,
@@ -225,7 +229,7 @@ internal fun notificationProgressOf(
         } else {
             ((bytesDownloaded * NOTIFICATION_PERCENT) / bytesTotal).toInt().coerceIn(0, NOTIFICATION_PERCENT)
         }
-    return NotificationProgress(itemId, title, percent, indeterminate)
+    return NotificationProgress(serverId, itemId, title, percent, indeterminate)
 }
 
 private const val NOTIFICATION_PERCENT = 100

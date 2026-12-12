@@ -93,4 +93,7 @@
         <item quantity="many">Pozastaveno %1$d — %2$d transkódovaných položek se stahuje dál (transkódování nelze pozastavit).</item>
         <item quantity="other">Pozastaveno %1$d — %2$d transkódovaných položek se stahuje dál (transkódování nelze pozastavit).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

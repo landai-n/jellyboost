@@ -5,7 +5,9 @@ import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.DownloadQuality
 import dev.jellyboost.core.common.model.DownloadStatus
 import dev.jellyboost.core.common.model.ItemType
+import dev.jellyboost.data.downloads.DownloadProvenanceRepository
 import dev.jellyboost.data.downloads.DownloadRepository
+import dev.jellyboost.data.downloads.DownloadServers
 import dev.jellyboost.data.downloads.model.DownloadItem
 import dev.jellyboost.data.downloads.model.DownloadKey
 import dev.jellyboost.data.downloads.model.DownloadKind
@@ -46,6 +48,8 @@ class DownloadsViewModelTest {
     private val storage = MutableStateFlow(StorageUsage())
     private val wifiOnly = MutableStateFlow(true)
     private val onMeteredNetwork = MutableStateFlow(false)
+    private val servers = MutableStateFlow(DownloadServers(activeServerId = SERVER_A))
+    private val provenance = mockk<DownloadProvenanceRepository> { every { observe() } returns servers }
 
     @RegisterExtension
     val mainDispatcher = MainDispatcherExtension(dispatcher)
@@ -64,6 +68,65 @@ class DownloadsViewModelTest {
         coEvery { downloads.deleteRows(any()) } returns AppResult.Success(0L)
         coEvery { downloads.move(any(), any()) } returns AppResult.Success(Unit)
     }
+
+    // ---- rows of other servers ------------------------------------------------------------------
+
+    @Test
+    fun `a single server's rows carry no server name`() =
+        runTest(dispatcher) {
+            items.value = listOf(item("1", "Arrival", status = DownloadStatus.DOWNLOADED))
+            val viewModel = viewModel()
+            advanceUntilIdle()
+
+            val row =
+                viewModel.uiState.value.downloaded
+                    .rows()
+                    .single()
+            row.foreign shouldBe false
+            row.serverName shouldBe null
+        }
+
+    @Test
+    fun `with two servers' downloads every row names its server, and only the other's is foreign`() =
+        runTest(dispatcher) {
+            servers.value =
+                DownloadServers(
+                    activeServerId = SERVER_A,
+                    names = mapOf(SERVER_A to "Home", SERVER_B to "Cabin"),
+                    labelled = true,
+                )
+            items.value =
+                listOf(
+                    item("1", "Arrival", status = DownloadStatus.DOWNLOADED),
+                    item("2", "Brazil", status = DownloadStatus.DOWNLOADED).copy(serverId = SERVER_B),
+                )
+            val viewModel = viewModel()
+            advanceUntilIdle()
+
+            val rows =
+                viewModel.uiState.value.downloaded
+                    .rows()
+            rows.associate { it.title to (it.foreign to it.serverName) } shouldBe
+                mapOf("Arrival" to (false to "Home"), "Brazil" to (true to "Cabin"))
+        }
+
+    @Test
+    fun `another server's unfinished downloads stay in the queue, named, and still answer to bulk actions`() =
+        runTest(dispatcher) {
+            servers.value = DownloadServers(activeServerId = SERVER_A, names = mapOf(SERVER_B to "Cabin"))
+            items.value =
+                listOf(
+                    item("1", "Arrival", status = DownloadStatus.PAUSED).copy(serverId = SERVER_B),
+                    item("2", "Brazil", status = DownloadStatus.DOWNLOADING).copy(serverId = SERVER_B),
+                )
+            val viewModel = viewModel()
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            state.queue.map { it.foreign } shouldBe listOf(true, true)
+            state.queue.map { it.serverName } shouldBe listOf("Cabin", "Cabin")
+            state.resumeAllTargets.map { it.itemId } shouldBe listOf("1")
+        }
 
     // ---- the two tabs ---------------------------------------------------------------------------
 
@@ -834,6 +897,7 @@ class DownloadsViewModelTest {
             val model =
                 DownloadsViewModel(
                     downloads = downloads,
+                    provenance = provenance,
                     clock = FIXED_CLOCK,
                     defaultDispatcher = dispatcher,
                 )
@@ -994,6 +1058,7 @@ class DownloadsViewModelTest {
     private fun TestScope.viewModel(): DownloadsViewModel =
         DownloadsViewModel(
             downloads = downloads,
+            provenance = provenance,
             clock = FIXED_CLOCK,
             defaultDispatcher = dispatcher,
         ).also { model -> backgroundScope.launch { model.uiState.collect {} } }
@@ -1008,7 +1073,7 @@ class DownloadsViewModelTest {
             val model = viewModel()
             advanceUntilIdle()
 
-            model.uiState.value.progress["1"] shouldBe 0.3f
+            model.uiState.value.progress["$SERVER_A/1"] shouldBe 0.3f
         }
 
     @Test
@@ -1018,12 +1083,12 @@ class DownloadsViewModelTest {
             items.value = listOf(downloading(bytes = 300L, total = 500L))
             val model = viewModel()
             advanceUntilIdle()
-            model.uiState.value.progress["1"] shouldBe 0.6f
+            model.uiState.value.progress["$SERVER_A/1"] shouldBe 0.6f
 
             items.value = listOf(downloading(bytes = 300L, total = 1_000L))
             advanceUntilIdle()
 
-            model.uiState.value.progress["1"] shouldBe 0.6f
+            model.uiState.value.progress["$SERVER_A/1"] shouldBe 0.6f
         }
 
     private fun downloading(

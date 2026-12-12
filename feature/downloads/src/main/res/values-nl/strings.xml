@@ -83,4 +83,7 @@
         <item quantity="one">%1$d gepauzeerd – %2$d transcodering blijft downloaden (een transcodering kan niet worden gepauzeerd).</item>
         <item quantity="other">%1$d gepauzeerd – %2$d transcoderingen blijven downloaden (een transcodering kan niet worden gepauzeerd).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

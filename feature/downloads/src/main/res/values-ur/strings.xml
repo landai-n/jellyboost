@@ -83,4 +83,7 @@
         <item quantity="one">%1$d موقوف کیے گئے — %2$d ٹرانس کوڈ اب بھی ڈاؤن لوڈ ہو رہا ہے (ٹرانس کوڈ موقوف نہیں کیا جا سکتا)۔</item>
         <item quantity="other">%1$d موقوف کیے گئے — %2$d ٹرانس کوڈز اب بھی ڈاؤن لوڈ ہو رہے ہیں (ٹرانس کوڈ موقوف نہیں کیا جا سکتا)۔</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

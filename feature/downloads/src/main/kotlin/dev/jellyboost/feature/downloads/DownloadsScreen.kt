@@ -105,13 +105,15 @@ import dev.jellyboost.data.downloads.model.StorageUsage
  * offline. `contentWindowInsets = WindowInsets(0)`: `:app`'s chrome floats over this screen rather
  * than shrinking it, and how much of the window it covers arrives via `LocalAppChromePadding`.
  *
- * @param onPlay start position is in Jellyfin ticks. The cached item is `null` once the item cache
- *   has been wiped, in which case the caller falls back to the video route.
+ * @param onPlay start position is in Jellyfin ticks; the owner server is set only for another
+ *   server's download, which plays from disk without asking the signed-in server anything. The
+ *   cached item is `null` once the item cache has been wiped, in which case the caller falls back to
+ *   the video route.
  */
 @Composable
 fun DownloadsScreen(
     viewModel: DownloadsViewModel,
-    onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?) -> Unit,
+    onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?, ownerServerId: String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -200,7 +202,7 @@ fun DownloadsContent(
     state: DownloadsUiState,
     actions: DownloadsActions,
     bulk: QueueBulkActions,
-    onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?) -> Unit,
+    onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?, ownerServerId: String?) -> Unit,
     onAllowCellular: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -268,7 +270,7 @@ private fun PinnedChromeLayout(
     state: DownloadsUiState,
     actions: DownloadsActions,
     bulk: QueueBulkActions,
-    onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?) -> Unit,
+    onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?, ownerServerId: String?) -> Unit,
     onAllowCellular: () -> Unit,
     onRequestDelete: (serverId: String, itemId: String) -> Unit,
 ) {
@@ -317,7 +319,7 @@ private fun UnifiedScrollLayout(
     actions: DownloadsActions,
     bulk: QueueBulkActions,
     wide: Boolean,
-    onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?) -> Unit,
+    onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?, ownerServerId: String?) -> Unit,
     onAllowCellular: () -> Unit,
     onRequestDelete: (serverId: String, itemId: String) -> Unit,
 ) {
@@ -505,7 +507,7 @@ private fun LazyListScope.downloadedRows(
     showKindHeaders: Boolean,
     onToggleGroup: (key: String) -> Unit,
     onDelete: (serverId: String, itemId: String) -> Unit,
-    onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?) -> Unit,
+    onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?, ownerServerId: String?) -> Unit,
     compact: Boolean,
 ) {
     sections.forEach { section ->
@@ -536,7 +538,7 @@ private fun LazyListScope.downloadedGroup(
     expanded: Boolean,
     onToggleGroup: (key: String) -> Unit,
     onDelete: (serverId: String, itemId: String) -> Unit,
-    onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?) -> Unit,
+    onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?, ownerServerId: String?) -> Unit,
     compact: Boolean,
 ) {
     if (group.isCollapsible) {
@@ -568,7 +570,11 @@ private fun LazyListScope.downloadedGroup(
         DownloadedRow(
             item = item,
             onDelete = { onDelete(item.serverId, item.itemId) },
-            onPlay = { onPlay(item.itemId, item.playbackStartTicks, item.item) },
+            // The owner travels only for another server's row: the signed-in server's plays go through
+            // the ordinary launch (SyncPlay, negotiation) exactly as before.
+            onPlay = {
+                onPlay(item.itemId, item.playbackStartTicks, item.item, item.serverId.takeIf { item.foreign })
+            },
             inGroup = group.isCollapsible,
             compact = compact,
             showArtwork = showArtwork,
@@ -630,8 +636,8 @@ private fun LazyListScope.queueRows(
                 item = item,
                 // The ratcheted fraction; the row's own is a fallback only for an item the ratchet
                 // has not seen yet (the first frame after an enqueue).
-                progress = state.progress[item.itemId] ?: item.progress,
-                speedBytesPerSecond = state.speeds[item.itemId],
+                progress = state.progress[item.rowKey] ?: item.progress,
+                speedBytesPerSecond = state.speeds[item.rowKey],
                 actions = actions,
                 compact = !wide,
             )
@@ -1415,7 +1421,7 @@ private fun DownloadsDownloadedPreview() {
                 ),
             actions = previewActions(),
             bulk = previewBulkActions(),
-            onPlay = { _, _, _ -> },
+            onPlay = { _, _, _, _ -> },
             onAllowCellular = {},
         )
     }
@@ -1554,13 +1560,13 @@ private fun QueuePreview() {
                 DownloadsUiState(
                     selectedTab = DownloadsTab.QUEUE,
                     queue = listOf(queued),
-                    speeds = mapOf("1" to 8_400_000L),
+                    speeds = mapOf(queued.rowKey to 8_400_000L),
                     storage = StorageUsage(usedBytes = 640_000_000L, availableBytes = 40_000_000_000L),
                     isLoading = false,
                 ),
             actions = previewActions(),
             bulk = previewBulkActions(),
-            onPlay = { _, _, _ -> },
+            onPlay = { _, _, _, _ -> },
             onAllowCellular = {},
         )
     }

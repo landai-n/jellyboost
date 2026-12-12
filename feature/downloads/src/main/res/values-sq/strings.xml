@@ -83,4 +83,7 @@
         <item quantity="one">U ndal përkohësisht %1$d — %2$d transkodim vazhdon të shkarkohet (një transkodim nuk mund të ndalet përkohësisht).</item>
         <item quantity="other">U ndalën përkohësisht %1$d — %2$d transkodime vazhdojnë të shkarkohen (një transkodim nuk mund të ndalet përkohësisht).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

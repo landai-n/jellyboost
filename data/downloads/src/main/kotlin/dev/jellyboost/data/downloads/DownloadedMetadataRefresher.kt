@@ -10,9 +10,11 @@ import dev.jellyboost.core.database.dao.DownloadDao
 import dev.jellyboost.core.database.dao.ItemDao
 import dev.jellyboost.core.database.entities.ItemEntity
 import dev.jellyboost.core.database.entities.ItemSource
+import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
 import dev.jellyboost.core.network.connectivity.onEachOnlineStretch
 import dev.jellyboost.core.network.model.SessionIdentity
+import dev.jellyboost.core.network.model.identity
 import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.cache.ItemEntityMapper.Companion.creditedArtistIds
@@ -21,7 +23,11 @@ import dev.jellyboost.data.mapper.toItemType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.model.api.BaseItemDto
@@ -71,6 +77,7 @@ class DownloadedMetadataRefresher
     internal constructor(
         private val connectionState: ConnectionStateProvider,
         private val sessionGate: SessionGate,
+        private val sessionRepository: SessionRepository,
         private val api: DownloadApi,
         private val downloadDao: DownloadDao,
         private val itemDao: ItemDao,
@@ -93,7 +100,25 @@ class DownloadedMetadataRefresher
                         onOnline = { refresh() },
                     )
                 }
+                scope.launch { rearmOnAccountChange() }
             }
+        }
+
+        /**
+         * A switch made while online would otherwise wait for the next reconnect: the pass that ran this
+         * stretch refreshed the *outgoing* server's rows, and only the active server's are ever refreshed.
+         * The first account a run signs in as is not a change — the stretch's own pass covers it.
+         */
+        private suspend fun rearmOnAccountChange() {
+            sessionRepository.sessionState
+                .map { state -> state.identity?.let { it.serverId to it.userId } }
+                .filterNotNull()
+                .distinctUntilChanged()
+                .drop(1)
+                .collect {
+                    refreshedThisStretch.set(false)
+                    if (connectionState.state.value.isOnline) refresh()
+                }
         }
 
         /**

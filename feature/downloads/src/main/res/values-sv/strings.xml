@@ -83,4 +83,7 @@
         <item quantity="one">Pausade %1$d – %2$d omkodning fortsätter att laddas ner (en omkodning kan inte pausas).</item>
         <item quantity="other">Pausade %1$d – %2$d omkodningar fortsätter att laddas ner (en omkodning kan inte pausas).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

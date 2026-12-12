@@ -80,4 +80,7 @@
         <item quantity="few">%1$d puse pe pauză — %2$d transcodări continuă să se descarce (o transcodare nu poate fi pusă pe pauză).</item>
         <item quantity="other">%1$d puse pe pauză — %2$d de transcodări continuă să se descarce (o transcodare nu poate fi pusă pe pauză).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

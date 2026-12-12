@@ -37,6 +37,13 @@ data class DownloadedMedia(
     val audio: List<DownloadedAudio> = emptyList(),
     val fonts: List<DownloadedFont> = emptyList(),
     val trickplay: DownloadedTrickplay? = null,
+    /**
+     * `true` when the download belongs to a server other than the one signed in to. Such a play has no
+     * server to report to, stream from or fetch decorations from: everything about it is local.
+     */
+    val foreign: Boolean = false,
+    /** The item's own title from its cached metadata — the only name a [foreign] play can show. */
+    val title: String? = null,
 ) {
     /** `true` when the bytes on disk are a server re-encode rather than the source file. */
     val isTranscoded: Boolean get() = quality.isTranscoded

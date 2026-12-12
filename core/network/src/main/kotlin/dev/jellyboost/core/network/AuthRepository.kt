@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.flowOn
 import org.jellyfin.sdk.model.api.AuthenticationResult
 import org.jellyfin.sdk.model.api.UserDto
 import timber.log.Timber
+import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration
@@ -53,6 +54,8 @@ class AuthRepository
         private val sessionStateHolder: SessionStateHolder,
         private val legacyRowClaimer: LegacyRowClaimer,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+        private val clock: Clock,
+        private val sessionRepository: SessionRepository,
     ) {
         /**
          * Only the public-user call is fatal: branding and Quick Connect availability degrade to `null`/`false`,
@@ -208,7 +211,16 @@ class AuthRepository
                 return persisted
             }
 
-            val identity = SessionIdentity(serverId = server.serverId, userId = user.id)
+            sessionStateHolder.credentialsChanged()
+            // Signing in as somebody else while an account is active leaves that one first, as a switch would.
+            sessionRepository.leaveForSignIn(SessionIdentity(serverId = server.serverId, userId = user.id))
+
+            val identity =
+                SessionIdentity(
+                    serverId = server.serverId,
+                    userId = user.id,
+                    generation = sessionStateHolder.nextGeneration(),
+                )
             legacyRowClaimer.claimFor(identity)
             apiClientProvider.useSession(server.address, accessToken, identity)
             sessionStateHolder.update(
@@ -218,6 +230,7 @@ class AuthRepository
                     userName = userName,
                     serverName = server.name,
                     serverVersion = server.version,
+                    generation = identity.generation,
                 ),
             )
 
@@ -262,6 +275,7 @@ class AuthRepository
                         serverId = server.serverId,
                         name = userName,
                         primaryImageTag = user.primaryImageTag,
+                        lastUsedAt = clock.instant(),
                     ),
                 )
                 secureCredentialStore.save(

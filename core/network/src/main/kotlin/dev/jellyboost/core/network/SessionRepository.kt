@@ -1,5 +1,6 @@
 package dev.jellyboost.core.network
 
+import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.di.ApplicationScope
 import dev.jellyboost.core.database.dao.ItemDao
@@ -7,16 +8,25 @@ import dev.jellyboost.core.database.dao.ServerDao
 import dev.jellyboost.core.database.dao.UserDao
 import dev.jellyboost.core.database.dao.UserDataDao
 import dev.jellyboost.core.database.entities.ItemSource
+import dev.jellyboost.core.database.entities.ServerEntity
+import dev.jellyboost.core.database.entities.UserEntity
 import dev.jellyboost.core.datastore.HomeLayoutStore
 import dev.jellyboost.core.datastore.SecureCredentialStore
+import dev.jellyboost.core.datastore.StoredSession
 import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.model.SessionState
+import dev.jellyboost.core.network.model.SwitchResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
+import java.time.Clock
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -46,11 +56,15 @@ class SessionRepository
         private val legacyRowClaimer: LegacyRowClaimer,
         private val signOutHooks: Set<@JvmSuppressWildcards SignOutHook>,
         @ApplicationScope private val appScope: CoroutineScope,
+        private val clock: Clock,
     ) {
         /** Starts at [SessionState.Unknown]; hold the splash screen until it becomes something else. */
         val sessionState: StateFlow<SessionState> = sessionStateHolder.state
 
         private val involuntarySignOut = AtomicBoolean(false)
+
+        /** Sign-out and switch both leave a session; two of them interleaving would leave it twice. */
+        private val transitions = Mutex()
 
         /**
          * A stored token whose server or user rows are gone is an inconsistent state (wiped database,
@@ -62,7 +76,10 @@ class SessionRepository
          */
         suspend fun restoreSession() {
             when (val result = storageCall { readStoredSession() }) {
-                is AppResult.Success -> sessionStateHolder.update(result.value)
+                is AppResult.Success -> {
+                    sessionStateHolder.update(result.value)
+                    (result.value as? SessionState.LoggedIn)?.let { markUsed(it.userId) }
+                }
                 is AppResult.Failure -> {
                     Timber.e("Could not read the stored session: %s", result.error)
                     involuntarySignOut.set(true)
@@ -91,7 +108,7 @@ class SessionRepository
          * revoking the token and clearing the credentials.
          */
         suspend fun signOut() {
-            appScope.launch { runSignOut() }.join()
+            appScope.launch { transitions.withLock { runSignOut() } }.join()
         }
 
         private suspend fun runSignOut() {
@@ -109,11 +126,155 @@ class SessionRepository
             if (cleared is AppResult.Failure) {
                 Timber.e("Could not clear the stored credentials: %s", cleared.error)
             }
+            sessionStateHolder.credentialsChanged()
 
             forgetLocalDataOf(sessionStateHolder.identity)
             apiClientProvider.clearSession()
             sessionStateHolder.update(SessionState.LoggedOut)
             Timber.i("Signed out")
+        }
+
+        /**
+         * Becomes another account this device has signed in as, without a sign-in round trip — or reports
+         * why it cannot. Under the hood it is a sign-out minus the credential deletion plus a restore:
+         *
+         * 1. The held token is checked first, on a throwaway client, so a token the server no longer honours
+         *    leaves the user exactly where they were ([SwitchResult.NeedsSignIn], the token dropped). A check
+         *    that cannot *reach* the server does not block: switching is local-first, as a restore is.
+         * 2. The outgoing session's [SignOutHook]s run against its still-valid token (the SyncPlay leave, the
+         *    playback stop that saves the outgoing account's position on its own server); the session-ended
+         *    report does **not** — it would revoke a token this device means to keep.
+         * 3. The target becomes the active slot and the outgoing identity's local data is forgotten exactly
+         *    as at sign-out ([forgetLocalDataOf]).
+         * 4. The client is re-pointed and the new state published under a fresh [SessionIdentity.generation].
+         *
+         * Steps 2–4 run as an application-scope job this call awaits, for [signOut]'s reason.
+         */
+        @Suppress("ReturnCount")
+        suspend fun switchTo(
+            serverId: UUID,
+            userId: UUID,
+        ): SwitchResult {
+            if (sessionStateHolder.identity?.let { it.serverId == serverId && it.userId == userId } == true) {
+                return SwitchResult.Switched
+            }
+
+            val target =
+                when (val read = storageCall { readSwitchTarget(serverId, userId) }) {
+                    is AppResult.Success -> read.value ?: return SwitchResult.NeedsSignIn
+                    is AppResult.Failure -> return SwitchResult.Failed(read.error)
+                }
+
+            if (!heldTokenStillHonoured(target)) return SwitchResult.NeedsSignIn
+
+            return appScope.async { transitions.withLock { commitSwitch(target) } }.await()
+        }
+
+        @Suppress("ReturnCount")
+        private suspend fun readSwitchTarget(
+            serverId: UUID,
+            userId: UUID,
+        ): SwitchTarget? {
+            val stored = secureCredentialStore.readAccount(serverId, userId) ?: return null
+            val server = serverDao.getServer(serverId) ?: return null
+            val user = userDao.getUser(userId)?.takeIf { it.serverId == serverId } ?: return null
+            val address = serverDao.getAddresses(serverId).firstOrNull()?.address ?: return null
+            return SwitchTarget(stored = stored, server = server, user = user, address = address)
+        }
+
+        /**
+         * `false` only on an answer that settles it: a 401/403, or a server that says the token belongs to
+         * somebody else. Everything else — offline, a timeout, a 5xx — is transient and keeps the switch going.
+         */
+        private suspend fun heldTokenStillHonoured(target: SwitchTarget): Boolean {
+            val answer = runCatchingApi { apiFacade.getCurrentUserWith(target.address, target.stored.accessToken) }
+            val refused =
+                when (answer) {
+                    is AppResult.Success -> answer.value.id != target.user.id
+                    is AppResult.Failure -> answer.error is AppError.Unauthorized
+                }
+            if (!refused) {
+                if (answer is AppResult.Failure) {
+                    Timber.i("Could not check the held token (%s); switching on it regardless", answer.error)
+                }
+                return true
+            }
+            Timber.i("The server no longer honours the held token; the account must sign in again")
+            val forgotten = storageCall { secureCredentialStore.forget(target.server.id, target.user.id) }
+            if (forgotten is AppResult.Failure) {
+                Timber.w("Could not drop the refused token: %s", forgotten.error)
+            }
+            sessionStateHolder.credentialsChanged()
+            return false
+        }
+
+        @Suppress("ReturnCount")
+        private suspend fun commitSwitch(target: SwitchTarget): SwitchResult {
+            val outgoing = sessionStateHolder.identity
+            // A second tap that queued behind the first must not leave the account it just became.
+            if (outgoing?.let { it.serverId == target.server.id && it.userId == target.user.id } == true) {
+                return SwitchResult.Switched
+            }
+            if (outgoing != null) {
+                val said = withTimeoutOrNull(SERVER_GOODBYE_TIMEOUT) { runSignOutHooks() }
+                if (said == null) Timber.w("The outgoing session's hooks ran out of time; switching regardless")
+            }
+
+            val activated = storageCall { secureCredentialStore.save(target.stored) }
+            if (activated is AppResult.Failure) {
+                Timber.e("Could not make the target account the active one: %s", activated.error)
+                return SwitchResult.Failed(activated.error)
+            }
+            sessionStateHolder.credentialsChanged()
+
+            forgetLocalDataOf(outgoing)
+
+            val identity =
+                SessionIdentity(
+                    serverId = target.server.id,
+                    userId = target.user.id,
+                    generation = sessionStateHolder.nextGeneration(),
+                )
+            apiClientProvider.useSession(target.address, target.stored.accessToken, identity)
+            sessionStateHolder.update(
+                SessionState.LoggedIn(
+                    serverId = target.server.id,
+                    userId = target.user.id,
+                    userName = target.user.name,
+                    serverName = target.server.name,
+                    serverVersion = target.server.version,
+                    generation = identity.generation,
+                ),
+            )
+            markUsed(target.user.id)
+            // The username is deliberately not logged.
+            Timber.i("Switched session to an account on '%s'", target.server.name)
+            return SwitchResult.Switched
+        }
+
+        /**
+         * A sign-in that succeeded while another account was active: that account is left the way a switch
+         * leaves it — hooks against its still-valid token, its local data forgotten — and its token is kept,
+         * so it stays one tap away. Called by `AuthRepository` before it publishes the new session; a no-op
+         * when nobody else is signed in.
+         */
+        internal suspend fun leaveForSignIn(incoming: SessionIdentity) {
+            appScope
+                .launch {
+                    transitions.withLock {
+                        val outgoing = sessionStateHolder.identity ?: return@withLock
+                        if (outgoing.isSameAccountAs(incoming)) return@withLock
+                        val said = withTimeoutOrNull(SERVER_GOODBYE_TIMEOUT) { runSignOutHooks() }
+                        if (said == null) Timber.w("The outgoing session's hooks timed out; signing in regardless")
+                        forgetLocalDataOf(outgoing)
+                    }
+                }.join()
+        }
+
+        /** Ordering only, so a failure costs nothing but the order of a list. */
+        private suspend fun markUsed(userId: UUID) {
+            val marked = storageCall { userDao.markUsed(userId, clock.instant()) }
+            if (marked is AppResult.Failure) Timber.w("Could not record the account's last use: %s", marked.error)
         }
 
         /**
@@ -156,6 +317,15 @@ class SessionRepository
         }
 
         private suspend fun tellTheServerGoodbye() {
+            runSignOutHooks()
+
+            val reported = runCatchingApi { apiFacade.reportSessionEnded() }
+            if (reported is AppResult.Failure) {
+                Timber.w("Could not report session end to the server: %s", reported.error)
+            }
+        }
+
+        private suspend fun runSignOutHooks() {
             signOutHooks.forEach { hook ->
                 try {
                     hook.onSignOut()
@@ -164,13 +334,8 @@ class SessionRepository
                 } catch (
                     @Suppress("TooGenericExceptionCaught") error: Throwable,
                 ) {
-                    Timber.w(error, "A sign-out hook failed; signing out regardless")
+                    Timber.w(error, "A sign-out hook failed; leaving the session regardless")
                 }
-            }
-
-            val reported = runCatchingApi { apiFacade.reportSessionEnded() }
-            if (reported is AppResult.Failure) {
-                Timber.w("Could not report session end to the server: %s", reported.error)
             }
         }
 
@@ -199,7 +364,12 @@ class SessionRepository
                 return SessionState.LoggedOut
             }
 
-            val identity = SessionIdentity(serverId = server.id, userId = user.id)
+            val identity =
+                SessionIdentity(
+                    serverId = server.id,
+                    userId = user.id,
+                    generation = sessionStateHolder.nextGeneration(),
+                )
             legacyRowClaimer.claimFor(identity)
             apiClientProvider.useSession(address, stored.accessToken, identity)
             // The username is deliberately not logged.
@@ -211,7 +381,18 @@ class SessionRepository
                 userName = user.name,
                 serverName = server.name,
                 serverVersion = server.version,
+                generation = identity.generation,
             )
+        }
+
+        /** Everything a switch needs, read before anything is changed. */
+        private class SwitchTarget(
+            val stored: StoredSession,
+            val server: ServerEntity,
+            val user: UserEntity,
+            val address: String,
+        ) {
+            override fun toString(): String = "SwitchTarget(server=${server.id}, user=${user.id}, <token redacted>)"
         }
 
         internal companion object {

@@ -128,8 +128,11 @@ internal fun DownloadedRow(
             )
             Text(
                 text =
-                    listOfNotNull(formatBytes(item.bytesOnDisk), item.transcodedMarker())
-                        .joinToString(Separators.DOT),
+                    listOfNotNull(
+                        item.serverName?.let { stringResource(R.string.downloads_row_from_server, it) },
+                        formatBytes(item.bytesOnDisk),
+                        item.transcodedMarker(),
+                    ).joinToString(Separators.DOT),
                 style = CardSubtitle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -427,6 +430,17 @@ internal fun DownloadItem.rowTitle(inGroup: Boolean = false): String =
 
 @Composable
 private fun DownloadItem.statusLine(speedBytesPerSecond: Long?): String =
+    // Only a row that would otherwise be running: a paused or failed row says so whoever's it is, and
+    // its actions still apply — the state they set is what the queue honours once its server is back.
+    if (foreign && (status == DownloadStatus.QUEUED || status == DownloadStatus.DOWNLOADING)) {
+        serverName?.let { stringResource(R.string.downloads_status_waiting_for_server, it) }
+            ?: stringResource(R.string.downloads_status_waiting_for_unknown_server)
+    } else {
+        liveStatusLine(speedBytesPerSecond)
+    }
+
+@Composable
+private fun DownloadItem.liveStatusLine(speedBytesPerSecond: Long?): String =
     when (status) {
         DownloadStatus.DOWNLOADING ->
             listOfNotNull(

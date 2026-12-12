@@ -83,4 +83,7 @@
         <item quantity="one">%1$d இடைநிறுத்தப்பட்டது — %2$d டிரான்ஸ்கோட் பதிவிறக்கம் தொடர்கிறது (ஒரு டிரான்ஸ்கோடை இடைநிறுத்த முடியாது).</item>
         <item quantity="other">%1$d இடைநிறுத்தப்பட்டது — %2$d டிரான்ஸ்கோடுகள் பதிவிறக்கம் தொடர்கின்றன (ஒரு டிரான்ஸ்கோடை இடைநிறுத்த முடியாது).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

@@ -62,6 +62,11 @@ data class JellyfinItem(
      * carry — inferring it here is what avoids a `PlaybackInfo` round trip per track.
      */
     val container: String? = null,
+    /**
+     * Set only on a downloaded item of a server **other than the signed-in one** (a Downloads-tab row):
+     * it is played from disk or not at all, and nothing about it is reported. `null` everywhere else.
+     */
+    val ownerServerId: String? = null,
 ) {
     val displayTitle: String
         get() = if (type == ItemType.EPISODE) seriesName ?: name else name

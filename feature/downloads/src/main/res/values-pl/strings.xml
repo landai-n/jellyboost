@@ -93,4 +93,7 @@
         <item quantity="many">Wstrzymano %1$d — %2$d transkodowań nadal się pobiera (transkodowania nie można wstrzymać).</item>
         <item quantity="other">Wstrzymano %1$d — %2$d transkodowań nadal się pobiera (transkodowania nie można wstrzymać).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

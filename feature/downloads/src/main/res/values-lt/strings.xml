@@ -93,4 +93,7 @@
         <item quantity="many">Pristabdyta %1$d – %2$d perkodavimų tęsia atsisiuntimą (perkodavimų negalima pristabdyti).</item>
         <item quantity="other">Pristabdyta %1$d – %2$d perkodavimų tęsia atsisiuntimą (perkodavimų negalima pristabdyti).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

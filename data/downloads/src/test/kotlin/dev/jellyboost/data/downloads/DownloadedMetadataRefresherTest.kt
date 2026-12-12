@@ -11,7 +11,10 @@ import dev.jellyboost.core.database.entities.ItemCacheKey
 import dev.jellyboost.core.database.entities.ItemEntity
 import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.network.ConnectionState
+import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
+import dev.jellyboost.core.network.model.SessionIdentity
+import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadFixtures.IDENTITY_A
@@ -65,6 +68,7 @@ import java.util.UUID
  * writes for a fresh download **except** `cachedAt`, which a bulk pass must leave alone.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("LargeClass")
 class DownloadedMetadataRefresherTest {
     private val state = MutableStateFlow(ConnectionState.ONLINE)
     private val connectionState =
@@ -72,6 +76,11 @@ class DownloadedMetadataRefresherTest {
             every { this@mockk.state } returns this@DownloadedMetadataRefresherTest.state
         }
     private val sessionGate = mockk<SessionGate>()
+    private val session = MutableStateFlow<SessionState>(loggedIn(IDENTITY_A))
+    private val sessionRepository =
+        mockk<SessionRepository> {
+            every { sessionState } returns this@DownloadedMetadataRefresherTest.session
+        }
     private val api = mockk<DownloadApi>()
     private val downloadDao = mockk<DownloadDao>()
     private val itemDao = mockk<ItemDao>(relaxUnitFun = true)
@@ -193,6 +202,51 @@ class DownloadedMetadataRefresherTest {
             coVerify(exactly = 0) { itemDao.upsert(any()) }
             // Not even a session restore: an empty downloads table has nothing to sync.
             coVerify(exactly = 0) { sessionGate.activeIdentity() }
+        }
+
+    @Test
+    fun `switching account while online refreshes the new server's downloads without waiting for a reconnect`() =
+        runTest {
+            givenDownloads(uuid(1))
+            val refresher = refresher()
+
+            refresher.start()
+            runCurrent()
+            coEvery { sessionGate.activeIdentity() } returns IDENTITY_B
+            every { sessionGate.currentIdentity() } returns IDENTITY_B
+            coEvery { downloadDao.itemIds(SERVER_B) } returns listOf(uuid(1))
+            session.value = loggedIn(IDENTITY_B)
+            runCurrent()
+
+            coVerify(exactly = 2) { api.getFullItems(listOf(uuid(1))) }
+        }
+
+    @Test
+    fun `the first account of the run is not a switch and costs no second pass`() =
+        runTest {
+            givenDownloads(uuid(1))
+            session.value = SessionState.Unknown
+
+            refresher().start()
+            runCurrent()
+            session.value = loggedIn(IDENTITY_A)
+            runCurrent()
+
+            coVerify(exactly = 1) { api.getFullItems(any()) }
+        }
+
+    @Test
+    fun `a switch made offline waits for the connection`() =
+        runTest {
+            givenDownloads(uuid(1))
+            state.value = ConnectionState.OFFLINE_NO_NETWORK
+
+            refresher().start()
+            runCurrent()
+            session.value = loggedIn(IDENTITY_B)
+            runCurrent()
+
+            coVerify(exactly = 0) { api.getFullItems(any()) }
         }
 
     // ---- what it writes --------------------------------------------------------------------------
@@ -765,6 +819,15 @@ class DownloadedMetadataRefresherTest {
 
     // ---- helpers ---------------------------------------------------------------------------------
 
+    private fun loggedIn(identity: SessionIdentity): SessionState =
+        SessionState.LoggedIn(
+            serverId = identity.serverId,
+            userId = identity.userId,
+            userName = "Sam",
+            serverName = "test-server",
+            serverVersion = null,
+        )
+
     /** One downloaded movie per id, which the server answers for in a single batch. */
     private fun givenDownloads(vararg ids: UUID) {
         givenDownloadedIds(ids.toList())
@@ -785,6 +848,7 @@ class DownloadedMetadataRefresherTest {
         DownloadedMetadataRefresher(
             connectionState = connectionState,
             sessionGate = sessionGate,
+            sessionRepository = sessionRepository,
             api = api,
             downloadDao = downloadDao,
             itemDao = itemDao,

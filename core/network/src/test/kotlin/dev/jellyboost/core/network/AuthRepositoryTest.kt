@@ -38,6 +38,9 @@ import org.jellyfin.sdk.api.client.exception.InvalidStatusException
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AuthRepositoryTest {
@@ -48,6 +51,7 @@ class AuthRepositoryTest {
     private val secureCredentialStore = mockk<SecureCredentialStore>(relaxed = true)
     private val sessionStateHolder = SessionStateHolder()
     private val serverScopeDao = mockk<ServerScopeDao>(relaxed = true)
+    private val sessionRepository = mockk<SessionRepository>(relaxed = true)
 
     private lateinit var repository: AuthRepository
 
@@ -63,6 +67,8 @@ class AuthRepositoryTest {
                 sessionStateHolder = sessionStateHolder,
                 legacyRowClaimer = LegacyRowClaimer(serverScopeDao),
                 ioDispatcher = UnconfinedTestDispatcher(),
+                clock = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC),
+                sessionRepository = sessionRepository,
             )
     }
 
@@ -99,6 +105,7 @@ class AuthRepositoryTest {
                     serverId = SERVER_ID,
                     name = USER_NAME,
                     primaryImageTag = "tag",
+                    lastUsedAt = Instant.EPOCH,
                 )
         }
 

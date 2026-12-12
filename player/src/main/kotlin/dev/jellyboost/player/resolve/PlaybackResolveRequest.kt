@@ -29,4 +29,9 @@ internal data class PlaybackResolveRequest(
     val forceRemote: Boolean = false,
     val castTarget: Boolean = false,
     val autoBitrate: Boolean = false,
+    /**
+     * The server the item's download belongs to, when a caller knows it may not be the signed-in one (a
+     * Downloads-tab row). Another server's item is played from disk or not at all.
+     */
+    val ownerServerId: UUID? = null,
 )

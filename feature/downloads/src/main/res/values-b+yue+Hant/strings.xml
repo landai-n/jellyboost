@@ -78,4 +78,7 @@
     <plurals name="downloads_message_paused_keeping_transcodes">
         <item quantity="other">已暫停咗 %1$d 個——%2$d 個轉碼仲喺度繼續下載（轉碼冇得暫停）。</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

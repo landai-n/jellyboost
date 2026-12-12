@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.di.DefaultDispatcher
+import dev.jellyboost.data.downloads.DownloadProvenanceRepository
 import dev.jellyboost.data.downloads.DownloadRepository
 import dev.jellyboost.data.downloads.model.DownloadItem
 import dev.jellyboost.data.downloads.model.DownloadKey
@@ -44,6 +45,7 @@ class DownloadsViewModel
     @Inject
     constructor(
         private val downloads: DownloadRepository,
+        private val provenance: DownloadProvenanceRepository,
         private val clock: Clock,
         @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
     ) : ViewModel() {
@@ -73,7 +75,9 @@ class DownloadsViewModel
                         downloads.observeStorage(),
                         downloads.wifiOnly,
                         downloads.onMeteredNetwork,
-                    ) { items, storage, wifiOnly, onMeteredNetwork ->
+                        provenance.observe(),
+                    ) { rows, storage, wifiOnly, onMeteredNetwork, servers ->
+                        val items = servers.annotate(rows)
                         val queue = items.toQueue()
                         DownloadsProjection(
                             downloaded = groupCache.sections(items),

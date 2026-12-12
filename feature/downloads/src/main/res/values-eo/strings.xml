@@ -75,4 +75,7 @@
         <item quantity="one">%1$d paŭzigita — %2$d transkodo daŭre elŝutiĝas (transkodo ne povas esti paŭzigita).</item>
         <item quantity="other">%1$d paŭzigitaj — %2$d transkodoj daŭre elŝutiĝas (transkodo ne povas esti paŭzigita).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

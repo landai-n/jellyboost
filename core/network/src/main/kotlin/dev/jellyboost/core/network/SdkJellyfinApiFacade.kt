@@ -24,6 +24,9 @@ import javax.inject.Singleton
 /**
  * Reads the currently configured client from [ApiClientProvider] on every call, so re-pointing the client
  * takes effect immediately. Every call hops to [ioDispatcher]; callers need no `withContext` of their own.
+ *
+ * Everything a sign-in sends before it has a token goes through [ApiClientProvider.authClient], never the
+ * session client: signing in as somebody else must not disturb the session still in use until it succeeds.
  */
 @Singleton
 internal class SdkJellyfinApiFacade
@@ -33,6 +36,8 @@ internal class SdkJellyfinApiFacade
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) : JellyfinApiFacade {
         private val api: ApiClient get() = apiClientProvider.apiClient
+
+        private val authApi: ApiClient get() = apiClientProvider.authClient
 
         override suspend fun getAddressCandidates(input: String): List<String> =
             withContext(ioDispatcher) {
@@ -55,17 +60,17 @@ internal class SdkJellyfinApiFacade
 
         override suspend fun getPublicUsers(): List<UserDto> =
             withContext(ioDispatcher) {
-                api.userApi.getPublicUsers().content
+                authApi.userApi.getPublicUsers().content
             }
 
         override suspend fun getBrandingOptions(): BrandingOptionsDto =
             withContext(ioDispatcher) {
-                api.brandingApi.getBrandingOptions().content
+                authApi.brandingApi.getBrandingOptions().content
             }
 
         override suspend fun getQuickConnectEnabled(): Boolean =
             withContext(ioDispatcher) {
-                api.quickConnectApi.getQuickConnectEnabled().content
+                authApi.quickConnectApi.getQuickConnectEnabled().content
             }
 
         override suspend fun authenticateUserByName(
@@ -73,7 +78,7 @@ internal class SdkJellyfinApiFacade
             password: String,
         ): AuthenticationResult =
             withContext(ioDispatcher) {
-                api.userApi
+                authApi.userApi
                     .authenticateUserByName(
                         AuthenticateUserByName(username = username, pw = password),
                     ).content
@@ -81,17 +86,17 @@ internal class SdkJellyfinApiFacade
 
         override suspend fun initiateQuickConnect(): QuickConnectResult =
             withContext(ioDispatcher) {
-                api.quickConnectApi.initiateQuickConnect().content
+                authApi.quickConnectApi.initiateQuickConnect().content
             }
 
         override suspend fun getQuickConnectState(secret: String): QuickConnectResult =
             withContext(ioDispatcher) {
-                api.quickConnectApi.getQuickConnectState(secret).content
+                authApi.quickConnectApi.getQuickConnectState(secret).content
             }
 
         override suspend fun authenticateWithQuickConnect(secret: String): AuthenticationResult =
             withContext(ioDispatcher) {
-                api.userApi.authenticateWithQuickConnect(QuickConnectDto(secret = secret)).content
+                authApi.userApi.authenticateWithQuickConnect(QuickConnectDto(secret = secret)).content
             }
 
         override suspend fun reportSessionEnded() {
@@ -99,4 +104,16 @@ internal class SdkJellyfinApiFacade
                 api.sessionApi.reportSessionEnded()
             }
         }
+
+        override suspend fun getCurrentUserWith(
+            baseUrl: String,
+            accessToken: String,
+        ): UserDto =
+            withContext(ioDispatcher) {
+                apiClientProvider.jellyfin
+                    .createApi(baseUrl = baseUrl, accessToken = accessToken)
+                    .userApi
+                    .getCurrentUser()
+                    .content
+            }
     }

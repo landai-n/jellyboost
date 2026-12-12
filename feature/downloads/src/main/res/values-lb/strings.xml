@@ -83,4 +83,7 @@
         <item quantity="one">%1$d pauséiert – %2$d Transkodéierung gëtt weider erofgeluede (eng Transkodéierung kann net pauséiert ginn).</item>
         <item quantity="other">%1$d pauséiert – %2$d Transkodéierungen ginn weider erofgeluede (eng Transkodéierung kann net pauséiert ginn).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

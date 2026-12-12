@@ -36,6 +36,7 @@ internal class MusicQueueSpecFactory
                 playMethod = stream.playMethod,
                 mediaSourceId = stream.mediaSourceId,
                 runTimeTicks = stream.runTimeTicks,
+                foreign = stream.foreign,
             )
     }
 
@@ -54,4 +55,6 @@ internal data class MusicQueueEntry(
     val playMethod: PlayMethod,
     val mediaSourceId: String,
     val runTimeTicks: Long,
+    /** Another server's download: see `PlaybackReporter.isForeignDownload`. */
+    val foreign: Boolean = false,
 )

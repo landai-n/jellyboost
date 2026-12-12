@@ -112,4 +112,28 @@ class PlaybackHandoverTest {
 
             transcript.shouldContainExactly("music stop report")
         }
+
+    @Test
+    fun `stopping the owner runs its stop report and leaves the player unowned`() =
+        runTest {
+            val handover = PlaybackHandover()
+            handover.claim(PlaybackKind.VIDEO) { transcript += "video stop report" }
+
+            handover.stopOwner(PlaybackKind.VIDEO)
+
+            transcript.shouldContainExactly("video stop report")
+            handover.currentOwner shouldBe null
+        }
+
+    @Test
+    fun `stopping a kind that does not own the player stops nothing`() =
+        runTest {
+            val handover = PlaybackHandover()
+            handover.claim(PlaybackKind.MUSIC) { transcript += "music stop report" }
+
+            handover.stopOwner(PlaybackKind.VIDEO)
+
+            transcript.shouldContainExactly()
+            handover.currentOwner shouldBe PlaybackKind.MUSIC
+        }
 }

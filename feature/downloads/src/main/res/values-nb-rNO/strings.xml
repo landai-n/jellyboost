@@ -83,4 +83,7 @@
         <item quantity="one">Satt %1$d på pause – %2$d omkoding fortsetter å laste ned (en omkoding kan ikke settes på pause).</item>
         <item quantity="other">Satt %1$d på pause – %2$d omkodinger fortsetter å laste ned (en omkoding kan ikke settes på pause).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

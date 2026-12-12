@@ -15,9 +15,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Owns the process-wide Jellyfin SDK objects. There is exactly one [ApiClient] for the whole app rather than
- * one per server — it is designed to be re-pointed via [ApiClient.update], and one instance keeps the OkHttp
- * pool, base URL and token in one place. Repositories must never construct their own client.
+ * Owns the process-wide Jellyfin SDK objects. There is exactly one *session* [ApiClient] for the whole app
+ * rather than one per server — it is designed to be re-pointed via [ApiClient.update], and one instance keeps
+ * the OkHttp pool, base URL and token in one place. Repositories must never construct their own client. The
+ * one other client, [authClient], carries no token and serves only the sign-in flow.
  *
  * The device *id* is deliberately NOT the SDK's default — see [deviceId].
  *
@@ -66,11 +67,18 @@ class ApiClientProvider
         var sessionIdentity: SessionIdentity? = null
             private set
 
-        /** Drops any credentials — for pre-authentication calls, and when switching to a different server. */
+        /**
+         * The client a sign-in talks through *before* it has a token: public users, branding, Quick Connect,
+         * the credential exchange itself. Separate from [apiClient] so signing in as another account — or on
+         * another server — while a session is active leaves that session's client alone until the new one
+         * succeeds; it never carries a token.
+         */
+        val authClient: ApiClient by lazy { jellyfin.createApi() }
+
+        /** Points [authClient] at a server for the pre-authentication calls; the session client is untouched. */
         fun useServer(baseUrl: String) {
-            Timber.d("Pointing API client at %s (no credentials)", hostForLog(baseUrl))
-            sessionIdentity = null
-            apiClient.update(baseUrl = baseUrl, accessToken = null)
+            Timber.d("Pointing the sign-in client at %s (no credentials)", hostForLog(baseUrl))
+            authClient.update(baseUrl = baseUrl, accessToken = null)
         }
 
         /** The token is never logged here or anywhere else. */

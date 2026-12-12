@@ -183,7 +183,10 @@ internal class UserDataRepositoryImpl
                 return
             }
             val owner = SessionIdentity(serverId = row.serverId, userId = row.userId)
-            if (sessionGate.currentIdentity() != owner) {
+            // The session the push goes out under, generation and all: the check after the push must
+            // fail for an A → B → A switch, which a comparison with the row's account cannot see.
+            val sentAs = sessionGate.currentIdentity()?.takeIf { it.isSameAccountAs(owner) }
+            if (sentAs == null) {
                 Timber.i("User data for %s stays pending (the client is not signed in as its owner)", row.itemId)
                 syncScheduler.enqueue()
                 return
@@ -195,7 +198,7 @@ internal class UserDataRepositoryImpl
                 // Which server answered is unknowable once the session moved, so the row stays
                 // pending and its owner's drain settles it.
                 is AppResult.Success ->
-                    if (sessionGate.currentIdentity() == owner) {
+                    if (sessionGate.currentIdentity() == sentAs) {
                         clearPendingFlag(row)
                     } else {
                         Timber.i("User data for %s stays pending (the session changed during the push)", row.itemId)

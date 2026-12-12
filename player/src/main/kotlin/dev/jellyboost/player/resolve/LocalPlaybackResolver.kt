@@ -48,8 +48,9 @@ internal class LocalPlaybackResolver
          * @return the item played from local storage, or `null` when it is not (fully) downloaded —
          *   the caller then falls back to the server.
          */
+        @Suppress("LongMethod")
         suspend fun resolve(request: PlaybackResolveRequest): LocalPlaybackMediaSource? {
-            val downloaded = downloads.get(request.itemId) ?: return null
+            val downloaded = downloads.get(request.itemId, request.ownerServerId) ?: return null
             Timber.i("Playing %s from local storage", request.itemId)
 
             val streams = downloaded.mediaSource?.mediaStreams.orEmpty()
@@ -123,6 +124,9 @@ internal class LocalPlaybackResolver
                         ?.takeIf { index -> index >= 0 && subtitles.any { it.index == index } }
                         ?: defaultSubtitleIndex.takeIf { request.subtitleStreamIndex == null },
                 trickplay = downloaded.trickplay?.toLocalTrickplay(),
+                foreign = downloaded.foreign,
+                title = downloaded.title,
+                ownerServerId = request.ownerServerId.takeIf { downloaded.foreign },
             )
         }
 

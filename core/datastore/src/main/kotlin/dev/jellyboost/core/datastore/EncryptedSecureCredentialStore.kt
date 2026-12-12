@@ -44,45 +44,44 @@ class EncryptedSecureCredentialStore
             )
 
         override suspend fun save(session: StoredSession) {
-            withContext(ioDispatcher) {
-                preferences()
-                    .edit()
-                    .putString(KEY_SERVER_ID, session.serverId.toString())
-                    .putString(KEY_USER_ID, session.userId.toString())
-                    .putString(KEY_ACCESS_TOKEN, session.accessToken)
-                    .apply()
-            }
+            withContext(ioDispatcher) { slots().saveActive(session) }
         }
 
         override suspend fun read(): StoredSession? =
             withContext(ioDispatcher) {
-                val current = preferences()
-                val serverId = current.getString(KEY_SERVER_ID, null)
-                val userId = current.getString(KEY_USER_ID, null)
-                val accessToken = current.getString(KEY_ACCESS_TOKEN, null)
-                if (serverId == null || userId == null || accessToken == null) {
-                    return@withContext null
-                }
+                val current = slots()
                 try {
-                    StoredSession(
-                        serverId = UUID.fromString(serverId),
-                        userId = UUID.fromString(userId),
-                        accessToken = accessToken,
-                    )
+                    current.active()
                 } catch (error: IllegalArgumentException) {
                     // Decrypted, but not a session: ids that are no longer UUIDs. Dropping the row costs the
                     // user their session, so it counts as a loss.
                     Timber.w(error, "Stored session was present but unparseable; clearing it")
-                    clear(current)
+                    current.wipe()
                     lostStoredSession = true
                     null
                 }
             }
 
+        override suspend fun readAccount(
+            serverId: UUID,
+            userId: UUID,
+        ): StoredSession? = withContext(ioDispatcher) { slots().account(serverId, userId) }
+
+        override suspend fun heldAccounts(): Set<SavedAccountKey> = withContext(ioDispatcher) { slots().held() }
+
         override suspend fun clear() {
-            withContext(ioDispatcher) {
-                clear(preferences())
-            }
+            withContext(ioDispatcher) { slots().clearActive() }
+        }
+
+        override suspend fun forget(
+            serverId: UUID,
+            userId: UUID,
+        ) {
+            withContext(ioDispatcher) { slots().forget(serverId, userId) }
+        }
+
+        override suspend fun forgetServer(serverId: UUID) {
+            withContext(ioDispatcher) { slots().forgetServer(serverId) }
         }
 
         override fun consumeLostSession(): Boolean {
@@ -91,9 +90,10 @@ class EncryptedSecureCredentialStore
             return lost
         }
 
-        private fun clear(target: SharedPreferences) {
-            target.edit().clear().apply()
-        }
+        /** Never prints a token or a slot. */
+        override fun toString(): String = "EncryptedSecureCredentialStore(<redacted>)"
+
+        private fun slots(): CredentialSlots = CredentialSlots(preferences())
 
         /** Must only be called while already dispatched on [ioDispatcher]. */
         private fun preferences(): SharedPreferences =
@@ -115,11 +115,5 @@ class EncryptedSecureCredentialStore
                 EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
                 EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
             )
-        }
-
-        private companion object {
-            const val KEY_SERVER_ID = "server_id"
-            const val KEY_USER_ID = "user_id"
-            const val KEY_ACCESS_TOKEN = "access_token"
         }
     }

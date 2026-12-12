@@ -22,6 +22,9 @@ import org.jellyfin.sdk.api.client.exception.InvalidStatusException
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import java.io.IOException
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -42,6 +45,8 @@ class AuthRepositoryQuickConnectTest {
             sessionStateHolder = SessionStateHolder(),
             legacyRowClaimer = LegacyRowClaimer(mockk(relaxed = true)),
             ioDispatcher = dispatcher,
+            clock = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC),
+            sessionRepository = mockk(relaxed = true),
         )
 
     @Test

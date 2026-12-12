@@ -49,6 +49,16 @@ data class DownloadItem(
      * cache: a header without a poster is the degraded form, never a wrong poster.
      */
     val seasonArtworkUrl: String? = null,
+    /**
+     * The row belongs to a server other than the signed-in one (or nobody is signed in). A finished one
+     * still plays, from disk; an unfinished one waits for its server, and can only be deleted.
+     */
+    val foreign: Boolean = false,
+    /**
+     * The row's server's name, set only when the Downloads tab names servers at all — downloads from
+     * more than one exist — or when the row is [foreign] and has to say whose it is.
+     */
+    val serverName: String? = null,
 ) {
     val key: DownloadKey get() = DownloadKey(serverId = serverId, itemId = itemId)
 

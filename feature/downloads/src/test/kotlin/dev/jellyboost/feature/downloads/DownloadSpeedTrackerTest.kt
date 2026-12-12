@@ -22,7 +22,7 @@ class DownloadSpeedTrackerTest {
 
         val speeds = tracker.update(listOf(downloading("1", bytes = 8_400_000L)), nowMillis = 1_000L)
 
-        speeds["1"] shouldBe 8_400_000L
+        speeds["$SERVER_A/1"] shouldBe 8_400_000L
     }
 
     @Test
@@ -33,7 +33,7 @@ class DownloadSpeedTrackerTest {
 
         tracker.update(listOf(downloading("1", bytes = 1_000L)), nowMillis = 500L).shouldBeEmpty()
 
-        tracker.update(listOf(downloading("1", bytes = 2_000L)), nowMillis = 1_000L)["1"] shouldBe 2_000L
+        tracker.update(listOf(downloading("1", bytes = 2_000L)), nowMillis = 1_000L)["$SERVER_A/1"] shouldBe 2_000L
     }
 
     @Test
@@ -42,11 +42,12 @@ class DownloadSpeedTrackerTest {
         // back to back: dividing a 500 ms window's bytes by that 1 ms reports 100–180 MB/s for a
         // transfer running at 8.
         tracker.update(listOf(downloading("1", bytes = 0L)), nowMillis = 0L)
-        tracker.update(listOf(downloading("1", bytes = 8_000_000L)), nowMillis = 1_000L)["1"] shouldBe 8_000_000L
+        tracker.update(listOf(downloading("1", bytes = 8_000_000L)), nowMillis = 1_000L)["$SERVER_A/1"] shouldBe
+            8_000_000L
 
         val burst = tracker.update(listOf(downloading("1", bytes = 8_400_000L)), nowMillis = 1_001L)
 
-        burst["1"] shouldBe 8_000_000L
+        burst["$SERVER_A/1"] shouldBe 8_000_000L
     }
 
     @Test
@@ -55,7 +56,7 @@ class DownloadSpeedTrackerTest {
         smoothed.update(listOf(downloading("1", bytes = 0L)), nowMillis = 0L)
         smoothed.update(listOf(downloading("1", bytes = 1_000L)), nowMillis = 1_000L)
 
-        smoothed.update(listOf(downloading("1", bytes = 3_000L)), nowMillis = 2_000L)["1"] shouldBe 1_500L
+        smoothed.update(listOf(downloading("1", bytes = 3_000L)), nowMillis = 2_000L)["$SERVER_A/1"] shouldBe 1_500L
     }
 
     @Test
@@ -64,7 +65,7 @@ class DownloadSpeedTrackerTest {
         // legitimately goes backwards.
         tracker.update(listOf(downloading("1", bytes = 900_000L)), nowMillis = 0L)
 
-        tracker.update(listOf(downloading("1", bytes = 0L)), nowMillis = 1_000L)["1"] shouldBe 0L
+        tracker.update(listOf(downloading("1", bytes = 0L)), nowMillis = 1_000L)["$SERVER_A/1"] shouldBe 0L
     }
 
     @Test
@@ -97,8 +98,28 @@ class DownloadSpeedTrackerTest {
                 nowMillis = 1_000L,
             )
 
-        speeds["1"] shouldBe 1_000L
-        speeds["2"] shouldBe 4_000L
+        speeds["$SERVER_A/1"] shouldBe 1_000L
+        speeds["$SERVER_A/2"] shouldBe 4_000L
+    }
+
+    @Test
+    fun `the same item id on two servers is two rows, each with its own speed`() {
+        tracker.update(
+            listOf(downloading("1", bytes = 0L), downloading("1", bytes = 0L).copy(serverId = SERVER_B)),
+            nowMillis = 0L,
+        )
+
+        val speeds =
+            tracker.update(
+                listOf(
+                    downloading("1", bytes = 1_000L),
+                    downloading("1", bytes = 4_000L).copy(serverId = SERVER_B),
+                ),
+                nowMillis = 1_000L,
+            )
+
+        speeds["$SERVER_A/1"] shouldBe 1_000L
+        speeds["$SERVER_B/1"] shouldBe 4_000L
     }
 
     private fun downloading(

@@ -3,7 +3,9 @@ package dev.jellyboost.player.resolve
 import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.network.ConnectionState
+import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
+import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.player.PlayerFixtures
 import dev.jellyboost.player.model.LocalPlaybackMediaSource
 import dev.jellyboost.player.model.RemotePlaybackMediaSource
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.util.UUID
 
 /**
  * Unit tests for [PlaybackSourceResolver] — where a downloaded item beats the server.
@@ -36,8 +39,23 @@ class PlaybackSourceResolverTest {
     private val remote = mockk<PlaybackInfoResolver>()
     private val connectionState = mockk<ConnectionStateProvider>()
     private val state = MutableStateFlow(ConnectionState.ONLINE)
+    private val activeServer = UUID.fromString("00000000-0000-0000-0000-00000000000a")
+    private val otherServer = UUID.fromString("00000000-0000-0000-0000-00000000000b")
+    private val sessionRepository =
+        mockk<SessionRepository> {
+            every { sessionState } returns
+                MutableStateFlow(
+                    SessionState.LoggedIn(
+                        serverId = activeServer,
+                        userId = UUID.fromString("00000000-0000-0000-0000-000000000001"),
+                        userName = "Sam",
+                        serverName = "test-server",
+                        serverVersion = null,
+                    ),
+                )
+        }
 
-    private val resolver = PlaybackSourceResolver(local, remote, connectionState)
+    private val resolver = PlaybackSourceResolver(local, remote, connectionState, sessionRepository)
 
     private val request = PlaybackResolveRequest(itemId = PlayerFixtures.ITEM_ID)
 
@@ -48,6 +66,35 @@ class PlaybackSourceResolverTest {
         coEvery { local.resolve(any()) } returns null
         coEvery { remote.resolve(any()) } returns AppResult.Success(PlayerFixtures.remoteSource())
     }
+
+    @Test
+    fun `another server's download plays from disk and never asks the signed-in server`() =
+        runTest {
+            coEvery { local.resolve(any()) } returns PlayerFixtures.localSource().copy(foreign = true)
+
+            val result = resolver.resolve(request.copy(ownerServerId = otherServer, forceRemote = true))
+
+            result.shouldBeInstanceOf<AppResult.Success<*>>()
+            coVerify(exactly = 0) { remote.resolve(any()) }
+        }
+
+    @Test
+    fun `another server's item that is not on disk fails rather than streaming from the wrong server`() =
+        runTest {
+            val result = resolver.resolve(request.copy(ownerServerId = otherServer))
+
+            result.shouldBeInstanceOf<AppResult.Failure>()
+            coVerify(exactly = 0) { remote.resolve(any()) }
+        }
+
+    @Test
+    fun `naming the signed-in server as owner changes nothing about the fallback`() =
+        runTest {
+            val result = resolver.resolve(request.copy(ownerServerId = activeServer))
+
+            result.shouldBeInstanceOf<AppResult.Success<*>>()
+            coVerify(exactly = 1) { remote.resolve(any()) }
+        }
 
     @Test
     fun `a downloaded item plays locally even with the server right there`() =

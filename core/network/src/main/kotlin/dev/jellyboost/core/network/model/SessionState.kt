@@ -18,5 +18,7 @@ sealed interface SessionState {
         val userName: String,
         val serverName: String,
         val serverVersion: String?,
+        /** See [SessionIdentity.generation]; `0` for the first session of the process. */
+        val generation: Long = 0L,
     ) : SessionState
 }

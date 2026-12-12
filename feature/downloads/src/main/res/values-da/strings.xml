@@ -83,4 +83,7 @@
         <item quantity="one">Satte %1$d på pause – %2$d transkodning fortsætter med at downloade (en transkodning kan ikke sættes på pause).</item>
         <item quantity="other">Satte %1$d på pause – %2$d transkodninger fortsætter med at downloade (en transkodning kan ikke sættes på pause).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

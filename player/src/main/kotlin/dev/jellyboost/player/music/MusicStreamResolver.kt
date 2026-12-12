@@ -27,6 +27,7 @@ internal class MusicStreamResolver
         private val urls: AudioStreamUrlFactory,
     ) {
         /** @return `null` when [item] has no usable id; the caller drops it from the queue. */
+        @Suppress("ReturnCount")
         suspend fun resolve(item: JellyfinItem): MusicStream? {
             val itemId = runCatching { UUID.fromString(item.id) }.getOrNull()
             if (itemId == null) {
@@ -34,7 +35,15 @@ internal class MusicStreamResolver
                 return null
             }
 
-            downloads.get(itemId)?.let { downloaded ->
+            val owner =
+                item.ownerServerId?.let { id ->
+                    try {
+                        UUID.fromString(id)
+                    } catch (_: IllegalArgumentException) {
+                        null
+                    }
+                }
+            downloads.get(itemId, owner)?.let { downloaded ->
                 Timber.d("Playing %s from local storage", itemId)
                 return MusicStream(
                     itemId = itemId,
@@ -43,7 +52,14 @@ internal class MusicStreamResolver
                     playMethod = PlayMethod.DIRECT_PLAY,
                     mediaSourceId = downloaded.mediaSourceId,
                     runTimeTicks = downloaded.runTimeTicks,
+                    foreign = downloaded.foreign,
                 )
+            }
+
+            if (owner != null) {
+                // Another server's track that is not on disk: the signed-in server cannot stream it.
+                Timber.w("Cannot play %s: another server's download that is not on this device", itemId)
+                return null
             }
 
             // One per queue entry: two tracks sharing a session id would have the second's start
@@ -118,6 +134,8 @@ internal data class MusicStream(
     val playMethod: PlayMethod,
     val mediaSourceId: String,
     val runTimeTicks: Long,
+    /** Another server's download: see `PlaybackReporter.isForeignDownload`. */
+    val foreign: Boolean = false,
 ) {
     /** `true` for a downloaded file: nothing to report, nothing to tear down. */
     val isLocal: Boolean get() = playSessionId == null

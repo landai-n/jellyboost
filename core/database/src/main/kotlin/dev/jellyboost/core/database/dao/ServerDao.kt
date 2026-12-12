@@ -5,6 +5,7 @@ import androidx.room.Query
 import androidx.room.Upsert
 import dev.jellyboost.core.database.entities.ServerAddressEntity
 import dev.jellyboost.core.database.entities.ServerEntity
+import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
 @Dao
@@ -17,6 +18,12 @@ interface ServerDao {
 
     @Query("SELECT * FROM servers ORDER BY name COLLATE NOCASE ASC")
     suspend fun getServers(): List<ServerEntity>
+
+    @Query("SELECT * FROM servers ORDER BY name COLLATE NOCASE ASC")
+    fun observeServers(): Flow<List<ServerEntity>>
+
+    @Query("SELECT * FROM server_addresses ORDER BY id DESC")
+    fun observeAddresses(): Flow<List<ServerAddressEntity>>
 
     @Upsert
     suspend fun upsertAddresses(addresses: List<ServerAddressEntity>)

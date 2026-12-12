@@ -58,6 +58,7 @@ internal class PlaybackReporter
             repeatMode: RepeatMode = RepeatMode.REPEAT_NONE,
             playbackOrder: PlaybackOrder = PlaybackOrder.DEFAULT,
         ) {
+            if (source.isForeignDownload) return
             val target = source.serverTarget() ?: return
 
             runReport("start") {
@@ -92,7 +93,7 @@ internal class PlaybackReporter
             repeatMode: RepeatMode = RepeatMode.REPEAT_NONE,
             playbackOrder: PlaybackOrder = PlaybackOrder.DEFAULT,
         ) {
-            if (snapshot.hasEnded) return
+            if (snapshot.hasEnded || source.isForeignDownload) return
             if (!snapshot.isValid) {
                 Timber.d("Skipping a progress tick for %s: the player no longer holds it", source.itemId)
                 return
@@ -138,6 +139,7 @@ internal class PlaybackReporter
             source: PlaybackMediaSource,
             snapshot: PlaybackSnapshot,
         ) {
+            if (source.isForeignDownload) return
             if (!snapshot.isValid) {
                 // An ended item has no position to lose: the server's "played to the end" is the truth.
                 source.serverTarget()?.let {
@@ -183,7 +185,7 @@ internal class PlaybackReporter
             snapshot: PlaybackSnapshot,
             playSessionId: String?,
         ) {
-            if (source !is LocalPlaybackMediaSource) return
+            if (source !is LocalPlaybackMediaSource || source.foreign) return
             val target = source.serverTarget(inGroup = true)?.copy(playSessionId = playSessionId) ?: return
             sendStopReport(target, snapshot.positionTicks)
         }
@@ -240,6 +242,7 @@ internal class PlaybackReporter
             repeatMode: RepeatMode,
             playbackOrder: PlaybackOrder,
         ) {
+            if (target.foreign) return
             val server = target.serverTarget(positionTicks) ?: return
             runReport("music start") {
                 api.reportPlaybackStart(
@@ -267,6 +270,7 @@ internal class PlaybackReporter
             repeatMode: RepeatMode,
             playbackOrder: PlaybackOrder,
         ) {
+            if (target.foreign) return
             target.serverTarget(positionTicks)?.let { server ->
                 runReport("music progress") {
                     api.reportPlaybackProgress(
@@ -297,6 +301,7 @@ internal class PlaybackReporter
             positionTicks: Long,
             hasEnded: Boolean,
         ) {
+            if (target.foreign) return
             val reportedTicks = if (hasEnded) target.runTimeTicks else positionTicks
             target.serverTarget(reportedTicks)?.let { sendStopReport(it, reportedTicks) }
             stopMusicTranscoding(target)
@@ -434,7 +439,17 @@ data class MusicReportTarget(
     val playMethod: PlayMethod,
     val playSessionId: String?,
     val runTimeTicks: Long,
+    /** Another server's download: see [isForeignDownload]. */
+    val foreign: Boolean = false,
 )
+
+/**
+ * A download of a server other than the signed-in one, played off the device. Nothing about it is
+ * reported — not to the server signed in to, which does not hold the item, and not into the local
+ * watch state, which is keyed to the signed-in account and would file the position under the wrong one.
+ */
+internal val PlaybackMediaSource.isForeignDownload: Boolean
+    get() = (this as? LocalPlaybackMediaSource)?.foreign == true
 
 /**
  * @param playSessionId `null` when a local file's mint failed; the server keys the session on the

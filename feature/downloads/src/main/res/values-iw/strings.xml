@@ -93,4 +93,7 @@
         <item quantity="many">%1$d הושהו — %2$d המרות קידוד ממשיכות בהורדה (לא ניתן להשהות המרת קידוד).</item>
         <item quantity="other">%1$d הושהו — %2$d המרות קידוד ממשיכות בהורדה (לא ניתן להשהות המרת קידוד).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

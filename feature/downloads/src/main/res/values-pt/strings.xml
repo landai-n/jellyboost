@@ -75,4 +75,7 @@
         <item quantity="one">%1$d em pausa — %2$d transcodificação continua a transferir (uma transcodificação não pode ser pausada).</item>
         <item quantity="other">%1$d em pausa — %2$d transcodificações continuam a transferir (uma transcodificação não pode ser pausada).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

@@ -36,9 +36,11 @@ import javax.inject.Singleton
  * It is also the one gate every offline playback passes through, which is what lets
  * [MatroskaSeekIndexRepair] reach downloads that were already on the device when it shipped.
  *
- * Only the **active server's** download answers. The id the player asks about is an item of the server
- * the session is on, and another server's download of the same id is a different item — possibly a
- * different film — so it is never served in its place; signed out, nothing is.
+ * Only the **active server's** download answers an id alone. The id the player asks about is an item of
+ * the server the session is on, and another server's download of the same id is a different item —
+ * possibly a different film — so it is never served in its place; signed out, nothing is. Another
+ * server's download is served only when the caller names that server (a Downloads-tab row knows its
+ * own), and comes back marked [DownloadedMedia.foreign].
  */
 @Singleton
 class DownloadedMediaProvider
@@ -51,12 +53,22 @@ class DownloadedMediaProvider
         private val sessionRepository: SessionRepository,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) {
-        /** @return what is on disk for [itemId], or `null` when the item cannot be played locally. */
-        suspend fun get(itemId: UUID): DownloadedMedia? =
+        /**
+         * @param ownerServerId the server the download belongs to, when the caller knows it is not the
+         *   active one — the Downloads tab's rows carry theirs. `null` asks for the active server's.
+         * @return what is on disk for [itemId], or `null` when the item cannot be played locally.
+         */
+        suspend fun get(
+            itemId: UUID,
+            ownerServerId: UUID? = null,
+        ): DownloadedMedia? =
             withContext(ioDispatcher) {
-                val serverId =
+                val activeServerId =
                     sessionRepository.sessionState.value.identity
-                        ?.serverId ?: return@withContext null
+                        ?.serverId
+                // Signed out, nothing is served — not even a download a row names explicitly.
+                if (activeServerId == null) return@withContext null
+                val serverId = ownerServerId ?: activeServerId
                 val stored = downloadDao.getWithFiles(serverId, itemId)
                 if (stored == null || stored.download.status != DownloadStatus.DOWNLOADED) {
                     return@withContext null
@@ -99,6 +111,8 @@ class DownloadedMediaProvider
                     audio = stored.files.toAudio(),
                     fonts = stored.files.toFonts(),
                     trickplay = stored.files.toTrickplay(dto),
+                    foreign = serverId != activeServerId,
+                    title = dto?.name,
                 )
             }
 

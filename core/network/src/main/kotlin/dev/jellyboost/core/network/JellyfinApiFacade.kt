@@ -38,4 +38,14 @@ internal interface JellyfinApiFacade {
     suspend fun authenticateWithQuickConnect(secret: String): AuthenticationResult
 
     suspend fun reportSessionEnded()
+
+    /**
+     * `GET /Users/Me` on a throwaway client carrying [accessToken] at [baseUrl], leaving the shared client
+     * — and whatever session it is serving — untouched. A stock endpoint: how a held token is checked
+     * before a switch commits to it.
+     */
+    suspend fun getCurrentUserWith(
+        baseUrl: String,
+        accessToken: String,
+    ): UserDto
 }

@@ -83,4 +83,7 @@
         <item quantity="one">%1$d keskeytetty – %2$d transkoodaus jatkuu (transkoodausta ei voi keskeyttää).</item>
         <item quantity="other">%1$d keskeytetty – %2$d transkoodausta jatkuu (transkoodausta ei voi keskeyttää).</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

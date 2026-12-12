@@ -2,6 +2,7 @@ package dev.jellyboost.player.resolve
 
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.network.ConnectionState
+import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
 import dev.jellyboost.player.PlayMethod
 import dev.jellyboost.player.PlayerFixtures
@@ -44,6 +45,9 @@ class PlaybackResolveCastTargetTest {
     private val api = mockk<PlayerApi>()
     private val connectionState = mockk<ConnectionStateProvider>()
 
+    // Never consulted: no request here names an owning server.
+    private val sessionRepository = mockk<SessionRepository>()
+
     private val deviceProfileBuilder =
         DeviceProfileBuilder(
             MediaCodecProbe { DeviceCodecs(videoCodecs = setOf("h264", "hevc"), audioCodecs = setOf("aac")) },
@@ -58,7 +62,7 @@ class PlaybackResolveCastTargetTest {
 
     private val infoResolver = PlaybackInfoResolver(api, deviceProfileBuilder, autoBitrateDetector, castStatus)
 
-    private val resolver = PlaybackSourceResolver(local, infoResolver, connectionState)
+    private val resolver = PlaybackSourceResolver(local, infoResolver, connectionState, sessionRepository)
 
     private val request = PlaybackResolveRequest(itemId = PlayerFixtures.ITEM_ID, castTarget = true)
 

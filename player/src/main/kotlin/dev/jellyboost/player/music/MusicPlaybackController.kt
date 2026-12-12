@@ -272,6 +272,11 @@ internal class MusicPlaybackController
             launchOnSession { endSession() }
         }
 
+        /** [stop], returning only once the queue's stop report has gone out. */
+        suspend fun stopAndAwait() {
+            withContext(sessionDispatcher()) { endSession() }
+        }
+
         // ---------------------------------------------------------------- queue lifecycle
 
         private suspend fun startQueue(
@@ -671,6 +676,7 @@ internal class MusicPlaybackController
                 playMethod = playMethod,
                 playSessionId = playSessionId,
                 runTimeTicks = runTimeTicks,
+                foreign = foreign,
             )
 
         private companion object {

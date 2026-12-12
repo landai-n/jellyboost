@@ -33,7 +33,7 @@ class DownloadSpeedTracker(
         nowMillis: Long,
     ): Map<String, Long> {
         val active = items.filter { it.status == DownloadStatus.DOWNLOADING }
-        val activeIds = active.map { it.itemId }.toSet()
+        val activeIds = active.map { it.rowKey }.toSet()
 
         // An item that stopped downloading must not keep reporting the speed it had when it did.
         anchors.keys.retainAll(activeIds)
@@ -52,17 +52,17 @@ class DownloadSpeedTracker(
         item: DownloadItem,
         nowMillis: Long,
     ) {
-        val anchor = anchors[item.itemId]
+        val anchor = anchors[item.rowKey]
         if (anchor == null) {
-            anchors[item.itemId] = Sample(item.bytesDownloaded, nowMillis)
+            anchors[item.rowKey] = Sample(item.bytesDownloaded, nowMillis)
             return
         }
 
         val elapsed = nowMillis - anchor.atMillis
         if (elapsed < windowMillis) return
 
-        anchors[item.itemId] = Sample(item.bytesDownloaded, nowMillis)
-        smoothed[item.itemId] = fold(item.itemId, item.bytesDownloaded - anchor.bytes, elapsed)
+        anchors[item.rowKey] = Sample(item.bytesDownloaded, nowMillis)
+        smoothed[item.rowKey] = fold(item.rowKey, item.bytesDownloaded - anchor.bytes, elapsed)
     }
 
     /**
@@ -70,12 +70,12 @@ class DownloadSpeedTracker(
      * counter go backwards — and a negative speed would be worse than none.
      */
     private fun fold(
-        itemId: String,
+        rowKey: String,
         delta: Long,
         elapsedMillis: Long,
     ): Long {
         val instant = delta.coerceAtLeast(0L) * MILLIS_PER_SECOND / elapsedMillis
-        val current = smoothed[itemId] ?: return instant
+        val current = smoothed[rowKey] ?: return instant
         return (current + smoothing * (instant - current)).toLong()
     }
 

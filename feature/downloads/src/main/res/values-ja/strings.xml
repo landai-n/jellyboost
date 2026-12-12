@@ -78,4 +78,7 @@
     <plurals name="downloads_message_paused_keeping_transcodes">
         <item quantity="other">%1$d 件を一時停止しました — %2$d 件のトランスコードはダウンロードを継続します（トランスコードは一時停止できません）。</item>
     </plurals>
+    <string name="downloads_row_from_server">From %1$s</string>
+    <string name="downloads_status_waiting_for_server">Waiting for %1$s</string>
+    <string name="downloads_status_waiting_for_unknown_server">Waiting for its server</string>
 </resources>

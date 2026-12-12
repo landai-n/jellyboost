@@ -116,7 +116,13 @@ class SessionRepository
          * revoking the token and clearing the credentials.
          */
         suspend fun signOut() {
-            appScope.launch { transitions.withLock { runSignOut() } }.join()
+            appScope
+                .launch {
+                    transitions.withLock {
+                        // A second tap queued behind the first finds nobody left to sign out.
+                        if (sessionStateHolder.state.value !is SessionState.LoggedOut) runSignOut()
+                    }
+                }.join()
         }
 
         private suspend fun runSignOut() {

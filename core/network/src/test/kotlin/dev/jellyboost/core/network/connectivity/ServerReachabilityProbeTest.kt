@@ -9,6 +9,7 @@ import dev.jellyboost.core.network.TestFixtures.SERVER_NAME
 import dev.jellyboost.core.network.TestFixtures.SERVER_VERSION
 import dev.jellyboost.core.network.TestFixtures.USER_ID
 import dev.jellyboost.core.network.TestFixtures.USER_NAME
+import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.model.SessionState
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
@@ -39,6 +40,7 @@ class ServerReachabilityProbeTest {
     fun setUp() {
         every { apiClientProvider.apiClient } returns apiClient
         every { apiClient.baseUrl } returns LAN
+        every { apiClientProvider.sessionIdentity } returns PROBED_FOR
         coEvery { serverDao.getAddresses(SERVER_ID) } returns listOf(address(LAN), address(REMOTE))
         sessionStateHolder.update(loggedIn())
     }
@@ -70,7 +72,7 @@ class ServerReachabilityProbeTest {
             probe().isServerReachable() shouldBe true
 
             coVerify(exactly = 0) { probeApi.reachableServerId(REMOTE) }
-            verify(exactly = 0) { apiClientProvider.useAddress(any()) }
+            verify(exactly = 0) { apiClientProvider.useAddress(any(), any()) }
         }
 
     @Test
@@ -81,7 +83,7 @@ class ServerReachabilityProbeTest {
 
             probe().isServerReachable() shouldBe true
 
-            verify(exactly = 1) { apiClientProvider.useAddress(REMOTE) }
+            verify(exactly = 1) { apiClientProvider.useAddress(REMOTE, PROBED_FOR) }
         }
 
     @Test
@@ -94,8 +96,21 @@ class ServerReachabilityProbeTest {
 
             probe().isServerReachable() shouldBe true
 
-            verify(exactly = 0) { apiClientProvider.useAddress(LAN) }
-            verify(exactly = 1) { apiClientProvider.useAddress(REMOTE) }
+            verify(exactly = 0) { apiClientProvider.useAddress(LAN, any()) }
+            verify(exactly = 1) { apiClientProvider.useAddress(REMOTE, PROBED_FOR) }
+        }
+
+    @Test
+    fun `re-points only for the session the probe started under, even if a switch lands mid-probe`() =
+        runTest {
+            every { apiClientProvider.sessionIdentity } returnsMany listOf(PROBED_FOR, SWITCHED_TO)
+            coEvery { probeApi.reachableServerId(LAN) } returns null
+            coEvery { probeApi.reachableServerId(REMOTE) } returns SERVER_ID
+
+            probe().isServerReachable() shouldBe true
+
+            verify(exactly = 1) { apiClientProvider.useAddress(REMOTE, PROBED_FOR) }
+            verify(exactly = 0) { apiClientProvider.useAddress(any(), SWITCHED_TO) }
         }
 
     @Test
@@ -106,7 +121,7 @@ class ServerReachabilityProbeTest {
 
             probe().isServerReachable() shouldBe false
 
-            verify(exactly = 0) { apiClientProvider.useAddress(any()) }
+            verify(exactly = 0) { apiClientProvider.useAddress(any(), any()) }
         }
 
     @Test
@@ -118,7 +133,7 @@ class ServerReachabilityProbeTest {
 
             coVerify(exactly = 1) { probeApi.reachableServerId(LAN) }
             coVerify(exactly = 1) { probeApi.reachableServerId(REMOTE) }
-            verify(exactly = 0) { apiClientProvider.useAddress(any()) }
+            verify(exactly = 0) { apiClientProvider.useAddress(any(), any()) }
         }
 
     @Test
@@ -174,6 +189,11 @@ class ServerReachabilityProbeTest {
 
         /** A host that answers the probe but is not the server the user signed in to. */
         val IMPOSTOR_ID: UUID = UUID.fromString("00000000-0000-0000-0000-00000000bad1")
+
+        val PROBED_FOR = SessionIdentity(SERVER_ID, USER_ID, generation = 1L)
+
+        /** Another account the user switched to while the probe was waiting on an answer. */
+        val SWITCHED_TO = SessionIdentity(UUID.fromString("00000000-0000-0000-0000-0000000000b2"), USER_ID, 2L)
 
         /** Far longer than any budget, but finite so the virtual clock stays sane. */
         const val HANGING_FOREVER_MS = 10 * 60 * 1000L

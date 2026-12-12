@@ -670,6 +670,21 @@ class SessionRepositoryTest {
         }
 
     @Test
+    @DisplayName("two sign-outs in a row end the session on the server once")
+    fun doubleTapSignsOutOnce() =
+        runTest {
+            val repository = signedIn()
+
+            val first = async { repository.signOut() }
+            val second = async { repository.signOut() }
+            first.await()
+            second.await()
+
+            coVerify(exactly = 1) { apiFacade.reportSessionEnded() }
+            coVerify(exactly = 1) { secureCredentialStore.clear() }
+        }
+
+    @Test
     @DisplayName("two switches to the same account in a row leave the outgoing session once")
     fun doubleTapSwitchesOnce() =
         runTest {

@@ -81,12 +81,15 @@ class ApiClientProvider
             authClient.update(baseUrl = baseUrl, accessToken = null)
         }
 
+        /** Serialises every change to [apiClient]'s base URL and token with the identity it is checked against. */
+        private val pointing = Any()
+
         /** The token is never logged here or anywhere else. */
         fun useSession(
             baseUrl: String,
             accessToken: String,
             identity: SessionIdentity,
-        ) {
+        ) = synchronized(pointing) {
             Timber.d("Pointing API client at %s with stored credentials", hostForLog(baseUrl))
             // Cleared first and set last: a reader in between sees no identity, never the wrong one.
             sessionIdentity = null
@@ -97,16 +100,29 @@ class ApiClientProvider
         /**
          * Keeps the current credentials — used when the server answered on another of its known addresses
          * (LAN ↔ remote). Distinct from [useServer], which drops the token because it changes *server*.
+         *
+         * Applied only while [expected] is still the session the client carries: a probe that started before a
+         * switch must not point the new account's token at the old server. Returns whether it was applied.
          */
-        fun useAddress(baseUrl: String) {
-            Timber.d("Re-pointing API client at %s, keeping the session", hostForLog(baseUrl))
-            apiClient.update(baseUrl = baseUrl)
-        }
+        fun useAddress(
+            baseUrl: String,
+            expected: SessionIdentity,
+        ): Boolean =
+            synchronized(pointing) {
+                if (sessionIdentity != expected) {
+                    Timber.d("Not re-pointing at %s: the session changed since the probe began", hostForLog(baseUrl))
+                    return@synchronized false
+                }
+                Timber.d("Re-pointing API client at %s, keeping the session", hostForLog(baseUrl))
+                apiClient.update(baseUrl = baseUrl)
+                true
+            }
 
-        fun clearSession() {
-            sessionIdentity = null
-            apiClient.update(accessToken = null)
-        }
+        fun clearSession() =
+            synchronized(pointing) {
+                sessionIdentity = null
+                apiClient.update(accessToken = null)
+            }
 
         private companion object {
             /** Reported to the server; shown in Dashboard → Devices. */

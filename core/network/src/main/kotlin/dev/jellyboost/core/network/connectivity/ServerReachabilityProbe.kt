@@ -43,6 +43,8 @@ class ServerReachabilityProbe
                 val session =
                     sessionStateHolder.state.value as? SessionState.LoggedIn
                         ?: return@withContext false
+                // Captured before any request goes out, so an answer that arrives after a switch cannot re-point it.
+                val probedFor = apiClientProvider.sessionIdentity?.takeIf { it.serverId == session.serverId }
                 val candidates = candidateAddresses(session)
                 if (candidates.isEmpty()) {
                     Timber.d("No server address to probe")
@@ -66,9 +68,9 @@ class ServerReachabilityProbe
                                 probedId,
                             )
                         else -> {
-                            if (address != apiClientProvider.apiClient.baseUrl) {
+                            if (address != apiClientProvider.apiClient.baseUrl && probedFor != null) {
                                 Timber.d("Server reachable at %s; switching the client over", hostForLog(address))
-                                apiClientProvider.useAddress(address)
+                                apiClientProvider.useAddress(address, probedFor)
                             }
                             return@withContext true
                         }

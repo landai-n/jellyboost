@@ -109,4 +109,40 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Jazyky</string>
+    <string name="settings_languages_language">Jazyk</string>
+    <string name="settings_languages_language_caption">Názvy, popisy, plagáty a zoradenie na všetkých vašich zariadeniach.</string>
+    <string name="settings_languages_understood">Jazyky, ktorým rozumiem</string>
+    <string name="settings_languages_understood_caption">Určuje, ktoré jazyky zvuku a titulkov vám vyhovujú, keď má titul viac ako jednu verziu.</string>
+    <string name="settings_languages_downloads_note">Stiahnuté tituly si ponechávajú text a obrázky, s ktorými boli uložené.</string>
+    <string name="settings_languages_offline">Pripojte sa a zmeňte svoje jazyky</string>
+    <string name="settings_languages_loading">Načítavajú sa vaše jazyky…</string>
+    <string name="settings_languages_load_failed">Vaše jazyky sa nepodarilo načítať</string>
+    <string name="settings_languages_none_yet">Zatiaľ žiadne</string>
+    <string name="settings_languages_library_default">Predvolené pre knižnicu</string>
+    <string name="settings_languages_library_default_named">Predvolené pre knižnicu (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, jazyk, v ktorom bola knižnica nastavená</item>
+        <item quantity="few">%1$s, jazyky, v ktorých boli knižnice nastavené</item>
+        <item quantity="many">%1$s, jazyky, v ktorých boli knižnice nastavené</item>
+        <item quantity="other">%1$s, jazyky, v ktorých boli knižnice nastavené</item>
+    </plurals>
+    <string name="settings_languages_find">Nájsť jazyk</string>
+    <string name="settings_languages_picker_group">Názvy, popisy a plagáty v jazyku</string>
+    <string name="settings_languages_understood_intro">Označte každý jazyk, v ktorom môžete pozerať, s titulkami alebo bez nich. Vaše označenia sa ukladajú hneď.</string>
+    <string name="settings_languages_ticked">Označené</string>
+    <string name="settings_languages_all">Všetky jazyky</string>
+    <string name="settings_languages_no_match">Žiadny jazyk nezodpovedá „%1$s“</string>
+    <string name="settings_languages_list_failed">Zoznam jazykov sa nepodarilo načítať.</string>
+    <string name="settings_languages_saving">Ukladá sa…</string>
+    <string name="settings_languages_save_failed">Uloženie zlyhalo. Skúste to znova.</string>
+    <string name="settings_languages_save_refused">Server túto zmenu neprijal.</string>
+    <string name="settings_languages_offer_both_title">Použiť %1$s aj pre zvuk a titulky?</string>
+    <string name="settings_languages_offer_audio_title">Použiť %1$s aj pre zvuk?</string>
+    <string name="settings_languages_offer_subtitles_title">Použiť %1$s aj pre titulky?</string>
+    <string name="settings_languages_offer_both_body">Zatiaľ nemáte uprednostňovaný jazyk zvuku ani titulkov. Tituly sa budú spúšťať v jazyku %1$s, ak ho majú.</string>
+    <string name="settings_languages_offer_audio_body">Zatiaľ nemáte uprednostňovaný jazyk zvuku. Tituly sa budú spúšťať v jazyku %1$s, ak ho majú.</string>
+    <string name="settings_languages_offer_subtitles_body">Zatiaľ nemáte uprednostňovaný jazyk titulkov. Titulky sa zapnú v jazyku %1$s, ak ich titul má.</string>
+    <string name="settings_languages_offer_not_now">Teraz nie</string>
+    <string name="settings_languages_offer_use">Použiť %1$s</string>
 </resources>

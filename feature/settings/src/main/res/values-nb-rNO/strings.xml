@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Språk</string>
+    <string name="settings_languages_language">Språk</string>
+    <string name="settings_languages_language_caption">Titler, beskrivelser, plakater og sortering på alle enhetene dine.</string>
+    <string name="settings_languages_understood">Språk jeg forstår</string>
+    <string name="settings_languages_understood_caption">Forteller hvilke lyd- og undertekstspråk som passer for deg når en tittel har flere versjoner.</string>
+    <string name="settings_languages_downloads_note">Nedlastede titler beholder teksten og bildene de ble lagret med.</string>
+    <string name="settings_languages_offline">Koble til for å endre språkene dine</string>
+    <string name="settings_languages_loading">Laster språkene dine …</string>
+    <string name="settings_languages_load_failed">Språkene dine kunne ikke lastes</string>
+    <string name="settings_languages_none_yet">Ingen ennå</string>
+    <string name="settings_languages_library_default">Bibliotekets standard</string>
+    <string name="settings_languages_library_default_named">Bibliotekets standard (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, språket biblioteket ble satt opp på</item>
+        <item quantity="other">%1$s, språkene bibliotekene ble satt opp på</item>
+    </plurals>
+    <string name="settings_languages_find">Finn et språk</string>
+    <string name="settings_languages_picker_group">Titler, beskrivelser og plakater på</string>
+    <string name="settings_languages_understood_intro">Kryss av for alle språk du kan se på, med eller uten undertekster. Valgene dine lagres underveis.</string>
+    <string name="settings_languages_ticked">Valgt</string>
+    <string name="settings_languages_all">Alle språk</string>
+    <string name="settings_languages_no_match">Ingen språk samsvarer med «%1$s»</string>
+    <string name="settings_languages_list_failed">Språklisten kunne ikke lastes.</string>
+    <string name="settings_languages_saving">Lagrer …</string>
+    <string name="settings_languages_save_failed">Kunne ikke lagre. Prøv igjen.</string>
+    <string name="settings_languages_save_refused">Serveren godtok ikke denne endringen.</string>
+    <string name="settings_languages_offer_both_title">Bruke %1$s til lyd og undertekster også?</string>
+    <string name="settings_languages_offer_audio_title">Bruke %1$s til lyd også?</string>
+    <string name="settings_languages_offer_subtitles_title">Bruke %1$s til undertekster også?</string>
+    <string name="settings_languages_offer_both_body">Du har ikke noe foretrukket lyd- eller undertekstspråk ennå. Titler starter på %1$s når de har det.</string>
+    <string name="settings_languages_offer_audio_body">Du har ikke noe foretrukket lydspråk ennå. Titler starter på %1$s når de har det.</string>
+    <string name="settings_languages_offer_subtitles_body">Du har ikke noe foretrukket undertekstspråk ennå. Undertekster starter på %1$s når en tittel har dem.</string>
+    <string name="settings_languages_offer_not_now">Ikke nå</string>
+    <string name="settings_languages_offer_use">Bruk %1$s</string>
 </resources>

@@ -48,6 +48,9 @@ import dev.jellyboost.feature.settings.SettingsCategory
 import dev.jellyboost.feature.settings.SettingsCategoryScreen
 import dev.jellyboost.feature.settings.SettingsScreen
 import dev.jellyboost.feature.settings.ThirdPartyLicencesScreen
+import dev.jellyboost.feature.settings.languages.LanguagesNavigation
+import dev.jellyboost.feature.settings.languages.SettingsLanguagePickerScreen
+import dev.jellyboost.feature.settings.languages.SettingsUnderstoodLanguagesScreen
 import dev.jellyboost.player.syncplay.ui.SyncPlayGroupsScreen
 import dev.jellyboost.player.ui.PlayerScreen
 import timber.log.Timber
@@ -195,6 +198,7 @@ internal fun JellyfinNavHost(
                 onOpenThirdPartyLicences = { navController.navigate(Routes.ThirdPartyLicences) },
                 appVersion = BuildConfig.VERSION_NAME,
                 accountNavigation = navController.accountNavigation(),
+                languagesNavigation = navController.languagesNavigation(),
             )
         }
 
@@ -212,10 +216,19 @@ internal fun JellyfinNavHost(
         // category that does not exist. A wide window never reaches these — there the category is
         // saveable state on `Routes.Settings` — but a pushed one survives the rotation into it.
         settingsCategory<Routes.SettingsPlayback>(navController, SettingsCategory.PLAYBACK)
+        settingsCategory<Routes.SettingsLanguages>(navController, SettingsCategory.LANGUAGES)
         settingsCategory<Routes.SettingsDownloads>(navController, SettingsCategory.DOWNLOADS)
         settingsCategory<Routes.SettingsAppearance>(navController, SettingsCategory.APPEARANCE)
         settingsCategory<Routes.SettingsNetwork>(navController, SettingsCategory.NETWORK)
         settingsCategory<Routes.SettingsAbout>(navController, SettingsCategory.ABOUT)
+
+        composable<Routes.SettingsLanguagePicker> {
+            SettingsLanguagePickerScreen(viewModel = hiltViewModel(), onBack = { navController.popBackStack() })
+        }
+
+        composable<Routes.SettingsUnderstoodLanguages> {
+            SettingsUnderstoodLanguagesScreen(viewModel = hiltViewModel(), onBack = { navController.popBackStack() })
+        }
 
         composable<Routes.Licence> {
             LicenceScreen(
@@ -427,13 +440,22 @@ private inline fun <reified T : Any> NavGraphBuilder.settingsCategory(
         onOpenLicence = { navController.navigate(Routes.Licence) },
         onOpenThirdPartyLicences = { navController.navigate(Routes.ThirdPartyLicences) },
         appVersion = BuildConfig.VERSION_NAME,
+        languagesNavigation = navController.languagesNavigation(),
     )
 }
+
+/** Both settings shapes push the two language pickers as screens of their own. */
+private fun NavHostController.languagesNavigation() =
+    LanguagesNavigation(
+        onOpenLanguage = { navigate(Routes.SettingsLanguagePicker) },
+        onOpenUnderstood = { navigate(Routes.SettingsUnderstoodLanguages) },
+    )
 
 /** The hub's row-to-destination map; the only place a category becomes a route. */
 private fun SettingsCategory.route(): Any =
     when (this) {
         SettingsCategory.PLAYBACK -> Routes.SettingsPlayback
+        SettingsCategory.LANGUAGES -> Routes.SettingsLanguages
         SettingsCategory.DOWNLOADS -> Routes.SettingsDownloads
         SettingsCategory.APPEARANCE -> Routes.SettingsAppearance
         SettingsCategory.NETWORK -> Routes.SettingsNetwork

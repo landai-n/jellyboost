@@ -18,6 +18,8 @@ import dev.jellyboost.core.network.connectivity.AndroidConnectivityMonitor
 import dev.jellyboost.core.network.connectivity.ConnectivityMonitor
 import dev.jellyboost.core.network.connectivity.SdkServerProbeApi
 import dev.jellyboost.core.network.connectivity.ServerProbeApi
+import dev.jellyboost.core.network.languages.LanguagesStockApi
+import dev.jellyboost.core.network.languages.SdkLanguagesStockApi
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +43,10 @@ internal interface NetworkModule {
     @Binds
     @Singleton
     fun bindServerProbeApi(impl: SdkServerProbeApi): ServerProbeApi
+
+    @Binds
+    @Singleton
+    fun bindLanguagesStockApi(impl: SdkLanguagesStockApi): LanguagesStockApi
 
     /** Declared so `SessionRepository` injects an empty set: the contributors live in modules this one cannot see. */
     @Multibinds

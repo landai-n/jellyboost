@@ -10,8 +10,10 @@ import kotlinx.serialization.DeserializationStrategy
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
 import javax.inject.Inject
@@ -38,15 +40,36 @@ internal class JellyboostApi
         private val apiClientProvider: ApiClientProvider,
     ) {
         suspend fun userLanguages(identity: SessionIdentity): AppResult<JellyboostUserLanguagesDto> =
-            get(identity, "/Jellyboost/Languages/Users/${identity.userId}", JellyboostUserLanguagesDto.serializer())
+            send(identity, languagesPath(identity), body = null, JellyboostUserLanguagesDto.serializer())
 
-        private suspend fun <T> get(
+        /**
+         * Replaces the account's languages and answers them as saved. 400 is a language the server does not know
+         * (a bare JSON string body, read as the error's message); the order of [understoodLanguages] is kept.
+         */
+        suspend fun setUserLanguages(
+            identity: SessionIdentity,
+            metadataLanguage: String?,
+            understoodLanguages: List<String>,
+        ): AppResult<JellyboostUserLanguagesDto> {
+            val body =
+                JellyboostRequestJson.encodeToString(
+                    JellyboostUserLanguagesUpdateDto.serializer(),
+                    JellyboostUserLanguagesUpdateDto(metadataLanguage, understoodLanguages),
+                )
+            return send(identity, languagesPath(identity), body, JellyboostUserLanguagesDto.serializer())
+        }
+
+        private fun languagesPath(identity: SessionIdentity) = "/Jellyboost/Languages/Users/${identity.userId}"
+
+        /** A `GET` when [body] is `null`, else a `POST` of that JSON. */
+        private suspend fun <T> send(
             identity: SessionIdentity,
             path: String,
+            body: String?,
             deserializer: DeserializationStrategy<T>,
         ): AppResult<T> =
             runCatchingApi {
-                val answer = client.newCall(request(identity, path)).await()
+                val answer = client.newCall(request(identity, path, body)).await()
                 if (apiClientProvider.sessionIdentity != identity) throw SessionChangedException()
                 if (answer.code !in HTTP_SUCCESS) throw parseJellyboostError(answer.code, answer.body)
                 JellyboostJson.decodeFromString(deserializer, answer.body)
@@ -56,21 +79,25 @@ internal class JellyboostApi
         private fun request(
             identity: SessionIdentity,
             path: String,
+            body: String?,
         ): Request {
             if (apiClientProvider.sessionIdentity != identity) throw SessionChangedException()
             val url = apiClientProvider.apiClient.createUrl(path).toHttpUrl()
             if (apiClientProvider.sessionIdentity != identity) throw SessionChangedException()
-            return Request
-                .Builder()
-                .url(url)
-                .header("Accept", CAMEL_CASE_JSON)
-                .tag(SeamCall::class.java, SeamCall(identity, url))
-                .build()
+            val builder =
+                Request
+                    .Builder()
+                    .url(url)
+                    .header("Accept", CAMEL_CASE_JSON)
+                    .tag(SeamCall::class.java, SeamCall(identity, url))
+            if (body != null) builder.post(body.toRequestBody(JSON))
+            return builder.build()
         }
 
         private companion object {
             /** What jellyfin-web sends: the server's `CamelCaseJsonProfileFormatter` keys on the profile. */
             const val CAMEL_CASE_JSON = "application/json; profile=\"CamelCase\""
+            val JSON = "application/json".toMediaType()
             val HTTP_SUCCESS = 200..299
         }
     }

@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Sprog</string>
+    <string name="settings_languages_language">Sprog</string>
+    <string name="settings_languages_language_caption">Titler, beskrivelser, plakater og sortering på alle dine enheder.</string>
+    <string name="settings_languages_understood">Sprog, jeg forstår</string>
+    <string name="settings_languages_understood_caption">Fortæller, hvilke lyd- og undertekstsprog der passer dig, når en titel findes i flere versioner.</string>
+    <string name="settings_languages_downloads_note">Downloadede titler beholder den tekst og de billeder, de blev gemt med.</string>
+    <string name="settings_languages_offline">Opret forbindelse for at ændre dine sprog</string>
+    <string name="settings_languages_loading">Indlæser dine sprog…</string>
+    <string name="settings_languages_load_failed">Dine sprog kunne ikke indlæses</string>
+    <string name="settings_languages_none_yet">Ingen endnu</string>
+    <string name="settings_languages_library_default">Bibliotekets standard</string>
+    <string name="settings_languages_library_default_named">Bibliotekets standard (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, det sprog biblioteket blev oprettet på</item>
+        <item quantity="other">%1$s, de sprog bibliotekerne blev oprettet på</item>
+    </plurals>
+    <string name="settings_languages_find">Find et sprog</string>
+    <string name="settings_languages_picker_group">Titler, beskrivelser og plakater på</string>
+    <string name="settings_languages_understood_intro">Sæt flueben ved alle de sprog, du kan se med på, med eller uden undertekster. Dine flueben gemmes løbende.</string>
+    <string name="settings_languages_ticked">Valgt</string>
+    <string name="settings_languages_all">Alle sprog</string>
+    <string name="settings_languages_no_match">Intet sprog matcher “%1$s”</string>
+    <string name="settings_languages_list_failed">Listen over sprog kunne ikke indlæses.</string>
+    <string name="settings_languages_saving">Gemmer…</string>
+    <string name="settings_languages_save_failed">Kunne ikke gemme. Prøv igen.</string>
+    <string name="settings_languages_save_refused">Serveren accepterede ikke denne ændring.</string>
+    <string name="settings_languages_offer_both_title">Brug også %1$s til lyd og undertekster?</string>
+    <string name="settings_languages_offer_audio_title">Brug også %1$s til lyd?</string>
+    <string name="settings_languages_offer_subtitles_title">Brug også %1$s til undertekster?</string>
+    <string name="settings_languages_offer_both_body">Du har endnu intet foretrukket lyd- eller undertekstsprog. Titler starter på %1$s, når de har det.</string>
+    <string name="settings_languages_offer_audio_body">Du har endnu intet foretrukket lydsprog. Titler starter på %1$s, når de har det.</string>
+    <string name="settings_languages_offer_subtitles_body">Du har endnu intet foretrukket undertekstsprog. Undertekster starter på %1$s, når en titel har dem.</string>
+    <string name="settings_languages_offer_not_now">Ikke nu</string>
+    <string name="settings_languages_offer_use">Brug %1$s</string>
 </resources>

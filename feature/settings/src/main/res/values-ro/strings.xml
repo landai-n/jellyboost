@@ -104,4 +104,39 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Limbi</string>
+    <string name="settings_languages_language">Limbă</string>
+    <string name="settings_languages_language_caption">Titluri, descrieri, postere și sortare, pe toate dispozitivele tale.</string>
+    <string name="settings_languages_understood">Limbi pe care le înțeleg</string>
+    <string name="settings_languages_understood_caption">Arată ce limbi audio și de subtitrare ți se potrivesc atunci când un titlu are mai multe versiuni.</string>
+    <string name="settings_languages_downloads_note">Titlurile descărcate păstrează textul și imaginile cu care au fost salvate.</string>
+    <string name="settings_languages_offline">Conectează-te pentru a-ți schimba limbile</string>
+    <string name="settings_languages_loading">Se încarcă limbile tale…</string>
+    <string name="settings_languages_load_failed">Limbile tale nu au putut fi încărcate</string>
+    <string name="settings_languages_none_yet">Încă niciuna</string>
+    <string name="settings_languages_library_default">Implicit al bibliotecii</string>
+    <string name="settings_languages_library_default_named">Implicit al bibliotecii (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, limba în care a fost configurată biblioteca</item>
+        <item quantity="few">%1$s, limbile în care au fost configurate bibliotecile</item>
+        <item quantity="other">%1$s, limbile în care au fost configurate bibliotecile</item>
+    </plurals>
+    <string name="settings_languages_find">Găsește o limbă</string>
+    <string name="settings_languages_picker_group">Titluri, descrieri și postere în</string>
+    <string name="settings_languages_understood_intro">Bifează fiecare limbă în care poți viziona, cu sau fără subtitrări. Bifele tale se salvează pe loc.</string>
+    <string name="settings_languages_ticked">Bifate</string>
+    <string name="settings_languages_all">Toate limbile</string>
+    <string name="settings_languages_no_match">Nicio limbă nu se potrivește cu „%1$s”</string>
+    <string name="settings_languages_list_failed">Lista de limbi nu a putut fi încărcată.</string>
+    <string name="settings_languages_saving">Se salvează…</string>
+    <string name="settings_languages_save_failed">Nu s-a putut salva. Încearcă din nou.</string>
+    <string name="settings_languages_save_refused">Serverul nu a acceptat această modificare.</string>
+    <string name="settings_languages_offer_both_title">Folosești %1$s și pentru audio și subtitrări?</string>
+    <string name="settings_languages_offer_audio_title">Folosești %1$s și pentru audio?</string>
+    <string name="settings_languages_offer_subtitles_title">Folosești %1$s și pentru subtitrări?</string>
+    <string name="settings_languages_offer_both_body">Nu ai încă o limbă preferată pentru audio sau subtitrări. Titlurile vor începe în %1$s când o au.</string>
+    <string name="settings_languages_offer_audio_body">Nu ai încă o limbă audio preferată. Titlurile vor începe în %1$s când o au.</string>
+    <string name="settings_languages_offer_subtitles_body">Nu ai încă o limbă preferată pentru subtitrări. Subtitrările vor începe în %1$s când un titlu le are.</string>
+    <string name="settings_languages_offer_not_now">Nu acum</string>
+    <string name="settings_languages_offer_use">Folosește %1$s</string>
 </resources>

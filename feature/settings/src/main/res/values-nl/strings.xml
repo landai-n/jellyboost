@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Talen</string>
+    <string name="settings_languages_language">Taal</string>
+    <string name="settings_languages_language_caption">Titels, beschrijvingen, posters en sortering, op al je apparaten.</string>
+    <string name="settings_languages_understood">Talen die ik begrijp</string>
+    <string name="settings_languages_understood_caption">Geeft aan welke audio- en ondertiteltalen voor jou werken als een titel meer dan één versie heeft.</string>
+    <string name="settings_languages_downloads_note">Gedownloade titels behouden de tekst en afbeeldingen waarmee ze zijn opgeslagen.</string>
+    <string name="settings_languages_offline">Maak verbinding om je talen te wijzigen</string>
+    <string name="settings_languages_loading">Je talen laden…</string>
+    <string name="settings_languages_load_failed">Je talen konden niet worden geladen</string>
+    <string name="settings_languages_none_yet">Nog geen</string>
+    <string name="settings_languages_library_default">Standaard van de bibliotheek</string>
+    <string name="settings_languages_library_default_named">Standaard van de bibliotheek (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, de taal waarin de bibliotheek is ingesteld</item>
+        <item quantity="other">%1$s, de talen waarin de bibliotheken zijn ingesteld</item>
+    </plurals>
+    <string name="settings_languages_find">Een taal zoeken</string>
+    <string name="settings_languages_picker_group">Titels, beschrijvingen en posters in</string>
+    <string name="settings_languages_understood_intro">Vink elke taal aan waarin je kunt kijken, met of zonder ondertiteling. Je keuzes worden direct opgeslagen.</string>
+    <string name="settings_languages_ticked">Aangevinkt</string>
+    <string name="settings_languages_all">Alle talen</string>
+    <string name="settings_languages_no_match">Geen taal komt overeen met “%1$s”</string>
+    <string name="settings_languages_list_failed">De lijst met talen kon niet worden geladen.</string>
+    <string name="settings_languages_saving">Opslaan…</string>
+    <string name="settings_languages_save_failed">Opslaan mislukt. Probeer het opnieuw.</string>
+    <string name="settings_languages_save_refused">De server heeft deze wijziging niet geaccepteerd.</string>
+    <string name="settings_languages_offer_both_title">%1$s ook voor audio en ondertiteling gebruiken?</string>
+    <string name="settings_languages_offer_audio_title">%1$s ook voor audio gebruiken?</string>
+    <string name="settings_languages_offer_subtitles_title">%1$s ook voor ondertiteling gebruiken?</string>
+    <string name="settings_languages_offer_both_body">Je hebt nog geen voorkeurstaal voor audio of ondertiteling. Titels starten in het %1$s als die beschikbaar is.</string>
+    <string name="settings_languages_offer_audio_body">Je hebt nog geen voorkeurstaal voor audio. Titels starten in het %1$s als die beschikbaar is.</string>
+    <string name="settings_languages_offer_subtitles_body">Je hebt nog geen voorkeurstaal voor ondertiteling. Ondertiteling start in het %1$s als een titel die heeft.</string>
+    <string name="settings_languages_offer_not_now">Niet nu</string>
+    <string name="settings_languages_offer_use">%1$s gebruiken</string>
 </resources>

@@ -7,6 +7,7 @@ import dev.jellyboost.core.common.model.SubtitleTextSize
 import dev.jellyboost.core.common.model.ThemeMode
 import dev.jellyboost.data.downloads.model.StorageLocations
 import dev.jellyboost.data.downloads.model.StorageUsage
+import dev.jellyboost.feature.settings.languages.LanguagesUiState
 
 /**
  * The screen owns no state of its own, so a preference changed elsewhere is already correct here.
@@ -35,6 +36,8 @@ data class SettingsUiState(
      * sign-out completing navigates away, so there is nothing to lower it for.
      */
     val signingOut: Boolean = false,
+    /** `null` on any server that is not a Jellyboost one: the Languages row and page are absent. */
+    val languages: LanguagesUiState? = null,
 )
 
 /**

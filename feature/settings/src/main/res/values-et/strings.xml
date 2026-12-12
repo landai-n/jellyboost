@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Keeled</string>
+    <string name="settings_languages_language">Keel</string>
+    <string name="settings_languages_language_caption">Pealkirjad, kirjeldused, plakatid ja sortimine kõigis sinu seadmetes.</string>
+    <string name="settings_languages_understood">Keeled, millest ma aru saan</string>
+    <string name="settings_languages_understood_caption">Määrab, millised heli- ja subtiitrikeeled sulle sobivad, kui pealkirjal on rohkem kui üks versioon.</string>
+    <string name="settings_languages_downloads_note">Allalaaditud pealkirjad säilitavad teksti ja pildid, millega need salvestati.</string>
+    <string name="settings_languages_offline">Keelte muutmiseks ühendu</string>
+    <string name="settings_languages_loading">Sinu keelte laadimine…</string>
+    <string name="settings_languages_load_failed">Sinu keeli ei õnnestunud laadida</string>
+    <string name="settings_languages_none_yet">Veel pole</string>
+    <string name="settings_languages_library_default">Meediakogu vaikimisi keel</string>
+    <string name="settings_languages_library_default_named">Meediakogu vaikimisi keel (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, keel, milles meediakogu seadistati</item>
+        <item quantity="other">%1$s, keeled, milles meediakogud seadistati</item>
+    </plurals>
+    <string name="settings_languages_find">Otsi keelt</string>
+    <string name="settings_languages_picker_group">Pealkirjad, kirjeldused ja plakatid keeles</string>
+    <string name="settings_languages_understood_intro">Märgi kõik keeled, milles sa vaadata saad, subtiitritega või ilma. Märked salvestatakse jooksvalt.</string>
+    <string name="settings_languages_ticked">Märgitud</string>
+    <string name="settings_languages_all">Kõik keeled</string>
+    <string name="settings_languages_no_match">Ükski keel ei vasta otsingule „%1$s“</string>
+    <string name="settings_languages_list_failed">Keelte loendit ei õnnestunud laadida.</string>
+    <string name="settings_languages_saving">Salvestamine…</string>
+    <string name="settings_languages_save_failed">Salvestamine ebaõnnestus. Proovi uuesti.</string>
+    <string name="settings_languages_save_refused">Server ei nõustunud selle muudatusega.</string>
+    <string name="settings_languages_offer_both_title">Kas kasutada keelt %1$s ka heli ja subtiitrite jaoks?</string>
+    <string name="settings_languages_offer_audio_title">Kas kasutada keelt %1$s ka heli jaoks?</string>
+    <string name="settings_languages_offer_subtitles_title">Kas kasutada keelt %1$s ka subtiitrite jaoks?</string>
+    <string name="settings_languages_offer_both_body">Sul pole veel eelistatud heli- ega subtiitrikeelt. Pealkirjad algavad keeles %1$s, kui see on olemas.</string>
+    <string name="settings_languages_offer_audio_body">Sul pole veel eelistatud helikeelt. Pealkirjad algavad keeles %1$s, kui see on olemas.</string>
+    <string name="settings_languages_offer_subtitles_body">Sul pole veel eelistatud subtiitrikeelt. Subtiitrid algavad keeles %1$s, kui pealkirjal need on.</string>
+    <string name="settings_languages_offer_not_now">Mitte praegu</string>
+    <string name="settings_languages_offer_use">Kasuta keelt %1$s</string>
 </resources>

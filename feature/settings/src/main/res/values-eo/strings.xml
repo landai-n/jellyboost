@@ -103,4 +103,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Lingvoj</string>
+    <string name="settings_languages_language">Lingvo</string>
+    <string name="settings_languages_language_caption">Titoloj, priskriboj, afiŝoj kaj ordigo, en ĉiuj viaj aparatoj.</string>
+    <string name="settings_languages_understood">Lingvoj, kiujn mi komprenas</string>
+    <string name="settings_languages_understood_caption">Diras, kiuj sonaj kaj subtekstaj lingvoj taŭgas por vi, kiam titolo havas pli ol unu version.</string>
+    <string name="settings_languages_downloads_note">Elŝutitaj titoloj konservas la tekston kaj la bildojn, kun kiuj ili estis konservitaj.</string>
+    <string name="settings_languages_offline">Konektiĝu por ŝanĝi viajn lingvojn</string>
+    <string name="settings_languages_loading">Ŝargante viajn lingvojn…</string>
+    <string name="settings_languages_load_failed">Viaj lingvoj ne povis esti ŝargitaj</string>
+    <string name="settings_languages_none_yet">Ankoraŭ neniu</string>
+    <string name="settings_languages_library_default">Defaŭlto de la biblioteko</string>
+    <string name="settings_languages_library_default_named">Defaŭlto de la biblioteko (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, la lingvo, en kiu la biblioteko estis agordita</item>
+        <item quantity="other">%1$s, la lingvoj, en kiuj la bibliotekoj estis agorditaj</item>
+    </plurals>
+    <string name="settings_languages_find">Serĉi lingvon</string>
+    <string name="settings_languages_picker_group">Titoloj, priskriboj kaj afiŝoj en la</string>
+    <string name="settings_languages_understood_intro">Markuu ĉiun lingvon, en kiu vi povas spekti, kun aŭ sen subtitoloj. Viaj markoj estas konservataj tuj.</string>
+    <string name="settings_languages_ticked">Markitaj</string>
+    <string name="settings_languages_all">Ĉiuj lingvoj</string>
+    <string name="settings_languages_no_match">Neniu lingvo kongruas kun “%1$s”</string>
+    <string name="settings_languages_list_failed">La listo de lingvoj ne povis esti ŝargita.</string>
+    <string name="settings_languages_saving">Konservante…</string>
+    <string name="settings_languages_save_failed">Ne eblis konservi. Provu denove.</string>
+    <string name="settings_languages_save_refused">La servilo ne akceptis ĉi tiun ŝanĝon.</string>
+    <string name="settings_languages_offer_both_title">Ĉu uzi %1$s ankaŭ por sono kaj subtitoloj?</string>
+    <string name="settings_languages_offer_audio_title">Ĉu uzi %1$s ankaŭ por sono?</string>
+    <string name="settings_languages_offer_subtitles_title">Ĉu uzi %1$s ankaŭ por subtitoloj?</string>
+    <string name="settings_languages_offer_both_body">Vi ankoraŭ ne havas preferatan sonan aŭ subtitolan lingvon. Titoloj komenciĝos en %1$s, kiam ili ĝin havas.</string>
+    <string name="settings_languages_offer_audio_body">Vi ankoraŭ ne havas preferatan sonan lingvon. Titoloj komenciĝos en %1$s, kiam ili ĝin havas.</string>
+    <string name="settings_languages_offer_subtitles_body">Vi ankoraŭ ne havas preferatan subtitolan lingvon. Subtitoloj komenciĝos en %1$s, kiam titolo ilin havas.</string>
+    <string name="settings_languages_offer_not_now">Ne nun</string>
+    <string name="settings_languages_offer_use">Uzi %1$s</string>
 </resources>

@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Езици</string>
+    <string name="settings_languages_language">Език</string>
+    <string name="settings_languages_language_caption">Заглавия, описания, плакати и сортиране, на всичките ви устройства.</string>
+    <string name="settings_languages_understood">Езици, които разбирам</string>
+    <string name="settings_languages_understood_caption">Определя кои езици на звука и субтитрите са подходящи за вас, когато заглавието има повече от една версия.</string>
+    <string name="settings_languages_downloads_note">Изтеглените заглавия запазват текста и изображенията, с които са били записани.</string>
+    <string name="settings_languages_offline">Свържете се, за да промените езиците си</string>
+    <string name="settings_languages_loading">Зареждане на вашите езици…</string>
+    <string name="settings_languages_load_failed">Езиците ви не можаха да бъдат заредени</string>
+    <string name="settings_languages_none_yet">Все още няма</string>
+    <string name="settings_languages_library_default">По подразбиране за библиотеката</string>
+    <string name="settings_languages_library_default_named">По подразбиране за библиотеката (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, езикът, на който е настроена библиотеката</item>
+        <item quantity="other">%1$s, езиците, на които са настроени библиотеките</item>
+    </plurals>
+    <string name="settings_languages_find">Намиране на език</string>
+    <string name="settings_languages_picker_group">Заглавия, описания и плакати на</string>
+    <string name="settings_languages_understood_intro">Отбележете всеки език, на който можете да гледате, със или без субтитри. Отметките се запазват автоматично.</string>
+    <string name="settings_languages_ticked">Отбелязани</string>
+    <string name="settings_languages_all">Всички езици</string>
+    <string name="settings_languages_no_match">Няма език, съвпадащ с „%1$s“</string>
+    <string name="settings_languages_list_failed">Списъкът с езици не можа да бъде зареден.</string>
+    <string name="settings_languages_saving">Запазване…</string>
+    <string name="settings_languages_save_failed">Неуспешно запазване. Опитайте отново.</string>
+    <string name="settings_languages_save_refused">Сървърът не прие тази промяна.</string>
+    <string name="settings_languages_offer_both_title">Да се използва ли %1$s и за звук, и за субтитри?</string>
+    <string name="settings_languages_offer_audio_title">Да се използва ли %1$s и за звук?</string>
+    <string name="settings_languages_offer_subtitles_title">Да се използва ли %1$s и за субтитри?</string>
+    <string name="settings_languages_offer_both_body">Все още нямате предпочитан език за звук или субтитри. Заглавията ще започват на %1$s, когато го имат.</string>
+    <string name="settings_languages_offer_audio_body">Все още нямате предпочитан език за звук. Заглавията ще започват на %1$s, когато го имат.</string>
+    <string name="settings_languages_offer_subtitles_body">Все още нямате предпочитан език за субтитри. Субтитрите ще започват на %1$s, когато заглавието ги има.</string>
+    <string name="settings_languages_offer_not_now">Не сега</string>
+    <string name="settings_languages_offer_use">Използване на %1$s</string>
 </resources>

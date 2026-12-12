@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Kielet</string>
+    <string name="settings_languages_language">Kieli</string>
+    <string name="settings_languages_language_caption">Nimikkeet, kuvaukset, julisteet ja lajittelu kaikilla laitteillasi.</string>
+    <string name="settings_languages_understood">Kielet, joita ymmärrän</string>
+    <string name="settings_languages_understood_caption">Kertoo, mitkä ääni- ja tekstityskielet sopivat sinulle, kun nimikkeestä on useampi versio.</string>
+    <string name="settings_languages_downloads_note">Ladatut nimikkeet säilyttävät tallennushetken tekstit ja kuvat.</string>
+    <string name="settings_languages_offline">Muodosta yhteys vaihtaaksesi kieliäsi</string>
+    <string name="settings_languages_loading">Ladataan kieliäsi…</string>
+    <string name="settings_languages_load_failed">Kieliäsi ei voitu ladata</string>
+    <string name="settings_languages_none_yet">Ei vielä yhtään</string>
+    <string name="settings_languages_library_default">Kirjaston oletus</string>
+    <string name="settings_languages_library_default_named">Kirjaston oletus (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, kieli, jolla kirjasto on määritetty</item>
+        <item quantity="other">%1$s, kielet, joilla kirjastot on määritetty</item>
+    </plurals>
+    <string name="settings_languages_find">Etsi kieli</string>
+    <string name="settings_languages_picker_group">Nimikkeet, kuvaukset ja julisteet kielellä</string>
+    <string name="settings_languages_understood_intro">Valitse kaikki kielet, joilla voit katsoa, tekstityksillä tai ilman. Valinnat tallentuvat heti.</string>
+    <string name="settings_languages_ticked">Valitut</string>
+    <string name="settings_languages_all">Kaikki kielet</string>
+    <string name="settings_languages_no_match">Mikään kieli ei vastaa hakua ”%1$s”</string>
+    <string name="settings_languages_list_failed">Kieliluetteloa ei voitu ladata.</string>
+    <string name="settings_languages_saving">Tallennetaan…</string>
+    <string name="settings_languages_save_failed">Tallennus epäonnistui. Yritä uudelleen.</string>
+    <string name="settings_languages_save_refused">Palvelin ei hyväksynyt tätä muutosta.</string>
+    <string name="settings_languages_offer_both_title">Käytetäänkö kieltä %1$s myös äänelle ja tekstityksille?</string>
+    <string name="settings_languages_offer_audio_title">Käytetäänkö kieltä %1$s myös äänelle?</string>
+    <string name="settings_languages_offer_subtitles_title">Käytetäänkö kieltä %1$s myös tekstityksille?</string>
+    <string name="settings_languages_offer_both_body">Sinulla ei ole vielä ensisijaista ääni- tai tekstityskieltä. Nimikkeet alkavat kielellä %1$s, jos se on saatavilla.</string>
+    <string name="settings_languages_offer_audio_body">Sinulla ei ole vielä ensisijaista äänikieltä. Nimikkeet alkavat kielellä %1$s, jos se on saatavilla.</string>
+    <string name="settings_languages_offer_subtitles_body">Sinulla ei ole vielä ensisijaista tekstityskieltä. Tekstitykset alkavat kielellä %1$s, jos nimikkeessä on sellainen.</string>
+    <string name="settings_languages_offer_not_now">Ei nyt</string>
+    <string name="settings_languages_offer_use">Käytä kieltä %1$s</string>
 </resources>

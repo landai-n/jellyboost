@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">ಭಾಷೆಗಳು</string>
+    <string name="settings_languages_language">ಭಾಷೆ</string>
+    <string name="settings_languages_language_caption">ನಿಮ್ಮ ಎಲ್ಲಾ ಸಾಧನಗಳಲ್ಲಿ ಶೀರ್ಷಿಕೆಗಳು, ವಿವರಣೆಗಳು, ಪೋಸ್ಟರ್‌ಗಳು ಮತ್ತು ವಿಂಗಡಣೆ.</string>
+    <string name="settings_languages_understood">ನಾನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುವ ಭಾಷೆಗಳು</string>
+    <string name="settings_languages_understood_caption">ಒಂದು ಶೀರ್ಷಿಕೆಗೆ ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಆವೃತ್ತಿಗಳಿದ್ದಾಗ ಯಾವ ಆಡಿಯೋ ಮತ್ತು ಉಪಶೀರ್ಷಿಕೆ ಭಾಷೆಗಳು ನಿಮಗೆ ಸೂಕ್ತ ಎಂದು ತಿಳಿಸುತ್ತದೆ.</string>
+    <string name="settings_languages_downloads_note">ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಶೀರ್ಷಿಕೆಗಳು ಉಳಿಸಿದಾಗಿನ ಪಠ್ಯ ಮತ್ತು ಚಿತ್ರಗಳನ್ನು ಉಳಿಸಿಕೊಳ್ಳುತ್ತವೆ.</string>
+    <string name="settings_languages_offline">ನಿಮ್ಮ ಭಾಷೆಗಳನ್ನು ಬದಲಾಯಿಸಲು ಸಂಪರ್ಕಿಸಿ</string>
+    <string name="settings_languages_loading">ನಿಮ್ಮ ಭಾಷೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…</string>
+    <string name="settings_languages_load_failed">ನಿಮ್ಮ ಭಾಷೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</string>
+    <string name="settings_languages_none_yet">ಇನ್ನೂ ಯಾವುದೂ ಇಲ್ಲ</string>
+    <string name="settings_languages_library_default">ಲೈಬ್ರರಿ ಡಿಫಾಲ್ಟ್</string>
+    <string name="settings_languages_library_default_named">ಲೈಬ್ರರಿ ಡಿಫಾಲ್ಟ್ (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, ಲೈಬ್ರರಿಯನ್ನು ಹೊಂದಿಸಿದ ಭಾಷೆ</item>
+        <item quantity="other">%1$s, ಲೈಬ್ರರಿಗಳನ್ನು ಹೊಂದಿಸಿದ ಭಾಷೆಗಳು</item>
+    </plurals>
+    <string name="settings_languages_find">ಭಾಷೆಯನ್ನು ಹುಡುಕಿ</string>
+    <string name="settings_languages_picker_group">ಶೀರ್ಷಿಕೆಗಳು, ವಿವರಣೆಗಳು ಮತ್ತು ಪೋಸ್ಟರ್‌ಗಳ ಭಾಷೆ</string>
+    <string name="settings_languages_understood_intro">ಉಪಶೀರ್ಷಿಕೆಗಳೊಂದಿಗೆ ಅಥವಾ ಇಲ್ಲದೆ ನೀವು ವೀಕ್ಷಿಸಬಹುದಾದ ಪ್ರತಿ ಭಾಷೆಯನ್ನು ಟಿಕ್ ಮಾಡಿ. ನಿಮ್ಮ ಟಿಕ್‌ಗಳು ತಕ್ಷಣ ಉಳಿಯುತ್ತವೆ.</string>
+    <string name="settings_languages_ticked">ಟಿಕ್ ಮಾಡಿದವು</string>
+    <string name="settings_languages_all">ಎಲ್ಲಾ ಭಾಷೆಗಳು</string>
+    <string name="settings_languages_no_match">“%1$s” ಗೆ ಹೊಂದುವ ಭಾಷೆ ಇಲ್ಲ</string>
+    <string name="settings_languages_list_failed">ಭಾಷೆಗಳ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+    <string name="settings_languages_saving">ಉಳಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="settings_languages_save_failed">ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="settings_languages_save_refused">ಸರ್ವರ್ ಈ ಬದಲಾವಣೆಯನ್ನು ಸ್ವೀಕರಿಸಲಿಲ್ಲ.</string>
+    <string name="settings_languages_offer_both_title">ಆಡಿಯೋ ಮತ್ತು ಉಪಶೀರ್ಷಿಕೆಗಳಿಗೂ %1$s ಬಳಸಬೇಕೆ?</string>
+    <string name="settings_languages_offer_audio_title">ಆಡಿಯೋಗೂ %1$s ಬಳಸಬೇಕೆ?</string>
+    <string name="settings_languages_offer_subtitles_title">ಉಪಶೀರ್ಷಿಕೆಗಳಿಗೂ %1$s ಬಳಸಬೇಕೆ?</string>
+    <string name="settings_languages_offer_both_body">ನಿಮಗೆ ಇನ್ನೂ ಆದ್ಯತೆಯ ಆಡಿಯೋ ಅಥವಾ ಉಪಶೀರ್ಷಿಕೆ ಭಾಷೆ ಇಲ್ಲ. ಲಭ್ಯವಿದ್ದರೆ ಶೀರ್ಷಿಕೆಗಳು %1$s ಭಾಷೆಯಲ್ಲಿ ಪ್ರಾರಂಭವಾಗುತ್ತವೆ.</string>
+    <string name="settings_languages_offer_audio_body">ನಿಮಗೆ ಇನ್ನೂ ಆದ್ಯತೆಯ ಆಡಿಯೋ ಭಾಷೆ ಇಲ್ಲ. ಲಭ್ಯವಿದ್ದರೆ ಶೀರ್ಷಿಕೆಗಳು %1$s ಭಾಷೆಯಲ್ಲಿ ಪ್ರಾರಂಭವಾಗುತ್ತವೆ.</string>
+    <string name="settings_languages_offer_subtitles_body">ನಿಮಗೆ ಇನ್ನೂ ಆದ್ಯತೆಯ ಉಪಶೀರ್ಷಿಕೆ ಭಾಷೆ ಇಲ್ಲ. ಶೀರ್ಷಿಕೆಯಲ್ಲಿ ಇದ್ದರೆ ಉಪಶೀರ್ಷಿಕೆಗಳು %1$s ಭಾಷೆಯಲ್ಲಿ ಪ್ರಾರಂಭವಾಗುತ್ತವೆ.</string>
+    <string name="settings_languages_offer_not_now">ಈಗ ಬೇಡ</string>
+    <string name="settings_languages_offer_use">%1$s ಬಳಸಿ</string>
 </resources>

@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">భాషలు</string>
+    <string name="settings_languages_language">భాష</string>
+    <string name="settings_languages_language_caption">మీ అన్ని పరికరాల్లో శీర్షికలు, వివరణలు, పోస్టర్లు మరియు క్రమబద్ధీకరణ.</string>
+    <string name="settings_languages_understood">నాకు అర్థమయ్యే భాషలు</string>
+    <string name="settings_languages_understood_caption">ఒక శీర్షికకు ఒకటి కంటే ఎక్కువ వెర్షన్లు ఉన్నప్పుడు ఏ ఆడియో మరియు ఉపశీర్షిక భాషలు మీకు సరిపోతాయో తెలుపుతుంది.</string>
+    <string name="settings_languages_downloads_note">డౌన్‌లోడ్ చేసిన శీర్షికలు సేవ్ చేసినప్పటి టెక్స్ట్ మరియు చిత్రాలను అలాగే ఉంచుకుంటాయి.</string>
+    <string name="settings_languages_offline">మీ భాషలను మార్చడానికి కనెక్ట్ చేయండి</string>
+    <string name="settings_languages_loading">మీ భాషలు లోడ్ అవుతున్నాయి…</string>
+    <string name="settings_languages_load_failed">మీ భాషలను లోడ్ చేయడం సాధ్యపడలేదు</string>
+    <string name="settings_languages_none_yet">ఇంకా ఏవీ లేవు</string>
+    <string name="settings_languages_library_default">లైబ్రరీ డిఫాల్ట్</string>
+    <string name="settings_languages_library_default_named">లైబ్రరీ డిఫాల్ట్ (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, లైబ్రరీని సెటప్ చేసిన భాష</item>
+        <item quantity="other">%1$s, లైబ్రరీలను సెటప్ చేసిన భాషలు</item>
+    </plurals>
+    <string name="settings_languages_find">భాషను కనుగొనండి</string>
+    <string name="settings_languages_picker_group">శీర్షికలు, వివరణలు మరియు పోస్టర్లు ఈ భాషలో</string>
+    <string name="settings_languages_understood_intro">ఉపశీర్షికలతో లేదా లేకుండా మీరు చూడగలిగే ప్రతి భాషను టిక్ చేయండి. మీ టిక్‌లు వెంటనే సేవ్ అవుతాయి.</string>
+    <string name="settings_languages_ticked">టిక్ చేసినవి</string>
+    <string name="settings_languages_all">అన్ని భాషలు</string>
+    <string name="settings_languages_no_match">“%1$s” కు సరిపోయే భాష లేదు</string>
+    <string name="settings_languages_list_failed">భాషల జాబితాను లోడ్ చేయడం సాధ్యపడలేదు.</string>
+    <string name="settings_languages_saving">సేవ్ చేస్తోంది…</string>
+    <string name="settings_languages_save_failed">సేవ్ చేయడం సాధ్యపడలేదు. మళ్లీ ప్రయత్నించండి.</string>
+    <string name="settings_languages_save_refused">సర్వర్ ఈ మార్పును అంగీకరించలేదు.</string>
+    <string name="settings_languages_offer_both_title">ఆడియో మరియు ఉపశీర్షికలకు కూడా %1$s ని ఉపయోగించాలా?</string>
+    <string name="settings_languages_offer_audio_title">ఆడియోకు కూడా %1$s ని ఉపయోగించాలా?</string>
+    <string name="settings_languages_offer_subtitles_title">ఉపశీర్షికలకు కూడా %1$s ని ఉపయోగించాలా?</string>
+    <string name="settings_languages_offer_both_body">మీకు ఇంకా ప్రాధాన్య ఆడియో లేదా ఉపశీర్షిక భాష లేదు. అందుబాటులో ఉంటే శీర్షికలు %1$s భాషలో ప్రారంభమవుతాయి.</string>
+    <string name="settings_languages_offer_audio_body">మీకు ఇంకా ప్రాధాన్య ఆడియో భాష లేదు. అందుబాటులో ఉంటే శీర్షికలు %1$s భాషలో ప్రారంభమవుతాయి.</string>
+    <string name="settings_languages_offer_subtitles_body">మీకు ఇంకా ప్రాధాన్య ఉపశీర్షిక భాష లేదు. శీర్షికలో ఉంటే ఉపశీర్షికలు %1$s భాషలో ప్రారంభమవుతాయి.</string>
+    <string name="settings_languages_offer_not_now">ఇప్పుడు కాదు</string>
+    <string name="settings_languages_offer_use">%1$s ని ఉపయోగించండి</string>
 </resources>

@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Хэлүүд</string>
+    <string name="settings_languages_language">Хэл</string>
+    <string name="settings_languages_language_caption">Гарчиг, тайлбар, зурагт хуудас болон эрэмбэлэлт — таны бүх төхөөрөмж дээр.</string>
+    <string name="settings_languages_understood">Миний ойлгодог хэлүүд</string>
+    <string name="settings_languages_understood_caption">Нэг гарчигт нэгээс олон хувилбар байхад аль аудио болон хадмал хэл танд тохирохыг заана.</string>
+    <string name="settings_languages_downloads_note">Татаж авсан гарчиг хадгалагдсан үеийн текст, зургаа хэвээр хадгална.</string>
+    <string name="settings_languages_offline">Хэлээ өөрчлөхийн тулд холбогдоно уу</string>
+    <string name="settings_languages_loading">Таны хэлүүдийг ачаалж байна…</string>
+    <string name="settings_languages_load_failed">Таны хэлүүдийг ачаалж чадсангүй</string>
+    <string name="settings_languages_none_yet">Одоогоор алга</string>
+    <string name="settings_languages_library_default">Номын сангийн анхдагч</string>
+    <string name="settings_languages_library_default_named">Номын сангийн анхдагч (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, номын санг тохируулсан хэл</item>
+        <item quantity="other">%1$s, номын сангуудыг тохируулсан хэлүүд</item>
+    </plurals>
+    <string name="settings_languages_find">Хэл хайх</string>
+    <string name="settings_languages_picker_group">Гарчиг, тайлбар, зурагт хуудас дараах хэлээр</string>
+    <string name="settings_languages_understood_intro">Хадмалтай эсвэл хадмалгүй үзэж чадах бүх хэлээ тэмдэглээрэй. Таны сонголт шууд хадгалагдана.</string>
+    <string name="settings_languages_ticked">Тэмдэглэсэн</string>
+    <string name="settings_languages_all">Бүх хэл</string>
+    <string name="settings_languages_no_match">“%1$s”-тэй тохирох хэл алга</string>
+    <string name="settings_languages_list_failed">Хэлний жагсаалтыг ачаалж чадсангүй.</string>
+    <string name="settings_languages_saving">Хадгалж байна…</string>
+    <string name="settings_languages_save_failed">Хадгалж чадсангүй. Дахин оролдоно уу.</string>
+    <string name="settings_languages_save_refused">Сервер энэ өөрчлөлтийг хүлээж авсангүй.</string>
+    <string name="settings_languages_offer_both_title">%1$s хэлийг аудио болон хадмалд мөн ашиглах уу?</string>
+    <string name="settings_languages_offer_audio_title">%1$s хэлийг аудиод мөн ашиглах уу?</string>
+    <string name="settings_languages_offer_subtitles_title">%1$s хэлийг хадмалд мөн ашиглах уу?</string>
+    <string name="settings_languages_offer_both_body">Танд сонгосон аудио эсвэл хадмал хэл одоогоор алга. Гарчиг %1$s хэлтэй бол тэр хэлээр эхэлнэ.</string>
+    <string name="settings_languages_offer_audio_body">Танд сонгосон аудио хэл одоогоор алга. Гарчиг %1$s хэлтэй бол тэр хэлээр эхэлнэ.</string>
+    <string name="settings_languages_offer_subtitles_body">Танд сонгосон хадмал хэл одоогоор алга. Гарчигт байвал хадмал %1$s хэлээр эхэлнэ.</string>
+    <string name="settings_languages_offer_not_now">Одоо биш</string>
+    <string name="settings_languages_offer_use">%1$s ашиглах</string>
 </resources>

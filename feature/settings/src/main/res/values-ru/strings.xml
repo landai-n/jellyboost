@@ -109,4 +109,40 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Языки</string>
+    <string name="settings_languages_language">Язык</string>
+    <string name="settings_languages_language_caption">Названия, описания, постеры и сортировка — на всех ваших устройствах.</string>
+    <string name="settings_languages_understood">Языки, которые я понимаю</string>
+    <string name="settings_languages_understood_caption">Определяет, какие языки звука и субтитров вам подходят, когда у названия несколько версий.</string>
+    <string name="settings_languages_downloads_note">Скачанные названия сохраняют текст и изображения, с которыми они были сохранены.</string>
+    <string name="settings_languages_offline">Подключитесь, чтобы изменить свои языки</string>
+    <string name="settings_languages_loading">Загрузка ваших языков…</string>
+    <string name="settings_languages_load_failed">Не удалось загрузить ваши языки</string>
+    <string name="settings_languages_none_yet">Пока нет</string>
+    <string name="settings_languages_library_default">По умолчанию для библиотеки</string>
+    <string name="settings_languages_library_default_named">По умолчанию для библиотеки (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, язык, на котором настроена библиотека</item>
+        <item quantity="few">%1$s, языки, на которых настроены библиотеки</item>
+        <item quantity="many">%1$s, языки, на которых настроены библиотеки</item>
+        <item quantity="other">%1$s, языки, на которых настроены библиотеки</item>
+    </plurals>
+    <string name="settings_languages_find">Найти язык</string>
+    <string name="settings_languages_picker_group">Названия, описания и постеры на языке</string>
+    <string name="settings_languages_understood_intro">Отметьте все языки, на которых вы можете смотреть, с субтитрами или без них. Отметки сохраняются сразу.</string>
+    <string name="settings_languages_ticked">Отмеченные</string>
+    <string name="settings_languages_all">Все языки</string>
+    <string name="settings_languages_no_match">Нет языка, соответствующего «%1$s»</string>
+    <string name="settings_languages_list_failed">Не удалось загрузить список языков.</string>
+    <string name="settings_languages_saving">Сохранение…</string>
+    <string name="settings_languages_save_failed">Не удалось сохранить. Повторите попытку.</string>
+    <string name="settings_languages_save_refused">Сервер не принял это изменение.</string>
+    <string name="settings_languages_offer_both_title">Использовать %1$s также для звука и субтитров?</string>
+    <string name="settings_languages_offer_audio_title">Использовать %1$s также для звука?</string>
+    <string name="settings_languages_offer_subtitles_title">Использовать %1$s также для субтитров?</string>
+    <string name="settings_languages_offer_both_body">У вас пока нет предпочитаемого языка звука или субтитров. Названия будут начинаться на языке %1$s, если он доступен.</string>
+    <string name="settings_languages_offer_audio_body">У вас пока нет предпочитаемого языка звука. Названия будут начинаться на языке %1$s, если он доступен.</string>
+    <string name="settings_languages_offer_subtitles_body">У вас пока нет предпочитаемого языка субтитров. Субтитры будут включаться на языке %1$s, если они есть у названия.</string>
+    <string name="settings_languages_offer_not_now">Не сейчас</string>
+    <string name="settings_languages_offer_use">Использовать %1$s</string>
 </resources>

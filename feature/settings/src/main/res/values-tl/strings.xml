@@ -103,4 +103,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Mga wika</string>
+    <string name="settings_languages_language">Wika</string>
+    <string name="settings_languages_language_caption">Mga pamagat, paglalarawan, poster, at pag-aayos, sa lahat ng iyong device.</string>
+    <string name="settings_languages_understood">Mga wikang naiintindihan ko</string>
+    <string name="settings_languages_understood_caption">Sinasabi kung aling mga wika ng audio at subtitle ang bagay sa iyo kapag may higit sa isang bersyon ang isang pamagat.</string>
+    <string name="settings_languages_downloads_note">Pinananatili ng mga na-download na pamagat ang teksto at artwork na kasama noong na-save ang mga ito.</string>
+    <string name="settings_languages_offline">Kumonekta para baguhin ang iyong mga wika</string>
+    <string name="settings_languages_loading">Nilo-load ang iyong mga wika…</string>
+    <string name="settings_languages_load_failed">Hindi ma-load ang iyong mga wika</string>
+    <string name="settings_languages_none_yet">Wala pa</string>
+    <string name="settings_languages_library_default">Default ng library</string>
+    <string name="settings_languages_library_default_named">Default ng library (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, ang wikang ginamit sa pag-set up ng library</item>
+        <item quantity="other">%1$s, ang mga wikang ginamit sa pag-set up ng mga library</item>
+    </plurals>
+    <string name="settings_languages_find">Maghanap ng wika</string>
+    <string name="settings_languages_picker_group">Mga pamagat, paglalarawan, at poster sa</string>
+    <string name="settings_languages_understood_intro">I-tick ang bawat wikang mapapanood mo, may subtitle man o wala. Awtomatikong nase-save ang iyong mga tick.</string>
+    <string name="settings_languages_ticked">Naka-tick</string>
+    <string name="settings_languages_all">Lahat ng wika</string>
+    <string name="settings_languages_no_match">Walang wikang tumutugma sa “%1$s”</string>
+    <string name="settings_languages_list_failed">Hindi ma-load ang listahan ng mga wika.</string>
+    <string name="settings_languages_saving">Sine-save…</string>
+    <string name="settings_languages_save_failed">Hindi ma-save. Subukan ulit.</string>
+    <string name="settings_languages_save_refused">Hindi tinanggap ng server ang pagbabagong ito.</string>
+    <string name="settings_languages_offer_both_title">Gamitin din ang %1$s para sa audio at mga subtitle?</string>
+    <string name="settings_languages_offer_audio_title">Gamitin din ang %1$s para sa audio?</string>
+    <string name="settings_languages_offer_subtitles_title">Gamitin din ang %1$s para sa mga subtitle?</string>
+    <string name="settings_languages_offer_both_body">Wala ka pang gustong wika ng audio o subtitle. Magsisimula ang mga pamagat sa %1$s kapag mayroon ito.</string>
+    <string name="settings_languages_offer_audio_body">Wala ka pang gustong wika ng audio. Magsisimula ang mga pamagat sa %1$s kapag mayroon ito.</string>
+    <string name="settings_languages_offer_subtitles_body">Wala ka pang gustong wika ng subtitle. Magsisimula ang mga subtitle sa %1$s kapag mayroon ang pamagat.</string>
+    <string name="settings_languages_offer_not_now">Huwag muna</string>
+    <string name="settings_languages_offer_use">Gamitin ang %1$s</string>
 </resources>

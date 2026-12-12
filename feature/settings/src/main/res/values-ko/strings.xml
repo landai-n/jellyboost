@@ -106,4 +106,37 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">언어</string>
+    <string name="settings_languages_language">언어</string>
+    <string name="settings_languages_language_caption">모든 기기에서 제목, 설명, 포스터, 정렬에 적용됩니다.</string>
+    <string name="settings_languages_understood">이해하는 언어</string>
+    <string name="settings_languages_understood_caption">작품에 버전이 여러 개일 때 어떤 오디오 및 자막 언어가 맞는지 알려 줍니다.</string>
+    <string name="settings_languages_downloads_note">다운로드한 작품은 저장할 때의 텍스트와 이미지를 그대로 유지합니다.</string>
+    <string name="settings_languages_offline">언어를 변경하려면 연결하세요</string>
+    <string name="settings_languages_loading">언어를 불러오는 중…</string>
+    <string name="settings_languages_load_failed">언어를 불러올 수 없습니다</string>
+    <string name="settings_languages_none_yet">아직 없음</string>
+    <string name="settings_languages_library_default">라이브러리 기본값</string>
+    <string name="settings_languages_library_default_named">라이브러리 기본값(%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="other">%1$s, 라이브러리를 설정한 언어</item>
+    </plurals>
+    <string name="settings_languages_find">언어 찾기</string>
+    <string name="settings_languages_picker_group">제목, 설명, 포스터 언어</string>
+    <string name="settings_languages_understood_intro">시청할 수 있는 모든 언어를 선택하세요. 자막 유무는 상관없습니다. 선택 내용은 바로 저장됩니다.</string>
+    <string name="settings_languages_ticked">선택됨</string>
+    <string name="settings_languages_all">모든 언어</string>
+    <string name="settings_languages_no_match">“%1$s”와(과) 일치하는 언어가 없습니다</string>
+    <string name="settings_languages_list_failed">언어 목록을 불러올 수 없습니다.</string>
+    <string name="settings_languages_saving">저장 중…</string>
+    <string name="settings_languages_save_failed">저장하지 못했습니다. 다시 시도하세요.</string>
+    <string name="settings_languages_save_refused">서버가 이 변경을 수락하지 않았습니다.</string>
+    <string name="settings_languages_offer_both_title">오디오와 자막에도 %1$s을(를) 사용할까요?</string>
+    <string name="settings_languages_offer_audio_title">오디오에도 %1$s을(를) 사용할까요?</string>
+    <string name="settings_languages_offer_subtitles_title">자막에도 %1$s을(를) 사용할까요?</string>
+    <string name="settings_languages_offer_both_body">선호하는 오디오 또는 자막 언어가 아직 없습니다. 작품에서 지원하면 %1$s(으)로 시작합니다.</string>
+    <string name="settings_languages_offer_audio_body">선호하는 오디오 언어가 아직 없습니다. 작품에서 지원하면 %1$s(으)로 시작합니다.</string>
+    <string name="settings_languages_offer_subtitles_body">선호하는 자막 언어가 아직 없습니다. 작품에 해당 자막이 있으면 %1$s(으)로 시작합니다.</string>
+    <string name="settings_languages_offer_not_now">나중에</string>
+    <string name="settings_languages_offer_use">%1$s 사용</string>
 </resources>

@@ -3,6 +3,7 @@ package dev.jellyboost.data
 import app.cash.turbine.test
 import dev.jellyboost.core.network.ConnectionState
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
+import dev.jellyboost.core.network.languages.LanguagesRepository
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
@@ -28,16 +29,37 @@ class ConnectivityRefresherTest {
 
     private val provider = mockk<ConnectionStateProvider>()
 
+    /** A language save that changed what the server answers. */
+    private val languageChanges =
+        MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    private val languages = mockk<LanguagesRepository>()
+
     @BeforeEach
     fun setUp() {
         every { provider.state } returns state
         every { provider.serverReconfirmed } returns reconfirmations
+        every { languages.browseDataChanged } returns languageChanges
     }
+
+    @Test
+    fun `fires when a language save changed what the server answers`() =
+        runTest {
+            ConnectivityRefresher(provider, languages).connectivityChanged.test {
+                runCurrent()
+                languageChanges.emit(Unit)
+                runCurrent()
+
+                awaitItem() shouldBe Unit
+                expectNoEvents()
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
 
     @Test
     fun `says nothing about the connection a screen starts with`() =
         runTest {
-            ConnectivityRefresher(provider).connectivityChanged.test {
+            ConnectivityRefresher(provider, languages).connectivityChanged.test {
                 runCurrent()
 
                 expectNoEvents()
@@ -50,7 +72,7 @@ class ConnectivityRefresherTest {
         runTest {
             state.value = ConnectionState.OFFLINE_NO_NETWORK
 
-            ConnectivityRefresher(provider).connectivityChanged.test {
+            ConnectivityRefresher(provider, languages).connectivityChanged.test {
                 runCurrent()
                 state.value = ConnectionState.ONLINE
                 runCurrent()
@@ -64,7 +86,7 @@ class ConnectivityRefresherTest {
     @Test
     fun `fires when the connection is lost`() =
         runTest {
-            ConnectivityRefresher(provider).connectivityChanged.test {
+            ConnectivityRefresher(provider, languages).connectivityChanged.test {
                 runCurrent()
                 state.value = ConnectionState.OFFLINE_SERVER_UNREACHABLE
                 runCurrent()
@@ -79,7 +101,7 @@ class ConnectivityRefresherTest {
     @Test
     fun `fires when the server is reconfirmed after a request fell back`() =
         runTest {
-            ConnectivityRefresher(provider).connectivityChanged.test {
+            ConnectivityRefresher(provider, languages).connectivityChanged.test {
                 runCurrent()
                 reconfirmations.tryEmit(Unit)
                 runCurrent()
@@ -92,14 +114,14 @@ class ConnectivityRefresherTest {
 
     @Test
     fun `reports the current online state`() {
-        val refresher = ConnectivityRefresher(provider)
+        val refresher = ConnectivityRefresher(provider, languages)
 
         refresher.isOnline shouldBe true
     }
 
     @Test
     fun `reports every offline reason as not online`() {
-        val refresher = ConnectivityRefresher(provider)
+        val refresher = ConnectivityRefresher(provider, languages)
 
         listOf(
             ConnectionState.OFFLINE_NO_NETWORK,
@@ -116,7 +138,7 @@ class ConnectivityRefresherTest {
     @Test
     fun `fires when the user pins offline mode`() =
         runTest {
-            ConnectivityRefresher(provider).connectivityChanged.test {
+            ConnectivityRefresher(provider, languages).connectivityChanged.test {
                 runCurrent()
                 state.value = ConnectionState.OFFLINE_FORCED
                 runCurrent()
@@ -132,7 +154,7 @@ class ConnectivityRefresherTest {
     inner class ReloadOnChange {
         // `by lazy`: JUnit constructs a @Nested instance before the outer @BeforeEach runs, and the
         // constructor reads `provider.state`.
-        private val refresher by lazy { ConnectivityRefresher(provider) }
+        private val refresher by lazy { ConnectivityRefresher(provider, languages) }
         private var reloads = 0
 
         @Test

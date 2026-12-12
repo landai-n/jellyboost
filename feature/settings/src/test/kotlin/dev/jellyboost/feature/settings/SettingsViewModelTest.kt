@@ -12,14 +12,25 @@ import dev.jellyboost.core.common.model.ThemeMode
 import dev.jellyboost.core.datastore.AppPreferences
 import dev.jellyboost.core.network.SavedAccountsRepository
 import dev.jellyboost.core.network.SessionRepository
+import dev.jellyboost.core.network.languages.LanguagesRepository
+import dev.jellyboost.core.network.languages.LanguagesState
+import dev.jellyboost.core.network.languages.UserLanguageSettings
 import dev.jellyboost.core.network.model.SavedAccount
 import dev.jellyboost.core.network.model.SavedServer
+import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.data.downloads.DownloadRepository
 import dev.jellyboost.data.downloads.model.DownloadItem
 import dev.jellyboost.data.downloads.model.StorageLocations
 import dev.jellyboost.data.downloads.model.StorageUsage
 import dev.jellyboost.data.downloads.model.StorageVolumeOption
+import dev.jellyboost.feature.settings.languages.LanguagesStatus
+import dev.jellyboost.feature.settings.languages.LanguagesUiState
+import dev.jellyboost.feature.settings.languages.PendingTrackLanguageOffer
+import dev.jellyboost.feature.settings.languages.SaveFailure
+import dev.jellyboost.feature.settings.languages.TrackLanguageOffer
+import dev.jellyboost.feature.settings.languages.TrackLanguageOfferHolder
+import dev.jellyboost.feature.settings.languages.TrackOfferUiState
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -32,9 +43,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -66,6 +79,9 @@ class SettingsViewModelTest {
     private val downloads = mockk<DownloadRepository>(relaxUnitFun = true)
     private val savedServers = MutableStateFlow<List<SavedServer>>(emptyList())
     private val savedAccounts = mockk<SavedAccountsRepository> { every { observeSavedServers() } returns savedServers }
+    private val languagesState = MutableStateFlow<LanguagesState>(LanguagesState.Absent)
+    private val languagesRepository = mockk<LanguagesRepository> { every { state } returns languagesState }
+    private val offerHolder = TrackLanguageOfferHolder()
 
     @RegisterExtension
     val mainDispatcher = MainDispatcherExtension(dispatcher)
@@ -586,6 +602,127 @@ class SettingsViewModelTest {
             coVerify(exactly = 1) { appPreferences.setPipOnLeave(false) }
         }
 
+    private val french = UserLanguageSettings("fr", listOf("fr", "en"), listOf("en"))
+
+    private fun signedIn(): SessionIdentity {
+        val identity = SessionIdentity(UUID.randomUUID(), UUID.randomUUID(), generation = 7)
+        sessionState.value =
+            SessionState.LoggedIn(
+                serverId = identity.serverId,
+                userId = identity.userId,
+                userName = "casey",
+                serverName = "test-server",
+                serverVersion = "10.11.0",
+                generation = identity.generation,
+            )
+        return identity
+    }
+
+    private fun TestScope.languagesOf(viewModel: SettingsViewModel): LanguagesUiState? {
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        runCurrent()
+        return viewModel.uiState.value.languages
+    }
+
+    @Test
+    fun `the languages state follows the repository, absent included`() =
+        runTest(dispatcher) {
+            val viewModel = viewModel()
+            languagesOf(viewModel) shouldBe null
+
+            languagesState.value = LanguagesState.Available(french, online = true)
+            runCurrent()
+
+            viewModel.uiState.value.languages shouldBe
+                LanguagesUiState("fr", listOf("fr", "en"), listOf("en"), known = true, status = LanguagesStatus.READY)
+        }
+
+    @Test
+    fun `a pending offer for this session is asked, one for another session is not`() =
+        runTest(dispatcher) {
+            val identity = signedIn()
+            languagesState.value = LanguagesState.Available(french, online = true)
+            val offer = TrackLanguageOffer("de", "ger", audio = true, subtitles = false)
+            offerHolder.post(PendingTrackLanguageOffer(identity, offer))
+            val viewModel = viewModel()
+
+            languagesOf(viewModel)?.offer shouldBe TrackOfferUiState("de", audio = true, subtitles = false)
+
+            offerHolder.post(PendingTrackLanguageOffer(identity.copy(generation = 8), offer))
+            runCurrent()
+            viewModel.uiState.value.languages
+                ?.offer shouldBe null
+        }
+
+    @Test
+    fun `accepting fills only what the offer covers and closes the question`() =
+        runTest(dispatcher) {
+            val identity = signedIn()
+            languagesState.value = LanguagesState.Available(french, online = true)
+            offerHolder.post(
+                PendingTrackLanguageOffer(identity, TrackLanguageOffer("de", "ger", audio = false, subtitles = true)),
+            )
+            coEvery { languagesRepository.fillEmptyTrackLanguages(any(), any(), any()) } returns AppResult.Success(Unit)
+            val viewModel = viewModel()
+            languagesOf(viewModel)
+
+            viewModel.acceptTrackOffer()
+            runCurrent()
+
+            coVerify(
+                exactly = 1,
+            ) { languagesRepository.fillEmptyTrackLanguages("ger", audio = false, subtitles = true) }
+            offerHolder.offer.value shouldBe null
+            viewModel.uiState.value.languages
+                ?.offer shouldBe null
+        }
+
+    @Test
+    fun `a failed answer keeps the question up with its reason - transient or refused`() =
+        runTest(dispatcher) {
+            val identity = signedIn()
+            languagesState.value = LanguagesState.Available(french, online = true)
+            offerHolder.post(
+                PendingTrackLanguageOffer(identity, TrackLanguageOffer("de", "ger", audio = true, subtitles = true)),
+            )
+            coEvery { languagesRepository.fillEmptyTrackLanguages(any(), any(), any()) } returns
+                AppResult.Failure(AppError.Network())
+            val viewModel = viewModel()
+            languagesOf(viewModel)
+
+            viewModel.acceptTrackOffer()
+            runCurrent()
+            viewModel.uiState.value.languages
+                ?.offer
+                ?.failure shouldBe SaveFailure.TRANSIENT
+
+            coEvery { languagesRepository.fillEmptyTrackLanguages(any(), any(), any()) } returns
+                AppResult.Failure(AppError.Unauthorized())
+            viewModel.acceptTrackOffer()
+            runCurrent()
+            viewModel.uiState.value.languages
+                ?.offer
+                ?.failure shouldBe SaveFailure.PERMANENT
+        }
+
+    @Test
+    fun `not now drops the offer without writing anything`() =
+        runTest(dispatcher) {
+            val identity = signedIn()
+            languagesState.value = LanguagesState.Available(french, online = true)
+            offerHolder.post(
+                PendingTrackLanguageOffer(identity, TrackLanguageOffer("de", "ger", audio = true, subtitles = true)),
+            )
+            val viewModel = viewModel()
+            languagesOf(viewModel)
+
+            viewModel.declineTrackOffer()
+            runCurrent()
+
+            offerHolder.offer.value shouldBe null
+            coVerify(exactly = 0) { languagesRepository.fillEmptyTrackLanguages(any(), any(), any()) }
+        }
+
     /**
      * The `@ApplicationScope` stand-in belongs to no coroutine, so nothing cancels it — the entire
      * point of sign-out running outside `viewModelScope`. Not `backgroundScope`, whose work
@@ -597,6 +734,8 @@ class SettingsViewModelTest {
             sessionRepository = sessionRepository,
             downloads = downloads,
             savedAccounts = savedAccounts,
+            languagesRepository = languagesRepository,
+            offerHolder = offerHolder,
             appScope = CoroutineScope(StandardTestDispatcher(testScheduler) + SupervisorJob()),
         )
 

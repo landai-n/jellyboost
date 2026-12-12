@@ -103,4 +103,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">ভাষা</string>
+    <string name="settings_languages_language">ভাষা</string>
+    <string name="settings_languages_language_caption">আপনার সব ডিভাইসে শিরোনাম, বিবরণ, পোস্টার ও সাজানো।</string>
+    <string name="settings_languages_understood">আমি যে ভাষা বুঝি</string>
+    <string name="settings_languages_understood_caption">একটি শিরোনামের একাধিক সংস্করণ থাকলে কোন অডিও ও সাবটাইটেল ভাষা আপনার জন্য কার্যকর তা জানায়।</string>
+    <string name="settings_languages_downloads_note">ডাউনলোড করা শিরোনামগুলো সংরক্ষণের সময়কার লেখা ও ছবি ধরে রাখে।</string>
+    <string name="settings_languages_offline">আপনার ভাষা পরিবর্তন করতে সংযুক্ত হন</string>
+    <string name="settings_languages_loading">আপনার ভাষাগুলো লোড হচ্ছে…</string>
+    <string name="settings_languages_load_failed">আপনার ভাষাগুলো লোড করা যায়নি</string>
+    <string name="settings_languages_none_yet">এখনও কিছু নেই</string>
+    <string name="settings_languages_library_default">লাইব্রেরির ডিফল্ট</string>
+    <string name="settings_languages_library_default_named">লাইব্রেরির ডিফল্ট (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, যে ভাষায় লাইব্রেরি সেট আপ করা হয়েছিল</item>
+        <item quantity="other">%1$s, যে ভাষায় লাইব্রেরিগুলো সেট আপ করা হয়েছিল</item>
+    </plurals>
+    <string name="settings_languages_find">ভাষা খুঁজুন</string>
+    <string name="settings_languages_picker_group">শিরোনাম, বিবরণ ও পোস্টার যে ভাষায়</string>
+    <string name="settings_languages_understood_intro">সাবটাইটেলসহ বা ছাড়া, আপনি যে প্রতিটি ভাষায় দেখতে পারেন তা টিক দিন। আপনার টিক স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়।</string>
+    <string name="settings_languages_ticked">টিক দেওয়া</string>
+    <string name="settings_languages_all">সব ভাষা</string>
+    <string name="settings_languages_no_match">“%1$s” এর সাথে কোনো ভাষা মেলেনি</string>
+    <string name="settings_languages_list_failed">ভাষার তালিকা লোড করা যায়নি।</string>
+    <string name="settings_languages_saving">সংরক্ষণ করা হচ্ছে…</string>
+    <string name="settings_languages_save_failed">সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="settings_languages_save_refused">সার্ভার এই পরিবর্তন গ্রহণ করেনি।</string>
+    <string name="settings_languages_offer_both_title">অডিও ও সাবটাইটেলের জন্যও %1$s ব্যবহার করবেন?</string>
+    <string name="settings_languages_offer_audio_title">অডিওর জন্যও %1$s ব্যবহার করবেন?</string>
+    <string name="settings_languages_offer_subtitles_title">সাবটাইটেলের জন্যও %1$s ব্যবহার করবেন?</string>
+    <string name="settings_languages_offer_both_body">আপনার এখনও কোনো পছন্দের অডিও বা সাবটাইটেল ভাষা নেই। শিরোনামে থাকলে তা %1$s ভাষায় শুরু হবে।</string>
+    <string name="settings_languages_offer_audio_body">আপনার এখনও কোনো পছন্দের অডিও ভাষা নেই। শিরোনামে থাকলে তা %1$s ভাষায় শুরু হবে।</string>
+    <string name="settings_languages_offer_subtitles_body">আপনার এখনও কোনো পছন্দের সাবটাইটেল ভাষা নেই। শিরোনামে থাকলে সাবটাইটেল %1$s ভাষায় শুরু হবে।</string>
+    <string name="settings_languages_offer_not_now">এখন নয়</string>
+    <string name="settings_languages_offer_use">%1$s ব্যবহার করুন</string>
 </resources>

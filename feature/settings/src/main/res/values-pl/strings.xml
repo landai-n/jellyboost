@@ -109,4 +109,40 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Języki</string>
+    <string name="settings_languages_language">Język</string>
+    <string name="settings_languages_language_caption">Tytuły, opisy, plakaty i sortowanie na wszystkich Twoich urządzeniach.</string>
+    <string name="settings_languages_understood">Języki, które rozumiem</string>
+    <string name="settings_languages_understood_caption">Określa, które języki ścieżki dźwiękowej i napisów Ci odpowiadają, gdy tytuł ma więcej niż jedną wersję.</string>
+    <string name="settings_languages_downloads_note">Pobrane tytuły zachowują tekst i grafiki, z którymi zostały zapisane.</string>
+    <string name="settings_languages_offline">Połącz się, aby zmienić języki</string>
+    <string name="settings_languages_loading">Wczytywanie Twoich języków…</string>
+    <string name="settings_languages_load_failed">Nie udało się wczytać Twoich języków</string>
+    <string name="settings_languages_none_yet">Jeszcze żadnego</string>
+    <string name="settings_languages_library_default">Domyślny dla biblioteki</string>
+    <string name="settings_languages_library_default_named">Domyślny dla biblioteki (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, język, w którym skonfigurowano bibliotekę</item>
+        <item quantity="few">%1$s, języki, w których skonfigurowano biblioteki</item>
+        <item quantity="many">%1$s, języki, w których skonfigurowano biblioteki</item>
+        <item quantity="other">%1$s, języki, w których skonfigurowano biblioteki</item>
+    </plurals>
+    <string name="settings_languages_find">Znajdź język</string>
+    <string name="settings_languages_picker_group">Tytuły, opisy i plakaty w języku</string>
+    <string name="settings_languages_understood_intro">Zaznacz każdy język, w którym możesz oglądać, z napisami lub bez. Zaznaczenia zapisują się od razu.</string>
+    <string name="settings_languages_ticked">Zaznaczone</string>
+    <string name="settings_languages_all">Wszystkie języki</string>
+    <string name="settings_languages_no_match">Żaden język nie pasuje do „%1$s”</string>
+    <string name="settings_languages_list_failed">Nie udało się wczytać listy języków.</string>
+    <string name="settings_languages_saving">Zapisywanie…</string>
+    <string name="settings_languages_save_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
+    <string name="settings_languages_save_refused">Serwer nie przyjął tej zmiany.</string>
+    <string name="settings_languages_offer_both_title">Używać języka %1$s również dla dźwięku i napisów?</string>
+    <string name="settings_languages_offer_audio_title">Używać języka %1$s również dla dźwięku?</string>
+    <string name="settings_languages_offer_subtitles_title">Używać języka %1$s również dla napisów?</string>
+    <string name="settings_languages_offer_both_body">Nie masz jeszcze preferowanego języka dźwięku ani napisów. Tytuły będą się zaczynać w języku %1$s, jeśli jest dostępny.</string>
+    <string name="settings_languages_offer_audio_body">Nie masz jeszcze preferowanego języka dźwięku. Tytuły będą się zaczynać w języku %1$s, jeśli jest dostępny.</string>
+    <string name="settings_languages_offer_subtitles_body">Nie masz jeszcze preferowanego języka napisów. Napisy będą się włączać w języku %1$s, jeśli tytuł je ma.</string>
+    <string name="settings_languages_offer_not_now">Nie teraz</string>
+    <string name="settings_languages_offer_use">Użyj języka %1$s</string>
 </resources>

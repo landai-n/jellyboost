@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Јазици</string>
+    <string name="settings_languages_language">Јазик</string>
+    <string name="settings_languages_language_caption">Наслови, описи, постери и подредување, на сите ваши уреди.</string>
+    <string name="settings_languages_understood">Јазици што ги разбирам</string>
+    <string name="settings_languages_understood_caption">Покажува кои јазици за звук и титлови ви одговараат кога насловот има повеќе од една верзија.</string>
+    <string name="settings_languages_downloads_note">Преземените наслови го задржуваат текстот и сликите со кои биле зачувани.</string>
+    <string name="settings_languages_offline">Поврзете се за да ги промените јазиците</string>
+    <string name="settings_languages_loading">Се вчитуваат вашите јазици…</string>
+    <string name="settings_languages_load_failed">Вашите јазици не можеа да се вчитаат</string>
+    <string name="settings_languages_none_yet">Сè уште нема</string>
+    <string name="settings_languages_library_default">Стандардно за библиотеката</string>
+    <string name="settings_languages_library_default_named">Стандардно за библиотеката (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, јазикот на кој е поставена библиотеката</item>
+        <item quantity="other">%1$s, јазиците на кои се поставени библиотеките</item>
+    </plurals>
+    <string name="settings_languages_find">Најдете јазик</string>
+    <string name="settings_languages_picker_group">Наслови, описи и постери на јазик</string>
+    <string name="settings_languages_understood_intro">Штиклирајте го секој јазик на кој можете да гледате, со или без титлови. Вашите избори се зачувуваат веднаш.</string>
+    <string name="settings_languages_ticked">Штиклирани</string>
+    <string name="settings_languages_all">Сите јазици</string>
+    <string name="settings_languages_no_match">Ниеден јазик не одговара на „%1$s“</string>
+    <string name="settings_languages_list_failed">Списокот со јазици не можеше да се вчита.</string>
+    <string name="settings_languages_saving">Се зачувува…</string>
+    <string name="settings_languages_save_failed">Не успеа зачувувањето. Обидете се повторно.</string>
+    <string name="settings_languages_save_refused">Серверот не ја прифати оваа промена.</string>
+    <string name="settings_languages_offer_both_title">Да се користи %1$s и за звук и за титлови?</string>
+    <string name="settings_languages_offer_audio_title">Да се користи %1$s и за звук?</string>
+    <string name="settings_languages_offer_subtitles_title">Да се користи %1$s и за титлови?</string>
+    <string name="settings_languages_offer_both_body">Сè уште немате претпочитан јазик за звук или титлови. Насловите ќе започнуваат на %1$s кога го имаат.</string>
+    <string name="settings_languages_offer_audio_body">Сè уште немате претпочитан јазик за звук. Насловите ќе започнуваат на %1$s кога го имаат.</string>
+    <string name="settings_languages_offer_subtitles_body">Сè уште немате претпочитан јазик за титлови. Титловите ќе започнуваат на %1$s кога насловот ги има.</string>
+    <string name="settings_languages_offer_not_now">Не сега</string>
+    <string name="settings_languages_offer_use">Користи %1$s</string>
 </resources>

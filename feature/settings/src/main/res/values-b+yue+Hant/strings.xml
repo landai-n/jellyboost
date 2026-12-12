@@ -106,4 +106,37 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">語言</string>
+    <string name="settings_languages_language">語言</string>
+    <string name="settings_languages_language_caption">標題、簡介、海報同排序，喺你所有裝置上通用。</string>
+    <string name="settings_languages_understood">我識聽嘅語言</string>
+    <string name="settings_languages_understood_caption">當一部作品有多個版本時，會按呢度揀嘅音訊同字幕語言幫你揀啱用嘅版本。</string>
+    <string name="settings_languages_downloads_note">已下載嘅作品會保留儲存時嘅文字同圖片。</string>
+    <string name="settings_languages_offline">連線之後先可以更改你嘅語言</string>
+    <string name="settings_languages_loading">載入緊你嘅語言…</string>
+    <string name="settings_languages_load_failed">載入唔到你嘅語言</string>
+    <string name="settings_languages_none_yet">暫時未有</string>
+    <string name="settings_languages_library_default">媒體庫預設</string>
+    <string name="settings_languages_library_default_named">媒體庫預設（%1$s）</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="other">%1$s，媒體庫設定時用嘅語言</item>
+    </plurals>
+    <string name="settings_languages_find">搵語言</string>
+    <string name="settings_languages_picker_group">標題、簡介同海報嘅語言</string>
+    <string name="settings_languages_understood_intro">剔選所有你睇得明嘅語言，有冇字幕都得。你嘅剔選會即時儲存。</string>
+    <string name="settings_languages_ticked">已剔選</string>
+    <string name="settings_languages_all">所有語言</string>
+    <string name="settings_languages_no_match">冇符合「%1$s」嘅語言</string>
+    <string name="settings_languages_list_failed">載入唔到語言清單。</string>
+    <string name="settings_languages_saving">儲存緊…</string>
+    <string name="settings_languages_save_failed">儲存唔到，請再試一次。</string>
+    <string name="settings_languages_save_refused">伺服器唔接受呢個更改。</string>
+    <string name="settings_languages_offer_both_title">音訊同字幕都用%1$s？</string>
+    <string name="settings_languages_offer_audio_title">音訊都用%1$s？</string>
+    <string name="settings_languages_offer_subtitles_title">字幕都用%1$s？</string>
+    <string name="settings_languages_offer_both_body">你仲未設定偏好嘅音訊或字幕語言。作品如果有呢個語言，就會以%1$s開始。</string>
+    <string name="settings_languages_offer_audio_body">你仲未設定偏好嘅音訊語言。作品如果有呢個語言，就會以%1$s開始。</string>
+    <string name="settings_languages_offer_subtitles_body">你仲未設定偏好嘅字幕語言。作品如果有呢個語言嘅字幕，就會以%1$s開始。</string>
+    <string name="settings_languages_offer_not_now">暫時唔使</string>
+    <string name="settings_languages_offer_use">用%1$s</string>
 </resources>

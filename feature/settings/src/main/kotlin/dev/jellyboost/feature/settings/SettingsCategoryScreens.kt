@@ -24,8 +24,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,6 +57,9 @@ import dev.jellyboost.core.ui.theme.Dimens
 import dev.jellyboost.data.downloads.model.StorageLocations
 import dev.jellyboost.data.downloads.model.StorageUsage
 import dev.jellyboost.data.downloads.model.StorageVolumeOption
+import dev.jellyboost.feature.settings.languages.LanguagesNavigation
+import dev.jellyboost.feature.settings.languages.LanguagesPage
+import dev.jellyboost.feature.settings.languages.LanguagesRoutesScope
 import timber.log.Timber
 import dev.jellyboost.core.ui.R as CoreUiR
 
@@ -73,16 +79,19 @@ fun SettingsCategoryScreen(
     onOpenThirdPartyLicences: () -> Unit,
     appVersion: String,
     modifier: Modifier = Modifier,
+    languagesNavigation: LanguagesNavigation = LanguagesNavigation(),
 ) {
-    SettingsPageScaffold(
-        pane = SettingsPane.of(category),
-        viewModel = viewModel,
-        onBack = onBack,
-        onOpenLicence = onOpenLicence,
-        onOpenThirdPartyLicences = onOpenThirdPartyLicences,
-        appVersion = appVersion,
-        modifier = modifier,
-    )
+    LanguagesRoutesScope(navigation = languagesNavigation) {
+        SettingsPageScaffold(
+            pane = SettingsPane.of(category),
+            viewModel = viewModel,
+            onBack = onBack,
+            onOpenLicence = onOpenLicence,
+            onOpenThirdPartyLicences = onOpenThirdPartyLicences,
+            appVersion = appVersion,
+            modifier = modifier,
+        )
+    }
 }
 
 /** The Account page, reached from the hub's identity row. */
@@ -118,6 +127,7 @@ private fun SettingsPageScaffold(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    if (pane == SettingsPane.LANGUAGES) LeaveWhenGone(present = state.languages != null, onGone = onBack)
 
     SettingsPageChrome(pane = pane, onBack = onBack, modifier = modifier) {
         SettingsCategoryBody(
@@ -144,9 +154,20 @@ internal fun SettingsPageChrome(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    SettingsPageChrome(title = stringResource(pane.titleRes()), onBack = onBack, modifier = modifier, content = content)
+}
+
+/** The same chrome for a page a category opens, such as a language picker. */
+@Composable
+internal fun SettingsPageChrome(
+    title: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(onBack = onBack) {
-            ScreenHeaderTitle(text = stringResource(pane.titleRes()))
+            ScreenHeaderTitle(text = title)
         }
         Column(
             modifier =
@@ -166,6 +187,27 @@ internal fun SettingsPageChrome(
             }
         }
     }
+}
+
+@Composable
+private fun PlaybackBody(
+    state: SettingsUiState,
+    actions: SettingsActions,
+) {
+    PlaybackPage(
+        introSkipMode = state.introSkipMode,
+        outroSkipMode = state.outroSkipMode,
+        pipOnLeave = state.pipOnLeave,
+        styledAssSubtitles = state.styledAssSubtitles,
+        subtitleTextSize = state.subtitleTextSize,
+        subtitleBackground = state.subtitleBackground,
+        onIntroSkipMode = actions.onIntroSkipMode,
+        onOutroSkipMode = actions.onOutroSkipMode,
+        onPipOnLeave = actions.onPipOnLeave,
+        onStyledAssSubtitles = actions.onStyledAssSubtitles,
+        onSubtitleTextSize = actions.onSubtitleTextSize,
+        onSubtitleBackground = actions.onSubtitleBackground,
+    )
 }
 
 /**
@@ -194,21 +236,16 @@ internal fun SettingsCategoryBody(
                     onSignOut = actions.onSignOut,
                 )
 
-            SettingsPane.PLAYBACK ->
-                PlaybackPage(
-                    introSkipMode = state.introSkipMode,
-                    outroSkipMode = state.outroSkipMode,
-                    pipOnLeave = state.pipOnLeave,
-                    styledAssSubtitles = state.styledAssSubtitles,
-                    subtitleTextSize = state.subtitleTextSize,
-                    subtitleBackground = state.subtitleBackground,
-                    onIntroSkipMode = actions.onIntroSkipMode,
-                    onOutroSkipMode = actions.onOutroSkipMode,
-                    onPipOnLeave = actions.onPipOnLeave,
-                    onStyledAssSubtitles = actions.onStyledAssSubtitles,
-                    onSubtitleTextSize = actions.onSubtitleTextSize,
-                    onSubtitleBackground = actions.onSubtitleBackground,
-                )
+            SettingsPane.PLAYBACK -> PlaybackBody(state = state, actions = actions)
+
+            SettingsPane.LANGUAGES ->
+                state.languages?.let { languages ->
+                    LanguagesPage(
+                        languages = languages,
+                        onAcceptOffer = actions.onAcceptTrackOffer,
+                        onDeclineOffer = actions.onDeclineTrackOffer,
+                    )
+                }
 
             SettingsPane.DOWNLOADS ->
                 DownloadsPage(
@@ -241,6 +278,27 @@ internal fun SettingsCategoryBody(
                     onOpenLicence = onOpenLicence,
                     onOpenThirdPartyLicences = onOpenThirdPartyLicences,
                 )
+        }
+    }
+}
+
+/**
+ * Leaves a page whose surface went away under it — the server stopped answering the Languages routes. Only after
+ * it was seen present: the first frames, before the gate has answered, read absent too.
+ */
+@Composable
+internal fun LeaveWhenGone(
+    present: Boolean,
+    onGone: () -> Unit,
+) {
+    // Not saveable: restored after process death it would read the first, still-absent frame as a loss.
+    var seen by remember { mutableStateOf(false) }
+    val currentOnGone by rememberUpdatedState(onGone)
+    LaunchedEffect(present) {
+        if (present) {
+            seen = true
+        } else if (seen) {
+            currentOnGone()
         }
     }
 }

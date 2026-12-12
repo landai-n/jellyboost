@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,13 +31,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -310,6 +314,7 @@ internal fun SettingsChoiceRow(
     modifier: Modifier = Modifier,
     supportingText: String? = null,
     actionHint: String? = null,
+    enabled: Boolean = true,
 ) {
     val description = choiceRowDescription(groupLabel, label, supportingText, actionHint)
     Row(
@@ -317,14 +322,14 @@ internal fun SettingsChoiceRow(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = SettingsRowMinHeight)
-                .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton)
+                .selectable(selected = selected, enabled = enabled, onClick = onSelect, role = Role.RadioButton)
                 .semantics { contentDescription = description }
                 .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.SpaceExtraSmall),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RowLabel(label = label, supportingText = supportingText, modifier = Modifier.weight(1f))
-        RadioButton(selected = selected, onClick = null)
+        RadioButton(selected = selected, onClick = null, enabled = enabled)
     }
 }
 
@@ -420,6 +425,90 @@ internal fun SettingsActionRow(
         )
     }
 }
+
+/**
+ * A row that opens a page to change one value: its label, the value as it stands, and a caption saying what the
+ * value governs. One merged node, a Button.
+ *
+ * [value] is announced when it changes (it arrives after a read, or turns into the offline line), hence the
+ * polite live region on the row.
+ */
+@Composable
+internal fun SettingsValueRow(
+    label: String,
+    value: String,
+    caption: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val alpha = if (enabled) 1f else DISABLED_ALPHA
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = SettingsRowMinHeight)
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                .semantics { liveRegion = LiveRegionMode.Polite }
+                .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.SpaceMedium)
+                .alpha(alpha),
+        horizontalArrangement = Arrangement.spacedBy(RowGap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = caption,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = Dimens.SpaceExtraSmall),
+            )
+        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/**
+ * A checkbox row: the row owns the toggle and its state, the [Checkbox] inside is inert, like
+ * [SettingsSwitchRow]'s switch.
+ */
+@Composable
+internal fun SettingsCheckboxRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = SettingsRowMinHeight)
+                .toggleable(value = checked, enabled = enabled, onValueChange = onCheckedChange, role = Role.Checkbox)
+                .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.SpaceExtraSmall),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RowLabel(label = label, supportingText = null, modifier = Modifier.weight(1f))
+        Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
+    }
+}
+
+private const val DISABLED_ALPHA = 0.5f
 
 /**
  * One node: a caption and the fact it captions are not two pieces of information, and read as two

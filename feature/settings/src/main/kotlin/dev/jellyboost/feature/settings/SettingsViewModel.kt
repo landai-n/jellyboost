@@ -13,10 +13,17 @@ import dev.jellyboost.core.common.model.ThemeMode
 import dev.jellyboost.core.datastore.AppPreferences
 import dev.jellyboost.core.network.SavedAccountsRepository
 import dev.jellyboost.core.network.SessionRepository
+import dev.jellyboost.core.network.languages.LanguagesRepository
 import dev.jellyboost.core.network.model.SavedServer
 import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.core.network.model.identity
 import dev.jellyboost.data.downloads.DownloadRepository
+import dev.jellyboost.feature.settings.languages.LanguagesUiState
+import dev.jellyboost.feature.settings.languages.SaveFailure
+import dev.jellyboost.feature.settings.languages.TrackLanguageOfferHolder
+import dev.jellyboost.feature.settings.languages.TrackOfferUiState
+import dev.jellyboost.feature.settings.languages.saveFailure
+import dev.jellyboost.feature.settings.languages.toUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,16 +42,42 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class SettingsViewModel
+    @Suppress("LongParameterList")
     @Inject
     constructor(
         private val appPreferences: AppPreferences,
         private val sessionRepository: SessionRepository,
         private val downloads: DownloadRepository,
         private val savedAccounts: SavedAccountsRepository,
+        private val languagesRepository: LanguagesRepository,
+        private val offerHolder: TrackLanguageOfferHolder,
         @ApplicationScope private val appScope: CoroutineScope,
     ) : ViewModel() {
         /** Never reset once set: the only way out is the session flipping to `LoggedOut`. */
         private val signingOut = MutableStateFlow(false)
+
+        /** The answer to the pending track-language offer, while it is being sent and after it failed. */
+        private val offerProgress = MutableStateFlow(OfferProgress())
+
+        private val languages: Flow<LanguagesUiState?> =
+            combine(
+                languagesRepository.state,
+                offerHolder.offer,
+                sessionRepository.sessionState,
+                offerProgress,
+            ) { state, pending, session, progress ->
+                val offer =
+                    pending?.takeIf { it.identity == session.identity }?.offer?.let {
+                        TrackOfferUiState(
+                            language = it.language,
+                            audio = it.audio,
+                            subtitles = it.subtitles,
+                            saving = progress.saving,
+                            failure = progress.failure,
+                        )
+                    }
+                state.toUiState(offer)
+            }
 
         val uiState: StateFlow<SettingsUiState> =
             combine(
@@ -52,8 +85,8 @@ class SettingsViewModel
                 downloads.observeStorage(),
                 downloads.observeStorageLocations(),
                 combine(sessionRepository.sessionState, savedAccounts.observeSavedServers(), ::accountInfoOf),
-                signingOut,
-            ) { prefs, storage, locations, account, signingOut ->
+                combine(signingOut, languages, ::Pair),
+            ) { prefs, storage, locations, account, (signingOut, languages) ->
                 SettingsUiState(
                     introSkipMode = prefs.introSkipMode,
                     outroSkipMode = prefs.outroSkipMode,
@@ -70,6 +103,7 @@ class SettingsViewModel
                     storageLocations = locations,
                     account = account,
                     signingOut = signingOut,
+                    languages = languages,
                 )
             }.catch { error ->
                 // `stateIn` rethrows into `viewModelScope`, which has no handler, so an upstream throw would
@@ -153,6 +187,44 @@ class SettingsViewModel
 
         fun setSubtitleBackground(background: SubtitleBackground) {
             viewModelScope.launch { appPreferences.setSubtitleBackground(background) }
+        }
+
+        /**
+         * Fills only the preferences that are still empty when the server is asked (read fresh, written back
+         * whole). Accepted, the offer is gone; failed, it stays up with the reason, and "Use" is offered again only
+         * for a failure worth retrying.
+         */
+        fun acceptTrackOffer() {
+            val pending = offerHolder.offer.value ?: return
+            if (offerProgress.value.saving) return
+            offerProgress.value = OfferProgress(saving = true)
+            viewModelScope.launch {
+                val offer = pending.offer
+                when (
+                    val result =
+                        languagesRepository.fillEmptyTrackLanguages(
+                            offer.code,
+                            offer.audio,
+                            offer.subtitles,
+                        )
+                ) {
+                    is AppResult.Success -> {
+                        offerHolder.clear(pending)
+                        offerProgress.value = OfferProgress()
+                    }
+
+                    is AppResult.Failure -> {
+                        Timber.w("Could not set the track languages: %s", result.error)
+                        offerProgress.value =
+                            OfferProgress(failure = result.error.saveFailure() ?: SaveFailure.PERMANENT)
+                    }
+                }
+            }
+        }
+
+        fun declineTrackOffer() {
+            offerHolder.offer.value?.let(offerHolder::clear)
+            offerProgress.value = OfferProgress()
         }
 
         /**
@@ -240,6 +312,11 @@ class SettingsViewModel
             val styledAssSubtitles: Boolean = false,
             val subtitleTextSize: SubtitleTextSize = SubtitleTextSize.DEFAULT,
             val subtitleBackground: SubtitleBackground = SubtitleBackground.DEFAULT,
+        )
+
+        private data class OfferProgress(
+            val saving: Boolean = false,
+            val failure: SaveFailure? = null,
         )
 
         /** The three that share the outer `combine`'s last slot. */

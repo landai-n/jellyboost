@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -23,6 +24,9 @@ enum class SettingsCategory(
     @param:StringRes val titleRes: Int,
 ) {
     PLAYBACK(R.string.settings_section_playback),
+
+    /** Only on a Jellyboost server: absent, not disabled, anywhere else ([visibleCategories]). */
+    LANGUAGES(R.string.settings_section_languages),
     DOWNLOADS(R.string.settings_section_downloads),
     APPEARANCE(R.string.settings_section_appearance),
 
@@ -40,6 +44,7 @@ enum class SettingsCategory(
 internal enum class SettingsPane {
     ACCOUNT,
     PLAYBACK,
+    LANGUAGES,
     DOWNLOADS,
     APPEARANCE,
     NETWORK,
@@ -50,6 +55,7 @@ internal enum class SettingsPane {
         fun of(category: SettingsCategory): SettingsPane =
             when (category) {
                 SettingsCategory.PLAYBACK -> PLAYBACK
+                SettingsCategory.LANGUAGES -> LANGUAGES
                 SettingsCategory.DOWNLOADS -> DOWNLOADS
                 SettingsCategory.APPEARANCE -> APPEARANCE
                 SettingsCategory.NETWORK -> NETWORK
@@ -68,6 +74,7 @@ internal fun SettingsPane.titleRes(): Int =
     when (this) {
         SettingsPane.ACCOUNT -> R.string.settings_section_account
         SettingsPane.PLAYBACK -> R.string.settings_section_playback
+        SettingsPane.LANGUAGES -> R.string.settings_section_languages
         SettingsPane.DOWNLOADS -> R.string.settings_section_downloads
         SettingsPane.APPEARANCE -> R.string.settings_section_appearance
         SettingsPane.NETWORK -> R.string.settings_section_network
@@ -85,11 +92,28 @@ internal val dynamicColorAvailable: Boolean
 internal fun SettingsCategory.icon(): ImageVector =
     when (this) {
         SettingsCategory.PLAYBACK -> Icons.Filled.PlayArrow
+        SettingsCategory.LANGUAGES -> Icons.Outlined.Language
         SettingsCategory.DOWNLOADS -> Icons.Filled.Download
         SettingsCategory.APPEARANCE -> Icons.Outlined.Contrast
         SettingsCategory.NETWORK -> Icons.Outlined.Cloud
         SettingsCategory.ABOUT -> Icons.Outlined.Info
     }
+
+/**
+ * The hub's rows as drawn: Languages only while the server is a Jellyboost one. Both hub shapes read this, so the
+ * compact list and the tablet rail cannot disagree.
+ */
+internal fun visibleCategories(languagesAvailable: Boolean): List<SettingsCategory> =
+    SettingsCategory.entries.filter { it != SettingsCategory.LANGUAGES || languagesAvailable }
+
+/**
+ * The pane a two-pane window draws: Languages falls back to Playback while it is absent, without forgetting that
+ * it was the one chosen.
+ */
+internal fun shownPane(
+    openPane: SettingsPane,
+    languagesAvailable: Boolean,
+): SettingsPane = if (openPane == SettingsPane.LANGUAGES && !languagesAvailable) SettingsPane.PLAYBACK else openPane
 
 /**
  * The same 840dp cutoff `ServerSetupScreen`'s `AuthTwoPaneMinWidth` uses, so the app has one width

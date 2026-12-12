@@ -102,4 +102,37 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Bahasa</string>
+    <string name="settings_languages_language">Bahasa</string>
+    <string name="settings_languages_language_caption">Judul, deskripsi, poster, dan pengurutan, di semua perangkat Anda.</string>
+    <string name="settings_languages_understood">Bahasa yang saya pahami</string>
+    <string name="settings_languages_understood_caption">Menentukan bahasa audio dan subtitle yang cocok untuk Anda saat sebuah judul memiliki lebih dari satu versi.</string>
+    <string name="settings_languages_downloads_note">Judul yang diunduh mempertahankan teks dan gambar saat disimpan.</string>
+    <string name="settings_languages_offline">Sambungkan untuk mengubah bahasa Anda</string>
+    <string name="settings_languages_loading">Memuat bahasa Anda…</string>
+    <string name="settings_languages_load_failed">Bahasa Anda tidak dapat dimuat</string>
+    <string name="settings_languages_none_yet">Belum ada</string>
+    <string name="settings_languages_library_default">Default pustaka</string>
+    <string name="settings_languages_library_default_named">Default pustaka (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="other">%1$s, bahasa yang digunakan saat pustaka disiapkan</item>
+    </plurals>
+    <string name="settings_languages_find">Cari bahasa</string>
+    <string name="settings_languages_picker_group">Judul, deskripsi, dan poster dalam bahasa</string>
+    <string name="settings_languages_understood_intro">Centang setiap bahasa yang bisa Anda gunakan untuk menonton, dengan atau tanpa subtitle. Centang Anda disimpan otomatis.</string>
+    <string name="settings_languages_ticked">Dicentang</string>
+    <string name="settings_languages_all">Semua bahasa</string>
+    <string name="settings_languages_no_match">Tidak ada bahasa yang cocok dengan “%1$s”</string>
+    <string name="settings_languages_list_failed">Daftar bahasa tidak dapat dimuat.</string>
+    <string name="settings_languages_saving">Menyimpan…</string>
+    <string name="settings_languages_save_failed">Tidak dapat menyimpan. Coba lagi.</string>
+    <string name="settings_languages_save_refused">Server tidak menerima perubahan ini.</string>
+    <string name="settings_languages_offer_both_title">Gunakan %1$s juga untuk audio dan subtitle?</string>
+    <string name="settings_languages_offer_audio_title">Gunakan %1$s juga untuk audio?</string>
+    <string name="settings_languages_offer_subtitles_title">Gunakan %1$s juga untuk subtitle?</string>
+    <string name="settings_languages_offer_both_body">Anda belum memiliki bahasa audio atau subtitle pilihan. Judul akan dimulai dalam %1$s jika tersedia.</string>
+    <string name="settings_languages_offer_audio_body">Anda belum memiliki bahasa audio pilihan. Judul akan dimulai dalam %1$s jika tersedia.</string>
+    <string name="settings_languages_offer_subtitles_body">Anda belum memiliki bahasa subtitle pilihan. Subtitle akan dimulai dalam %1$s jika judul memilikinya.</string>
+    <string name="settings_languages_offer_not_now">Nanti saja</string>
+    <string name="settings_languages_offer_use">Gunakan %1$s</string>
 </resources>

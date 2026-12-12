@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Nyelvek</string>
+    <string name="settings_languages_language">Nyelv</string>
+    <string name="settings_languages_language_caption">Címek, leírások, plakátok és rendezés az összes eszközödön.</string>
+    <string name="settings_languages_understood">Nyelvek, amelyeket értek</string>
+    <string name="settings_languages_understood_caption">Megadja, mely hang- és feliratnyelvek felelnek meg neked, ha egy címnek több változata is van.</string>
+    <string name="settings_languages_downloads_note">A letöltött címek megtartják a mentéskori szöveget és képeket.</string>
+    <string name="settings_languages_offline">Csatlakozz a nyelveid módosításához</string>
+    <string name="settings_languages_loading">A nyelveid betöltése…</string>
+    <string name="settings_languages_load_failed">A nyelveidet nem sikerült betölteni</string>
+    <string name="settings_languages_none_yet">Még nincs egy sem</string>
+    <string name="settings_languages_library_default">Könyvtár alapértelmezése</string>
+    <string name="settings_languages_library_default_named">Könyvtár alapértelmezése (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, a nyelv, amelyen a könyvtár be lett állítva</item>
+        <item quantity="other">%1$s, a nyelvek, amelyeken a könyvtárak be lettek állítva</item>
+    </plurals>
+    <string name="settings_languages_find">Nyelv keresése</string>
+    <string name="settings_languages_picker_group">Címek, leírások és plakátok ezen a nyelven</string>
+    <string name="settings_languages_understood_intro">Jelöld be azokat a nyelveket, amelyeken meg tudsz nézni valamit, felirattal vagy anélkül. A jelölések azonnal mentődnek.</string>
+    <string name="settings_languages_ticked">Bejelölt</string>
+    <string name="settings_languages_all">Összes nyelv</string>
+    <string name="settings_languages_no_match">Egy nyelv sem felel meg ennek: „%1$s”</string>
+    <string name="settings_languages_list_failed">A nyelvek listáját nem sikerült betölteni.</string>
+    <string name="settings_languages_saving">Mentés…</string>
+    <string name="settings_languages_save_failed">A mentés nem sikerült. Próbáld újra.</string>
+    <string name="settings_languages_save_refused">A szerver nem fogadta el ezt a módosítást.</string>
+    <string name="settings_languages_offer_both_title">Használod a(z) %1$s nyelvet a hanghoz és a feliratokhoz is?</string>
+    <string name="settings_languages_offer_audio_title">Használod a(z) %1$s nyelvet a hanghoz is?</string>
+    <string name="settings_languages_offer_subtitles_title">Használod a(z) %1$s nyelvet a feliratokhoz is?</string>
+    <string name="settings_languages_offer_both_body">Még nincs előnyben részesített hang- vagy feliratnyelved. A címek %1$s nyelven indulnak, ha elérhető.</string>
+    <string name="settings_languages_offer_audio_body">Még nincs előnyben részesített hangnyelved. A címek %1$s nyelven indulnak, ha elérhető.</string>
+    <string name="settings_languages_offer_subtitles_body">Még nincs előnyben részesített feliratnyelved. A feliratok %1$s nyelven indulnak, ha a cím tartalmazza őket.</string>
+    <string name="settings_languages_offer_not_now">Most nem</string>
+    <string name="settings_languages_offer_use">%1$s használata</string>
 </resources>

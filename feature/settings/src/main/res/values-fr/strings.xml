@@ -107,4 +107,39 @@
         <item quantity="other">%d serveurs</item>
     </plurals>
     <string name="switcher_close">Fermer</string>
+    <string name="settings_section_languages">Langues</string>
+    <string name="settings_languages_language">Langue</string>
+    <string name="settings_languages_language_caption">Titres, descriptions, affiches et tri, sur tous vos appareils.</string>
+    <string name="settings_languages_understood">Langues que je comprends</string>
+    <string name="settings_languages_understood_caption">Indique quelles langues audio et de sous-titres vous conviennent lorsqu\'un titre existe en plusieurs versions.</string>
+    <string name="settings_languages_downloads_note">Les titres téléchargés conservent le texte et les visuels avec lesquels ils ont été enregistrés.</string>
+    <string name="settings_languages_offline">Connectez-vous pour modifier vos langues</string>
+    <string name="settings_languages_loading">Chargement de vos langues…</string>
+    <string name="settings_languages_load_failed">Impossible de charger vos langues</string>
+    <string name="settings_languages_none_yet">Aucune pour l\'instant</string>
+    <string name="settings_languages_library_default">Valeur par défaut de la médiathèque</string>
+    <string name="settings_languages_library_default_named">Valeur par défaut de la médiathèque (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, la langue dans laquelle la médiathèque a été configurée</item>
+        <item quantity="many">%1$s, les langues dans lesquelles les médiathèques ont été configurées</item>
+        <item quantity="other">%1$s, les langues dans lesquelles les médiathèques ont été configurées</item>
+    </plurals>
+    <string name="settings_languages_find">Rechercher une langue</string>
+    <string name="settings_languages_picker_group">Titres, descriptions et affiches en</string>
+    <string name="settings_languages_understood_intro">Cochez chaque langue dans laquelle vous pouvez regarder, avec ou sans sous-titres. Vos choix sont enregistrés au fur et à mesure.</string>
+    <string name="settings_languages_ticked">Cochées</string>
+    <string name="settings_languages_all">Toutes les langues</string>
+    <string name="settings_languages_no_match">Aucune langue ne correspond à « %1$s »</string>
+    <string name="settings_languages_list_failed">Impossible de charger la liste des langues.</string>
+    <string name="settings_languages_saving">Enregistrement…</string>
+    <string name="settings_languages_save_failed">Échec de l\'enregistrement. Réessayez.</string>
+    <string name="settings_languages_save_refused">Le serveur n\'a pas accepté cette modification.</string>
+    <string name="settings_languages_offer_both_title">Utiliser aussi %1$s pour l\'audio et les sous-titres ?</string>
+    <string name="settings_languages_offer_audio_title">Utiliser aussi %1$s pour l\'audio ?</string>
+    <string name="settings_languages_offer_subtitles_title">Utiliser aussi %1$s pour les sous-titres ?</string>
+    <string name="settings_languages_offer_both_body">Vous n\'avez pas encore de langue audio ou de sous-titres préférée. Les titres démarreront en %1$s lorsqu\'ils la proposent.</string>
+    <string name="settings_languages_offer_audio_body">Vous n\'avez pas encore de langue audio préférée. Les titres démarreront en %1$s lorsqu\'ils la proposent.</string>
+    <string name="settings_languages_offer_subtitles_body">Vous n\'avez pas encore de langue de sous-titres préférée. Les sous-titres démarreront en %1$s lorsqu\'un titre les propose.</string>
+    <string name="settings_languages_offer_not_now">Pas maintenant</string>
+    <string name="settings_languages_offer_use">Utiliser %1$s</string>
 </resources>

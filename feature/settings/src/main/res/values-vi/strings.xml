@@ -102,4 +102,37 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Ngôn ngữ</string>
+    <string name="settings_languages_language">Ngôn ngữ</string>
+    <string name="settings_languages_language_caption">Tiêu đề, mô tả, áp phích và cách sắp xếp, trên tất cả thiết bị của bạn.</string>
+    <string name="settings_languages_understood">Ngôn ngữ tôi hiểu</string>
+    <string name="settings_languages_understood_caption">Cho biết ngôn ngữ âm thanh và phụ đề nào phù hợp với bạn khi một tiêu đề có nhiều hơn một phiên bản.</string>
+    <string name="settings_languages_downloads_note">Các tiêu đề đã tải xuống giữ nguyên văn bản và hình ảnh như lúc được lưu.</string>
+    <string name="settings_languages_offline">Kết nối để thay đổi ngôn ngữ của bạn</string>
+    <string name="settings_languages_loading">Đang tải ngôn ngữ của bạn…</string>
+    <string name="settings_languages_load_failed">Không thể tải ngôn ngữ của bạn</string>
+    <string name="settings_languages_none_yet">Chưa có</string>
+    <string name="settings_languages_library_default">Mặc định của thư viện</string>
+    <string name="settings_languages_library_default_named">Mặc định của thư viện (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="other">%1$s, ngôn ngữ đã dùng để thiết lập thư viện</item>
+    </plurals>
+    <string name="settings_languages_find">Tìm ngôn ngữ</string>
+    <string name="settings_languages_picker_group">Tiêu đề, mô tả và áp phích bằng</string>
+    <string name="settings_languages_understood_intro">Đánh dấu mọi ngôn ngữ mà bạn có thể xem, có hoặc không có phụ đề. Các dấu chọn của bạn được lưu ngay.</string>
+    <string name="settings_languages_ticked">Đã đánh dấu</string>
+    <string name="settings_languages_all">Tất cả ngôn ngữ</string>
+    <string name="settings_languages_no_match">Không có ngôn ngữ nào khớp với “%1$s”</string>
+    <string name="settings_languages_list_failed">Không thể tải danh sách ngôn ngữ.</string>
+    <string name="settings_languages_saving">Đang lưu…</string>
+    <string name="settings_languages_save_failed">Không thể lưu. Hãy thử lại.</string>
+    <string name="settings_languages_save_refused">Máy chủ không chấp nhận thay đổi này.</string>
+    <string name="settings_languages_offer_both_title">Dùng %1$s cho cả âm thanh và phụ đề?</string>
+    <string name="settings_languages_offer_audio_title">Dùng %1$s cho cả âm thanh?</string>
+    <string name="settings_languages_offer_subtitles_title">Dùng %1$s cho cả phụ đề?</string>
+    <string name="settings_languages_offer_both_body">Bạn chưa có ngôn ngữ âm thanh hoặc phụ đề ưu tiên. Các tiêu đề sẽ bắt đầu bằng %1$s nếu có.</string>
+    <string name="settings_languages_offer_audio_body">Bạn chưa có ngôn ngữ âm thanh ưu tiên. Các tiêu đề sẽ bắt đầu bằng %1$s nếu có.</string>
+    <string name="settings_languages_offer_subtitles_body">Bạn chưa có ngôn ngữ phụ đề ưu tiên. Phụ đề sẽ bắt đầu bằng %1$s nếu tiêu đề có.</string>
+    <string name="settings_languages_offer_not_now">Để sau</string>
+    <string name="settings_languages_offer_use">Dùng %1$s</string>
 </resources>

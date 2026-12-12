@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">भाषा</string>
+    <string name="settings_languages_language">भाषा</string>
+    <string name="settings_languages_language_caption">तुमच्या सर्व डिव्हाइसवर शीर्षके, वर्णने, पोस्टर आणि क्रमवारी.</string>
+    <string name="settings_languages_understood">मला समजणाऱ्या भाषा</string>
+    <string name="settings_languages_understood_caption">एखाद्या शीर्षकाच्या एकापेक्षा जास्त आवृत्त्या असताना कोणत्या ऑडिओ आणि उपशीर्षक भाषा तुमच्यासाठी योग्य आहेत ते सांगते.</string>
+    <string name="settings_languages_downloads_note">डाउनलोड केलेली शीर्षके सेव्ह करतेवेळी असलेला मजकूर आणि चित्रे जशीच्या तशी ठेवतात.</string>
+    <string name="settings_languages_offline">तुमच्या भाषा बदलण्यासाठी कनेक्ट करा</string>
+    <string name="settings_languages_loading">तुमच्या भाषा लोड होत आहेत…</string>
+    <string name="settings_languages_load_failed">तुमच्या भाषा लोड करता आल्या नाहीत</string>
+    <string name="settings_languages_none_yet">अजून काहीही नाही</string>
+    <string name="settings_languages_library_default">लायब्ररी डीफॉल्ट</string>
+    <string name="settings_languages_library_default_named">लायब्ररी डीफॉल्ट (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, ज्या भाषेत लायब्ररी सेट केली होती</item>
+        <item quantity="other">%1$s, ज्या भाषांमध्ये लायब्ररी सेट केल्या होत्या</item>
+    </plurals>
+    <string name="settings_languages_find">भाषा शोधा</string>
+    <string name="settings_languages_picker_group">शीर्षके, वर्णने आणि पोस्टर या भाषेत</string>
+    <string name="settings_languages_understood_intro">तुम्ही ज्या भाषांमध्ये पाहू शकता त्या प्रत्येक भाषेवर टिक करा, उपशीर्षकांसह किंवा त्यांशिवाय. तुमचे टिक आपोआप सेव्ह होतात.</string>
+    <string name="settings_languages_ticked">टिक केलेल्या</string>
+    <string name="settings_languages_all">सर्व भाषा</string>
+    <string name="settings_languages_no_match">“%1$s” शी जुळणारी भाषा नाही</string>
+    <string name="settings_languages_list_failed">भाषांची यादी लोड करता आली नाही.</string>
+    <string name="settings_languages_saving">सेव्ह होत आहे…</string>
+    <string name="settings_languages_save_failed">सेव्ह करता आले नाही. पुन्हा प्रयत्न करा.</string>
+    <string name="settings_languages_save_refused">सर्व्हरने हा बदल स्वीकारला नाही.</string>
+    <string name="settings_languages_offer_both_title">ऑडिओ आणि उपशीर्षकांसाठीही %1$s वापरायचे?</string>
+    <string name="settings_languages_offer_audio_title">ऑडिओसाठीही %1$s वापरायचे?</string>
+    <string name="settings_languages_offer_subtitles_title">उपशीर्षकांसाठीही %1$s वापरायचे?</string>
+    <string name="settings_languages_offer_both_body">तुमची अजून पसंतीची ऑडिओ किंवा उपशीर्षक भाषा नाही. उपलब्ध असल्यास शीर्षके %1$s मध्ये सुरू होतील.</string>
+    <string name="settings_languages_offer_audio_body">तुमची अजून पसंतीची ऑडिओ भाषा नाही. उपलब्ध असल्यास शीर्षके %1$s मध्ये सुरू होतील.</string>
+    <string name="settings_languages_offer_subtitles_body">तुमची अजून पसंतीची उपशीर्षक भाषा नाही. शीर्षकात उपलब्ध असल्यास उपशीर्षके %1$s मध्ये सुरू होतील.</string>
+    <string name="settings_languages_offer_not_now">आता नको</string>
+    <string name="settings_languages_offer_use">%1$s वापरा</string>
 </resources>

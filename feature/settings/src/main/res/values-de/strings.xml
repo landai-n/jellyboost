@@ -109,4 +109,38 @@
         <item quantity="other">%d Server</item>
     </plurals>
     <string name="switcher_close">Schließen</string>
+    <string name="settings_section_languages">Sprachen</string>
+    <string name="settings_languages_language">Sprache</string>
+    <string name="settings_languages_language_caption">Titel, Beschreibungen, Poster und Sortierung auf allen deinen Geräten.</string>
+    <string name="settings_languages_understood">Sprachen, die ich verstehe</string>
+    <string name="settings_languages_understood_caption">Legt fest, welche Audio- und Untertitelsprachen für dich passen, wenn ein Titel in mehreren Versionen vorliegt.</string>
+    <string name="settings_languages_downloads_note">Heruntergeladene Titel behalten den Text und die Bilder, mit denen sie gespeichert wurden.</string>
+    <string name="settings_languages_offline">Verbinde dich, um deine Sprachen zu ändern</string>
+    <string name="settings_languages_loading">Deine Sprachen werden geladen…</string>
+    <string name="settings_languages_load_failed">Deine Sprachen konnten nicht geladen werden</string>
+    <string name="settings_languages_none_yet">Noch keine</string>
+    <string name="settings_languages_library_default">Standard der Mediathek</string>
+    <string name="settings_languages_library_default_named">Standard der Mediathek (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, die Sprache, in der die Mediathek eingerichtet wurde</item>
+        <item quantity="other">%1$s, die Sprachen, in denen die Mediatheken eingerichtet wurden</item>
+    </plurals>
+    <string name="settings_languages_find">Sprache suchen</string>
+    <string name="settings_languages_picker_group">Titel, Beschreibungen und Poster auf</string>
+    <string name="settings_languages_understood_intro">Hake alle Sprachen an, in denen du schauen kannst, mit oder ohne Untertitel. Deine Auswahl wird sofort gespeichert.</string>
+    <string name="settings_languages_ticked">Angehakt</string>
+    <string name="settings_languages_all">Alle Sprachen</string>
+    <string name="settings_languages_no_match">Keine Sprache passt zu „%1$s“</string>
+    <string name="settings_languages_list_failed">Die Sprachliste konnte nicht geladen werden.</string>
+    <string name="settings_languages_saving">Wird gespeichert…</string>
+    <string name="settings_languages_save_failed">Speichern fehlgeschlagen. Versuche es erneut.</string>
+    <string name="settings_languages_save_refused">Der Server hat diese Änderung nicht akzeptiert.</string>
+    <string name="settings_languages_offer_both_title">%1$s auch für Audio und Untertitel verwenden?</string>
+    <string name="settings_languages_offer_audio_title">%1$s auch für Audio verwenden?</string>
+    <string name="settings_languages_offer_subtitles_title">%1$s auch für Untertitel verwenden?</string>
+    <string name="settings_languages_offer_both_body">Du hast noch keine bevorzugte Audio- oder Untertitelsprache. Titel starten auf %1$s, sofern verfügbar.</string>
+    <string name="settings_languages_offer_audio_body">Du hast noch keine bevorzugte Audiosprache. Titel starten auf %1$s, sofern verfügbar.</string>
+    <string name="settings_languages_offer_subtitles_body">Du hast noch keine bevorzugte Untertitelsprache. Untertitel starten auf %1$s, sofern der Titel sie hat.</string>
+    <string name="settings_languages_offer_not_now">Nicht jetzt</string>
+    <string name="settings_languages_offer_use">%1$s verwenden</string>
 </resources>

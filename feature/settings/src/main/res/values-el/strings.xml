@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Γλώσσες</string>
+    <string name="settings_languages_language">Γλώσσα</string>
+    <string name="settings_languages_language_caption">Τίτλοι, περιγραφές, αφίσες και ταξινόμηση, σε όλες τις συσκευές σας.</string>
+    <string name="settings_languages_understood">Γλώσσες που καταλαβαίνω</string>
+    <string name="settings_languages_understood_caption">Καθορίζει ποιες γλώσσες ήχου και υποτίτλων σας ταιριάζουν όταν ένας τίτλος έχει περισσότερες από μία εκδόσεις.</string>
+    <string name="settings_languages_downloads_note">Οι τίτλοι που έχουν ληφθεί διατηρούν το κείμενο και τα εικαστικά με τα οποία αποθηκεύτηκαν.</string>
+    <string name="settings_languages_offline">Συνδεθείτε για να αλλάξετε τις γλώσσες σας</string>
+    <string name="settings_languages_loading">Φόρτωση των γλωσσών σας…</string>
+    <string name="settings_languages_load_failed">Δεν ήταν δυνατή η φόρτωση των γλωσσών σας</string>
+    <string name="settings_languages_none_yet">Καμία ακόμη</string>
+    <string name="settings_languages_library_default">Προεπιλογή βιβλιοθήκης</string>
+    <string name="settings_languages_library_default_named">Προεπιλογή βιβλιοθήκης (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, η γλώσσα στην οποία ρυθμίστηκε η βιβλιοθήκη</item>
+        <item quantity="other">%1$s, οι γλώσσες στις οποίες ρυθμίστηκαν οι βιβλιοθήκες</item>
+    </plurals>
+    <string name="settings_languages_find">Εύρεση γλώσσας</string>
+    <string name="settings_languages_picker_group">Τίτλοι, περιγραφές και αφίσες στα</string>
+    <string name="settings_languages_understood_intro">Επιλέξτε κάθε γλώσσα στην οποία μπορείτε να παρακολουθήσετε, με ή χωρίς υπότιτλους. Οι επιλογές σας αποθηκεύονται αυτόματα.</string>
+    <string name="settings_languages_ticked">Επιλεγμένες</string>
+    <string name="settings_languages_all">Όλες οι γλώσσες</string>
+    <string name="settings_languages_no_match">Καμία γλώσσα δεν ταιριάζει με «%1$s»</string>
+    <string name="settings_languages_list_failed">Δεν ήταν δυνατή η φόρτωση της λίστας γλωσσών.</string>
+    <string name="settings_languages_saving">Αποθήκευση…</string>
+    <string name="settings_languages_save_failed">Η αποθήκευση απέτυχε. Δοκιμάστε ξανά.</string>
+    <string name="settings_languages_save_refused">Ο διακομιστής δεν αποδέχτηκε αυτή την αλλαγή.</string>
+    <string name="settings_languages_offer_both_title">Να χρησιμοποιηθούν και για ήχο και υπότιτλους τα %1$s;</string>
+    <string name="settings_languages_offer_audio_title">Να χρησιμοποιηθούν και για ήχο τα %1$s;</string>
+    <string name="settings_languages_offer_subtitles_title">Να χρησιμοποιηθούν και για υπότιτλους τα %1$s;</string>
+    <string name="settings_languages_offer_both_body">Δεν έχετε ακόμη προτιμώμενη γλώσσα ήχου ή υποτίτλων. Οι τίτλοι θα ξεκινούν στα %1$s όταν τα διαθέτουν.</string>
+    <string name="settings_languages_offer_audio_body">Δεν έχετε ακόμη προτιμώμενη γλώσσα ήχου. Οι τίτλοι θα ξεκινούν στα %1$s όταν τα διαθέτουν.</string>
+    <string name="settings_languages_offer_subtitles_body">Δεν έχετε ακόμη προτιμώμενη γλώσσα υποτίτλων. Οι υπότιτλοι θα ξεκινούν στα %1$s όταν ο τίτλος τους διαθέτει.</string>
+    <string name="settings_languages_offer_not_now">Όχι τώρα</string>
+    <string name="settings_languages_offer_use">Χρήση %1$s</string>
 </resources>

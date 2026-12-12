@@ -103,4 +103,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Hizkuntzak</string>
+    <string name="settings_languages_language">Hizkuntza</string>
+    <string name="settings_languages_language_caption">Izenburuak, deskribapenak, posterrak eta ordenaketa, zure gailu guztietan.</string>
+    <string name="settings_languages_understood">Ulertzen ditudan hizkuntzak</string>
+    <string name="settings_languages_understood_caption">Izenburu batek bertsio bat baino gehiago dituenean, zein audio- eta azpitituluen hizkuntza datozkizun ondo adierazten du.</string>
+    <string name="settings_languages_downloads_note">Deskargatutako izenburuek gordetzean zuten testua eta irudiak mantentzen dituzte.</string>
+    <string name="settings_languages_offline">Konektatu zure hizkuntzak aldatzeko</string>
+    <string name="settings_languages_loading">Zure hizkuntzak kargatzen…</string>
+    <string name="settings_languages_load_failed">Ezin izan dira zure hizkuntzak kargatu</string>
+    <string name="settings_languages_none_yet">Oraindik ez dago bat ere</string>
+    <string name="settings_languages_library_default">Liburutegiaren lehenetsia</string>
+    <string name="settings_languages_library_default_named">Liburutegiaren lehenetsia (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, liburutegia konfiguratu zen hizkuntza</item>
+        <item quantity="other">%1$s, liburutegiak konfiguratu ziren hizkuntzak</item>
+    </plurals>
+    <string name="settings_languages_find">Bilatu hizkuntza bat</string>
+    <string name="settings_languages_picker_group">Izenburuak, deskribapenak eta posterrak hizkuntza honetan</string>
+    <string name="settings_languages_understood_intro">Markatu ikus dezakezun hizkuntza guztiak, azpitituluekin edo gabe. Markak berehala gordetzen dira.</string>
+    <string name="settings_languages_ticked">Markatuak</string>
+    <string name="settings_languages_all">Hizkuntza guztiak</string>
+    <string name="settings_languages_no_match">Ez dago “%1$s” bilaketarekin bat datorren hizkuntzarik</string>
+    <string name="settings_languages_list_failed">Ezin izan da hizkuntzen zerrenda kargatu.</string>
+    <string name="settings_languages_saving">Gordetzen…</string>
+    <string name="settings_languages_save_failed">Ezin izan da gorde. Saiatu berriro.</string>
+    <string name="settings_languages_save_refused">Zerbitzariak ez du aldaketa hau onartu.</string>
+    <string name="settings_languages_offer_both_title">%1$s audiorako eta azpitituluetarako ere erabili?</string>
+    <string name="settings_languages_offer_audio_title">%1$s audiorako ere erabili?</string>
+    <string name="settings_languages_offer_subtitles_title">%1$s azpitituluetarako ere erabili?</string>
+    <string name="settings_languages_offer_both_body">Oraindik ez duzu lehentasunezko audio- edo azpitituluen hizkuntzarik. Izenburuak %1$s hizkuntzan hasiko dira, hala badute.</string>
+    <string name="settings_languages_offer_audio_body">Oraindik ez duzu lehentasunezko audio-hizkuntzarik. Izenburuak %1$s hizkuntzan hasiko dira, hala badute.</string>
+    <string name="settings_languages_offer_subtitles_body">Oraindik ez duzu lehentasunezko azpitituluen hizkuntzarik. Azpitituluak %1$s hizkuntzan hasiko dira, izenburuak baditu.</string>
+    <string name="settings_languages_offer_not_now">Orain ez</string>
+    <string name="settings_languages_offer_use">Erabili %1$s</string>
 </resources>

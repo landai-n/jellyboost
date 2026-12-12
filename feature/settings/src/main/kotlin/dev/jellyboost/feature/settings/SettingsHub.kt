@@ -39,7 +39,7 @@ internal fun SettingsHubPanels(
             IdentityRow(account = account, onClick = onOpenAccount)
         }
         SettingsPanel {
-            SettingsCategory.entries.forEachIndexed { index, category ->
+            visibleCategories(languagesAvailable = summaries.languages != null).forEachIndexed { index, category ->
                 if (index > 0) SettingsRowSeparator()
                 CategoryRow(
                     category = category,
@@ -71,7 +71,7 @@ internal fun SettingsHubRail(
         RailSlot(selected = openPane == SettingsPane.ACCOUNT) {
             IdentityRow(account = account, onClick = { onOpenPane(SettingsPane.ACCOUNT) })
         }
-        SettingsCategory.entries.forEach { category ->
+        visibleCategories(languagesAvailable = summaries.languages != null).forEach { category ->
             val pane = SettingsPane.of(category)
             RailSlot(selected = openPane == pane) {
                 CategoryRow(

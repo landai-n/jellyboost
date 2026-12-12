@@ -102,4 +102,37 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">ภาษา</string>
+    <string name="settings_languages_language">ภาษา</string>
+    <string name="settings_languages_language_caption">ชื่อเรื่อง คำอธิบาย โปสเตอร์ และการเรียงลำดับ บนทุกอุปกรณ์ของคุณ</string>
+    <string name="settings_languages_understood">ภาษาที่ฉันเข้าใจ</string>
+    <string name="settings_languages_understood_caption">ระบุว่าภาษาเสียงและคำบรรยายใดเหมาะกับคุณ เมื่อเรื่องหนึ่งมีมากกว่าหนึ่งเวอร์ชัน</string>
+    <string name="settings_languages_downloads_note">เรื่องที่ดาวน์โหลดไว้จะคงข้อความและภาพตามที่บันทึกไว้</string>
+    <string name="settings_languages_offline">เชื่อมต่อเพื่อเปลี่ยนภาษาของคุณ</string>
+    <string name="settings_languages_loading">กำลังโหลดภาษาของคุณ…</string>
+    <string name="settings_languages_load_failed">โหลดภาษาของคุณไม่ได้</string>
+    <string name="settings_languages_none_yet">ยังไม่มี</string>
+    <string name="settings_languages_library_default">ค่าเริ่มต้นของคลัง</string>
+    <string name="settings_languages_library_default_named">ค่าเริ่มต้นของคลัง (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="other">%1$s ภาษาที่ใช้ตั้งค่าคลัง</item>
+    </plurals>
+    <string name="settings_languages_find">ค้นหาภาษา</string>
+    <string name="settings_languages_picker_group">ชื่อเรื่อง คำอธิบาย และโปสเตอร์เป็นภาษา</string>
+    <string name="settings_languages_understood_intro">ติ๊กทุกภาษาที่คุณดูได้ จะมีหรือไม่มีคำบรรยายก็ได้ การติ๊กของคุณจะถูกบันทึกทันที</string>
+    <string name="settings_languages_ticked">ที่ติ๊กไว้</string>
+    <string name="settings_languages_all">ทุกภาษา</string>
+    <string name="settings_languages_no_match">ไม่มีภาษาที่ตรงกับ “%1$s”</string>
+    <string name="settings_languages_list_failed">โหลดรายการภาษาไม่ได้</string>
+    <string name="settings_languages_saving">กำลังบันทึก…</string>
+    <string name="settings_languages_save_failed">บันทึกไม่ได้ ลองอีกครั้ง</string>
+    <string name="settings_languages_save_refused">เซิร์ฟเวอร์ไม่ยอมรับการเปลี่ยนแปลงนี้</string>
+    <string name="settings_languages_offer_both_title">ใช้%1$sกับเสียงและคำบรรยายด้วยหรือไม่</string>
+    <string name="settings_languages_offer_audio_title">ใช้%1$sกับเสียงด้วยหรือไม่</string>
+    <string name="settings_languages_offer_subtitles_title">ใช้%1$sกับคำบรรยายด้วยหรือไม่</string>
+    <string name="settings_languages_offer_both_body">คุณยังไม่ได้ตั้งภาษาเสียงหรือคำบรรยายที่ต้องการ เรื่องที่มีจะเริ่มเป็นภาษา%1$s</string>
+    <string name="settings_languages_offer_audio_body">คุณยังไม่ได้ตั้งภาษาเสียงที่ต้องการ เรื่องที่มีจะเริ่มเป็นภาษา%1$s</string>
+    <string name="settings_languages_offer_subtitles_body">คุณยังไม่ได้ตั้งภาษาคำบรรยายที่ต้องการ เรื่องที่มีคำบรรยายจะเริ่มเป็นภาษา%1$s</string>
+    <string name="settings_languages_offer_not_now">ไว้ทีหลัง</string>
+    <string name="settings_languages_offer_use">ใช้%1$s</string>
 </resources>

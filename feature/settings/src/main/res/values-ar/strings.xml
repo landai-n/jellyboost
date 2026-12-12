@@ -111,4 +111,42 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">اللغات</string>
+    <string name="settings_languages_language">اللغة</string>
+    <string name="settings_languages_language_caption">العناوين والأوصاف والملصقات والترتيب، على جميع أجهزتك.</string>
+    <string name="settings_languages_understood">اللغات التي أفهمها</string>
+    <string name="settings_languages_understood_caption">تحدد لغات الصوت والترجمة المناسبة لك عندما يتوفر للعنوان أكثر من إصدار.</string>
+    <string name="settings_languages_downloads_note">تحتفظ العناوين التي تم تنزيلها بالنصوص والصور التي حُفظت بها.</string>
+    <string name="settings_languages_offline">اتصل بالإنترنت لتغيير لغاتك</string>
+    <string name="settings_languages_loading">جارٍ تحميل لغاتك…</string>
+    <string name="settings_languages_load_failed">تعذّر تحميل لغاتك</string>
+    <string name="settings_languages_none_yet">لا شيء بعد</string>
+    <string name="settings_languages_library_default">الافتراضي للمكتبة</string>
+    <string name="settings_languages_library_default_named">الافتراضي للمكتبة (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="zero">%1$s، اللغات التي أُعدّت بها المكتبات</item>
+        <item quantity="one">%1$s، اللغة التي أُعدّت بها المكتبة</item>
+        <item quantity="two">%1$s، اللغات التي أُعدّت بها المكتبات</item>
+        <item quantity="few">%1$s، اللغات التي أُعدّت بها المكتبات</item>
+        <item quantity="many">%1$s، اللغات التي أُعدّت بها المكتبات</item>
+        <item quantity="other">%1$s، اللغات التي أُعدّت بها المكتبات</item>
+    </plurals>
+    <string name="settings_languages_find">البحث عن لغة</string>
+    <string name="settings_languages_picker_group">العناوين والأوصاف والملصقات بلغة</string>
+    <string name="settings_languages_understood_intro">ضع علامة على كل لغة يمكنك المشاهدة بها، مع ترجمة أو بدونها. تُحفظ علاماتك تلقائيًا.</string>
+    <string name="settings_languages_ticked">المحددة</string>
+    <string name="settings_languages_all">كل اللغات</string>
+    <string name="settings_languages_no_match">لا توجد لغة تطابق “%1$s”</string>
+    <string name="settings_languages_list_failed">تعذّر تحميل قائمة اللغات.</string>
+    <string name="settings_languages_saving">جارٍ الحفظ…</string>
+    <string name="settings_languages_save_failed">تعذّر الحفظ. حاول مرة أخرى.</string>
+    <string name="settings_languages_save_refused">لم يقبل الخادم هذا التغيير.</string>
+    <string name="settings_languages_offer_both_title">استخدام %1$s للصوت والترجمة أيضًا؟</string>
+    <string name="settings_languages_offer_audio_title">استخدام %1$s للصوت أيضًا؟</string>
+    <string name="settings_languages_offer_subtitles_title">استخدام %1$s للترجمة أيضًا؟</string>
+    <string name="settings_languages_offer_both_body">ليس لديك لغة صوت أو ترجمة مفضلة بعد. ستبدأ العناوين بلغة %1$s عندما تتوفر بها.</string>
+    <string name="settings_languages_offer_audio_body">ليس لديك لغة صوت مفضلة بعد. ستبدأ العناوين بلغة %1$s عندما تتوفر بها.</string>
+    <string name="settings_languages_offer_subtitles_body">ليس لديك لغة ترجمة مفضلة بعد. ستبدأ الترجمة بلغة %1$s عندما تتوفر للعنوان.</string>
+    <string name="settings_languages_offer_not_now">ليس الآن</string>
+    <string name="settings_languages_offer_use">استخدام %1$s</string>
 </resources>

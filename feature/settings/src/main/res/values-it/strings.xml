@@ -107,4 +107,39 @@
         <item quantity="other">%d server</item>
     </plurals>
     <string name="switcher_close">Chiudi</string>
+    <string name="settings_section_languages">Lingue</string>
+    <string name="settings_languages_language">Lingua</string>
+    <string name="settings_languages_language_caption">Titoli, descrizioni, locandine e ordinamento, su tutti i tuoi dispositivi.</string>
+    <string name="settings_languages_understood">Lingue che comprendo</string>
+    <string name="settings_languages_understood_caption">Indica quali lingue audio e sottotitoli fanno per te quando un titolo ha più di una versione.</string>
+    <string name="settings_languages_downloads_note">I titoli scaricati conservano il testo e le immagini con cui sono stati salvati.</string>
+    <string name="settings_languages_offline">Connettiti per cambiare le tue lingue</string>
+    <string name="settings_languages_loading">Caricamento delle tue lingue…</string>
+    <string name="settings_languages_load_failed">Impossibile caricare le tue lingue</string>
+    <string name="settings_languages_none_yet">Ancora nessuna</string>
+    <string name="settings_languages_library_default">Predefinita della libreria</string>
+    <string name="settings_languages_library_default_named">Predefinita della libreria (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, la lingua in cui è stata configurata la libreria</item>
+        <item quantity="many">%1$s, le lingue in cui sono state configurate le librerie</item>
+        <item quantity="other">%1$s, le lingue in cui sono state configurate le librerie</item>
+    </plurals>
+    <string name="settings_languages_find">Cerca una lingua</string>
+    <string name="settings_languages_picker_group">Titoli, descrizioni e locandine in</string>
+    <string name="settings_languages_understood_intro">Seleziona ogni lingua in cui puoi guardare, con o senza sottotitoli. Le tue scelte vengono salvate subito.</string>
+    <string name="settings_languages_ticked">Selezionate</string>
+    <string name="settings_languages_all">Tutte le lingue</string>
+    <string name="settings_languages_no_match">Nessuna lingua corrisponde a “%1$s”</string>
+    <string name="settings_languages_list_failed">Impossibile caricare l\'elenco delle lingue.</string>
+    <string name="settings_languages_saving">Salvataggio…</string>
+    <string name="settings_languages_save_failed">Impossibile salvare. Riprova.</string>
+    <string name="settings_languages_save_refused">Il server non ha accettato questa modifica.</string>
+    <string name="settings_languages_offer_both_title">Usare %1$s anche per audio e sottotitoli?</string>
+    <string name="settings_languages_offer_audio_title">Usare %1$s anche per l\'audio?</string>
+    <string name="settings_languages_offer_subtitles_title">Usare %1$s anche per i sottotitoli?</string>
+    <string name="settings_languages_offer_both_body">Non hai ancora una lingua preferita per audio o sottotitoli. I titoli partiranno in %1$s quando disponibile.</string>
+    <string name="settings_languages_offer_audio_body">Non hai ancora una lingua audio preferita. I titoli partiranno in %1$s quando disponibile.</string>
+    <string name="settings_languages_offer_subtitles_body">Non hai ancora una lingua preferita per i sottotitoli. I sottotitoli partiranno in %1$s quando un titolo li ha.</string>
+    <string name="settings_languages_offer_not_now">Non ora</string>
+    <string name="settings_languages_offer_use">Usa %1$s</string>
 </resources>

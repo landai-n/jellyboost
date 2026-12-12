@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Språk</string>
+    <string name="settings_languages_language">Språk</string>
+    <string name="settings_languages_language_caption">Titlar, beskrivningar, affischer och sortering, på alla dina enheter.</string>
+    <string name="settings_languages_understood">Språk jag förstår</string>
+    <string name="settings_languages_understood_caption">Anger vilka ljud- och undertextspråk som passar dig när en titel finns i flera versioner.</string>
+    <string name="settings_languages_downloads_note">Nedladdade titlar behåller den text och de bilder de sparades med.</string>
+    <string name="settings_languages_offline">Anslut för att ändra dina språk</string>
+    <string name="settings_languages_loading">Läser in dina språk …</string>
+    <string name="settings_languages_load_failed">Dina språk kunde inte läsas in</string>
+    <string name="settings_languages_none_yet">Inga ännu</string>
+    <string name="settings_languages_library_default">Bibliotekets standard</string>
+    <string name="settings_languages_library_default_named">Bibliotekets standard (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, språket som biblioteket ställdes in på</item>
+        <item quantity="other">%1$s, språken som biblioteken ställdes in på</item>
+    </plurals>
+    <string name="settings_languages_find">Hitta ett språk</string>
+    <string name="settings_languages_picker_group">Titlar, beskrivningar och affischer på</string>
+    <string name="settings_languages_understood_intro">Bocka för varje språk du kan titta på, med eller utan undertexter. Dina val sparas direkt.</string>
+    <string name="settings_languages_ticked">Valda</string>
+    <string name="settings_languages_all">Alla språk</string>
+    <string name="settings_languages_no_match">Inget språk matchar ”%1$s”</string>
+    <string name="settings_languages_list_failed">Språklistan kunde inte läsas in.</string>
+    <string name="settings_languages_saving">Sparar …</string>
+    <string name="settings_languages_save_failed">Det gick inte att spara. Försök igen.</string>
+    <string name="settings_languages_save_refused">Servern godtog inte ändringen.</string>
+    <string name="settings_languages_offer_both_title">Använda %1$s för ljud och undertexter också?</string>
+    <string name="settings_languages_offer_audio_title">Använda %1$s för ljud också?</string>
+    <string name="settings_languages_offer_subtitles_title">Använda %1$s för undertexter också?</string>
+    <string name="settings_languages_offer_both_body">Du har inget föredraget ljud- eller undertextspråk än. Titlar startar på %1$s när de har det.</string>
+    <string name="settings_languages_offer_audio_body">Du har inget föredraget ljudspråk än. Titlar startar på %1$s när de har det.</string>
+    <string name="settings_languages_offer_subtitles_body">Du har inget föredraget undertextspråk än. Undertexter startar på %1$s när en titel har dem.</string>
+    <string name="settings_languages_offer_not_now">Inte nu</string>
+    <string name="settings_languages_offer_use">Använd %1$s</string>
 </resources>

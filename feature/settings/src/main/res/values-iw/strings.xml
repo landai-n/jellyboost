@@ -109,4 +109,40 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">שפות</string>
+    <string name="settings_languages_language">שפה</string>
+    <string name="settings_languages_language_caption">כותרים, תיאורים, פוסטרים ומיון, בכל המכשירים שלך.</string>
+    <string name="settings_languages_understood">שפות שאני מבין</string>
+    <string name="settings_languages_understood_caption">קובע אילו שפות שמע וכתוביות מתאימות לך כשלכותר יש יותר מגרסה אחת.</string>
+    <string name="settings_languages_downloads_note">כותרים שהורדו שומרים על הטקסט והתמונות שאיתם נשמרו.</string>
+    <string name="settings_languages_offline">התחבר כדי לשנות את השפות שלך</string>
+    <string name="settings_languages_loading">טוען את השפות שלך…</string>
+    <string name="settings_languages_load_failed">לא ניתן היה לטעון את השפות שלך</string>
+    <string name="settings_languages_none_yet">עדיין אין</string>
+    <string name="settings_languages_library_default">ברירת המחדל של הספרייה</string>
+    <string name="settings_languages_library_default_named">ברירת המחדל של הספרייה (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, השפה שבה הוגדרה הספרייה</item>
+        <item quantity="two">%1$s, השפות שבהן הוגדרו הספריות</item>
+        <item quantity="many">%1$s, השפות שבהן הוגדרו הספריות</item>
+        <item quantity="other">%1$s, השפות שבהן הוגדרו הספריות</item>
+    </plurals>
+    <string name="settings_languages_find">חיפוש שפה</string>
+    <string name="settings_languages_picker_group">כותרים, תיאורים ופוסטרים ב</string>
+    <string name="settings_languages_understood_intro">סמן כל שפה שאתה יכול לצפות בה, עם כתוביות או בלעדיהן. הסימונים שלך נשמרים תוך כדי.</string>
+    <string name="settings_languages_ticked">מסומנות</string>
+    <string name="settings_languages_all">כל השפות</string>
+    <string name="settings_languages_no_match">אין שפה שתואמת ל-“%1$s”</string>
+    <string name="settings_languages_list_failed">לא ניתן היה לטעון את רשימת השפות.</string>
+    <string name="settings_languages_saving">שומר…</string>
+    <string name="settings_languages_save_failed">השמירה נכשלה. נסה שוב.</string>
+    <string name="settings_languages_save_refused">השרת לא קיבל שינוי זה.</string>
+    <string name="settings_languages_offer_both_title">להשתמש ב%1$s גם לשמע ולכתוביות?</string>
+    <string name="settings_languages_offer_audio_title">להשתמש ב%1$s גם לשמע?</string>
+    <string name="settings_languages_offer_subtitles_title">להשתמש ב%1$s גם לכתוביות?</string>
+    <string name="settings_languages_offer_both_body">עדיין אין לך שפת שמע או כתוביות מועדפת. כותרים יתחילו ב%1$s כשהיא זמינה.</string>
+    <string name="settings_languages_offer_audio_body">עדיין אין לך שפת שמע מועדפת. כותרים יתחילו ב%1$s כשהיא זמינה.</string>
+    <string name="settings_languages_offer_subtitles_body">עדיין אין לך שפת כתוביות מועדפת. כתוביות יתחילו ב%1$s כשהן זמינות בכותר.</string>
+    <string name="settings_languages_offer_not_now">לא עכשיו</string>
+    <string name="settings_languages_offer_use">שימוש ב%1$s</string>
 </resources>

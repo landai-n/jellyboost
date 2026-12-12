@@ -1,5 +1,10 @@
 package dev.jellyboost.core.network.jellyboost
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Protocol
@@ -85,11 +90,32 @@ internal class JellyboostServerFake : FakeServer() {
             else -> Unit
         }
         return if (LANGUAGES.matches(request.url.encodedPath)) {
+            if (request.method == "POST") saveLanguages(request)
             200 to languagesBody
         } else {
             404 to PROBLEM_NOT_FOUND
         }
     }
+
+    /** Like the fork: the posted lists replace the stored ones; the library languages are the server's own. */
+    private fun saveLanguages(request: Request) {
+        val buffer = okio.Buffer()
+        request.body?.writeTo(buffer)
+        val posted = Json.parseToJsonElement(buffer.readUtf8()).jsonObject
+        postedBodies += posted
+        val stored = Json.parseToJsonElement(languagesBody).jsonObject
+        languagesBody =
+            JsonObject(
+                mapOf(
+                    "metadataLanguage" to (posted["MetadataLanguage"] ?: JsonNull),
+                    "understoodLanguages" to (posted["UnderstoodLanguages"] ?: JsonArray(emptyList())),
+                    "libraryLanguages" to (stored["libraryLanguages"] ?: JsonArray(emptyList())),
+                ),
+            ).toString()
+    }
+
+    /** Every `POST` body this server accepted, as sent. */
+    val postedBodies: MutableList<JsonObject> = Collections.synchronizedList(mutableListOf())
 
     private companion object {
         val LANGUAGES = Regex("^/Jellyboost/Languages/Users/[0-9a-fA-F-]+$")

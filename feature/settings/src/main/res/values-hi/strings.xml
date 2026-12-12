@@ -111,4 +111,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">भाषाएँ</string>
+    <string name="settings_languages_language">भाषा</string>
+    <string name="settings_languages_language_caption">आपके सभी उपकरणों पर शीर्षक, विवरण, पोस्टर और क्रम।</string>
+    <string name="settings_languages_understood">मैं जो भाषाएँ समझता हूँ</string>
+    <string name="settings_languages_understood_caption">जब किसी शीर्षक के एक से अधिक संस्करण हों, तब बताता है कि कौन-सी ऑडियो और उपशीर्षक भाषाएँ आपके लिए उपयुक्त हैं।</string>
+    <string name="settings_languages_downloads_note">डाउनलोड किए गए शीर्षक वही टेक्स्ट और आर्टवर्क रखते हैं जिनके साथ वे सहेजे गए थे।</string>
+    <string name="settings_languages_offline">अपनी भाषाएँ बदलने के लिए कनेक्ट करें</string>
+    <string name="settings_languages_loading">आपकी भाषाएँ लोड हो रही हैं…</string>
+    <string name="settings_languages_load_failed">आपकी भाषाएँ लोड नहीं हो सकीं</string>
+    <string name="settings_languages_none_yet">अभी कोई नहीं</string>
+    <string name="settings_languages_library_default">लाइब्रेरी की डिफ़ॉल्ट</string>
+    <string name="settings_languages_library_default_named">लाइब्रेरी की डिफ़ॉल्ट (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, वह भाषा जिसमें लाइब्रेरी सेट की गई थी</item>
+        <item quantity="other">%1$s, वे भाषाएँ जिनमें लाइब्रेरी सेट की गई थीं</item>
+    </plurals>
+    <string name="settings_languages_find">भाषा खोजें</string>
+    <string name="settings_languages_picker_group">शीर्षक, विवरण और पोस्टर इस भाषा में</string>
+    <string name="settings_languages_understood_intro">हर वह भाषा चुनें जिसमें आप देख सकते हैं, उपशीर्षक के साथ या उनके बिना। आपके चयन अपने-आप सहेज लिए जाते हैं।</string>
+    <string name="settings_languages_ticked">चुनी गई</string>
+    <string name="settings_languages_all">सभी भाषाएँ</string>
+    <string name="settings_languages_no_match">“%1$s” से कोई भाषा मेल नहीं खाती</string>
+    <string name="settings_languages_list_failed">भाषाओं की सूची लोड नहीं हो सकी।</string>
+    <string name="settings_languages_saving">सहेजा जा रहा है…</string>
+    <string name="settings_languages_save_failed">सहेजा नहीं जा सका। फिर से कोशिश करें।</string>
+    <string name="settings_languages_save_refused">सर्वर ने यह बदलाव स्वीकार नहीं किया।</string>
+    <string name="settings_languages_offer_both_title">%1$s को ऑडियो और उपशीर्षक के लिए भी इस्तेमाल करें?</string>
+    <string name="settings_languages_offer_audio_title">%1$s को ऑडियो के लिए भी इस्तेमाल करें?</string>
+    <string name="settings_languages_offer_subtitles_title">%1$s को उपशीर्षक के लिए भी इस्तेमाल करें?</string>
+    <string name="settings_languages_offer_both_body">आपकी अभी कोई पसंदीदा ऑडियो या उपशीर्षक भाषा नहीं है। उपलब्ध होने पर शीर्षक %1$s में शुरू होंगे।</string>
+    <string name="settings_languages_offer_audio_body">आपकी अभी कोई पसंदीदा ऑडियो भाषा नहीं है। उपलब्ध होने पर शीर्षक %1$s में शुरू होंगे।</string>
+    <string name="settings_languages_offer_subtitles_body">आपकी अभी कोई पसंदीदा उपशीर्षक भाषा नहीं है। शीर्षक में उपलब्ध होने पर उपशीर्षक %1$s में शुरू होंगे।</string>
+    <string name="settings_languages_offer_not_now">अभी नहीं</string>
+    <string name="settings_languages_offer_use">%1$s इस्तेमाल करें</string>
 </resources>

@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Тілдер</string>
+    <string name="settings_languages_language">Тіл</string>
+    <string name="settings_languages_language_caption">Атаулар, сипаттамалар, постерлер және сұрыптау — барлық құрылғыларыңызда.</string>
+    <string name="settings_languages_understood">Түсінетін тілдерім</string>
+    <string name="settings_languages_understood_caption">Атаудың бірнеше нұсқасы болғанда, қандай аудио және субтитр тілдері сізге сәйкес келетінін көрсетеді.</string>
+    <string name="settings_languages_downloads_note">Жүктелген атаулар сақталған кездегі мәтін мен суреттерін сақтайды.</string>
+    <string name="settings_languages_offline">Тілдерді өзгерту үшін қосылыңыз</string>
+    <string name="settings_languages_loading">Тілдеріңіз жүктелуде…</string>
+    <string name="settings_languages_load_failed">Тілдеріңізді жүктеу мүмкін болмады</string>
+    <string name="settings_languages_none_yet">Әзірге жоқ</string>
+    <string name="settings_languages_library_default">Кітапхананың әдепкісі</string>
+    <string name="settings_languages_library_default_named">Кітапхананың әдепкісі (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, кітапхана бапталған тіл</item>
+        <item quantity="other">%1$s, кітапханалар бапталған тілдер</item>
+    </plurals>
+    <string name="settings_languages_find">Тіл іздеу</string>
+    <string name="settings_languages_picker_group">Атаулар, сипаттамалар және постерлер тілі</string>
+    <string name="settings_languages_understood_intro">Субтитрмен немесе субтитрсіз көре алатын барлық тілдерді белгілеңіз. Белгілеріңіз бірден сақталады.</string>
+    <string name="settings_languages_ticked">Белгіленгендер</string>
+    <string name="settings_languages_all">Барлық тілдер</string>
+    <string name="settings_languages_no_match">«%1$s» сұрауына сәйкес тіл жоқ</string>
+    <string name="settings_languages_list_failed">Тілдер тізімін жүктеу мүмкін болмады.</string>
+    <string name="settings_languages_saving">Сақталуда…</string>
+    <string name="settings_languages_save_failed">Сақтау мүмкін болмады. Қайталап көріңіз.</string>
+    <string name="settings_languages_save_refused">Сервер бұл өзгерісті қабылдамады.</string>
+    <string name="settings_languages_offer_both_title">%1$s тілін аудио мен субтитрлер үшін де қолдану керек пе?</string>
+    <string name="settings_languages_offer_audio_title">%1$s тілін аудио үшін де қолдану керек пе?</string>
+    <string name="settings_languages_offer_subtitles_title">%1$s тілін субтитрлер үшін де қолдану керек пе?</string>
+    <string name="settings_languages_offer_both_body">Әзірге таңдаулы аудио немесе субтитр тіліңіз жоқ. Атаулар %1$s тілінде бар болса, сол тілде басталады.</string>
+    <string name="settings_languages_offer_audio_body">Әзірге таңдаулы аудио тіліңіз жоқ. Атаулар %1$s тілінде бар болса, сол тілде басталады.</string>
+    <string name="settings_languages_offer_subtitles_body">Әзірге таңдаулы субтитр тіліңіз жоқ. Атауда бар болса, субтитрлер %1$s тілінде басталады.</string>
+    <string name="settings_languages_offer_not_now">Қазір емес</string>
+    <string name="settings_languages_offer_use">%1$s қолдану</string>
 </resources>

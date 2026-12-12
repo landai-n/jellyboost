@@ -103,4 +103,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">භාෂා</string>
+    <string name="settings_languages_language">භාෂාව</string>
+    <string name="settings_languages_language_caption">ඔබගේ සියලු උපාංගවල මාතෘකා, විස්තර, පෝස්ටර් සහ පෙළගැස්ම.</string>
+    <string name="settings_languages_understood">මට තේරෙන භාෂා</string>
+    <string name="settings_languages_understood_caption">මාතෘකාවක සංස්කරණ එකකට වඩා ඇති විට ඔබට ගැලපෙන ශ්‍රව්‍ය සහ උපසිරැසි භාෂා කුමක්දැයි පවසයි.</string>
+    <string name="settings_languages_downloads_note">බාගත කළ මාතෘකා සුරැකූ විට තිබූ පෙළ සහ රූප රඳවා ගනී.</string>
+    <string name="settings_languages_offline">ඔබගේ භාෂා වෙනස් කිරීමට සම්බන්ධ වන්න</string>
+    <string name="settings_languages_loading">ඔබගේ භාෂා පූරණය වෙමින්…</string>
+    <string name="settings_languages_load_failed">ඔබගේ භාෂා පූරණය කළ නොහැකි විය</string>
+    <string name="settings_languages_none_yet">තවම නැත</string>
+    <string name="settings_languages_library_default">පුස්තකාලයේ පෙරනිමිය</string>
+    <string name="settings_languages_library_default_named">පුස්තකාලයේ පෙරනිමිය (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, පුස්තකාලය සකසන ලද භාෂාව</item>
+        <item quantity="other">%1$s, පුස්තකාල සකසන ලද භාෂා</item>
+    </plurals>
+    <string name="settings_languages_find">භාෂාවක් සොයන්න</string>
+    <string name="settings_languages_picker_group">මාතෘකා, විස්තර සහ පෝස්ටර් මෙම භාෂාවෙන්</string>
+    <string name="settings_languages_understood_intro">උපසිරැසි සහිතව හෝ රහිතව ඔබට නැරඹිය හැකි සෑම භාෂාවක්ම ටික් කරන්න. ඔබගේ ටික් ස්වයංක්‍රීයව සුරැකේ.</string>
+    <string name="settings_languages_ticked">ටික් කළ</string>
+    <string name="settings_languages_all">සියලු භාෂා</string>
+    <string name="settings_languages_no_match">“%1$s” ට ගැළපෙන භාෂාවක් නැත</string>
+    <string name="settings_languages_list_failed">භාෂා ලැයිස්තුව පූරණය කළ නොහැකි විය.</string>
+    <string name="settings_languages_saving">සුරකිමින්…</string>
+    <string name="settings_languages_save_failed">සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.</string>
+    <string name="settings_languages_save_refused">සේවාදායකය මෙම වෙනස පිළිගත්තේ නැත.</string>
+    <string name="settings_languages_offer_both_title">ශ්‍රව්‍ය සහ උපසිරැසි සඳහාත් %1$s භාවිතා කරන්නද?</string>
+    <string name="settings_languages_offer_audio_title">ශ්‍රව්‍ය සඳහාත් %1$s භාවිතා කරන්නද?</string>
+    <string name="settings_languages_offer_subtitles_title">උපසිරැසි සඳහාත් %1$s භාවිතා කරන්නද?</string>
+    <string name="settings_languages_offer_both_body">ඔබට තවම කැමති ශ්‍රව්‍ය හෝ උපසිරැසි භාෂාවක් නැත. තිබේ නම් මාතෘකා %1$s භාෂාවෙන් ආරම්භ වේ.</string>
+    <string name="settings_languages_offer_audio_body">ඔබට තවම කැමති ශ්‍රව්‍ය භාෂාවක් නැත. තිබේ නම් මාතෘකා %1$s භාෂාවෙන් ආරම්භ වේ.</string>
+    <string name="settings_languages_offer_subtitles_body">ඔබට තවම කැමති උපසිරැසි භාෂාවක් නැත. මාතෘකාවක තිබේ නම් උපසිරැසි %1$s භාෂාවෙන් ආරම්භ වේ.</string>
+    <string name="settings_languages_offer_not_now">දැන් නොවේ</string>
+    <string name="settings_languages_offer_use">%1$s භාවිතා කරන්න</string>
 </resources>

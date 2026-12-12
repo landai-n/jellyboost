@@ -109,4 +109,40 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Jazyky</string>
+    <string name="settings_languages_language">Jazyk</string>
+    <string name="settings_languages_language_caption">Názvy, popisy, plakáty a řazení na všech vašich zařízeních.</string>
+    <string name="settings_languages_understood">Jazyky, kterým rozumím</string>
+    <string name="settings_languages_understood_caption">Určuje, které jazyky zvuku a titulků vám vyhovují, když má titul více verzí.</string>
+    <string name="settings_languages_downloads_note">Stažené tituly si ponechávají text a obrázky, se kterými byly uloženy.</string>
+    <string name="settings_languages_offline">Připojte se a změňte své jazyky</string>
+    <string name="settings_languages_loading">Načítání vašich jazyků…</string>
+    <string name="settings_languages_load_failed">Vaše jazyky se nepodařilo načíst</string>
+    <string name="settings_languages_none_yet">Zatím žádné</string>
+    <string name="settings_languages_library_default">Výchozí pro knihovnu</string>
+    <string name="settings_languages_library_default_named">Výchozí pro knihovnu (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, jazyk, ve kterém byla knihovna nastavena</item>
+        <item quantity="few">%1$s, jazyky, ve kterých byly knihovny nastaveny</item>
+        <item quantity="many">%1$s, jazyky, ve kterých byly knihovny nastaveny</item>
+        <item quantity="other">%1$s, jazyky, ve kterých byly knihovny nastaveny</item>
+    </plurals>
+    <string name="settings_languages_find">Najít jazyk</string>
+    <string name="settings_languages_picker_group">Názvy, popisy a plakáty v jazyce</string>
+    <string name="settings_languages_understood_intro">Zaškrtněte každý jazyk, ve kterém se můžete dívat, s titulky i bez nich. Zaškrtnutí se ukládají průběžně.</string>
+    <string name="settings_languages_ticked">Zaškrtnuté</string>
+    <string name="settings_languages_all">Všechny jazyky</string>
+    <string name="settings_languages_no_match">Žádný jazyk neodpovídá „%1$s“</string>
+    <string name="settings_languages_list_failed">Seznam jazyků se nepodařilo načíst.</string>
+    <string name="settings_languages_saving">Ukládání…</string>
+    <string name="settings_languages_save_failed">Uložení se nezdařilo. Zkuste to znovu.</string>
+    <string name="settings_languages_save_refused">Server tuto změnu nepřijal.</string>
+    <string name="settings_languages_offer_both_title">Použít %1$s i pro zvuk a titulky?</string>
+    <string name="settings_languages_offer_audio_title">Použít %1$s i pro zvuk?</string>
+    <string name="settings_languages_offer_subtitles_title">Použít %1$s i pro titulky?</string>
+    <string name="settings_languages_offer_both_body">Zatím nemáte žádný preferovaný jazyk zvuku ani titulků. Tituly se budou spouštět v jazyce %1$s, pokud ho mají.</string>
+    <string name="settings_languages_offer_audio_body">Zatím nemáte žádný preferovaný jazyk zvuku. Tituly se budou spouštět v jazyce %1$s, pokud ho mají.</string>
+    <string name="settings_languages_offer_subtitles_body">Zatím nemáte žádný preferovaný jazyk titulků. Titulky se budou zapínat v jazyce %1$s, pokud je titul má.</string>
+    <string name="settings_languages_offer_not_now">Teď ne</string>
+    <string name="settings_languages_offer_use">Použít %1$s</string>
 </resources>

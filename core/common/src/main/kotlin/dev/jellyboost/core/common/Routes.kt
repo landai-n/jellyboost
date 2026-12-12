@@ -33,6 +33,17 @@ object Routes {
     @Serializable
     data object SettingsPlayback
 
+    /** Only reachable on a Jellyboost server, whose hub draws the row. */
+    @Serializable
+    data object SettingsLanguages
+
+    /** The Languages page's "Language" picker, in both settings shapes. */
+    @Serializable
+    data object SettingsLanguagePicker
+
+    @Serializable
+    data object SettingsUnderstoodLanguages
+
     @Serializable
     data object SettingsDownloads
 

@@ -108,4 +108,39 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Valodas</string>
+    <string name="settings_languages_language">Valoda</string>
+    <string name="settings_languages_language_caption">Nosaukumi, apraksti, plakāti un kārtošana visās jūsu ierīcēs.</string>
+    <string name="settings_languages_understood">Valodas, kuras saprotu</string>
+    <string name="settings_languages_understood_caption">Norāda, kuras audio un subtitru valodas jums der, ja nosaukumam ir vairākas versijas.</string>
+    <string name="settings_languages_downloads_note">Lejupielādētie nosaukumi saglabā tekstu un attēlus, ar kuriem tie tika saglabāti.</string>
+    <string name="settings_languages_offline">Izveidojiet savienojumu, lai mainītu valodas</string>
+    <string name="settings_languages_loading">Notiek jūsu valodu ielāde…</string>
+    <string name="settings_languages_load_failed">Neizdevās ielādēt jūsu valodas</string>
+    <string name="settings_languages_none_yet">Pagaidām nav neviena</string>
+    <string name="settings_languages_library_default">Bibliotēkas noklusējums</string>
+    <string name="settings_languages_library_default_named">Bibliotēkas noklusējums (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="zero">%1$s, valodas, kurās bibliotēkas tika iestatītas</item>
+        <item quantity="one">%1$s, valoda, kurā bibliotēka tika iestatīta</item>
+        <item quantity="other">%1$s, valodas, kurās bibliotēkas tika iestatītas</item>
+    </plurals>
+    <string name="settings_languages_find">Atrast valodu</string>
+    <string name="settings_languages_picker_group">Nosaukumi, apraksti un plakāti valodā</string>
+    <string name="settings_languages_understood_intro">Atzīmējiet katru valodu, kurā varat skatīties, ar subtitriem vai bez tiem. Atzīmes tiek saglabātas uzreiz.</string>
+    <string name="settings_languages_ticked">Atzīmētās</string>
+    <string name="settings_languages_all">Visas valodas</string>
+    <string name="settings_languages_no_match">Neviena valoda neatbilst “%1$s”</string>
+    <string name="settings_languages_list_failed">Neizdevās ielādēt valodu sarakstu.</string>
+    <string name="settings_languages_saving">Notiek saglabāšana…</string>
+    <string name="settings_languages_save_failed">Neizdevās saglabāt. Mēģiniet vēlreiz.</string>
+    <string name="settings_languages_save_refused">Serveris nepieņēma šo izmaiņu.</string>
+    <string name="settings_languages_offer_both_title">Vai izmantot %1$s arī audio un subtitriem?</string>
+    <string name="settings_languages_offer_audio_title">Vai izmantot %1$s arī audio?</string>
+    <string name="settings_languages_offer_subtitles_title">Vai izmantot %1$s arī subtitriem?</string>
+    <string name="settings_languages_offer_both_body">Jums vēl nav izvēlēta audio vai subtitru valoda. Nosaukumi sāksies valodā %1$s, ja tā ir pieejama.</string>
+    <string name="settings_languages_offer_audio_body">Jums vēl nav izvēlēta audio valoda. Nosaukumi sāksies valodā %1$s, ja tā ir pieejama.</string>
+    <string name="settings_languages_offer_subtitles_body">Jums vēl nav izvēlēta subtitru valoda. Subtitri sāksies valodā %1$s, ja nosaukumam tie ir.</string>
+    <string name="settings_languages_offer_not_now">Ne tagad</string>
+    <string name="settings_languages_offer_use">Izmantot %1$s</string>
 </resources>

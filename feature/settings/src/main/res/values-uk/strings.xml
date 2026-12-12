@@ -109,4 +109,40 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Мови</string>
+    <string name="settings_languages_language">Мова</string>
+    <string name="settings_languages_language_caption">Назви, описи, постери та сортування — на всіх ваших пристроях.</string>
+    <string name="settings_languages_understood">Мови, які я розумію</string>
+    <string name="settings_languages_understood_caption">Визначає, які мови звуку та субтитрів вам підходять, коли в назви кілька версій.</string>
+    <string name="settings_languages_downloads_note">Завантажені назви зберігають текст і зображення, з якими їх було збережено.</string>
+    <string name="settings_languages_offline">Підключіться, щоб змінити свої мови</string>
+    <string name="settings_languages_loading">Завантаження ваших мов…</string>
+    <string name="settings_languages_load_failed">Не вдалося завантажити ваші мови</string>
+    <string name="settings_languages_none_yet">Поки що немає</string>
+    <string name="settings_languages_library_default">Типова для бібліотеки</string>
+    <string name="settings_languages_library_default_named">Типова для бібліотеки (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, мова, якою налаштовано бібліотеку</item>
+        <item quantity="few">%1$s, мови, якими налаштовано бібліотеки</item>
+        <item quantity="many">%1$s, мови, якими налаштовано бібліотеки</item>
+        <item quantity="other">%1$s, мови, якими налаштовано бібліотеки</item>
+    </plurals>
+    <string name="settings_languages_find">Знайти мову</string>
+    <string name="settings_languages_picker_group">Назви, описи та постери мовою</string>
+    <string name="settings_languages_understood_intro">Позначте кожну мову, якою ви можете дивитися, з субтитрами або без них. Позначки зберігаються одразу.</string>
+    <string name="settings_languages_ticked">Позначені</string>
+    <string name="settings_languages_all">Усі мови</string>
+    <string name="settings_languages_no_match">Жодна мова не відповідає «%1$s»</string>
+    <string name="settings_languages_list_failed">Не вдалося завантажити список мов.</string>
+    <string name="settings_languages_saving">Збереження…</string>
+    <string name="settings_languages_save_failed">Не вдалося зберегти. Спробуйте ще раз.</string>
+    <string name="settings_languages_save_refused">Сервер не прийняв цю зміну.</string>
+    <string name="settings_languages_offer_both_title">Використовувати %1$s також для звуку й субтитрів?</string>
+    <string name="settings_languages_offer_audio_title">Використовувати %1$s також для звуку?</string>
+    <string name="settings_languages_offer_subtitles_title">Використовувати %1$s також для субтитрів?</string>
+    <string name="settings_languages_offer_both_body">У вас поки немає бажаної мови звуку чи субтитрів. Назви починатимуться мовою %1$s, якщо вона доступна.</string>
+    <string name="settings_languages_offer_audio_body">У вас поки немає бажаної мови звуку. Назви починатимуться мовою %1$s, якщо вона доступна.</string>
+    <string name="settings_languages_offer_subtitles_body">У вас поки немає бажаної мови субтитрів. Субтитри вмикатимуться мовою %1$s, якщо вони є в назви.</string>
+    <string name="settings_languages_offer_not_now">Не зараз</string>
+    <string name="settings_languages_offer_use">Використовувати %1$s</string>
 </resources>

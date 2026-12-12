@@ -109,4 +109,40 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Kalbos</string>
+    <string name="settings_languages_language">Kalba</string>
+    <string name="settings_languages_language_caption">Pavadinimai, aprašymai, plakatai ir rikiavimas visuose jūsų įrenginiuose.</string>
+    <string name="settings_languages_understood">Kalbos, kurias suprantu</string>
+    <string name="settings_languages_understood_caption">Nurodo, kurios garso ir subtitrų kalbos jums tinka, kai pavadinimas turi daugiau nei vieną versiją.</string>
+    <string name="settings_languages_downloads_note">Atsisiųsti pavadinimai išlaiko tekstą ir paveikslėlius, su kuriais buvo išsaugoti.</string>
+    <string name="settings_languages_offline">Prisijunkite, kad pakeistumėte kalbas</string>
+    <string name="settings_languages_loading">Įkeliamos jūsų kalbos…</string>
+    <string name="settings_languages_load_failed">Nepavyko įkelti jūsų kalbų</string>
+    <string name="settings_languages_none_yet">Kol kas nėra</string>
+    <string name="settings_languages_library_default">Bibliotekos numatytoji</string>
+    <string name="settings_languages_library_default_named">Bibliotekos numatytoji (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, kalba, kuria nustatyta biblioteka</item>
+        <item quantity="few">%1$s, kalbos, kuriomis nustatytos bibliotekos</item>
+        <item quantity="many">%1$s, kalbos, kuriomis nustatytos bibliotekos</item>
+        <item quantity="other">%1$s, kalbos, kuriomis nustatytos bibliotekos</item>
+    </plurals>
+    <string name="settings_languages_find">Rasti kalbą</string>
+    <string name="settings_languages_picker_group">Pavadinimai, aprašymai ir plakatai kalba</string>
+    <string name="settings_languages_understood_intro">Pažymėkite kiekvieną kalbą, kuria galite žiūrėti, su subtitrais ar be jų. Jūsų pasirinkimai išsaugomi iškart.</string>
+    <string name="settings_languages_ticked">Pažymėtos</string>
+    <string name="settings_languages_all">Visos kalbos</string>
+    <string name="settings_languages_no_match">Nė viena kalba neatitinka „%1$s“</string>
+    <string name="settings_languages_list_failed">Nepavyko įkelti kalbų sąrašo.</string>
+    <string name="settings_languages_saving">Išsaugoma…</string>
+    <string name="settings_languages_save_failed">Nepavyko išsaugoti. Bandykite dar kartą.</string>
+    <string name="settings_languages_save_refused">Serveris nepriėmė šio pakeitimo.</string>
+    <string name="settings_languages_offer_both_title">Naudoti %1$s ir garsui, ir subtitrams?</string>
+    <string name="settings_languages_offer_audio_title">Naudoti %1$s ir garsui?</string>
+    <string name="settings_languages_offer_subtitles_title">Naudoti %1$s ir subtitrams?</string>
+    <string name="settings_languages_offer_both_body">Dar neturite pageidaujamos garso ar subtitrų kalbos. Pavadinimai prasidės kalba %1$s, jei ji yra.</string>
+    <string name="settings_languages_offer_audio_body">Dar neturite pageidaujamos garso kalbos. Pavadinimai prasidės kalba %1$s, jei ji yra.</string>
+    <string name="settings_languages_offer_subtitles_body">Dar neturite pageidaujamos subtitrų kalbos. Subtitrai prasidės kalba %1$s, jei pavadinimas juos turi.</string>
+    <string name="settings_languages_offer_not_now">Ne dabar</string>
+    <string name="settings_languages_offer_use">Naudoti %1$s</string>
 </resources>

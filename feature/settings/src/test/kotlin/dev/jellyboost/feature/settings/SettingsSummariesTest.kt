@@ -4,6 +4,7 @@ import dev.jellyboost.core.common.model.DownloadQuality
 import dev.jellyboost.core.common.model.SegmentSkipMode
 import dev.jellyboost.core.common.model.ThemeMode
 import dev.jellyboost.data.downloads.model.StorageUsage
+import dev.jellyboost.feature.settings.languages.LanguagesUiState
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.DisplayName
@@ -128,6 +129,7 @@ class SettingsSummariesTest {
 
         summaries.of(SettingsCategory.PLAYBACK) shouldBe
             playbackSummary(FULL_STATE.introSkipMode, FULL_STATE.pipOnLeave)
+        summaries.of(SettingsCategory.LANGUAGES) shouldBe listOf(SummaryPart.Language("fr"))
         summaries.of(SettingsCategory.DOWNLOADS) shouldBe
             downloadsSummary(FULL_STATE.downloadOverWifiOnly, FULL_STATE.storage.usedBytes)
         summaries.of(SettingsCategory.APPEARANCE) shouldBe
@@ -227,6 +229,13 @@ class SettingsSummariesTest {
                 dynamicColorEnabled = false,
                 storage = StorageUsage(usedBytes = 12_300_000_000L, availableBytes = 41_000_000_000L),
                 account = AccountInfo(userName = "casey", serverName = "test-server"),
+                languages =
+                    LanguagesUiState(
+                        metadataLanguage = "fr",
+                        understoodLanguages = listOf("fr", "en"),
+                        libraryLanguages = listOf("en"),
+                        known = true,
+                    ),
             )
     }
 }

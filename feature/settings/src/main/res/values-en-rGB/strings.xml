@@ -105,4 +105,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Languages</string>
+    <string name="settings_languages_language">Language</string>
+    <string name="settings_languages_language_caption">Titles, descriptions, posters and sorting, on all your devices.</string>
+    <string name="settings_languages_understood">Languages I understand</string>
+    <string name="settings_languages_understood_caption">Tells which audio and subtitle languages work for you when a title has more than one version.</string>
+    <string name="settings_languages_downloads_note">Downloaded titles keep the text and artwork they were saved with.</string>
+    <string name="settings_languages_offline">Connect to change your languages</string>
+    <string name="settings_languages_loading">Loading your languages…</string>
+    <string name="settings_languages_load_failed">Your languages could not be loaded</string>
+    <string name="settings_languages_none_yet">None yet</string>
+    <string name="settings_languages_library_default">Library default</string>
+    <string name="settings_languages_library_default_named">Library default (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, the language the library was set up in</item>
+        <item quantity="other">%1$s, the languages the libraries were set up in</item>
+    </plurals>
+    <string name="settings_languages_find">Find a language</string>
+    <string name="settings_languages_picker_group">Titles, descriptions and posters in</string>
+    <string name="settings_languages_understood_intro">Tick every language you can watch in, with or without subtitles. Your ticks are saved as you go.</string>
+    <string name="settings_languages_ticked">Ticked</string>
+    <string name="settings_languages_all">All languages</string>
+    <string name="settings_languages_no_match">No language matches “%1$s”</string>
+    <string name="settings_languages_list_failed">The list of languages could not be loaded.</string>
+    <string name="settings_languages_saving">Saving…</string>
+    <string name="settings_languages_save_failed">Could not save. Try again.</string>
+    <string name="settings_languages_save_refused">The server did not accept this change.</string>
+    <string name="settings_languages_offer_both_title">Use %1$s for audio and subtitles too?</string>
+    <string name="settings_languages_offer_audio_title">Use %1$s for audio too?</string>
+    <string name="settings_languages_offer_subtitles_title">Use %1$s for subtitles too?</string>
+    <string name="settings_languages_offer_both_body">You have no preferred audio or subtitle language yet. Titles will start in %1$s when they have it.</string>
+    <string name="settings_languages_offer_audio_body">You have no preferred audio language yet. Titles will start in %1$s when they have it.</string>
+    <string name="settings_languages_offer_subtitles_body">You have no preferred subtitle language yet. Subtitles will start in %1$s when a title has them.</string>
+    <string name="settings_languages_offer_not_now">Not now</string>
+    <string name="settings_languages_offer_use">Use %1$s</string>
 </resources>

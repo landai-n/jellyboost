@@ -2,6 +2,7 @@ package dev.jellyboost.data
 
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
 import dev.jellyboost.core.network.connectivity.onlineStateChanges
+import dev.jellyboost.core.network.languages.LanguagesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -27,12 +28,17 @@ class ConnectivityRefresher
     @Inject
     constructor(
         private val connectionStateProvider: ConnectionStateProvider,
+        languagesRepository: LanguagesRepository,
     ) {
-        /** Never completes. */
+        /**
+         * Never completes. Also fires when a languages save changed what the server answers for this account
+         * (titles, overviews, artwork): the reaction is the same reload.
+         */
         val connectivityChanged: Flow<Unit> =
             merge(
                 connectionStateProvider.state.onlineStateChanges().map { },
                 connectionStateProvider.serverReconfirmed,
+                languagesRepository.browseDataChanged,
             )
 
         /**

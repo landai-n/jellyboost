@@ -109,4 +109,40 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Мовы</string>
+    <string name="settings_languages_language">Мова</string>
+    <string name="settings_languages_language_caption">Назвы, апісанні, пастары і сартаванне — на ўсіх вашых прыладах.</string>
+    <string name="settings_languages_understood">Мовы, якія я разумею</string>
+    <string name="settings_languages_understood_caption">Паказвае, якія мовы гуку і субцітраў вам падыходзяць, калі ў назвы некалькі версій.</string>
+    <string name="settings_languages_downloads_note">Спампаваныя назвы захоўваюць тэкст і малюнкі, з якімі яны былі захаваны.</string>
+    <string name="settings_languages_offline">Падключыцеся, каб змяніць свае мовы</string>
+    <string name="settings_languages_loading">Загрузка вашых моў…</string>
+    <string name="settings_languages_load_failed">Не ўдалося загрузіць вашы мовы</string>
+    <string name="settings_languages_none_yet">Пакуль няма</string>
+    <string name="settings_languages_library_default">Па змаўчанні для бібліятэкі</string>
+    <string name="settings_languages_library_default_named">Па змаўчанні для бібліятэкі (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, мова, на якой наладжана бібліятэка</item>
+        <item quantity="few">%1$s, мовы, на якіх наладжаны бібліятэкі</item>
+        <item quantity="many">%1$s, мовы, на якіх наладжаны бібліятэкі</item>
+        <item quantity="other">%1$s, мовы, на якіх наладжаны бібліятэкі</item>
+    </plurals>
+    <string name="settings_languages_find">Знайсці мову</string>
+    <string name="settings_languages_picker_group">Назвы, апісанні і пастары на мове</string>
+    <string name="settings_languages_understood_intro">Адзначце ўсе мовы, на якіх вы можаце глядзець, з субцітрамі або без іх. Адзнакі захоўваюцца адразу.</string>
+    <string name="settings_languages_ticked">Адзначаныя</string>
+    <string name="settings_languages_all">Усе мовы</string>
+    <string name="settings_languages_no_match">Няма мовы, што адпавядае «%1$s»</string>
+    <string name="settings_languages_list_failed">Не ўдалося загрузіць спіс моў.</string>
+    <string name="settings_languages_saving">Захаванне…</string>
+    <string name="settings_languages_save_failed">Не ўдалося захаваць. Паспрабуйце яшчэ раз.</string>
+    <string name="settings_languages_save_refused">Сервер не прыняў гэтую змену.</string>
+    <string name="settings_languages_offer_both_title">Выкарыстоўваць %1$s таксама для гуку і субцітраў?</string>
+    <string name="settings_languages_offer_audio_title">Выкарыстоўваць %1$s таксама для гуку?</string>
+    <string name="settings_languages_offer_subtitles_title">Выкарыстоўваць %1$s таксама для субцітраў?</string>
+    <string name="settings_languages_offer_both_body">У вас пакуль няма пераважнай мовы гуку або субцітраў. Назвы будуць пачынацца на мове %1$s, калі яна ёсць.</string>
+    <string name="settings_languages_offer_audio_body">У вас пакуль няма пераважнай мовы гуку. Назвы будуць пачынацца на мове %1$s, калі яна ёсць.</string>
+    <string name="settings_languages_offer_subtitles_body">У вас пакуль няма пераважнай мовы субцітраў. Субцітры будуць пачынацца на мове %1$s, калі яны ёсць у назве.</string>
+    <string name="settings_languages_offer_not_now">Не зараз</string>
+    <string name="settings_languages_offer_use">Выкарыстоўваць %1$s</string>
 </resources>

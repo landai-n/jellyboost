@@ -46,6 +46,8 @@ import dev.jellyboost.core.ui.theme.JellyfinTypeExtras
 import dev.jellyboost.data.downloads.model.StorageLocations
 import dev.jellyboost.data.downloads.model.StorageUsage
 import dev.jellyboost.data.downloads.model.StorageVolumeOption
+import dev.jellyboost.feature.settings.languages.LanguagesNavigation
+import dev.jellyboost.feature.settings.languages.LanguagesRoutesScope
 
 /**
  * The settings **hub**: an identity row plus one row per category, each summarised by its own
@@ -71,22 +73,25 @@ fun SettingsScreen(
     appVersion: String,
     modifier: Modifier = Modifier,
     accountNavigation: AccountNavigation = AccountNavigation(),
+    languagesNavigation: LanguagesNavigation = LanguagesNavigation(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // The tablet two-pane draws the Account page in place, so the switcher must be reachable here too.
+    // The tablet two-pane draws the Account and Languages pages in place, so their routes must be reachable here.
     AccountSwitcherScope(navigation = accountNavigation) {
-        SettingsContent(
-            state = state,
-            actions = rememberSettingsActions(viewModel),
-            onBack = onBack,
-            onOpenCategory = onOpenCategory,
-            onOpenAccount = onOpenAccount,
-            onOpenLicence = onOpenLicence,
-            onOpenThirdPartyLicences = onOpenThirdPartyLicences,
-            appVersion = appVersion,
-            modifier = modifier,
-        )
+        LanguagesRoutesScope(navigation = languagesNavigation) {
+            SettingsContent(
+                state = state,
+                actions = rememberSettingsActions(viewModel),
+                onBack = onBack,
+                onOpenCategory = onOpenCategory,
+                onOpenAccount = onOpenAccount,
+                onOpenLicence = onOpenLicence,
+                onOpenThirdPartyLicences = onOpenThirdPartyLicences,
+                appVersion = appVersion,
+                modifier = modifier,
+            )
+        }
     }
 }
 
@@ -105,6 +110,8 @@ data class SettingsActions(
     val onDynamicColor: (Boolean) -> Unit,
     /** `true` also removes every downloaded file before the session ends. */
     val onSignOut: (Boolean) -> Unit,
+    val onAcceptTrackOffer: () -> Unit = {},
+    val onDeclineTrackOffer: () -> Unit = {},
 )
 
 /**
@@ -129,6 +136,8 @@ internal fun rememberSettingsActions(viewModel: SettingsViewModel): SettingsActi
             onThemeMode = viewModel::setThemeMode,
             onDynamicColor = viewModel::setDynamicColorEnabled,
             onSignOut = viewModel::signOut,
+            onAcceptTrackOffer = viewModel::acceptTrackOffer,
+            onDeclineTrackOffer = viewModel::declineTrackOffer,
         )
     }
 
@@ -165,7 +174,7 @@ fun SettingsContent(
                 state = state,
                 actions = actions,
                 summaries = summaries,
-                openPane = openPane,
+                openPane = shownPane(openPane, languagesAvailable = state.languages != null),
                 onOpenPane = { openPane = it },
                 onBack = onBack,
                 onOpenLicence = onOpenLicence,

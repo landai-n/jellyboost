@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">ބަސްތައް</string>
+    <string name="settings_languages_language">ބަސް</string>
+    <string name="settings_languages_language_caption">ތިބާގެ ހުރިހާ ޑިވައިސްތަކުގައި ސުރުޚީތައް، ތަފްސީލް، ޕޯސްޓަރު އަދި ތަރުތީބު.</string>
+    <string name="settings_languages_understood">އަހަރެން ދަންނަ ބަސްތައް</string>
+    <string name="settings_languages_understood_caption">ސުރުޚީއަކަށް އެއް ވަރޝަނަށްވުރެ ގިނަ އޮތް ހިނދު، ކޮން އޮޑިއޯ އަދި ސަބްޓައިޓަލް ބަސްތަކެއް ތިބާއަށް ގެންނެވޭނެ ކަމެއް ދައްކުވައިދެއެވެ.</string>
+    <string name="settings_languages_downloads_note">ޑައުންލޯޑް ކުރެވުނު ސުރުޚީތަކުގައި ސޭވް ކުރެވުނު ލިޔުމާއި ފޮޓޯތައް ހިމެނިގެންދެއެވެ.</string>
+    <string name="settings_languages_offline">ތިބާގެ ބަސްތައް ބަދަލުކުރުމަށް ގުޅުއްވާ</string>
+    <string name="settings_languages_loading">ތިބާގެ ބަސްތައް ލޯޑު ކުރަނީ…</string>
+    <string name="settings_languages_load_failed">ތިބާގެ ބަސްތައް ލޯޑު ނުކުރެވުނު</string>
+    <string name="settings_languages_none_yet">އަދި ނެތް</string>
+    <string name="settings_languages_library_default">ލައިބްރަރީގެ ޑިފޯލްޓް</string>
+    <string name="settings_languages_library_default_named">ލައިބްރަރީގެ ޑިފޯލްޓް (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s، ލައިބްރަރީ ސެޓަޕް ކުރެވުނު ބަސް</item>
+        <item quantity="other">%1$s، ލައިބްރަރީތައް ސެޓަޕް ކުރެވުނު ބަސްތައް</item>
+    </plurals>
+    <string name="settings_languages_find">ބަހެއް ހޯދާ</string>
+    <string name="settings_languages_picker_group">ސުރުޚީ، ތަފްސީލް އަދި ޕޯސްޓަރު މި ބަހުން</string>
+    <string name="settings_languages_understood_intro">ސަބްޓައިޓަލާއެކު ނުވަތަ ނެތި ބެލޭނެ ހުރިހާ ބަހެއް ޓިކް ކުރައްވާ. ތިބާގެ ޓިކްތައް ހެދެވެނިކޮށް ސޭވް ވެއެވެ.</string>
+    <string name="settings_languages_ticked">ޓިކް ކުރެވިފައި</string>
+    <string name="settings_languages_all">ހުރިހާ ބަސްތައް</string>
+    <string name="settings_languages_no_match">“%1$s” އާ ގުޅޭ ބަހެއް ނެތް</string>
+    <string name="settings_languages_list_failed">ބަސްތަކުގެ ލިސްޓް ލޯޑު ނުކުރެވުނު.</string>
+    <string name="settings_languages_saving">ސޭވް ކުރަނީ…</string>
+    <string name="settings_languages_save_failed">ސޭވް ނުކުރެވުނު. އަލުން މަސައްކަތް ކުރައްވާ.</string>
+    <string name="settings_languages_save_refused">ސަރވަރުން މި ބަދަލު ބަލައިގަތް ނުވެއެވެ.</string>
+    <string name="settings_languages_offer_both_title">އޮޑިއޯ އަދި ސަބްޓައިޓަލްއަށްވެސް %1$s ބޭނުން ކުރަންނަތަ؟</string>
+    <string name="settings_languages_offer_audio_title">އޮޑިއޯއަށްވެސް %1$s ބޭނުން ކުރަންނަތަ؟</string>
+    <string name="settings_languages_offer_subtitles_title">ސަބްޓައިޓަލްއަށްވެސް %1$s ބޭނުން ކުރަންނަތަ؟</string>
+    <string name="settings_languages_offer_both_body">ތިބާއަށް އަދި ލޮބުވެތި އޮޑިއޯ ނުވަތަ ސަބްޓައިޓަލް ބަހެއް ނެތް. ސުރުޚީތަކުގައި ހުރިނަމަ %1$s ބަހުން ފެށޭނެއެވެ.</string>
+    <string name="settings_languages_offer_audio_body">ތިބާއަށް އަދި ލޮބުވެތި އޮޑިއޯ ބަހެއް ނެތް. ސުރުޚީތަކުގައި ހުރިނަމަ %1$s ބަހުން ފެށޭނެއެވެ.</string>
+    <string name="settings_languages_offer_subtitles_body">ތިބާއަށް އަދި ލޮބުވެތި ސަބްޓައިޓަލް ބަހެއް ނެތް. ސުރުޚީއެއްގައި ހުރިނަމަ ސަބްޓައިޓަލް %1$s ބަހުން ފެށޭނެއެވެ.</string>
+    <string name="settings_languages_offer_not_now">މިހާރު ނޫން</string>
+    <string name="settings_languages_offer_use">%1$s ބޭނުންކުރޭ</string>
 </resources>

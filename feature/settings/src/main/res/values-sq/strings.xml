@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Gjuhët</string>
+    <string name="settings_languages_language">Gjuha</string>
+    <string name="settings_languages_language_caption">Titujt, përshkrimet, posterat dhe renditja, në të gjitha pajisjet tuaja.</string>
+    <string name="settings_languages_understood">Gjuhët që kuptoj</string>
+    <string name="settings_languages_understood_caption">Tregon cilat gjuhë audioje dhe titrash ju përshtaten kur një titull ka më shumë se një version.</string>
+    <string name="settings_languages_downloads_note">Titujt e shkarkuar ruajnë tekstin dhe imazhet me të cilat u ruajtën.</string>
+    <string name="settings_languages_offline">Lidhuni për të ndryshuar gjuhët tuaja</string>
+    <string name="settings_languages_loading">Po ngarkohen gjuhët tuaja…</string>
+    <string name="settings_languages_load_failed">Gjuhët tuaja nuk u ngarkuan dot</string>
+    <string name="settings_languages_none_yet">Asnjë ende</string>
+    <string name="settings_languages_library_default">Parazgjedhja e bibliotekës</string>
+    <string name="settings_languages_library_default_named">Parazgjedhja e bibliotekës (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, gjuha në të cilën u konfigurua biblioteka</item>
+        <item quantity="other">%1$s, gjuhët në të cilat u konfiguruan bibliotekat</item>
+    </plurals>
+    <string name="settings_languages_find">Gjeni një gjuhë</string>
+    <string name="settings_languages_picker_group">Titujt, përshkrimet dhe posterat në</string>
+    <string name="settings_languages_understood_intro">Shënoni çdo gjuhë në të cilën mund të shikoni, me ose pa titra. Shënimet tuaja ruhen menjëherë.</string>
+    <string name="settings_languages_ticked">Të shënuara</string>
+    <string name="settings_languages_all">Të gjitha gjuhët</string>
+    <string name="settings_languages_no_match">Asnjë gjuhë nuk përputhet me “%1$s”</string>
+    <string name="settings_languages_list_failed">Lista e gjuhëve nuk u ngarkua dot.</string>
+    <string name="settings_languages_saving">Po ruhet…</string>
+    <string name="settings_languages_save_failed">Nuk u ruajt dot. Provoni përsëri.</string>
+    <string name="settings_languages_save_refused">Serveri nuk e pranoi këtë ndryshim.</string>
+    <string name="settings_languages_offer_both_title">Të përdoret %1$s edhe për audion dhe titrat?</string>
+    <string name="settings_languages_offer_audio_title">Të përdoret %1$s edhe për audion?</string>
+    <string name="settings_languages_offer_subtitles_title">Të përdoret %1$s edhe për titrat?</string>
+    <string name="settings_languages_offer_both_body">Nuk keni ende gjuhë të preferuar audioje ose titrash. Titujt do të fillojnë në %1$s kur e kanë.</string>
+    <string name="settings_languages_offer_audio_body">Nuk keni ende gjuhë të preferuar audioje. Titujt do të fillojnë në %1$s kur e kanë.</string>
+    <string name="settings_languages_offer_subtitles_body">Nuk keni ende gjuhë të preferuar titrash. Titrat do të fillojnë në %1$s kur një titull i ka.</string>
+    <string name="settings_languages_offer_not_now">Jo tani</string>
+    <string name="settings_languages_offer_use">Përdor %1$s</string>
 </resources>

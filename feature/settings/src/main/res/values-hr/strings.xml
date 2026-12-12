@@ -108,4 +108,39 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Jezici</string>
+    <string name="settings_languages_language">Jezik</string>
+    <string name="settings_languages_language_caption">Naslovi, opisi, plakati i sortiranje na svim vašim uređajima.</string>
+    <string name="settings_languages_understood">Jezici koje razumijem</string>
+    <string name="settings_languages_understood_caption">Određuje koji vam jezici zvuka i titlova odgovaraju kada naslov ima više od jedne verzije.</string>
+    <string name="settings_languages_downloads_note">Preuzeti naslovi zadržavaju tekst i slike s kojima su spremljeni.</string>
+    <string name="settings_languages_offline">Povežite se za promjenu jezika</string>
+    <string name="settings_languages_loading">Učitavanje vaših jezika…</string>
+    <string name="settings_languages_load_failed">Vaši jezici nisu se mogli učitati</string>
+    <string name="settings_languages_none_yet">Još nijedan</string>
+    <string name="settings_languages_library_default">Zadano za biblioteku</string>
+    <string name="settings_languages_library_default_named">Zadano za biblioteku (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, jezik na kojem je biblioteka postavljena</item>
+        <item quantity="few">%1$s, jezici na kojima su biblioteke postavljene</item>
+        <item quantity="other">%1$s, jezici na kojima su biblioteke postavljene</item>
+    </plurals>
+    <string name="settings_languages_find">Pronađi jezik</string>
+    <string name="settings_languages_picker_group">Naslovi, opisi i plakati na jeziku</string>
+    <string name="settings_languages_understood_intro">Označite svaki jezik na kojem možete gledati, s titlovima ili bez njih. Vaše oznake spremaju se odmah.</string>
+    <string name="settings_languages_ticked">Označeni</string>
+    <string name="settings_languages_all">Svi jezici</string>
+    <string name="settings_languages_no_match">Nijedan jezik ne odgovara pojmu „%1$s“</string>
+    <string name="settings_languages_list_failed">Popis jezika nije se mogao učitati.</string>
+    <string name="settings_languages_saving">Spremanje…</string>
+    <string name="settings_languages_save_failed">Spremanje nije uspjelo. Pokušajte ponovno.</string>
+    <string name="settings_languages_save_refused">Poslužitelj nije prihvatio ovu promjenu.</string>
+    <string name="settings_languages_offer_both_title">Koristiti %1$s i za zvuk i za titlove?</string>
+    <string name="settings_languages_offer_audio_title">Koristiti %1$s i za zvuk?</string>
+    <string name="settings_languages_offer_subtitles_title">Koristiti %1$s i za titlove?</string>
+    <string name="settings_languages_offer_both_body">Još nemate željeni jezik zvuka ni titlova. Naslovi će započinjati na jeziku %1$s kada ga imaju.</string>
+    <string name="settings_languages_offer_audio_body">Još nemate željeni jezik zvuka. Naslovi će započinjati na jeziku %1$s kada ga imaju.</string>
+    <string name="settings_languages_offer_subtitles_body">Još nemate željeni jezik titlova. Titlovi će se uključivati na jeziku %1$s kada ih naslov ima.</string>
+    <string name="settings_languages_offer_not_now">Ne sada</string>
+    <string name="settings_languages_offer_use">Koristi %1$s</string>
 </resources>

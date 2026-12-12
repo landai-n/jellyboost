@@ -4,10 +4,15 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import dev.jellyboost.core.common.formatBytes
 import dev.jellyboost.core.common.model.SegmentSkipMode
 import dev.jellyboost.core.common.model.ThemeMode
+import dev.jellyboost.feature.settings.languages.LanguagesStatus
+import dev.jellyboost.feature.settings.languages.LanguagesUiState
+import dev.jellyboost.feature.settings.languages.languageName
+import java.util.Locale
 
 /**
  * A hub row's summary is the category's **current state**, never a list of what it contains — that
@@ -42,6 +47,24 @@ internal sealed interface SummaryPart {
     @Immutable
     data class Storage(
         val usedBytes: Long,
+    ) : SummaryPart
+
+    /** A language code, named in the UI language at draw time. */
+    @Immutable
+    data class Language(
+        val code: String,
+    ) : SummaryPart
+
+    /** Languages named at draw time and comma-joined, in the order given. */
+    @Immutable
+    data class LanguageList(
+        val codes: List<String>,
+    ) : SummaryPart
+
+    /** "Library default (French)", or "Library default" when the server named no library language. */
+    @Immutable
+    data class LibraryDefault(
+        val libraryLanguages: List<String>,
     ) : SummaryPart
 
     /** Text that arrives already worded from outside the string table — a version name. */
@@ -125,6 +148,40 @@ internal fun storageUsedFraction(
 internal fun networkSummary(forceOffline: Boolean): List<SummaryPart> =
     listOf(SummaryPart.Toggle(R.string.settings_offline_mode, forceOffline))
 
+/** The metadata language as the Language row and the hub name it: a language, or the library default. */
+internal fun metadataLanguagePart(languages: LanguagesUiState): SummaryPart =
+    languages.metadataLanguage?.let { SummaryPart.Language(it) }
+        ?: SummaryPart.LibraryDefault(languages.libraryLanguages)
+
+/** The hub keeps naming a value read earlier while offline; it is the page's rows that cannot change it. */
+internal fun languagesHubSummary(languages: LanguagesUiState): List<SummaryPart> =
+    if (languages.known) {
+        listOf(metadataLanguagePart(languages))
+    } else {
+        listOf(SummaryPart.Label(languages.status.unknownValueLabelRes()))
+    }
+
+internal fun metadataLanguageRowSummary(languages: LanguagesUiState): SummaryPart =
+    when {
+        languages.status != LanguagesStatus.READY -> SummaryPart.Label(languages.status.unknownValueLabelRes())
+        else -> metadataLanguagePart(languages)
+    }
+
+internal fun understoodLanguagesRowSummary(languages: LanguagesUiState): SummaryPart =
+    when {
+        languages.status != LanguagesStatus.READY -> SummaryPart.Label(languages.status.unknownValueLabelRes())
+        languages.understoodLanguages.isEmpty() -> SummaryPart.Label(R.string.settings_languages_none_yet)
+        else -> SummaryPart.LanguageList(languages.understoodLanguages)
+    }
+
+@StringRes
+private fun LanguagesStatus.unknownValueLabelRes(): Int =
+    when (this) {
+        LanguagesStatus.OFFLINE -> R.string.settings_languages_offline
+        LanguagesStatus.LOAD_FAILED -> R.string.settings_languages_load_failed
+        LanguagesStatus.READY, LanguagesStatus.LOADING -> R.string.settings_languages_loading
+    }
+
 /** What the binary is and what may be done with it — the two facts GPL-3.0 §4 makes load-bearing. */
 internal fun aboutSummary(appVersion: String): List<SummaryPart> =
     listOf(
@@ -140,6 +197,8 @@ internal fun aboutSummary(appVersion: String): List<SummaryPart> =
 @Immutable
 internal data class HubSummaries(
     val playback: List<SummaryPart>,
+    /** `null` while the Languages row is absent. */
+    val languages: List<SummaryPart>?,
     val downloads: List<SummaryPart>,
     val appearance: List<SummaryPart>,
     val network: List<SummaryPart>,
@@ -148,6 +207,7 @@ internal data class HubSummaries(
     fun of(category: SettingsCategory): List<SummaryPart> =
         when (category) {
             SettingsCategory.PLAYBACK -> playback
+            SettingsCategory.LANGUAGES -> languages.orEmpty()
             SettingsCategory.DOWNLOADS -> downloads
             SettingsCategory.APPEARANCE -> appearance
             SettingsCategory.NETWORK -> network
@@ -167,6 +227,7 @@ internal fun hubSummaries(
 ): HubSummaries =
     HubSummaries(
         playback = playbackSummary(state.introSkipMode, state.pipOnLeave),
+        languages = state.languages?.let(::languagesHubSummary),
         downloads = downloadsSummary(state.downloadOverWifiOnly, state.storage.usedBytes),
         appearance =
             appearanceSummary(state.themeMode, state.dynamicColorEnabled, dynamicColorAvailable),
@@ -204,7 +265,27 @@ private fun SummaryPart.text(): String =
             stringResource(R.string.settings_hub_storage_used, formatBytes(usedBytes))
 
         is SummaryPart.Raw -> stringResource(R.string.settings_hub_version, value)
+
+        is SummaryPart.Language -> languageName(code, LocalConfiguration.current.locales[0])
+
+        is SummaryPart.LanguageList -> languageList(codes, LocalConfiguration.current.locales[0])
+
+        is SummaryPart.LibraryDefault ->
+            if (libraryLanguages.isEmpty()) {
+                stringResource(R.string.settings_languages_library_default)
+            } else {
+                stringResource(
+                    R.string.settings_languages_library_default_named,
+                    languageList(libraryLanguages, LocalConfiguration.current.locales[0]),
+                )
+            }
     }
+
+/** The design's "French, English": names in a list rather than a sentence. */
+internal fun languageList(
+    codes: List<String>,
+    locale: Locale,
+): String = codes.joinToString(", ") { languageName(it, locale) }
 
 internal fun ThemeMode.labelRes(): Int =
     when (this) {

@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">மொழிகள்</string>
+    <string name="settings_languages_language">மொழி</string>
+    <string name="settings_languages_language_caption">உங்கள் எல்லா சாதனங்களிலும் தலைப்புகள், விவரங்கள், போஸ்டர்கள் மற்றும் வரிசைப்படுத்தல்.</string>
+    <string name="settings_languages_understood">எனக்குப் புரியும் மொழிகள்</string>
+    <string name="settings_languages_understood_caption">ஒரு தலைப்புக்கு ஒன்றுக்கு மேற்பட்ட பதிப்புகள் இருக்கும்போது, எந்த ஆடியோ மற்றும் வசனமொழிகள் உங்களுக்கு ஏற்றவை என்பதைக் குறிப்பிடும்.</string>
+    <string name="settings_languages_downloads_note">பதிவிறக்கிய தலைப்புகள் சேமிக்கப்பட்டபோது இருந்த உரையையும் படங்களையும் தக்கவைக்கும்.</string>
+    <string name="settings_languages_offline">உங்கள் மொழிகளை மாற்ற இணைக்கவும்</string>
+    <string name="settings_languages_loading">உங்கள் மொழிகள் ஏற்றப்படுகின்றன…</string>
+    <string name="settings_languages_load_failed">உங்கள் மொழிகளை ஏற்ற முடியவில்லை</string>
+    <string name="settings_languages_none_yet">இன்னும் எதுவும் இல்லை</string>
+    <string name="settings_languages_library_default">நூலக இயல்புநிலை</string>
+    <string name="settings_languages_library_default_named">நூலக இயல்புநிலை (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, நூலகம் அமைக்கப்பட்ட மொழி</item>
+        <item quantity="other">%1$s, நூலகங்கள் அமைக்கப்பட்ட மொழிகள்</item>
+    </plurals>
+    <string name="settings_languages_find">மொழியைத் தேடுங்கள்</string>
+    <string name="settings_languages_picker_group">தலைப்புகள், விவரங்கள் மற்றும் போஸ்டர்கள் இந்த மொழியில்</string>
+    <string name="settings_languages_understood_intro">வசனங்களுடன் அல்லது இல்லாமல் நீங்கள் பார்க்கக்கூடிய ஒவ்வொரு மொழியையும் தேர்ந்தெடுக்கவும். உங்கள் தேர்வுகள் உடனுக்குடன் சேமிக்கப்படும்.</string>
+    <string name="settings_languages_ticked">தேர்ந்தெடுத்தவை</string>
+    <string name="settings_languages_all">அனைத்து மொழிகளும்</string>
+    <string name="settings_languages_no_match">“%1$s” உடன் பொருந்தும் மொழி இல்லை</string>
+    <string name="settings_languages_list_failed">மொழிகளின் பட்டியலை ஏற்ற முடியவில்லை.</string>
+    <string name="settings_languages_saving">சேமிக்கிறது…</string>
+    <string name="settings_languages_save_failed">சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="settings_languages_save_refused">சேவையகம் இந்த மாற்றத்தை ஏற்கவில்லை.</string>
+    <string name="settings_languages_offer_both_title">ஆடியோ மற்றும் வசனங்களுக்கும் %1$s ஐப் பயன்படுத்தவா?</string>
+    <string name="settings_languages_offer_audio_title">ஆடியோவுக்கும் %1$s ஐப் பயன்படுத்தவா?</string>
+    <string name="settings_languages_offer_subtitles_title">வசனங்களுக்கும் %1$s ஐப் பயன்படுத்தவா?</string>
+    <string name="settings_languages_offer_both_body">உங்களுக்கு இன்னும் விருப்பமான ஆடியோ அல்லது வசனமொழி இல்லை. இருந்தால் தலைப்புகள் %1$s மொழியில் தொடங்கும்.</string>
+    <string name="settings_languages_offer_audio_body">உங்களுக்கு இன்னும் விருப்பமான ஆடியோ மொழி இல்லை. இருந்தால் தலைப்புகள் %1$s மொழியில் தொடங்கும்.</string>
+    <string name="settings_languages_offer_subtitles_body">உங்களுக்கு இன்னும் விருப்பமான வசனமொழி இல்லை. தலைப்பில் இருந்தால் வசனங்கள் %1$s மொழியில் தொடங்கும்.</string>
+    <string name="settings_languages_offer_not_now">இப்போது வேண்டாம்</string>
+    <string name="settings_languages_offer_use">%1$s ஐப் பயன்படுத்து</string>
 </resources>

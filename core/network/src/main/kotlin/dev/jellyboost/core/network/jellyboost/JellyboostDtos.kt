@@ -1,5 +1,6 @@
 package dev.jellyboost.core.network.jellyboost
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -25,3 +26,16 @@ internal data class JellyboostUserLanguagesDto(
     val understoodLanguages: List<String>,
     val libraryLanguages: List<String>,
 )
+
+/**
+ * `POST /Jellyboost/Languages/Users/{userId}`, PascalCase like jellyfin-web sends it. [metadataLanguage] `null`
+ * goes out as an explicit `null`: the library's language.
+ */
+@Serializable
+internal data class JellyboostUserLanguagesUpdateDto(
+    @SerialName("MetadataLanguage") val metadataLanguage: String?,
+    @SerialName("UnderstoodLanguages") val understoodLanguages: List<String>,
+)
+
+/** Request bodies only: unlike [JellyboostJson] it writes nulls. */
+internal val JellyboostRequestJson: Json = Json { explicitNulls = true }

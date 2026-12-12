@@ -115,6 +115,8 @@
     "core/network/src/main/kotlin/dev/jellyboost/core/network/connectivity/ConnectivityMonitor.kt": 1,
     "core/network/src/main/kotlin/dev/jellyboost/core/network/connectivity/ServerProbeApi.kt": 1,
     "core/network/src/main/kotlin/dev/jellyboost/core/network/connectivity/ServerReachabilityProbe.kt": 1,
+    "core/network/src/main/kotlin/dev/jellyboost/core/network/languages/LanguagesModels.kt": 4,
+    "core/network/src/main/kotlin/dev/jellyboost/core/network/languages/LanguagesRepository.kt": 1,
     "core/network/src/main/kotlin/dev/jellyboost/core/network/model/AuthenticatedSession.kt": 1,
     "core/network/src/main/kotlin/dev/jellyboost/core/network/model/DiscoveredServer.kt": 1,
     "core/network/src/main/kotlin/dev/jellyboost/core/network/model/LoginContext.kt": 1,

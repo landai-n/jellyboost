@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Sproochen</string>
+    <string name="settings_languages_language">Sprooch</string>
+    <string name="settings_languages_language_caption">Titelen, Beschreiwungen, Plakater a Sortéierung op all denge Geräter.</string>
+    <string name="settings_languages_understood">Sproochen, déi ech verstinn</string>
+    <string name="settings_languages_understood_caption">Seet, wéi eng Audio- an Ënnertitelsproochen fir dech passen, wann en Titel méi wéi eng Versioun huet.</string>
+    <string name="settings_languages_downloads_note">Erofgelueden Titele behalen den Text an d\'Biller, mat deenen se gespäichert goufen.</string>
+    <string name="settings_languages_offline">Verbann dech, fir deng Sproochen z\'änneren</string>
+    <string name="settings_languages_loading">Deng Sproochen ginn gelueden…</string>
+    <string name="settings_languages_load_failed">Deng Sproochen konnten net gelueden ginn</string>
+    <string name="settings_languages_none_yet">Nach keng</string>
+    <string name="settings_languages_library_default">Standard vun der Bibliothéik</string>
+    <string name="settings_languages_library_default_named">Standard vun der Bibliothéik (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, d\'Sprooch, an där d\'Bibliothéik ageriicht gouf</item>
+        <item quantity="other">%1$s, d\'Sproochen, an deenen d\'Bibliothéike ageriicht goufen</item>
+    </plurals>
+    <string name="settings_languages_find">Eng Sprooch sichen</string>
+    <string name="settings_languages_picker_group">Titelen, Beschreiwungen a Plakater op</string>
+    <string name="settings_languages_understood_intro">Hak all Sprooch un, an där s du kucke kanns, mat oder ouni Ënnertitelen. Deng Auswiel gëtt direkt gespäichert.</string>
+    <string name="settings_languages_ticked">Ugehakt</string>
+    <string name="settings_languages_all">All Sproochen</string>
+    <string name="settings_languages_no_match">Keng Sprooch passt zu „%1$s“</string>
+    <string name="settings_languages_list_failed">D\'Lëscht vun de Sproochen konnt net gelueden ginn.</string>
+    <string name="settings_languages_saving">Gëtt gespäichert…</string>
+    <string name="settings_languages_save_failed">Späicheren huet net geklappt. Probéier nach eng Kéier.</string>
+    <string name="settings_languages_save_refused">De Server huet dës Ännerung net akzeptéiert.</string>
+    <string name="settings_languages_offer_both_title">%1$s och fir Audio an Ënnertitele benotzen?</string>
+    <string name="settings_languages_offer_audio_title">%1$s och fir Audio benotzen?</string>
+    <string name="settings_languages_offer_subtitles_title">%1$s och fir Ënnertitele benotzen?</string>
+    <string name="settings_languages_offer_both_body">Du hues nach keng léiwer Audio- oder Ënnertitelsprooch. Titele starte op %1$s, wa se se hunn.</string>
+    <string name="settings_languages_offer_audio_body">Du hues nach keng léiwer Audiosprooch. Titele starte op %1$s, wa se se hunn.</string>
+    <string name="settings_languages_offer_subtitles_body">Du hues nach keng léiwer Ënnertitelsprooch. Ënnertitele starte op %1$s, wann en Titel se huet.</string>
+    <string name="settings_languages_offer_not_now">Net elo</string>
+    <string name="settings_languages_offer_use">%1$s benotzen</string>
 </resources>

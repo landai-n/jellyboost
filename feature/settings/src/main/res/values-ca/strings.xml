@@ -103,4 +103,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Idiomes</string>
+    <string name="settings_languages_language">Idioma</string>
+    <string name="settings_languages_language_caption">Títols, descripcions, pòsters i ordenació, a tots els teus dispositius.</string>
+    <string name="settings_languages_understood">Idiomes que entenc</string>
+    <string name="settings_languages_understood_caption">Indica quins idiomes d\'àudio i de subtítols et van bé quan un títol té més d\'una versió.</string>
+    <string name="settings_languages_downloads_note">Els títols descarregats conserven el text i les imatges amb què es van desar.</string>
+    <string name="settings_languages_offline">Connecta\'t per canviar els teus idiomes</string>
+    <string name="settings_languages_loading">S\'estan carregant els teus idiomes…</string>
+    <string name="settings_languages_load_failed">No s\'han pogut carregar els teus idiomes</string>
+    <string name="settings_languages_none_yet">Cap encara</string>
+    <string name="settings_languages_library_default">Predeterminat de la biblioteca</string>
+    <string name="settings_languages_library_default_named">Predeterminat de la biblioteca (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, l\'idioma en què es va configurar la biblioteca</item>
+        <item quantity="other">%1$s, els idiomes en què es van configurar les biblioteques</item>
+    </plurals>
+    <string name="settings_languages_find">Cerca un idioma</string>
+    <string name="settings_languages_picker_group">Títols, descripcions i pòsters en</string>
+    <string name="settings_languages_understood_intro">Marca tots els idiomes en què pots mirar contingut, amb o sense subtítols. Les teves marques es desen sobre la marxa.</string>
+    <string name="settings_languages_ticked">Marcats</string>
+    <string name="settings_languages_all">Tots els idiomes</string>
+    <string name="settings_languages_no_match">Cap idioma coincideix amb «%1$s»</string>
+    <string name="settings_languages_list_failed">No s\'ha pogut carregar la llista d\'idiomes.</string>
+    <string name="settings_languages_saving">S\'està desant…</string>
+    <string name="settings_languages_save_failed">No s\'ha pogut desar. Torna-ho a provar.</string>
+    <string name="settings_languages_save_refused">El servidor no ha acceptat aquest canvi.</string>
+    <string name="settings_languages_offer_both_title">Vols utilitzar també %1$s per a l\'àudio i els subtítols?</string>
+    <string name="settings_languages_offer_audio_title">Vols utilitzar també %1$s per a l\'àudio?</string>
+    <string name="settings_languages_offer_subtitles_title">Vols utilitzar també %1$s per als subtítols?</string>
+    <string name="settings_languages_offer_both_body">Encara no tens cap idioma preferit d\'àudio ni de subtítols. Els títols començaran en %1$s quan el tinguin.</string>
+    <string name="settings_languages_offer_audio_body">Encara no tens cap idioma d\'àudio preferit. Els títols començaran en %1$s quan el tinguin.</string>
+    <string name="settings_languages_offer_subtitles_body">Encara no tens cap idioma de subtítols preferit. Els subtítols començaran en %1$s quan un títol els tingui.</string>
+    <string name="settings_languages_offer_not_now">Ara no</string>
+    <string name="settings_languages_offer_use">Utilitza %1$s</string>
 </resources>

@@ -16,6 +16,7 @@ import dev.jellyboost.core.ui.theme.JellyfinTheme
 import dev.jellyboost.data.downloads.model.StorageLocations
 import dev.jellyboost.data.downloads.model.StorageUsage
 import dev.jellyboost.data.downloads.model.StorageVolumeOption
+import dev.jellyboost.feature.settings.languages.LanguagesUiState
 
 internal val TWO_VOLUMES =
     StorageLocations(
@@ -65,6 +66,13 @@ internal val TEST_STATE =
                 serverAddress = "http://192.168.1.10:8096",
                 savedAccountCount = 3,
                 savedServerNames = listOf("test-server", "test-server-2"),
+            ),
+        languages =
+            LanguagesUiState(
+                metadataLanguage = "fr",
+                understoodLanguages = listOf("fr", "en"),
+                libraryLanguages = listOf("en"),
+                known = true,
             ),
     )
 

@@ -107,4 +107,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Tale</string>
+    <string name="settings_languages_language">Taal</string>
+    <string name="settings_languages_language_caption">Titels, beskrywings, plakkate en sortering, op al jou toestelle.</string>
+    <string name="settings_languages_understood">Tale wat ek verstaan</string>
+    <string name="settings_languages_understood_caption">Dui aan watter oudio- en onderskrifte-tale vir jou werk wanneer \'n titel meer as een weergawe het.</string>
+    <string name="settings_languages_downloads_note">Afgelaaide titels behou die teks en kunswerk waarmee hulle gestoor is.</string>
+    <string name="settings_languages_offline">Koppel om jou tale te verander</string>
+    <string name="settings_languages_loading">Laai tans jou tale…</string>
+    <string name="settings_languages_load_failed">Jou tale kon nie gelaai word nie</string>
+    <string name="settings_languages_none_yet">Nog geen</string>
+    <string name="settings_languages_library_default">Biblioteekverstek</string>
+    <string name="settings_languages_library_default_named">Biblioteekverstek (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, die taal waarin die biblioteek opgestel is</item>
+        <item quantity="other">%1$s, die tale waarin die biblioteke opgestel is</item>
+    </plurals>
+    <string name="settings_languages_find">Soek \'n taal</string>
+    <string name="settings_languages_picker_group">Titels, beskrywings en plakkate in</string>
+    <string name="settings_languages_understood_intro">Merk elke taal waarin jy kan kyk, met of sonder onderskrifte. Jou merke word gestoor soos jy gaan.</string>
+    <string name="settings_languages_ticked">Gemerk</string>
+    <string name="settings_languages_all">Alle tale</string>
+    <string name="settings_languages_no_match">Geen taal stem ooreen met “%1$s” nie</string>
+    <string name="settings_languages_list_failed">Die lys tale kon nie gelaai word nie.</string>
+    <string name="settings_languages_saving">Stoor tans…</string>
+    <string name="settings_languages_save_failed">Kon nie stoor nie. Probeer weer.</string>
+    <string name="settings_languages_save_refused">Die bediener het nie hierdie wysiging aanvaar nie.</string>
+    <string name="settings_languages_offer_both_title">Gebruik %1$s ook vir oudio en onderskrifte?</string>
+    <string name="settings_languages_offer_audio_title">Gebruik %1$s ook vir oudio?</string>
+    <string name="settings_languages_offer_subtitles_title">Gebruik %1$s ook vir onderskrifte?</string>
+    <string name="settings_languages_offer_both_body">Jy het nog geen voorkeur-oudio- of onderskrifte-taal nie. Titels sal in %1$s begin as hulle dit het.</string>
+    <string name="settings_languages_offer_audio_body">Jy het nog geen voorkeur-oudiotaal nie. Titels sal in %1$s begin as hulle dit het.</string>
+    <string name="settings_languages_offer_subtitles_body">Jy het nog geen voorkeur-onderskrifte-taal nie. Onderskrifte sal in %1$s begin as \'n titel dit het.</string>
+    <string name="settings_languages_offer_not_now">Nie nou nie</string>
+    <string name="settings_languages_offer_use">Gebruik %1$s</string>
 </resources>

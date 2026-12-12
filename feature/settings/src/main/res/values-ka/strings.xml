@@ -103,4 +103,38 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">ენები</string>
+    <string name="settings_languages_language">ენა</string>
+    <string name="settings_languages_language_caption">სათაურები, აღწერები, პოსტერები და დალაგება თქვენს ყველა მოწყობილობაზე.</string>
+    <string name="settings_languages_understood">ენები, რომლებიც მესმის</string>
+    <string name="settings_languages_understood_caption">განსაზღვრავს, რომელი აუდიო და სუბტიტრების ენები გამოგადგებათ, როცა სათაურს ერთზე მეტი ვერსია აქვს.</string>
+    <string name="settings_languages_downloads_note">ჩამოტვირთული სათაურები ინარჩუნებენ ტექსტსა და ილუსტრაციებს, რომლებითაც შეინახა.</string>
+    <string name="settings_languages_offline">დაუკავშირდით ენების შესაცვლელად</string>
+    <string name="settings_languages_loading">თქვენი ენები იტვირთება…</string>
+    <string name="settings_languages_load_failed">თქვენი ენების ჩატვირთვა ვერ მოხერხდა</string>
+    <string name="settings_languages_none_yet">ჯერ არცერთი</string>
+    <string name="settings_languages_library_default">ბიბლიოთეკის ნაგულისხმევი</string>
+    <string name="settings_languages_library_default_named">ბიბლიოთეკის ნაგულისხმევი (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, ენა, რომელზეც ბიბლიოთეკა დაყენდა</item>
+        <item quantity="other">%1$s, ენები, რომლებზეც ბიბლიოთეკები დაყენდა</item>
+    </plurals>
+    <string name="settings_languages_find">ენის მოძებნა</string>
+    <string name="settings_languages_picker_group">სათაურები, აღწერები და პოსტერები ენაზე</string>
+    <string name="settings_languages_understood_intro">მონიშნეთ ყველა ენა, რომლითაც შეგიძლიათ უყუროთ, სუბტიტრებით ან მის გარეშე. მონიშვნები ავტომატურად ინახება.</string>
+    <string name="settings_languages_ticked">მონიშნული</string>
+    <string name="settings_languages_all">ყველა ენა</string>
+    <string name="settings_languages_no_match">„%1$s“-ს არცერთი ენა არ ემთხვევა</string>
+    <string name="settings_languages_list_failed">ენების სიის ჩატვირთვა ვერ მოხერხდა.</string>
+    <string name="settings_languages_saving">ინახება…</string>
+    <string name="settings_languages_save_failed">შენახვა ვერ მოხერხდა. სცადეთ ხელახლა.</string>
+    <string name="settings_languages_save_refused">სერვერმა ეს ცვლილება არ მიიღო.</string>
+    <string name="settings_languages_offer_both_title">გამოვიყენოთ %1$s აუდიოსთვის და სუბტიტრებისთვისაც?</string>
+    <string name="settings_languages_offer_audio_title">გამოვიყენოთ %1$s აუდიოსთვისაც?</string>
+    <string name="settings_languages_offer_subtitles_title">გამოვიყენოთ %1$s სუბტიტრებისთვისაც?</string>
+    <string name="settings_languages_offer_both_body">ჯერ არ გაქვთ სასურველი აუდიოს ან სუბტიტრების ენა. სათაურები დაიწყება %1$s ენაზე, თუ ის არსებობს.</string>
+    <string name="settings_languages_offer_audio_body">ჯერ არ გაქვთ სასურველი აუდიოს ენა. სათაურები დაიწყება %1$s ენაზე, თუ ის არსებობს.</string>
+    <string name="settings_languages_offer_subtitles_body">ჯერ არ გაქვთ სასურველი სუბტიტრების ენა. სუბტიტრები დაიწყება %1$s ენაზე, თუ სათაურს აქვს.</string>
+    <string name="settings_languages_offer_not_now">ახლა არა</string>
+    <string name="settings_languages_offer_use">%1$s-ის გამოყენება</string>
 </resources>

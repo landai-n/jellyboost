@@ -107,4 +107,39 @@
         <item quantity="other">%d servidores</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Idiomas</string>
+    <string name="settings_languages_language">Idioma</string>
+    <string name="settings_languages_language_caption">Títulos, descripciones, pósteres y orden, en todos tus dispositivos.</string>
+    <string name="settings_languages_understood">Idiomas que entiendo</string>
+    <string name="settings_languages_understood_caption">Indica qué idiomas de audio y subtítulos te sirven cuando un título tiene más de una versión.</string>
+    <string name="settings_languages_downloads_note">Los títulos descargados conservan el texto y las imágenes con los que se guardaron.</string>
+    <string name="settings_languages_offline">Conéctate para cambiar tus idiomas</string>
+    <string name="settings_languages_loading">Cargando tus idiomas…</string>
+    <string name="settings_languages_load_failed">No se pudieron cargar tus idiomas</string>
+    <string name="settings_languages_none_yet">Ninguno todavía</string>
+    <string name="settings_languages_library_default">Predeterminado de la biblioteca</string>
+    <string name="settings_languages_library_default_named">Predeterminado de la biblioteca (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, el idioma en el que se configuró la biblioteca</item>
+        <item quantity="many">%1$s, los idiomas en los que se configuraron las bibliotecas</item>
+        <item quantity="other">%1$s, los idiomas en los que se configuraron las bibliotecas</item>
+    </plurals>
+    <string name="settings_languages_find">Buscar un idioma</string>
+    <string name="settings_languages_picker_group">Títulos, descripciones y pósteres en</string>
+    <string name="settings_languages_understood_intro">Marca todos los idiomas en los que puedes ver contenido, con o sin subtítulos. Tus marcas se guardan sobre la marcha.</string>
+    <string name="settings_languages_ticked">Marcados</string>
+    <string name="settings_languages_all">Todos los idiomas</string>
+    <string name="settings_languages_no_match">Ningún idioma coincide con “%1$s”</string>
+    <string name="settings_languages_list_failed">No se pudo cargar la lista de idiomas.</string>
+    <string name="settings_languages_saving">Guardando…</string>
+    <string name="settings_languages_save_failed">No se pudo guardar. Inténtalo de nuevo.</string>
+    <string name="settings_languages_save_refused">El servidor no aceptó este cambio.</string>
+    <string name="settings_languages_offer_both_title">¿Usar %1$s también para el audio y los subtítulos?</string>
+    <string name="settings_languages_offer_audio_title">¿Usar %1$s también para el audio?</string>
+    <string name="settings_languages_offer_subtitles_title">¿Usar %1$s también para los subtítulos?</string>
+    <string name="settings_languages_offer_both_body">Todavía no tienes un idioma preferido de audio ni de subtítulos. Los títulos empezarán en %1$s cuando lo tengan.</string>
+    <string name="settings_languages_offer_audio_body">Todavía no tienes un idioma de audio preferido. Los títulos empezarán en %1$s cuando lo tengan.</string>
+    <string name="settings_languages_offer_subtitles_body">Todavía no tienes un idioma de subtítulos preferido. Los subtítulos empezarán en %1$s cuando un título los tenga.</string>
+    <string name="settings_languages_offer_not_now">Ahora no</string>
+    <string name="settings_languages_offer_use">Usar %1$s</string>
 </resources>

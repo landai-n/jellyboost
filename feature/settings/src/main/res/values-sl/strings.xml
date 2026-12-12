@@ -109,4 +109,40 @@
         <item quantity="other">%d servers</item>
     </plurals>
     <string name="switcher_close">Close</string>
+    <string name="settings_section_languages">Jeziki</string>
+    <string name="settings_languages_language">Jezik</string>
+    <string name="settings_languages_language_caption">Naslovi, opisi, plakati in razvrščanje na vseh vaših napravah.</string>
+    <string name="settings_languages_understood">Jeziki, ki jih razumem</string>
+    <string name="settings_languages_understood_caption">Določa, kateri jeziki zvoka in podnapisov vam ustrezajo, ko ima naslov več kot eno različico.</string>
+    <string name="settings_languages_downloads_note">Prenesenih naslovi ohranijo besedilo in slike, s katerimi so bili shranjeni.</string>
+    <string name="settings_languages_offline">Povežite se, da spremenite jezike</string>
+    <string name="settings_languages_loading">Nalaganje vaših jezikov …</string>
+    <string name="settings_languages_load_failed">Vaših jezikov ni bilo mogoče naložiti</string>
+    <string name="settings_languages_none_yet">Še nobenega</string>
+    <string name="settings_languages_library_default">Privzeto za knjižnico</string>
+    <string name="settings_languages_library_default_named">Privzeto za knjižnico (%1$s)</string>
+    <plurals name="settings_languages_library_default_supporting">
+        <item quantity="one">%1$s, jezik, v katerem je bila knjižnica nastavljena</item>
+        <item quantity="two">%1$s, jeziki, v katerih so bile knjižnice nastavljene</item>
+        <item quantity="few">%1$s, jeziki, v katerih so bile knjižnice nastavljene</item>
+        <item quantity="other">%1$s, jeziki, v katerih so bile knjižnice nastavljene</item>
+    </plurals>
+    <string name="settings_languages_find">Poišči jezik</string>
+    <string name="settings_languages_picker_group">Naslovi, opisi in plakati v jeziku</string>
+    <string name="settings_languages_understood_intro">Označite vsak jezik, v katerem lahko gledate, s podnapisi ali brez. Vaše oznake se shranijo sproti.</string>
+    <string name="settings_languages_ticked">Označeni</string>
+    <string name="settings_languages_all">Vsi jeziki</string>
+    <string name="settings_languages_no_match">Noben jezik se ne ujema z »%1$s«</string>
+    <string name="settings_languages_list_failed">Seznama jezikov ni bilo mogoče naložiti.</string>
+    <string name="settings_languages_saving">Shranjevanje …</string>
+    <string name="settings_languages_save_failed">Shranjevanje ni uspelo. Poskusite znova.</string>
+    <string name="settings_languages_save_refused">Strežnik te spremembe ni sprejel.</string>
+    <string name="settings_languages_offer_both_title">Uporabim %1$s tudi za zvok in podnapise?</string>
+    <string name="settings_languages_offer_audio_title">Uporabim %1$s tudi za zvok?</string>
+    <string name="settings_languages_offer_subtitles_title">Uporabim %1$s tudi za podnapise?</string>
+    <string name="settings_languages_offer_both_body">Še nimate želenega jezika zvoka ali podnapisov. Naslovi se bodo začeli v jeziku %1$s, če ga imajo.</string>
+    <string name="settings_languages_offer_audio_body">Še nimate želenega jezika zvoka. Naslovi se bodo začeli v jeziku %1$s, če ga imajo.</string>
+    <string name="settings_languages_offer_subtitles_body">Še nimate želenega jezika podnapisov. Podnapisi se bodo vklopili v jeziku %1$s, če jih naslov ima.</string>
+    <string name="settings_languages_offer_not_now">Ne zdaj</string>
+    <string name="settings_languages_offer_use">Uporabi %1$s</string>
 </resources>

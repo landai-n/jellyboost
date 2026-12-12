@@ -112,10 +112,17 @@ Waves 0–6 per `docs/notes/jellyboost-m15-plan.md`; stock-Jellyfin compatibilit
   cases; one row per language, forced tracks folded into "Off", audio switch re-picks forced;
   online sheet, offline player and cast share the menus; downloads fetch forced sidecars and
   bake the server's default audio). Owed: the tablet walk on a stock and a Jellyboost server;
-  the instrumented `PlayerTrackDialogsA11yTest` compiles but needs a device that accepts test
-  APKs. DECISIONS 2026-12-12, wave 1 tracks. Other wave 1 items (image tags, cache keys,
-  seamless intro) are another agent's.
-- **Next:** the rest of Wave 1 — DTO image tags, server+user cache keys, seamless intro. The first wave that consumes the
+  the instrumented `PlayerTrackDialogsA11yTest` compiles but has not run on the tablet yet. DECISIONS 2026-12-12, wave 1 tracks.
+- **Wave 1 — images and per-user image caches: done on branch (2026-12-12, gate green; device
+  walk owed with the rest of the wave):** every image URL builder audited — all already pass the
+  DTO's tag; the primary chain gains the album step; tag-less only for trickplay (no tag in the
+  DTO). Coil memory and disk keys scoped to server + user (`AccountScopedImageCacheInterceptor`,
+  stable across restarts). Downloaded artwork re-fetched when its tag changes
+  (`DownloadedArtworkRefresh`, on the metadata-refresh pass). Downloads and the item cache stay
+  per server (DECISIONS 2026-12-12, wave 1 images). Docs: `server-scoping.md` (Images),
+  `downloads.md`.
+- **Next:** the rest of Wave 1 — the seamless intro; then the wave's adversarial review and the
+  tablet walk on a stock and a Jellyboost server. The first wave that consumes the
   gate from `:data` makes it public (a deliberate `public-toplevel-layered` baseline bump)
   and moves the fakes to a shared test-fixtures source set.
 

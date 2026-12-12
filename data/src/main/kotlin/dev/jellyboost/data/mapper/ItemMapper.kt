@@ -22,8 +22,12 @@ import org.jellyfin.sdk.model.api.PersonKind as SdkPersonKind
 
 /**
  * The boundary that keeps a DTO from crossing downstream of the repositories. Image URLs follow
- * jellyfin-web's artwork fallback chain — own image → series image → parent image — so an episode
- * with no artwork of its own does not degrade into a placeholder.
+ * jellyfin-web's artwork fallback chain — own image → album image → series image → parent image — so
+ * an episode or a track with no artwork of its own does not degrade into a placeholder.
+ *
+ * Every URL carries the tag of the DTO field it was chosen from, never another image's: a stock
+ * server changes the tag when the artwork changes, and a Jellyboost server serves per-user-language
+ * artwork under a per-language tag, so the tag is what keeps both the image and its cache entry right.
  *
  * @param widths defaulted so unit tests can build a mapper without a display; Hilt supplies the real
  *   one.
@@ -116,19 +120,15 @@ internal class ItemMapper
 
         // ---- artwork ------------------------------------------------------------------------
 
-        private fun BaseItemDto.primaryImageUrl(): String? {
-            imageUrls
-                .imageUrl(id, ImageKind.PRIMARY, imageTags?.get(ImageType.PRIMARY), widths.poster)
-                ?.let { return it }
-            seriesId?.let { series ->
-                imageUrls
-                    .imageUrl(series, ImageKind.PRIMARY, seriesPrimaryImageTag, widths.poster)
-                    ?.let { return it }
+        private fun BaseItemDto.primaryImageUrl(): String? =
+            listOf(
+                id to imageTags?.get(ImageType.PRIMARY),
+                albumId to albumPrimaryImageTag,
+                seriesId to seriesPrimaryImageTag,
+                parentPrimaryImageItemId to parentPrimaryImageTag,
+            ).firstNotNullOfOrNull { (owner, tag) ->
+                owner?.let { imageUrls.imageUrl(it, ImageKind.PRIMARY, tag, widths.poster) }
             }
-            return parentPrimaryImageItemId?.let { parent ->
-                imageUrls.imageUrl(parent, ImageKind.PRIMARY, parentPrimaryImageTag, widths.poster)
-            }
-        }
 
         private fun BaseItemDto.backdropImageUrl(): String? {
             imageUrls

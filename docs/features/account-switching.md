@@ -11,6 +11,8 @@ The device remembers every account that has signed in on it, each with its own t
 (saved servers), from a server's saved-accounts screen, or from Settings → Account (the switcher sheet), one
 tap makes another saved account the active one without a password. Becoming another account ends what the
 outgoing one was playing, forgets its cached browsing, and lands on Home with nothing behind it.
+The image caches are per account (M15 wave 1), so the incoming account never draws the outgoing
+one's per-user artwork; see [server-scoping.md](server-scoping.md#images-m15-wave-1).
 
 An account whose token the server no longer honours turns into a sign-in with the username prefilled.
 Downloads belong to the device, not the account: the Downloads tab lists them all, names the server of those

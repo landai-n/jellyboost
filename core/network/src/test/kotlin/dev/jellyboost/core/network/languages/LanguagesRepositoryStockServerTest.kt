@@ -15,8 +15,9 @@ import kotlin.time.Duration.Companion.hours
 
 /**
  * Route area `Jellyboost/Languages` behind the languages settings, against an unmodified Jellyfin server: the
- * repository reads [LanguagesState.Absent] from first to last — never an error, never a load in progress — after
- * the gate's single probe, and no languages request of its own is ever sent.
+ * repository reads [LanguagesState.Unknown] until the gate's single probe answers, then [LanguagesState.Absent]
+ * for good — never available, never an error, never a load in progress — and no languages request of its own is
+ * ever sent.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LanguagesRepositoryStockServerTest {
@@ -30,6 +31,7 @@ class LanguagesRepositoryStockServerTest {
             val identity = rig.session.signIn()
 
             repository.state.test {
+                awaitItem() shouldBe LanguagesState.Unknown
                 awaitItem() shouldBe LanguagesState.Absent
                 runCurrent()
                 advanceTimeBy(6.hours)

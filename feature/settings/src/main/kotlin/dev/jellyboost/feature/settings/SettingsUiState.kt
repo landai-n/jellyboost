@@ -38,6 +38,7 @@ data class SettingsUiState(
     val signingOut: Boolean = false,
     /** `null` on any server that is not a Jellyboost one: the Languages row and page are absent. */
     val languages: LanguagesUiState? = null,
+    val languagesGone: Boolean = false,
 )
 
 /**

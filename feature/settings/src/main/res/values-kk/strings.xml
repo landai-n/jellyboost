@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">Атаулар, сипаттамалар, постерлер және сұрыптау — барлық құрылғыларыңызда.</string>
     <string name="settings_languages_understood">Түсінетін тілдерім</string>
     <string name="settings_languages_understood_caption">Атаудың бірнеше нұсқасы болғанда, қандай аудио және субтитр тілдері сізге сәйкес келетінін көрсетеді.</string>
-    <string name="settings_languages_downloads_note">Жүктелген атаулар сақталған кездегі мәтін мен суреттерін сақтайды.</string>
+    <string name="settings_languages_downloads_note">Жүктелген тақырыптар келесі жолы желіде жаңартылғанда жаңа тілге ауысады.</string>
     <string name="settings_languages_offline">Тілдерді өзгерту үшін қосылыңыз</string>
     <string name="settings_languages_loading">Тілдеріңіз жүктелуде…</string>
     <string name="settings_languages_load_failed">Тілдеріңізді жүктеу мүмкін болмады</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">Субтитрмен немесе субтитрсіз көре алатын барлық тілдерді белгілеңіз. Белгілеріңіз бірден сақталады.</string>
     <string name="settings_languages_ticked">Белгіленгендер</string>
     <string name="settings_languages_all">Барлық тілдер</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d тіл</item>
+        <item quantity="other">%1$d тіл</item>
+    </plurals>
     <string name="settings_languages_no_match">«%1$s» сұрауына сәйкес тіл жоқ</string>
     <string name="settings_languages_list_failed">Тілдер тізімін жүктеу мүмкін болмады.</string>
     <string name="settings_languages_saving">Сақталуда…</string>

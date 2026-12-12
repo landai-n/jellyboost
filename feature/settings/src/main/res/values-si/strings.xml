@@ -108,7 +108,7 @@
     <string name="settings_languages_language_caption">ඔබගේ සියලු උපාංගවල මාතෘකා, විස්තර, පෝස්ටර් සහ පෙළගැස්ම.</string>
     <string name="settings_languages_understood">මට තේරෙන භාෂා</string>
     <string name="settings_languages_understood_caption">මාතෘකාවක සංස්කරණ එකකට වඩා ඇති විට ඔබට ගැලපෙන ශ්‍රව්‍ය සහ උපසිරැසි භාෂා කුමක්දැයි පවසයි.</string>
-    <string name="settings_languages_downloads_note">බාගත කළ මාතෘකා සුරැකූ විට තිබූ පෙළ සහ රූප රඳවා ගනී.</string>
+    <string name="settings_languages_downloads_note">බාගත කළ මාතෘකා ඊළඟ වතාවේ මාර්ගගතව නැවුම් වන විට නව භාෂාවට මාරු වේ.</string>
     <string name="settings_languages_offline">ඔබගේ භාෂා වෙනස් කිරීමට සම්බන්ධ වන්න</string>
     <string name="settings_languages_loading">ඔබගේ භාෂා පූරණය වෙමින්…</string>
     <string name="settings_languages_load_failed">ඔබගේ භාෂා පූරණය කළ නොහැකි විය</string>
@@ -124,6 +124,10 @@
     <string name="settings_languages_understood_intro">උපසිරැසි සහිතව හෝ රහිතව ඔබට නැරඹිය හැකි සෑම භාෂාවක්ම ටික් කරන්න. ඔබගේ ටික් ස්වයංක්‍රීයව සුරැකේ.</string>
     <string name="settings_languages_ticked">ටික් කළ</string>
     <string name="settings_languages_all">සියලු භාෂා</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d භාෂාව</item>
+        <item quantity="other">%1$d භාෂා</item>
+    </plurals>
     <string name="settings_languages_no_match">“%1$s” ට ගැළපෙන භාෂාවක් නැත</string>
     <string name="settings_languages_list_failed">භාෂා ලැයිස්තුව පූරණය කළ නොහැකි විය.</string>
     <string name="settings_languages_saving">සුරකිමින්…</string>

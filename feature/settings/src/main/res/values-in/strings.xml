@@ -107,7 +107,7 @@
     <string name="settings_languages_language_caption">Judul, deskripsi, poster, dan pengurutan, di semua perangkat Anda.</string>
     <string name="settings_languages_understood">Bahasa yang saya pahami</string>
     <string name="settings_languages_understood_caption">Menentukan bahasa audio dan subtitle yang cocok untuk Anda saat sebuah judul memiliki lebih dari satu versi.</string>
-    <string name="settings_languages_downloads_note">Judul yang diunduh mempertahankan teks dan gambar saat disimpan.</string>
+    <string name="settings_languages_downloads_note">Judul yang diunduh beralih ke bahasa baru saat berikutnya disegarkan secara online.</string>
     <string name="settings_languages_offline">Sambungkan untuk mengubah bahasa Anda</string>
     <string name="settings_languages_loading">Memuat bahasa Anda…</string>
     <string name="settings_languages_load_failed">Bahasa Anda tidak dapat dimuat</string>
@@ -122,6 +122,9 @@
     <string name="settings_languages_understood_intro">Centang setiap bahasa yang bisa Anda gunakan untuk menonton, dengan atau tanpa subtitle. Centang Anda disimpan otomatis.</string>
     <string name="settings_languages_ticked">Dicentang</string>
     <string name="settings_languages_all">Semua bahasa</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="other">%1$d bahasa</item>
+    </plurals>
     <string name="settings_languages_no_match">Tidak ada bahasa yang cocok dengan “%1$s”</string>
     <string name="settings_languages_list_failed">Daftar bahasa tidak dapat dimuat.</string>
     <string name="settings_languages_saving">Menyimpan…</string>

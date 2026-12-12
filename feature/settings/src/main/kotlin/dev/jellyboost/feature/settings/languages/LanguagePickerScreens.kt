@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -29,6 +30,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -106,7 +108,7 @@ private fun PickerScaffold(
         }
     val currentOnBack by rememberUpdatedState(onBack)
     LaunchedEffect(viewModel) { viewModel.done.collect { currentOnBack() } }
-    LeaveWhenGone(present = state.present, onGone = onBack)
+    LeaveWhenGone(gone = state.gone, onGone = onBack)
 
     val snackbar = remember { SnackbarHostState() }
     PickerMessageEffect(
@@ -169,7 +171,7 @@ internal fun MetadataLanguagePicker(
 
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceLarge)) {
         FindLanguageField(filter = state.filter, onFilter = actions.onFilter)
-        PickerBody(state = state, nothingMatches = shown.isEmpty(), onRetryList = actions.onRetryList) {
+        PickerBody(state = state, matchCount = shown.size, onRetryList = actions.onRetryList) {
             SettingsPanel {
                 val group = stringResource(R.string.settings_languages_picker_group)
                 SettingsChoiceGroup(label = group) {
@@ -206,9 +208,10 @@ internal fun UnderstoodLanguagesPicker(
     val locale = LocalConfiguration.current.locales[0]
     val options = remember(state.cultures, locale) { languageOptions(state.cultures, locale) }
     val sections =
-        remember(options, state.understoodLanguages, state.filter, locale) {
-            understoodSections(options, state.understoodLanguages, locale).filtered(state.filter, locale)
+        remember(options, state.openedTicks, state.filter, locale) {
+            understoodSections(options, state.openedTicks, locale).filtered(state.filter, locale)
         }
+    val ticked = remember(state.understoodLanguages) { state.understoodLanguages.map(::baseLanguage).toSet() }
 
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceLarge)) {
         FindLanguageField(filter = state.filter, onFilter = actions.onFilter)
@@ -220,17 +223,17 @@ internal fun UnderstoodLanguagesPicker(
         )
         PickerBody(
             state = state,
-            nothingMatches = sections.ticked.isEmpty() && sections.rest.isEmpty(),
+            matchCount = sections.ticked.size + sections.rest.size,
             onRetryList = actions.onRetryList,
         ) {
             if (sections.ticked.isNotEmpty()) {
                 SettingsSection(title = stringResource(R.string.settings_languages_ticked)) {
-                    CheckboxRows(options = sections.ticked, checked = true, state = state, onToggle = actions.onToggle)
+                    CheckboxRows(options = sections.ticked, ticked = ticked, state = state, onToggle = actions.onToggle)
                 }
             }
             if (sections.rest.isNotEmpty()) {
                 SettingsSection(title = stringResource(R.string.settings_languages_all)) {
-                    CheckboxRows(options = sections.rest, checked = false, state = state, onToggle = actions.onToggle)
+                    CheckboxRows(options = sections.rest, ticked = ticked, state = state, onToggle = actions.onToggle)
                 }
             }
         }
@@ -240,33 +243,45 @@ internal fun UnderstoodLanguagesPicker(
 @Composable
 private fun CheckboxRows(
     options: List<LanguageOption>,
-    checked: Boolean,
+    ticked: Set<String>,
     state: LanguagePickerUiState,
     onToggle: (String) -> Unit,
 ) {
     options.forEachIndexed { index, option ->
-        if (index > 0) SettingsRowSeparator()
-        SettingsCheckboxRow(
-            label = option.name,
-            checked = checked,
-            enabled = state.canChange,
-            onCheckedChange = { onToggle(option.code) },
-        )
+        key(option.code) {
+            if (index > 0) SettingsRowSeparator()
+            SettingsCheckboxRow(
+                label = option.name,
+                checked = baseLanguage(option.code) in ticked,
+                enabled = state.canChange,
+                onCheckedChange = { onToggle(option.code) },
+            )
+        }
     }
 }
 
-/** The list once the server's languages are in; the loading and failed states otherwise, both announced. */
+/**
+ * The list once the server's languages are in; the loading and failed states otherwise, both announced. While
+ * filtering, how many languages match is announced as the filter changes.
+ */
 @Composable
 private fun PickerBody(
     state: LanguagePickerUiState,
-    nothingMatches: Boolean,
+    matchCount: Int,
     onRetryList: () -> Unit,
     content: @Composable () -> Unit,
 ) {
     when (state.culturesStatus) {
         CulturesStatus.LOADING ->
             Box(modifier = Modifier.fillMaxWidth().padding(Dimens.SpaceLarge), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+                val loading = stringResource(CoreUiR.string.state_loading)
+                CircularProgressIndicator(
+                    modifier =
+                        Modifier.semantics {
+                            contentDescription = loading
+                            liveRegion = LiveRegionMode.Polite
+                        },
+                )
             }
 
         CulturesStatus.FAILED ->
@@ -286,14 +301,22 @@ private fun PickerBody(
             if (!state.online) {
                 StatusLine(text = stringResource(R.string.settings_languages_offline))
             }
-            if (nothingMatches) {
-                StatusLine(text = stringResource(R.string.settings_languages_no_match, state.filter.trim()))
-            } else {
-                content()
-            }
+            StatusLine(text = matchLine(filter = state.filter, matchCount = matchCount))
+            if (matchCount > 0) content()
         }
     }
 }
+
+@Composable
+private fun matchLine(
+    filter: String,
+    matchCount: Int,
+): String =
+    when {
+        filter.isBlank() -> ""
+        matchCount == 0 -> stringResource(R.string.settings_languages_no_match, filter.trim())
+        else -> pluralStringResource(R.plurals.settings_languages_match_count, matchCount, matchCount)
+    }
 
 @Composable
 private fun StatusLine(text: String) {
@@ -338,8 +361,9 @@ private fun libraryDefaultSupporting(
 }
 
 /**
- * The understood picker's two sections: the ticked languages in tick order (a code the server's list lacks is
- * still shown, named by the device), then every other language in list order.
+ * The understood picker's two sections, from the ticks as they were when the picker opened: those languages in
+ * tick order (a code the server's list lacks is still shown, named by the device), then every other language in
+ * list order. A tick made since only changes its row's checkbox.
  */
 @Immutable
 internal data class UnderstoodSections(

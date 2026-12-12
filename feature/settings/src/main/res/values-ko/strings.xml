@@ -111,7 +111,7 @@
     <string name="settings_languages_language_caption">모든 기기에서 제목, 설명, 포스터, 정렬에 적용됩니다.</string>
     <string name="settings_languages_understood">이해하는 언어</string>
     <string name="settings_languages_understood_caption">작품에 버전이 여러 개일 때 어떤 오디오 및 자막 언어가 맞는지 알려 줍니다.</string>
-    <string name="settings_languages_downloads_note">다운로드한 작품은 저장할 때의 텍스트와 이미지를 그대로 유지합니다.</string>
+    <string name="settings_languages_downloads_note">다운로드한 콘텐츠는 다음에 온라인으로 새로고침될 때 새 언어로 바뀝니다.</string>
     <string name="settings_languages_offline">언어를 변경하려면 연결하세요</string>
     <string name="settings_languages_loading">언어를 불러오는 중…</string>
     <string name="settings_languages_load_failed">언어를 불러올 수 없습니다</string>
@@ -126,6 +126,9 @@
     <string name="settings_languages_understood_intro">시청할 수 있는 모든 언어를 선택하세요. 자막 유무는 상관없습니다. 선택 내용은 바로 저장됩니다.</string>
     <string name="settings_languages_ticked">선택됨</string>
     <string name="settings_languages_all">모든 언어</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="other">언어 %1$d개</item>
+    </plurals>
     <string name="settings_languages_no_match">“%1$s”와(과) 일치하는 언어가 없습니다</string>
     <string name="settings_languages_list_failed">언어 목록을 불러올 수 없습니다.</string>
     <string name="settings_languages_saving">저장 중…</string>

@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">Címek, leírások, plakátok és rendezés az összes eszközödön.</string>
     <string name="settings_languages_understood">Nyelvek, amelyeket értek</string>
     <string name="settings_languages_understood_caption">Megadja, mely hang- és feliratnyelvek felelnek meg neked, ha egy címnek több változata is van.</string>
-    <string name="settings_languages_downloads_note">A letöltött címek megtartják a mentéskori szöveget és képeket.</string>
+    <string name="settings_languages_downloads_note">A letöltött címek a következő online frissítéskor átváltanak az új nyelvre.</string>
     <string name="settings_languages_offline">Csatlakozz a nyelveid módosításához</string>
     <string name="settings_languages_loading">A nyelveid betöltése…</string>
     <string name="settings_languages_load_failed">A nyelveidet nem sikerült betölteni</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">Jelöld be azokat a nyelveket, amelyeken meg tudsz nézni valamit, felirattal vagy anélkül. A jelölések azonnal mentődnek.</string>
     <string name="settings_languages_ticked">Bejelölt</string>
     <string name="settings_languages_all">Összes nyelv</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d nyelv</item>
+        <item quantity="other">%1$d nyelv</item>
+    </plurals>
     <string name="settings_languages_no_match">Egy nyelv sem felel meg ennek: „%1$s”</string>
     <string name="settings_languages_list_failed">A nyelvek listáját nem sikerült betölteni.</string>
     <string name="settings_languages_saving">Mentés…</string>

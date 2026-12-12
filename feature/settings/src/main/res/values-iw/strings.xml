@@ -114,7 +114,7 @@
     <string name="settings_languages_language_caption">כותרים, תיאורים, פוסטרים ומיון, בכל המכשירים שלך.</string>
     <string name="settings_languages_understood">שפות שאני מבין</string>
     <string name="settings_languages_understood_caption">קובע אילו שפות שמע וכתוביות מתאימות לך כשלכותר יש יותר מגרסה אחת.</string>
-    <string name="settings_languages_downloads_note">כותרים שהורדו שומרים על הטקסט והתמונות שאיתם נשמרו.</string>
+    <string name="settings_languages_downloads_note">כותרים שהורדו יעברו לשפה החדשה בפעם הבאה שהם יתרעננו באופן מקוון.</string>
     <string name="settings_languages_offline">התחבר כדי לשנות את השפות שלך</string>
     <string name="settings_languages_loading">טוען את השפות שלך…</string>
     <string name="settings_languages_load_failed">לא ניתן היה לטעון את השפות שלך</string>
@@ -132,6 +132,12 @@
     <string name="settings_languages_understood_intro">סמן כל שפה שאתה יכול לצפות בה, עם כתוביות או בלעדיהן. הסימונים שלך נשמרים תוך כדי.</string>
     <string name="settings_languages_ticked">מסומנות</string>
     <string name="settings_languages_all">כל השפות</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d שפה</item>
+        <item quantity="two">%1$d שפות</item>
+        <item quantity="many">%1$d שפות</item>
+        <item quantity="other">%1$d שפות</item>
+    </plurals>
     <string name="settings_languages_no_match">אין שפה שתואמת ל-“%1$s”</string>
     <string name="settings_languages_list_failed">לא ניתן היה לטעון את רשימת השפות.</string>
     <string name="settings_languages_saving">שומר…</string>

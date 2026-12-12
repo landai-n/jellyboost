@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">உங்கள் எல்லா சாதனங்களிலும் தலைப்புகள், விவரங்கள், போஸ்டர்கள் மற்றும் வரிசைப்படுத்தல்.</string>
     <string name="settings_languages_understood">எனக்குப் புரியும் மொழிகள்</string>
     <string name="settings_languages_understood_caption">ஒரு தலைப்புக்கு ஒன்றுக்கு மேற்பட்ட பதிப்புகள் இருக்கும்போது, எந்த ஆடியோ மற்றும் வசனமொழிகள் உங்களுக்கு ஏற்றவை என்பதைக் குறிப்பிடும்.</string>
-    <string name="settings_languages_downloads_note">பதிவிறக்கிய தலைப்புகள் சேமிக்கப்பட்டபோது இருந்த உரையையும் படங்களையும் தக்கவைக்கும்.</string>
+    <string name="settings_languages_downloads_note">பதிவிறக்கிய தலைப்புகள் அடுத்த முறை ஆன்லைனில் புதுப்பிக்கப்படும்போது புதிய மொழிக்கு மாறும்.</string>
     <string name="settings_languages_offline">உங்கள் மொழிகளை மாற்ற இணைக்கவும்</string>
     <string name="settings_languages_loading">உங்கள் மொழிகள் ஏற்றப்படுகின்றன…</string>
     <string name="settings_languages_load_failed">உங்கள் மொழிகளை ஏற்ற முடியவில்லை</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">வசனங்களுடன் அல்லது இல்லாமல் நீங்கள் பார்க்கக்கூடிய ஒவ்வொரு மொழியையும் தேர்ந்தெடுக்கவும். உங்கள் தேர்வுகள் உடனுக்குடன் சேமிக்கப்படும்.</string>
     <string name="settings_languages_ticked">தேர்ந்தெடுத்தவை</string>
     <string name="settings_languages_all">அனைத்து மொழிகளும்</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d மொழி</item>
+        <item quantity="other">%1$d மொழிகள்</item>
+    </plurals>
     <string name="settings_languages_no_match">“%1$s” உடன் பொருந்தும் மொழி இல்லை</string>
     <string name="settings_languages_list_failed">மொழிகளின் பட்டியலை ஏற்ற முடியவில்லை.</string>
     <string name="settings_languages_saving">சேமிக்கிறது…</string>

@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">Pealkirjad, kirjeldused, plakatid ja sortimine kõigis sinu seadmetes.</string>
     <string name="settings_languages_understood">Keeled, millest ma aru saan</string>
     <string name="settings_languages_understood_caption">Määrab, millised heli- ja subtiitrikeeled sulle sobivad, kui pealkirjal on rohkem kui üks versioon.</string>
-    <string name="settings_languages_downloads_note">Allalaaditud pealkirjad säilitavad teksti ja pildid, millega need salvestati.</string>
+    <string name="settings_languages_downloads_note">Alla laaditud pealkirjad lülituvad uude keelde järgmine kord, kui need võrgus värskendatakse.</string>
     <string name="settings_languages_offline">Keelte muutmiseks ühendu</string>
     <string name="settings_languages_loading">Sinu keelte laadimine…</string>
     <string name="settings_languages_load_failed">Sinu keeli ei õnnestunud laadida</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">Märgi kõik keeled, milles sa vaadata saad, subtiitritega või ilma. Märked salvestatakse jooksvalt.</string>
     <string name="settings_languages_ticked">Märgitud</string>
     <string name="settings_languages_all">Kõik keeled</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d keel</item>
+        <item quantity="other">%1$d keelt</item>
+    </plurals>
     <string name="settings_languages_no_match">Ükski keel ei vasta otsingule „%1$s“</string>
     <string name="settings_languages_list_failed">Keelte loendit ei õnnestunud laadida.</string>
     <string name="settings_languages_saving">Salvestamine…</string>

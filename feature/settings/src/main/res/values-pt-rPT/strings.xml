@@ -108,7 +108,7 @@
     <string name="settings_languages_language_caption">Títulos, descrições, cartazes e ordenação, em todos os seus dispositivos.</string>
     <string name="settings_languages_understood">Idiomas que compreendo</string>
     <string name="settings_languages_understood_caption">Indica quais os idiomas de áudio e legendas que lhe servem quando um título tem mais do que uma versão.</string>
-    <string name="settings_languages_downloads_note">Os títulos transferidos mantêm o texto e as imagens com que foram guardados.</string>
+    <string name="settings_languages_downloads_note">Os títulos transferidos mudam para o novo idioma na próxima vez que forem atualizados online.</string>
     <string name="settings_languages_offline">Ligue-se para alterar os seus idiomas</string>
     <string name="settings_languages_loading">A carregar os seus idiomas…</string>
     <string name="settings_languages_load_failed">Não foi possível carregar os seus idiomas</string>
@@ -124,6 +124,10 @@
     <string name="settings_languages_understood_intro">Assinale todos os idiomas em que consegue ver, com ou sem legendas. As suas seleções são guardadas de imediato.</string>
     <string name="settings_languages_ticked">Assinalados</string>
     <string name="settings_languages_all">Todos os idiomas</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d idioma</item>
+        <item quantity="other">%1$d idiomas</item>
+    </plurals>
     <string name="settings_languages_no_match">Nenhum idioma corresponde a “%1$s”</string>
     <string name="settings_languages_list_failed">Não foi possível carregar a lista de idiomas.</string>
     <string name="settings_languages_saving">A guardar…</string>

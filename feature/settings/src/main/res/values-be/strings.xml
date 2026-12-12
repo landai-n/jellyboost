@@ -114,7 +114,7 @@
     <string name="settings_languages_language_caption">Назвы, апісанні, пастары і сартаванне — на ўсіх вашых прыладах.</string>
     <string name="settings_languages_understood">Мовы, якія я разумею</string>
     <string name="settings_languages_understood_caption">Паказвае, якія мовы гуку і субцітраў вам падыходзяць, калі ў назвы некалькі версій.</string>
-    <string name="settings_languages_downloads_note">Спампаваныя назвы захоўваюць тэкст і малюнкі, з якімі яны былі захаваны.</string>
+    <string name="settings_languages_downloads_note">Спампаваныя назвы пераключацца на новую мову ў наступны раз, калі абнавяцца ў сетцы.</string>
     <string name="settings_languages_offline">Падключыцеся, каб змяніць свае мовы</string>
     <string name="settings_languages_loading">Загрузка вашых моў…</string>
     <string name="settings_languages_load_failed">Не ўдалося загрузіць вашы мовы</string>
@@ -132,6 +132,12 @@
     <string name="settings_languages_understood_intro">Адзначце ўсе мовы, на якіх вы можаце глядзець, з субцітрамі або без іх. Адзнакі захоўваюцца адразу.</string>
     <string name="settings_languages_ticked">Адзначаныя</string>
     <string name="settings_languages_all">Усе мовы</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d мова</item>
+        <item quantity="few">%1$d мовы</item>
+        <item quantity="many">%1$d моў</item>
+        <item quantity="other">%1$d мовы</item>
+    </plurals>
     <string name="settings_languages_no_match">Няма мовы, што адпавядае «%1$s»</string>
     <string name="settings_languages_list_failed">Не ўдалося загрузіць спіс моў.</string>
     <string name="settings_languages_saving">Захаванне…</string>

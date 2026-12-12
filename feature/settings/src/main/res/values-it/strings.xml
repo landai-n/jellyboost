@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">Titoli, descrizioni, locandine e ordinamento, su tutti i tuoi dispositivi.</string>
     <string name="settings_languages_understood">Lingue che comprendo</string>
     <string name="settings_languages_understood_caption">Indica quali lingue audio e sottotitoli fanno per te quando un titolo ha più di una versione.</string>
-    <string name="settings_languages_downloads_note">I titoli scaricati conservano il testo e le immagini con cui sono stati salvati.</string>
+    <string name="settings_languages_downloads_note">I titoli scaricati passano alla nuova lingua al prossimo aggiornamento online.</string>
     <string name="settings_languages_offline">Connettiti per cambiare le tue lingue</string>
     <string name="settings_languages_loading">Caricamento delle tue lingue…</string>
     <string name="settings_languages_load_failed">Impossibile caricare le tue lingue</string>
@@ -129,6 +129,11 @@
     <string name="settings_languages_understood_intro">Seleziona ogni lingua in cui puoi guardare, con o senza sottotitoli. Le tue scelte vengono salvate subito.</string>
     <string name="settings_languages_ticked">Selezionate</string>
     <string name="settings_languages_all">Tutte le lingue</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d lingua</item>
+        <item quantity="many">%1$d di lingue</item>
+        <item quantity="other">%1$d lingue</item>
+    </plurals>
     <string name="settings_languages_no_match">Nessuna lingua corrisponde a “%1$s”</string>
     <string name="settings_languages_list_failed">Impossibile caricare l\'elenco delle lingue.</string>
     <string name="settings_languages_saving">Salvataggio…</string>

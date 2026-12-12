@@ -107,7 +107,7 @@
     <string name="settings_languages_language_caption">Tiêu đề, mô tả, áp phích và cách sắp xếp, trên tất cả thiết bị của bạn.</string>
     <string name="settings_languages_understood">Ngôn ngữ tôi hiểu</string>
     <string name="settings_languages_understood_caption">Cho biết ngôn ngữ âm thanh và phụ đề nào phù hợp với bạn khi một tiêu đề có nhiều hơn một phiên bản.</string>
-    <string name="settings_languages_downloads_note">Các tiêu đề đã tải xuống giữ nguyên văn bản và hình ảnh như lúc được lưu.</string>
+    <string name="settings_languages_downloads_note">Các tựa đã tải xuống sẽ chuyển sang ngôn ngữ mới vào lần làm mới trực tuyến tiếp theo.</string>
     <string name="settings_languages_offline">Kết nối để thay đổi ngôn ngữ của bạn</string>
     <string name="settings_languages_loading">Đang tải ngôn ngữ của bạn…</string>
     <string name="settings_languages_load_failed">Không thể tải ngôn ngữ của bạn</string>
@@ -122,6 +122,9 @@
     <string name="settings_languages_understood_intro">Đánh dấu mọi ngôn ngữ mà bạn có thể xem, có hoặc không có phụ đề. Các dấu chọn của bạn được lưu ngay.</string>
     <string name="settings_languages_ticked">Đã đánh dấu</string>
     <string name="settings_languages_all">Tất cả ngôn ngữ</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="other">%1$d ngôn ngữ</item>
+    </plurals>
     <string name="settings_languages_no_match">Không có ngôn ngữ nào khớp với “%1$s”</string>
     <string name="settings_languages_list_failed">Không thể tải danh sách ngôn ngữ.</string>
     <string name="settings_languages_saving">Đang lưu…</string>

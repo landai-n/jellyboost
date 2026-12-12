@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">عنوان‌ها، توضیحات، پوسترها و مرتب‌سازی، در همه دستگاه‌های شما.</string>
     <string name="settings_languages_understood">زبان‌هایی که می‌فهمم</string>
     <string name="settings_languages_understood_caption">مشخص می‌کند وقتی یک عنوان چند نسخه دارد، کدام زبان‌های صدا و زیرنویس برای شما مناسب است.</string>
-    <string name="settings_languages_downloads_note">عنوان‌های دانلودشده متن و تصاویری را که با آن‌ها ذخیره شده‌اند حفظ می‌کنند.</string>
+    <string name="settings_languages_downloads_note">عنوان‌های دانلودشده دفعه بعد که به‌صورت آنلاین به‌روز شوند، به زبان جدید تغییر می‌کنند.</string>
     <string name="settings_languages_offline">برای تغییر زبان‌هایتان متصل شوید</string>
     <string name="settings_languages_loading">در حال بارگذاری زبان‌های شما…</string>
     <string name="settings_languages_load_failed">زبان‌های شما بارگذاری نشد</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">هر زبانی را که می‌توانید با آن تماشا کنید، با زیرنویس یا بدون آن، علامت بزنید. علامت‌های شما همان لحظه ذخیره می‌شوند.</string>
     <string name="settings_languages_ticked">علامت‌دار</string>
     <string name="settings_languages_all">همه زبان‌ها</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d زبان</item>
+        <item quantity="other">%1$d زبان</item>
+    </plurals>
     <string name="settings_languages_no_match">هیچ زبانی با «%1$s» مطابقت ندارد</string>
     <string name="settings_languages_list_failed">فهرست زبان‌ها بارگذاری نشد.</string>
     <string name="settings_languages_saving">در حال ذخیره…</string>

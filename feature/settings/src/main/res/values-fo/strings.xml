@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">Heiti, lýsingar, plakatir og røðing á øllum tínum tólum.</string>
     <string name="settings_languages_understood">Mál, sum eg skilji</string>
     <string name="settings_languages_understood_caption">Sigur, hvørji ljóð- og undirtekstamál eru hóskandi fyri teg, tá ein titil hevur fleiri útgávur.</string>
-    <string name="settings_languages_downloads_note">Niðurtikin heiti varðveita tekstin og myndirnar, sum tey vórðu goymd við.</string>
+    <string name="settings_languages_downloads_note">Niðurtiknir titlar skifta til nýggja málið næstu ferð teir verða dagførdir á netinum.</string>
     <string name="settings_languages_offline">Fá samband fyri at broyta tíni mál</string>
     <string name="settings_languages_loading">Tekur tíni mál inn…</string>
     <string name="settings_languages_load_failed">Ikki bar til at taka tíni mál inn</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">Merk øll mál, sum tú kanst hyggja á, við ella uttan undirtekstir. Tínar merkingar verða goymdar beinanvegin.</string>
     <string name="settings_languages_ticked">Merkt</string>
     <string name="settings_languages_all">Øll mál</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d mál</item>
+        <item quantity="other">%1$d mál</item>
+    </plurals>
     <string name="settings_languages_no_match">Einki mál svarar til “%1$s”</string>
     <string name="settings_languages_list_failed">Ikki bar til at taka listan yvir mál inn.</string>
     <string name="settings_languages_saving">Goymir…</string>

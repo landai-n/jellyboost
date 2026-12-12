@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">మీ అన్ని పరికరాల్లో శీర్షికలు, వివరణలు, పోస్టర్లు మరియు క్రమబద్ధీకరణ.</string>
     <string name="settings_languages_understood">నాకు అర్థమయ్యే భాషలు</string>
     <string name="settings_languages_understood_caption">ఒక శీర్షికకు ఒకటి కంటే ఎక్కువ వెర్షన్లు ఉన్నప్పుడు ఏ ఆడియో మరియు ఉపశీర్షిక భాషలు మీకు సరిపోతాయో తెలుపుతుంది.</string>
-    <string name="settings_languages_downloads_note">డౌన్‌లోడ్ చేసిన శీర్షికలు సేవ్ చేసినప్పటి టెక్స్ట్ మరియు చిత్రాలను అలాగే ఉంచుకుంటాయి.</string>
+    <string name="settings_languages_downloads_note">డౌన్‌లోడ్ చేసిన శీర్షికలు తదుపరిసారి ఆన్‌లైన్‌లో రిఫ్రెష్ అయినప్పుడు కొత్త భాషకు మారతాయి.</string>
     <string name="settings_languages_offline">మీ భాషలను మార్చడానికి కనెక్ట్ చేయండి</string>
     <string name="settings_languages_loading">మీ భాషలు లోడ్ అవుతున్నాయి…</string>
     <string name="settings_languages_load_failed">మీ భాషలను లోడ్ చేయడం సాధ్యపడలేదు</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">ఉపశీర్షికలతో లేదా లేకుండా మీరు చూడగలిగే ప్రతి భాషను టిక్ చేయండి. మీ టిక్‌లు వెంటనే సేవ్ అవుతాయి.</string>
     <string name="settings_languages_ticked">టిక్ చేసినవి</string>
     <string name="settings_languages_all">అన్ని భాషలు</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d భాష</item>
+        <item quantity="other">%1$d భాషలు</item>
+    </plurals>
     <string name="settings_languages_no_match">“%1$s” కు సరిపోయే భాష లేదు</string>
     <string name="settings_languages_list_failed">భాషల జాబితాను లోడ్ చేయడం సాధ్యపడలేదు.</string>
     <string name="settings_languages_saving">సేవ్ చేస్తోంది…</string>

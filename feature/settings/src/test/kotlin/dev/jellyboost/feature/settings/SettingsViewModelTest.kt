@@ -638,6 +638,23 @@ class SettingsViewModelTest {
         }
 
     @Test
+    fun `the Languages page leaves only once the server answered there are none - not while unknown`() =
+        runTest(dispatcher) {
+            languagesState.value = LanguagesState.Available(french, online = true)
+            val viewModel = viewModel()
+            languagesOf(viewModel)
+            viewModel.uiState.value.languagesGone shouldBe false
+
+            languagesState.value = LanguagesState.Unknown
+            runCurrent()
+            viewModel.uiState.value.languagesGone shouldBe false
+
+            languagesState.value = LanguagesState.Absent
+            runCurrent()
+            viewModel.uiState.value.languagesGone shouldBe true
+        }
+
+    @Test
     fun `a pending offer for this session is asked, one for another session is not`() =
         runTest(dispatcher) {
             val identity = signedIn()

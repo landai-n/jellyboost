@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">Nimikkeet, kuvaukset, julisteet ja lajittelu kaikilla laitteillasi.</string>
     <string name="settings_languages_understood">Kielet, joita ymmärrän</string>
     <string name="settings_languages_understood_caption">Kertoo, mitkä ääni- ja tekstityskielet sopivat sinulle, kun nimikkeestä on useampi versio.</string>
-    <string name="settings_languages_downloads_note">Ladatut nimikkeet säilyttävät tallennushetken tekstit ja kuvat.</string>
+    <string name="settings_languages_downloads_note">Ladatut nimikkeet vaihtuvat uudelle kielelle, kun ne seuraavan kerran päivittyvät verkossa.</string>
     <string name="settings_languages_offline">Muodosta yhteys vaihtaaksesi kieliäsi</string>
     <string name="settings_languages_loading">Ladataan kieliäsi…</string>
     <string name="settings_languages_load_failed">Kieliäsi ei voitu ladata</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">Valitse kaikki kielet, joilla voit katsoa, tekstityksillä tai ilman. Valinnat tallentuvat heti.</string>
     <string name="settings_languages_ticked">Valitut</string>
     <string name="settings_languages_all">Kaikki kielet</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d kieli</item>
+        <item quantity="other">%1$d kieltä</item>
+    </plurals>
     <string name="settings_languages_no_match">Mikään kieli ei vastaa hakua ”%1$s”</string>
     <string name="settings_languages_list_failed">Kieliluetteloa ei voitu ladata.</string>
     <string name="settings_languages_saving">Tallennetaan…</string>

@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">Τίτλοι, περιγραφές, αφίσες και ταξινόμηση, σε όλες τις συσκευές σας.</string>
     <string name="settings_languages_understood">Γλώσσες που καταλαβαίνω</string>
     <string name="settings_languages_understood_caption">Καθορίζει ποιες γλώσσες ήχου και υποτίτλων σας ταιριάζουν όταν ένας τίτλος έχει περισσότερες από μία εκδόσεις.</string>
-    <string name="settings_languages_downloads_note">Οι τίτλοι που έχουν ληφθεί διατηρούν το κείμενο και τα εικαστικά με τα οποία αποθηκεύτηκαν.</string>
+    <string name="settings_languages_downloads_note">Οι τίτλοι που έχουν ληφθεί αλλάζουν στη νέα γλώσσα την επόμενη φορά που θα ανανεωθούν online.</string>
     <string name="settings_languages_offline">Συνδεθείτε για να αλλάξετε τις γλώσσες σας</string>
     <string name="settings_languages_loading">Φόρτωση των γλωσσών σας…</string>
     <string name="settings_languages_load_failed">Δεν ήταν δυνατή η φόρτωση των γλωσσών σας</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">Επιλέξτε κάθε γλώσσα στην οποία μπορείτε να παρακολουθήσετε, με ή χωρίς υπότιτλους. Οι επιλογές σας αποθηκεύονται αυτόματα.</string>
     <string name="settings_languages_ticked">Επιλεγμένες</string>
     <string name="settings_languages_all">Όλες οι γλώσσες</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d γλώσσα</item>
+        <item quantity="other">%1$d γλώσσες</item>
+    </plurals>
     <string name="settings_languages_no_match">Καμία γλώσσα δεν ταιριάζει με «%1$s»</string>
     <string name="settings_languages_list_failed">Δεν ήταν δυνατή η φόρτωση της λίστας γλωσσών.</string>
     <string name="settings_languages_saving">Αποθήκευση…</string>

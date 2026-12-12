@@ -107,7 +107,7 @@
     <string name="settings_languages_language_caption">ชื่อเรื่อง คำอธิบาย โปสเตอร์ และการเรียงลำดับ บนทุกอุปกรณ์ของคุณ</string>
     <string name="settings_languages_understood">ภาษาที่ฉันเข้าใจ</string>
     <string name="settings_languages_understood_caption">ระบุว่าภาษาเสียงและคำบรรยายใดเหมาะกับคุณ เมื่อเรื่องหนึ่งมีมากกว่าหนึ่งเวอร์ชัน</string>
-    <string name="settings_languages_downloads_note">เรื่องที่ดาวน์โหลดไว้จะคงข้อความและภาพตามที่บันทึกไว้</string>
+    <string name="settings_languages_downloads_note">ชื่อเรื่องที่ดาวน์โหลดไว้จะเปลี่ยนเป็นภาษาใหม่เมื่อรีเฟรชออนไลน์ครั้งถัดไป</string>
     <string name="settings_languages_offline">เชื่อมต่อเพื่อเปลี่ยนภาษาของคุณ</string>
     <string name="settings_languages_loading">กำลังโหลดภาษาของคุณ…</string>
     <string name="settings_languages_load_failed">โหลดภาษาของคุณไม่ได้</string>
@@ -122,6 +122,9 @@
     <string name="settings_languages_understood_intro">ติ๊กทุกภาษาที่คุณดูได้ จะมีหรือไม่มีคำบรรยายก็ได้ การติ๊กของคุณจะถูกบันทึกทันที</string>
     <string name="settings_languages_ticked">ที่ติ๊กไว้</string>
     <string name="settings_languages_all">ทุกภาษา</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="other">%1$d ภาษา</item>
+    </plurals>
     <string name="settings_languages_no_match">ไม่มีภาษาที่ตรงกับ “%1$s”</string>
     <string name="settings_languages_list_failed">โหลดรายการภาษาไม่ได้</string>
     <string name="settings_languages_saving">กำลังบันทึก…</string>

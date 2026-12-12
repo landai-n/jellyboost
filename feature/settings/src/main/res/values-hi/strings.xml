@@ -116,7 +116,7 @@
     <string name="settings_languages_language_caption">आपके सभी उपकरणों पर शीर्षक, विवरण, पोस्टर और क्रम।</string>
     <string name="settings_languages_understood">मैं जो भाषाएँ समझता हूँ</string>
     <string name="settings_languages_understood_caption">जब किसी शीर्षक के एक से अधिक संस्करण हों, तब बताता है कि कौन-सी ऑडियो और उपशीर्षक भाषाएँ आपके लिए उपयुक्त हैं।</string>
-    <string name="settings_languages_downloads_note">डाउनलोड किए गए शीर्षक वही टेक्स्ट और आर्टवर्क रखते हैं जिनके साथ वे सहेजे गए थे।</string>
+    <string name="settings_languages_downloads_note">डाउनलोड किए गए शीर्षक अगली बार ऑनलाइन रीफ़्रेश होने पर नई भाषा में बदल जाएँगे।</string>
     <string name="settings_languages_offline">अपनी भाषाएँ बदलने के लिए कनेक्ट करें</string>
     <string name="settings_languages_loading">आपकी भाषाएँ लोड हो रही हैं…</string>
     <string name="settings_languages_load_failed">आपकी भाषाएँ लोड नहीं हो सकीं</string>
@@ -132,6 +132,10 @@
     <string name="settings_languages_understood_intro">हर वह भाषा चुनें जिसमें आप देख सकते हैं, उपशीर्षक के साथ या उनके बिना। आपके चयन अपने-आप सहेज लिए जाते हैं।</string>
     <string name="settings_languages_ticked">चुनी गई</string>
     <string name="settings_languages_all">सभी भाषाएँ</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d भाषा</item>
+        <item quantity="other">%1$d भाषाएँ</item>
+    </plurals>
     <string name="settings_languages_no_match">“%1$s” से कोई भाषा मेल नहीं खाती</string>
     <string name="settings_languages_list_failed">भाषाओं की सूची लोड नहीं हो सकी।</string>
     <string name="settings_languages_saving">सहेजा जा रहा है…</string>

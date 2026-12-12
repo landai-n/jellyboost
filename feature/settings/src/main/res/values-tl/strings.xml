@@ -108,7 +108,7 @@
     <string name="settings_languages_language_caption">Mga pamagat, paglalarawan, poster, at pag-aayos, sa lahat ng iyong device.</string>
     <string name="settings_languages_understood">Mga wikang naiintindihan ko</string>
     <string name="settings_languages_understood_caption">Sinasabi kung aling mga wika ng audio at subtitle ang bagay sa iyo kapag may higit sa isang bersyon ang isang pamagat.</string>
-    <string name="settings_languages_downloads_note">Pinananatili ng mga na-download na pamagat ang teksto at artwork na kasama noong na-save ang mga ito.</string>
+    <string name="settings_languages_downloads_note">Lilipat sa bagong wika ang mga na-download na pamagat sa susunod na ma-refresh ang mga ito online.</string>
     <string name="settings_languages_offline">Kumonekta para baguhin ang iyong mga wika</string>
     <string name="settings_languages_loading">Nilo-load ang iyong mga wika…</string>
     <string name="settings_languages_load_failed">Hindi ma-load ang iyong mga wika</string>
@@ -124,6 +124,10 @@
     <string name="settings_languages_understood_intro">I-tick ang bawat wikang mapapanood mo, may subtitle man o wala. Awtomatikong nase-save ang iyong mga tick.</string>
     <string name="settings_languages_ticked">Naka-tick</string>
     <string name="settings_languages_all">Lahat ng wika</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d wika</item>
+        <item quantity="other">%1$d wika</item>
+    </plurals>
     <string name="settings_languages_no_match">Walang wikang tumutugma sa “%1$s”</string>
     <string name="settings_languages_list_failed">Hindi ma-load ang listahan ng mga wika.</string>
     <string name="settings_languages_saving">Sine-save…</string>

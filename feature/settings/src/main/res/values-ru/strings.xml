@@ -114,7 +114,7 @@
     <string name="settings_languages_language_caption">Названия, описания, постеры и сортировка — на всех ваших устройствах.</string>
     <string name="settings_languages_understood">Языки, которые я понимаю</string>
     <string name="settings_languages_understood_caption">Определяет, какие языки звука и субтитров вам подходят, когда у названия несколько версий.</string>
-    <string name="settings_languages_downloads_note">Скачанные названия сохраняют текст и изображения, с которыми они были сохранены.</string>
+    <string name="settings_languages_downloads_note">Загруженные названия переключатся на новый язык при следующем обновлении онлайн.</string>
     <string name="settings_languages_offline">Подключитесь, чтобы изменить свои языки</string>
     <string name="settings_languages_loading">Загрузка ваших языков…</string>
     <string name="settings_languages_load_failed">Не удалось загрузить ваши языки</string>
@@ -132,6 +132,12 @@
     <string name="settings_languages_understood_intro">Отметьте все языки, на которых вы можете смотреть, с субтитрами или без них. Отметки сохраняются сразу.</string>
     <string name="settings_languages_ticked">Отмеченные</string>
     <string name="settings_languages_all">Все языки</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d язык</item>
+        <item quantity="few">%1$d языка</item>
+        <item quantity="many">%1$d языков</item>
+        <item quantity="other">%1$d языка</item>
+    </plurals>
     <string name="settings_languages_no_match">Нет языка, соответствующего «%1$s»</string>
     <string name="settings_languages_list_failed">Не удалось загрузить список языков.</string>
     <string name="settings_languages_saving">Сохранение…</string>

@@ -111,7 +111,7 @@
     <string name="settings_languages_language_caption">标题、简介、海报和排序，适用于你的所有设备。</string>
     <string name="settings_languages_understood">我听得懂的语言</string>
     <string name="settings_languages_understood_caption">当一部作品有多个版本时，据此判断哪些音频和字幕语言适合你。</string>
-    <string name="settings_languages_downloads_note">已下载的作品会保留保存时的文字和图片。</string>
+    <string name="settings_languages_downloads_note">已下载的标题将在下次联网刷新时切换为新语言。</string>
     <string name="settings_languages_offline">联网后才能更改语言</string>
     <string name="settings_languages_loading">正在加载你的语言…</string>
     <string name="settings_languages_load_failed">无法加载你的语言</string>
@@ -126,6 +126,9 @@
     <string name="settings_languages_understood_intro">勾选所有你能观看的语言，有无字幕均可。你的勾选会即时保存。</string>
     <string name="settings_languages_ticked">已勾选</string>
     <string name="settings_languages_all">所有语言</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="other">%1$d 种语言</item>
+    </plurals>
     <string name="settings_languages_no_match">没有与“%1$s”匹配的语言</string>
     <string name="settings_languages_list_failed">无法加载语言列表。</string>
     <string name="settings_languages_saving">正在保存…</string>

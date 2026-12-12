@@ -111,7 +111,7 @@
     <string name="settings_languages_language_caption">標題、簡介、海報同排序，喺你所有裝置上通用。</string>
     <string name="settings_languages_understood">我識聽嘅語言</string>
     <string name="settings_languages_understood_caption">當一部作品有多個版本時，會按呢度揀嘅音訊同字幕語言幫你揀啱用嘅版本。</string>
-    <string name="settings_languages_downloads_note">已下載嘅作品會保留儲存時嘅文字同圖片。</string>
+    <string name="settings_languages_downloads_note">已下載嘅標題會喺下次連線更新時轉用新語言。</string>
     <string name="settings_languages_offline">連線之後先可以更改你嘅語言</string>
     <string name="settings_languages_loading">載入緊你嘅語言…</string>
     <string name="settings_languages_load_failed">載入唔到你嘅語言</string>
@@ -126,6 +126,9 @@
     <string name="settings_languages_understood_intro">剔選所有你睇得明嘅語言，有冇字幕都得。你嘅剔選會即時儲存。</string>
     <string name="settings_languages_ticked">已剔選</string>
     <string name="settings_languages_all">所有語言</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="other">%1$d 種語言</item>
+    </plurals>
     <string name="settings_languages_no_match">冇符合「%1$s」嘅語言</string>
     <string name="settings_languages_list_failed">載入唔到語言清單。</string>
     <string name="settings_languages_saving">儲存緊…</string>

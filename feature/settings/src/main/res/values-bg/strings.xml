@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">Заглавия, описания, плакати и сортиране, на всичките ви устройства.</string>
     <string name="settings_languages_understood">Езици, които разбирам</string>
     <string name="settings_languages_understood_caption">Определя кои езици на звука и субтитрите са подходящи за вас, когато заглавието има повече от една версия.</string>
-    <string name="settings_languages_downloads_note">Изтеглените заглавия запазват текста и изображенията, с които са били записани.</string>
+    <string name="settings_languages_downloads_note">Изтеглените заглавия преминават към новия език при следващото им опресняване онлайн.</string>
     <string name="settings_languages_offline">Свържете се, за да промените езиците си</string>
     <string name="settings_languages_loading">Зареждане на вашите езици…</string>
     <string name="settings_languages_load_failed">Езиците ви не можаха да бъдат заредени</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">Отбележете всеки език, на който можете да гледате, със или без субтитри. Отметките се запазват автоматично.</string>
     <string name="settings_languages_ticked">Отбелязани</string>
     <string name="settings_languages_all">Всички езици</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d език</item>
+        <item quantity="other">%1$d езика</item>
+    </plurals>
     <string name="settings_languages_no_match">Няма език, съвпадащ с „%1$s“</string>
     <string name="settings_languages_list_failed">Списъкът с езици не можа да бъде зареден.</string>
     <string name="settings_languages_saving">Запазване…</string>

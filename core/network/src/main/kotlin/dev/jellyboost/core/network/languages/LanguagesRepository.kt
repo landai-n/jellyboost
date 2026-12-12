@@ -4,20 +4,25 @@ import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.di.ApplicationScope
 import dev.jellyboost.core.common.di.IoDispatcher
+import dev.jellyboost.core.common.runCatchingUnlessCancelled
 import dev.jellyboost.core.database.dao.ItemDao
 import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.network.SessionStateHolder
 import dev.jellyboost.core.network.capabilities.ServerCapabilitiesRepository
+import dev.jellyboost.core.network.capabilities.ServerKind
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
 import dev.jellyboost.core.network.jellyboost.JellyboostApi
 import dev.jellyboost.core.network.jellyboost.JellyboostUserLanguagesDto
 import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.runCatchingApi
 import dev.jellyboost.core.network.storageCall
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -45,8 +50,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The signed-in account's languages on a Jellyboost server, gated by [ServerCapabilitiesRepository]: on any other
- * server [state] is [LanguagesState.Absent] and nothing here sends a fork request.
+ * The signed-in account's languages on a Jellyboost server, gated by [ServerCapabilitiesRepository]: on a stock
+ * server [state] is [LanguagesState.Absent], before the gate knows it is [LanguagesState.Unknown], and in neither
+ * case does anything here send a fork request.
  *
  * The languages are read once each time the account is seen online on a Jellyboost server. A network failure,
  * 5xx, 408 or 429 is retried with capped backoff while observed; 401/403 or another 4xx marks the read failed for
@@ -87,16 +93,41 @@ class LanguagesRepository
          */
         val browseDataChanged: Flow<Unit> = browseChanges.asSharedFlow()
 
+        /**
+         * Starts from [LanguagesState.Unknown] for every new subscriber: an earlier session's answer is never replayed.
+         */
         val state: StateFlow<LanguagesState> =
             combine(capabilitiesRepository.capabilities, connectionStateProvider.state) { capabilities, connection ->
-                Gate(capabilities.identity.takeIf { capabilities.isJellyboost }, connection.isOnline)
+                Gate(capabilities.identity, capabilities.kind, connection.isOnline)
             }.distinctUntilChanged()
                 .flatMapLatest { gate ->
                     val identity = gate.identity
-                    if (identity == null) flowOf(LanguagesState.Absent) else stateWhileGated(identity, gate.online)
+                    when {
+                        identity == null || gate.kind == ServerKind.UNKNOWN -> flowOf(LanguagesState.Unknown)
+                        gate.kind == ServerKind.STOCK -> flowOf(LanguagesState.Absent)
+                        else -> stateWhileGated(identity, gate.online)
+                    }
                 }.distinctUntilChanged()
                 .flowOn(ioDispatcher)
-                .stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LanguagesState.Absent)
+                .stateIn(
+                    scope,
+                    SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS, replayExpirationMillis = 0),
+                    LanguagesState.Unknown,
+                )
+
+        /** Every save, in the order asked, each run to its end whoever asked for it is gone. */
+        private val saves = Channel<SaveRequest>(Channel.UNLIMITED)
+
+        init {
+            scope.launch(ioDispatcher) {
+                for (request in saves) {
+                    val result =
+                        runCatchingUnlessCancelled { saveNow(request) }
+                            .getOrElse { AppResult.Failure(AppError.Unknown(it)) }
+                    request.result.complete(result)
+                }
+            }
+        }
 
         /** Reads the languages again, e.g. after a refused change. Ignored while nothing observes [state]. */
         fun refresh() {
@@ -106,14 +137,33 @@ class LanguagesRepository
         /**
          * Replaces the account's languages: [understoodLanguages] in the order given, [metadataLanguage] `null` for the
          * library's language. Answers the languages as the server saved them.
+         *
+         * Saves run one at a time, in the order asked, on the application's scope: cancelling the caller (a screen
+         * closing) neither drops a save queued behind another nor skips recording its answer and the browse-cache
+         * refresh. A save asked for one account is never sent, nor its answer recorded, once another is signed in.
          */
+        fun saveAsync(
+            metadataLanguage: String?,
+            understoodLanguages: List<String>,
+        ): Deferred<AppResult<UserLanguageSettings>> {
+            val identity = sessionStateHolder.identity ?: return CompletableDeferred(noSession())
+            val request = SaveRequest(identity, metadataLanguage, understoodLanguages)
+            if (saves.trySend(request).isFailure) request.result.complete(noSession())
+            return request.result
+        }
+
         suspend fun save(
             metadataLanguage: String?,
             understoodLanguages: List<String>,
-        ): AppResult<UserLanguageSettings> {
-            val identity = sessionStateHolder.identity ?: return noSession()
+        ): AppResult<UserLanguageSettings> = saveAsync(metadataLanguage, understoodLanguages).await()
+
+        private suspend fun saveNow(request: SaveRequest): AppResult<UserLanguageSettings> {
+            val identity = request.identity
+            if (sessionStateHolder.identity != identity) return noSession()
             val before = heldFor(identity)?.settings
-            return when (val result = api.setUserLanguages(identity, metadataLanguage, understoodLanguages)) {
+            return when (
+                val result = api.setUserLanguages(identity, request.metadataLanguage, request.understoodLanguages)
+            ) {
                 is AppResult.Success -> {
                     val saved = result.value.toModel()
                     record(identity) { it.copy(settings = saved, loadFailed = false) }
@@ -289,8 +339,17 @@ class LanguagesRepository
 
         private enum class ReadOutcome { DONE, RETRY }
 
+        private class SaveRequest(
+            val identity: SessionIdentity,
+            val metadataLanguage: String?,
+            val understoodLanguages: List<String>,
+        ) {
+            val result = CompletableDeferred<AppResult<UserLanguageSettings>>()
+        }
+
         private data class Gate(
             val identity: SessionIdentity?,
+            val kind: ServerKind,
             val online: Boolean,
         )
 

@@ -108,7 +108,7 @@
     <string name="settings_languages_language_caption">Izenburuak, deskribapenak, posterrak eta ordenaketa, zure gailu guztietan.</string>
     <string name="settings_languages_understood">Ulertzen ditudan hizkuntzak</string>
     <string name="settings_languages_understood_caption">Izenburu batek bertsio bat baino gehiago dituenean, zein audio- eta azpitituluen hizkuntza datozkizun ondo adierazten du.</string>
-    <string name="settings_languages_downloads_note">Deskargatutako izenburuek gordetzean zuten testua eta irudiak mantentzen dituzte.</string>
+    <string name="settings_languages_downloads_note">Deskargatutako izenburuak hizkuntza berrira aldatuko dira hurrengoan linean eguneratzen direnean.</string>
     <string name="settings_languages_offline">Konektatu zure hizkuntzak aldatzeko</string>
     <string name="settings_languages_loading">Zure hizkuntzak kargatzen…</string>
     <string name="settings_languages_load_failed">Ezin izan dira zure hizkuntzak kargatu</string>
@@ -124,6 +124,10 @@
     <string name="settings_languages_understood_intro">Markatu ikus dezakezun hizkuntza guztiak, azpitituluekin edo gabe. Markak berehala gordetzen dira.</string>
     <string name="settings_languages_ticked">Markatuak</string>
     <string name="settings_languages_all">Hizkuntza guztiak</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d hizkuntza</item>
+        <item quantity="other">%1$d hizkuntza</item>
+    </plurals>
     <string name="settings_languages_no_match">Ez dago “%1$s” bilaketarekin bat datorren hizkuntzarik</string>
     <string name="settings_languages_list_failed">Ezin izan da hizkuntzen zerrenda kargatu.</string>
     <string name="settings_languages_saving">Gordetzen…</string>

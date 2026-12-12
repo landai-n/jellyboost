@@ -116,7 +116,7 @@
     <string name="settings_languages_language_caption">العناوين والأوصاف والملصقات والترتيب، على جميع أجهزتك.</string>
     <string name="settings_languages_understood">اللغات التي أفهمها</string>
     <string name="settings_languages_understood_caption">تحدد لغات الصوت والترجمة المناسبة لك عندما يتوفر للعنوان أكثر من إصدار.</string>
-    <string name="settings_languages_downloads_note">تحتفظ العناوين التي تم تنزيلها بالنصوص والصور التي حُفظت بها.</string>
+    <string name="settings_languages_downloads_note">تنتقل العناوين التي تم تنزيلها إلى اللغة الجديدة عند تحديثها عبر الإنترنت في المرة التالية.</string>
     <string name="settings_languages_offline">اتصل بالإنترنت لتغيير لغاتك</string>
     <string name="settings_languages_loading">جارٍ تحميل لغاتك…</string>
     <string name="settings_languages_load_failed">تعذّر تحميل لغاتك</string>
@@ -136,6 +136,14 @@
     <string name="settings_languages_understood_intro">ضع علامة على كل لغة يمكنك المشاهدة بها، مع ترجمة أو بدونها. تُحفظ علاماتك تلقائيًا.</string>
     <string name="settings_languages_ticked">المحددة</string>
     <string name="settings_languages_all">كل اللغات</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="zero">%1$d لغة</item>
+        <item quantity="one">%1$d لغة</item>
+        <item quantity="two">%1$d لغتان</item>
+        <item quantity="few">%1$d لغات</item>
+        <item quantity="many">%1$d لغة</item>
+        <item quantity="other">%1$d لغة</item>
+    </plurals>
     <string name="settings_languages_no_match">لا توجد لغة تطابق “%1$s”</string>
     <string name="settings_languages_list_failed">تعذّر تحميل قائمة اللغات.</string>
     <string name="settings_languages_saving">جارٍ الحفظ…</string>

@@ -108,7 +108,7 @@
     <string name="settings_languages_language_caption">Titoloj, priskriboj, afiŝoj kaj ordigo, en ĉiuj viaj aparatoj.</string>
     <string name="settings_languages_understood">Lingvoj, kiujn mi komprenas</string>
     <string name="settings_languages_understood_caption">Diras, kiuj sonaj kaj subtekstaj lingvoj taŭgas por vi, kiam titolo havas pli ol unu version.</string>
-    <string name="settings_languages_downloads_note">Elŝutitaj titoloj konservas la tekston kaj la bildojn, kun kiuj ili estis konservitaj.</string>
+    <string name="settings_languages_downloads_note">Elŝutitaj titoloj ŝanĝiĝas al la nova lingvo la sekvan fojon, kiam ili aktualiĝas rete.</string>
     <string name="settings_languages_offline">Konektiĝu por ŝanĝi viajn lingvojn</string>
     <string name="settings_languages_loading">Ŝargante viajn lingvojn…</string>
     <string name="settings_languages_load_failed">Viaj lingvoj ne povis esti ŝargitaj</string>
@@ -124,6 +124,10 @@
     <string name="settings_languages_understood_intro">Markuu ĉiun lingvon, en kiu vi povas spekti, kun aŭ sen subtitoloj. Viaj markoj estas konservataj tuj.</string>
     <string name="settings_languages_ticked">Markitaj</string>
     <string name="settings_languages_all">Ĉiuj lingvoj</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d lingvo</item>
+        <item quantity="other">%1$d lingvoj</item>
+    </plurals>
     <string name="settings_languages_no_match">Neniu lingvo kongruas kun “%1$s”</string>
     <string name="settings_languages_list_failed">La listo de lingvoj ne povis esti ŝargita.</string>
     <string name="settings_languages_saving">Konservante…</string>

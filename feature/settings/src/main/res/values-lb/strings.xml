@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">Titelen, Beschreiwungen, Plakater a Sortéierung op all denge Geräter.</string>
     <string name="settings_languages_understood">Sproochen, déi ech verstinn</string>
     <string name="settings_languages_understood_caption">Seet, wéi eng Audio- an Ënnertitelsproochen fir dech passen, wann en Titel méi wéi eng Versioun huet.</string>
-    <string name="settings_languages_downloads_note">Erofgelueden Titele behalen den Text an d\'Biller, mat deenen se gespäichert goufen.</string>
+    <string name="settings_languages_downloads_note">Erofgelueden Titele wiesselen op déi nei Sprooch, soubal se d\'nächst Kéier online aktualiséiert ginn.</string>
     <string name="settings_languages_offline">Verbann dech, fir deng Sproochen z\'änneren</string>
     <string name="settings_languages_loading">Deng Sproochen ginn gelueden…</string>
     <string name="settings_languages_load_failed">Deng Sproochen konnten net gelueden ginn</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">Hak all Sprooch un, an där s du kucke kanns, mat oder ouni Ënnertitelen. Deng Auswiel gëtt direkt gespäichert.</string>
     <string name="settings_languages_ticked">Ugehakt</string>
     <string name="settings_languages_all">All Sproochen</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d Sprooch</item>
+        <item quantity="other">%1$d Sproochen</item>
+    </plurals>
     <string name="settings_languages_no_match">Keng Sprooch passt zu „%1$s“</string>
     <string name="settings_languages_list_failed">D\'Lëscht vun de Sproochen konnt net gelueden ginn.</string>
     <string name="settings_languages_saving">Gëtt gespäichert…</string>

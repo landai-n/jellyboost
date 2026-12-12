@@ -14,6 +14,7 @@ import dev.jellyboost.core.datastore.AppPreferences
 import dev.jellyboost.core.network.SavedAccountsRepository
 import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.languages.LanguagesRepository
+import dev.jellyboost.core.network.languages.LanguagesState
 import dev.jellyboost.core.network.model.SavedServer
 import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.core.network.model.identity
@@ -59,7 +60,7 @@ class SettingsViewModel
         /** The answer to the pending track-language offer, while it is being sent and after it failed. */
         private val offerProgress = MutableStateFlow(OfferProgress())
 
-        private val languages: Flow<LanguagesUiState?> =
+        private val languages: Flow<Pair<LanguagesUiState?, Boolean>> =
             combine(
                 languagesRepository.state,
                 offerHolder.offer,
@@ -76,7 +77,7 @@ class SettingsViewModel
                             failure = progress.failure,
                         )
                     }
-                state.toUiState(offer)
+                state.toUiState(offer) to (state == LanguagesState.Absent)
             }
 
         val uiState: StateFlow<SettingsUiState> =
@@ -86,7 +87,7 @@ class SettingsViewModel
                 downloads.observeStorageLocations(),
                 combine(sessionRepository.sessionState, savedAccounts.observeSavedServers(), ::accountInfoOf),
                 combine(signingOut, languages, ::Pair),
-            ) { prefs, storage, locations, account, (signingOut, languages) ->
+            ) { prefs, storage, locations, account, (signingOut, languagesAndGone) ->
                 SettingsUiState(
                     introSkipMode = prefs.introSkipMode,
                     outroSkipMode = prefs.outroSkipMode,
@@ -103,7 +104,8 @@ class SettingsViewModel
                     storageLocations = locations,
                     account = account,
                     signingOut = signingOut,
-                    languages = languages,
+                    languages = languagesAndGone.first,
+                    languagesGone = languagesAndGone.second,
                 )
             }.catch { error ->
                 // `stateIn` rethrows into `viewModelScope`, which has no handler, so an upstream throw would

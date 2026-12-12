@@ -113,7 +113,7 @@
     <string name="settings_languages_language_caption">Nosaukumi, apraksti, plakāti un kārtošana visās jūsu ierīcēs.</string>
     <string name="settings_languages_understood">Valodas, kuras saprotu</string>
     <string name="settings_languages_understood_caption">Norāda, kuras audio un subtitru valodas jums der, ja nosaukumam ir vairākas versijas.</string>
-    <string name="settings_languages_downloads_note">Lejupielādētie nosaukumi saglabā tekstu un attēlus, ar kuriem tie tika saglabāti.</string>
+    <string name="settings_languages_downloads_note">Lejupielādētie nosaukumi pārslēgsies uz jauno valodu, kad tie nākamreiz tiks atsvaidzināti tiešsaistē.</string>
     <string name="settings_languages_offline">Izveidojiet savienojumu, lai mainītu valodas</string>
     <string name="settings_languages_loading">Notiek jūsu valodu ielāde…</string>
     <string name="settings_languages_load_failed">Neizdevās ielādēt jūsu valodas</string>
@@ -130,6 +130,11 @@
     <string name="settings_languages_understood_intro">Atzīmējiet katru valodu, kurā varat skatīties, ar subtitriem vai bez tiem. Atzīmes tiek saglabātas uzreiz.</string>
     <string name="settings_languages_ticked">Atzīmētās</string>
     <string name="settings_languages_all">Visas valodas</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="zero">%1$d valodu</item>
+        <item quantity="one">%1$d valoda</item>
+        <item quantity="other">%1$d valodas</item>
+    </plurals>
     <string name="settings_languages_no_match">Neviena valoda neatbilst “%1$s”</string>
     <string name="settings_languages_list_failed">Neizdevās ielādēt valodu sarakstu.</string>
     <string name="settings_languages_saving">Notiek saglabāšana…</string>

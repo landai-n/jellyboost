@@ -111,7 +111,7 @@
     <string name="settings_languages_language_caption">タイトル、あらすじ、ポスター、並べ替えに使われます。すべての端末に反映されます。</string>
     <string name="settings_languages_understood">理解できる言語</string>
     <string name="settings_languages_understood_caption">作品に複数のバージョンがある場合に、どの音声言語と字幕言語が使えるかを判断するために使います。</string>
-    <string name="settings_languages_downloads_note">ダウンロード済みの作品は、保存時のテキストと画像のまま保持されます。</string>
+    <string name="settings_languages_downloads_note">ダウンロード済みのタイトルは、次回オンラインで更新されたときに新しい言語に切り替わります。</string>
     <string name="settings_languages_offline">言語を変更するにはオンラインに接続してください</string>
     <string name="settings_languages_loading">言語を読み込んでいます…</string>
     <string name="settings_languages_load_failed">言語を読み込めませんでした</string>
@@ -126,6 +126,9 @@
     <string name="settings_languages_understood_intro">視聴できる言語をすべてチェックしてください（字幕の有無は問いません）。チェックはその都度保存されます。</string>
     <string name="settings_languages_ticked">チェック済み</string>
     <string name="settings_languages_all">すべての言語</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="other">%1$d 言語</item>
+    </plurals>
     <string name="settings_languages_no_match">「%1$s」に一致する言語はありません</string>
     <string name="settings_languages_list_failed">言語の一覧を読み込めませんでした。</string>
     <string name="settings_languages_saving">保存しています…</string>

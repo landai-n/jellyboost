@@ -114,7 +114,7 @@
     <string name="settings_languages_language_caption">Názvy, popisy, plagáty a zoradenie na všetkých vašich zariadeniach.</string>
     <string name="settings_languages_understood">Jazyky, ktorým rozumiem</string>
     <string name="settings_languages_understood_caption">Určuje, ktoré jazyky zvuku a titulkov vám vyhovujú, keď má titul viac ako jednu verziu.</string>
-    <string name="settings_languages_downloads_note">Stiahnuté tituly si ponechávajú text a obrázky, s ktorými boli uložené.</string>
+    <string name="settings_languages_downloads_note">Stiahnuté tituly sa prepnú na nový jazyk pri ďalšej aktualizácii online.</string>
     <string name="settings_languages_offline">Pripojte sa a zmeňte svoje jazyky</string>
     <string name="settings_languages_loading">Načítavajú sa vaše jazyky…</string>
     <string name="settings_languages_load_failed">Vaše jazyky sa nepodarilo načítať</string>
@@ -132,6 +132,12 @@
     <string name="settings_languages_understood_intro">Označte každý jazyk, v ktorom môžete pozerať, s titulkami alebo bez nich. Vaše označenia sa ukladajú hneď.</string>
     <string name="settings_languages_ticked">Označené</string>
     <string name="settings_languages_all">Všetky jazyky</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d jazyk</item>
+        <item quantity="few">%1$d jazyky</item>
+        <item quantity="many">%1$d jazyka</item>
+        <item quantity="other">%1$d jazykov</item>
+    </plurals>
     <string name="settings_languages_no_match">Žiadny jazyk nezodpovedá „%1$s“</string>
     <string name="settings_languages_list_failed">Zoznam jazykov sa nepodarilo načítať.</string>
     <string name="settings_languages_saving">Ukladá sa…</string>

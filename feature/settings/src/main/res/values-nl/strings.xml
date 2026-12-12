@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">Titels, beschrijvingen, posters en sortering, op al je apparaten.</string>
     <string name="settings_languages_understood">Talen die ik begrijp</string>
     <string name="settings_languages_understood_caption">Geeft aan welke audio- en ondertiteltalen voor jou werken als een titel meer dan één versie heeft.</string>
-    <string name="settings_languages_downloads_note">Gedownloade titels behouden de tekst en afbeeldingen waarmee ze zijn opgeslagen.</string>
+    <string name="settings_languages_downloads_note">Gedownloade titels schakelen over naar de nieuwe taal zodra ze de volgende keer online worden vernieuwd.</string>
     <string name="settings_languages_offline">Maak verbinding om je talen te wijzigen</string>
     <string name="settings_languages_loading">Je talen laden…</string>
     <string name="settings_languages_load_failed">Je talen konden niet worden geladen</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">Vink elke taal aan waarin je kunt kijken, met of zonder ondertiteling. Je keuzes worden direct opgeslagen.</string>
     <string name="settings_languages_ticked">Aangevinkt</string>
     <string name="settings_languages_all">Alle talen</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d taal</item>
+        <item quantity="other">%1$d talen</item>
+    </plurals>
     <string name="settings_languages_no_match">Geen taal komt overeen met “%1$s”</string>
     <string name="settings_languages_list_failed">De lijst met talen kon niet worden geladen.</string>
     <string name="settings_languages_saving">Opslaan…</string>

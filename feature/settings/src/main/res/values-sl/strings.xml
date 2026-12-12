@@ -114,7 +114,7 @@
     <string name="settings_languages_language_caption">Naslovi, opisi, plakati in razvrščanje na vseh vaših napravah.</string>
     <string name="settings_languages_understood">Jeziki, ki jih razumem</string>
     <string name="settings_languages_understood_caption">Določa, kateri jeziki zvoka in podnapisov vam ustrezajo, ko ima naslov več kot eno različico.</string>
-    <string name="settings_languages_downloads_note">Prenesenih naslovi ohranijo besedilo in slike, s katerimi so bili shranjeni.</string>
+    <string name="settings_languages_downloads_note">Preneseni naslovi se preklopijo na nov jezik ob naslednji osvežitvi prek spleta.</string>
     <string name="settings_languages_offline">Povežite se, da spremenite jezike</string>
     <string name="settings_languages_loading">Nalaganje vaših jezikov …</string>
     <string name="settings_languages_load_failed">Vaših jezikov ni bilo mogoče naložiti</string>
@@ -132,6 +132,12 @@
     <string name="settings_languages_understood_intro">Označite vsak jezik, v katerem lahko gledate, s podnapisi ali brez. Vaše oznake se shranijo sproti.</string>
     <string name="settings_languages_ticked">Označeni</string>
     <string name="settings_languages_all">Vsi jeziki</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d jezik</item>
+        <item quantity="two">%1$d jezika</item>
+        <item quantity="few">%1$d jeziki</item>
+        <item quantity="other">%1$d jezikov</item>
+    </plurals>
     <string name="settings_languages_no_match">Noben jezik se ne ujema z »%1$s«</string>
     <string name="settings_languages_list_failed">Seznama jezikov ni bilo mogoče naložiti.</string>
     <string name="settings_languages_saving">Shranjevanje …</string>

@@ -30,6 +30,7 @@ class LanguagesSummariesTest {
     @Test
     fun `absent on any server but a Jellyboost one`() {
         LanguagesState.Absent.toUiState(offer = null) shouldBe null
+        LanguagesState.Unknown.toUiState(offer = null) shouldBe null
     }
 
     @Test

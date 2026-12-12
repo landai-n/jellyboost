@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">Гарчиг, тайлбар, зурагт хуудас болон эрэмбэлэлт — таны бүх төхөөрөмж дээр.</string>
     <string name="settings_languages_understood">Миний ойлгодог хэлүүд</string>
     <string name="settings_languages_understood_caption">Нэг гарчигт нэгээс олон хувилбар байхад аль аудио болон хадмал хэл танд тохирохыг заана.</string>
-    <string name="settings_languages_downloads_note">Татаж авсан гарчиг хадгалагдсан үеийн текст, зургаа хэвээр хадгална.</string>
+    <string name="settings_languages_downloads_note">Татаж авсан гарчгууд дараагийн удаа онлайнаар шинэчлэгдэх үед шинэ хэл рүү шилжинэ.</string>
     <string name="settings_languages_offline">Хэлээ өөрчлөхийн тулд холбогдоно уу</string>
     <string name="settings_languages_loading">Таны хэлүүдийг ачаалж байна…</string>
     <string name="settings_languages_load_failed">Таны хэлүүдийг ачаалж чадсангүй</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">Хадмалтай эсвэл хадмалгүй үзэж чадах бүх хэлээ тэмдэглээрэй. Таны сонголт шууд хадгалагдана.</string>
     <string name="settings_languages_ticked">Тэмдэглэсэн</string>
     <string name="settings_languages_all">Бүх хэл</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d хэл</item>
+        <item quantity="other">%1$d хэл</item>
+    </plurals>
     <string name="settings_languages_no_match">“%1$s”-тэй тохирох хэл алга</string>
     <string name="settings_languages_list_failed">Хэлний жагсаалтыг ачаалж чадсангүй.</string>
     <string name="settings_languages_saving">Хадгалж байна…</string>

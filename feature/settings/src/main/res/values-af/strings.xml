@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">Titels, beskrywings, plakkate en sortering, op al jou toestelle.</string>
     <string name="settings_languages_understood">Tale wat ek verstaan</string>
     <string name="settings_languages_understood_caption">Dui aan watter oudio- en onderskrifte-tale vir jou werk wanneer \'n titel meer as een weergawe het.</string>
-    <string name="settings_languages_downloads_note">Afgelaaide titels behou die teks en kunswerk waarmee hulle gestoor is.</string>
+    <string name="settings_languages_downloads_note">Afgelaaide titels skakel oor na die nuwe taal die volgende keer wanneer hulle aanlyn herlaai word.</string>
     <string name="settings_languages_offline">Koppel om jou tale te verander</string>
     <string name="settings_languages_loading">Laai tans jou tale…</string>
     <string name="settings_languages_load_failed">Jou tale kon nie gelaai word nie</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">Merk elke taal waarin jy kan kyk, met of sonder onderskrifte. Jou merke word gestoor soos jy gaan.</string>
     <string name="settings_languages_ticked">Gemerk</string>
     <string name="settings_languages_all">Alle tale</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d taal</item>
+        <item quantity="other">%1$d tale</item>
+    </plurals>
     <string name="settings_languages_no_match">Geen taal stem ooreen met “%1$s” nie</string>
     <string name="settings_languages_list_failed">Die lys tale kon nie gelaai word nie.</string>
     <string name="settings_languages_saving">Stoor tans…</string>

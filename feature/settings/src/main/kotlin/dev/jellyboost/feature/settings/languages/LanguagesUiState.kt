@@ -79,7 +79,7 @@ private const val HTTP_TOO_MANY_REQUESTS = 429
 
 internal fun LanguagesState.toUiState(offer: TrackOfferUiState?): LanguagesUiState? =
     when (this) {
-        LanguagesState.Absent -> null
+        LanguagesState.Absent, LanguagesState.Unknown -> null
         is LanguagesState.Available ->
             LanguagesUiState(
                 metadataLanguage = settings?.metadataLanguage,

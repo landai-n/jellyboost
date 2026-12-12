@@ -108,7 +108,7 @@
     <string name="settings_languages_language_caption">სათაურები, აღწერები, პოსტერები და დალაგება თქვენს ყველა მოწყობილობაზე.</string>
     <string name="settings_languages_understood">ენები, რომლებიც მესმის</string>
     <string name="settings_languages_understood_caption">განსაზღვრავს, რომელი აუდიო და სუბტიტრების ენები გამოგადგებათ, როცა სათაურს ერთზე მეტი ვერსია აქვს.</string>
-    <string name="settings_languages_downloads_note">ჩამოტვირთული სათაურები ინარჩუნებენ ტექსტსა და ილუსტრაციებს, რომლებითაც შეინახა.</string>
+    <string name="settings_languages_downloads_note">ჩამოტვირთული სათაურები ახალ ენაზე გადაერთვება შემდეგ ონლაინ განახლებისას.</string>
     <string name="settings_languages_offline">დაუკავშირდით ენების შესაცვლელად</string>
     <string name="settings_languages_loading">თქვენი ენები იტვირთება…</string>
     <string name="settings_languages_load_failed">თქვენი ენების ჩატვირთვა ვერ მოხერხდა</string>
@@ -124,6 +124,10 @@
     <string name="settings_languages_understood_intro">მონიშნეთ ყველა ენა, რომლითაც შეგიძლიათ უყუროთ, სუბტიტრებით ან მის გარეშე. მონიშვნები ავტომატურად ინახება.</string>
     <string name="settings_languages_ticked">მონიშნული</string>
     <string name="settings_languages_all">ყველა ენა</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d ენა</item>
+        <item quantity="other">%1$d ენა</item>
+    </plurals>
     <string name="settings_languages_no_match">„%1$s“-ს არცერთი ენა არ ემთხვევა</string>
     <string name="settings_languages_list_failed">ენების სიის ჩატვირთვა ვერ მოხერხდა.</string>
     <string name="settings_languages_saving">ინახება…</string>

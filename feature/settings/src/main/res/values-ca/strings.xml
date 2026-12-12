@@ -108,7 +108,7 @@
     <string name="settings_languages_language_caption">Títols, descripcions, pòsters i ordenació, a tots els teus dispositius.</string>
     <string name="settings_languages_understood">Idiomes que entenc</string>
     <string name="settings_languages_understood_caption">Indica quins idiomes d\'àudio i de subtítols et van bé quan un títol té més d\'una versió.</string>
-    <string name="settings_languages_downloads_note">Els títols descarregats conserven el text i les imatges amb què es van desar.</string>
+    <string name="settings_languages_downloads_note">Els títols baixats canvien a l\'idioma nou la propera vegada que s\'actualitzin en línia.</string>
     <string name="settings_languages_offline">Connecta\'t per canviar els teus idiomes</string>
     <string name="settings_languages_loading">S\'estan carregant els teus idiomes…</string>
     <string name="settings_languages_load_failed">No s\'han pogut carregar els teus idiomes</string>
@@ -124,6 +124,10 @@
     <string name="settings_languages_understood_intro">Marca tots els idiomes en què pots mirar contingut, amb o sense subtítols. Les teves marques es desen sobre la marxa.</string>
     <string name="settings_languages_ticked">Marcats</string>
     <string name="settings_languages_all">Tots els idiomes</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d idioma</item>
+        <item quantity="other">%1$d idiomes</item>
+    </plurals>
     <string name="settings_languages_no_match">Cap idioma coincideix amb «%1$s»</string>
     <string name="settings_languages_list_failed">No s\'ha pogut carregar la llista d\'idiomes.</string>
     <string name="settings_languages_saving">S\'està desant…</string>

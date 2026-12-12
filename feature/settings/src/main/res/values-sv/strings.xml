@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">Titlar, beskrivningar, affischer och sortering, på alla dina enheter.</string>
     <string name="settings_languages_understood">Språk jag förstår</string>
     <string name="settings_languages_understood_caption">Anger vilka ljud- och undertextspråk som passar dig när en titel finns i flera versioner.</string>
-    <string name="settings_languages_downloads_note">Nedladdade titlar behåller den text och de bilder de sparades med.</string>
+    <string name="settings_languages_downloads_note">Nedladdade titlar byter till det nya språket nästa gång de uppdateras online.</string>
     <string name="settings_languages_offline">Anslut för att ändra dina språk</string>
     <string name="settings_languages_loading">Läser in dina språk …</string>
     <string name="settings_languages_load_failed">Dina språk kunde inte läsas in</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">Bocka för varje språk du kan titta på, med eller utan undertexter. Dina val sparas direkt.</string>
     <string name="settings_languages_ticked">Valda</string>
     <string name="settings_languages_all">Alla språk</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d språk</item>
+        <item quantity="other">%1$d språk</item>
+    </plurals>
     <string name="settings_languages_no_match">Inget språk matchar ”%1$s”</string>
     <string name="settings_languages_list_failed">Språklistan kunde inte läsas in.</string>
     <string name="settings_languages_saving">Sparar …</string>

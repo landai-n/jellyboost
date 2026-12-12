@@ -7,6 +7,7 @@ import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.network.ConnectionState
 import dev.jellyboost.core.network.jellyboost.JellyboostServerFake
 import dev.jellyboost.core.network.jellyboost.TestSession.Companion.SERVER_A
+import dev.jellyboost.core.network.jellyboost.TestSession.Companion.SERVER_B
 import dev.jellyboost.core.network.jellyboost.TestSession.Companion.USER_SAM
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -15,6 +16,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coVerify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -370,4 +372,159 @@ class LanguagesRepositoryTest {
 
             rig.stockApi.updates.shouldBeEmpty()
         }
+
+    // ---- review fixes ---------------------------------------------------------------------------------
+
+    @Test
+    fun `a save whose caller is gone mid-request is still recorded and refreshes the browse screens`() =
+        runTest {
+            val repository = with(rig) { repository() }
+            rig.session.signIn()
+            observe(repository)
+            runCurrent()
+
+            repository.browseDataChanged.test {
+                val caller = launch { repository.save("de", listOf("fr", "en", "de")) }
+                server.beforeAnswer = { if (it.method == "POST") caller.cancel() }
+                runCurrent()
+
+                awaitItem()
+            }
+
+            server.postedBodies.single()["MetadataLanguage"] shouldBe JsonPrimitive("de")
+            repository.state.value shouldBe
+                LanguagesState.Available(
+                    UserLanguageSettings("de", listOf("fr", "en", "de"), listOf("en")),
+                    online = true,
+                )
+            coVerify(exactly = 1) { rig.itemDao.deleteBrowseCache(SERVER_A, ItemSource.BROWSE_CACHE) }
+        }
+
+    @Test
+    fun `saves run one at a time in the order asked, so the last one asked is what the server keeps`() =
+        runTest {
+            val repository = with(rig) { repository() }
+            rig.session.signIn()
+            observe(repository)
+            runCurrent()
+
+            val first = repository.saveAsync("fr", listOf("fr", "en", "de"))
+            val second = repository.saveAsync("fr", listOf("fr", "en", "de", "ja"))
+            runCurrent()
+
+            first.await().shouldBeInstanceOf<AppResult.Success<UserLanguageSettings>>()
+            second.await().shouldBeInstanceOf<AppResult.Success<UserLanguageSettings>>()
+            server.postedBodies.map { it["UnderstoodLanguages"] } shouldContainExactly
+                listOf(
+                    JsonArray(listOf("fr", "en", "de").map(::JsonPrimitive)),
+                    JsonArray(listOf("fr", "en", "de", "ja").map(::JsonPrimitive)),
+                )
+            (repository.state.value as LanguagesState.Available).settings?.understoodLanguages shouldBe
+                listOf("fr", "en", "de", "ja")
+        }
+
+    @Test
+    fun `a save asked for one account is not sent once another is signed in`() =
+        runTest {
+            val repository = with(rig) { repository() }
+            rig.session.signIn()
+            observe(repository)
+            runCurrent()
+
+            val save = repository.saveAsync("de", emptyList())
+            rig.session.signIn(userId = USER_SAM)
+            runCurrent()
+
+            save
+                .await()
+                .shouldBeInstanceOf<AppResult.Failure>()
+                .error
+                .shouldBeInstanceOf<AppError.Network>()
+            server.postedBodies.shouldBeEmpty()
+            coVerify(exactly = 0) { rig.itemDao.deleteBrowseCache(any(), any()) }
+        }
+
+    @Test
+    fun `a new subscriber after the gate let go starts from unknown, never from the last answer or an absence`() =
+        runTest {
+            val repository = with(rig) { repository() }
+            rig.session.signIn()
+            val first = observe(repository)
+            runCurrent()
+            repository.state.value shouldBe LanguagesState.Available(french, online = true)
+
+            first.cancel()
+            advanceTimeBy(30.seconds)
+            runCurrent()
+
+            repository.state.test {
+                awaitItem() shouldBe LanguagesState.Unknown
+                runCurrent()
+                expectMostRecentItem() shouldBe LanguagesState.Available(french, online = true)
+            }
+        }
+
+    @Test
+    fun `the read backoff doubles up to five minutes and stays there`() =
+        runTest {
+            val repository = with(rig) { repository() }
+            rig.session.signIn()
+            server.enqueue(200, server.languagesBody) // the probe
+            repeat(TRANSIENT_FAILURES) { server.enqueue(503) }
+
+            fun reads() = server.requests.size - 1
+
+            observe(repository)
+            runCurrent()
+            reads() shouldBe 1
+
+            // 2 + 4 + … + 256 s: eight retries.
+            advanceTimeBy(510.seconds)
+            runCurrent()
+            reads() shouldBe 9
+
+            advanceTimeBy(299.seconds)
+            runCurrent()
+            reads() shouldBe 9
+            advanceTimeBy(1.seconds)
+            runCurrent()
+            reads() shouldBe 10
+
+            advanceTimeBy(300.seconds)
+            runCurrent()
+            reads() shouldBe 11
+        }
+
+    @Test
+    fun `the language list is fetched again for another server`() =
+        runTest {
+            val repository = with(rig) { repository() }
+            rig.session.signIn()
+            repository.cultures()
+
+            rig.session.signIn(serverId = SERVER_B)
+            repository.cultures()
+
+            rig.stockApi.cultureCalls shouldBe 2
+        }
+
+    @Test
+    fun `a save that changes only the understood languages refreshes the browse screens too`() =
+        runTest {
+            val repository = with(rig) { repository() }
+            rig.session.signIn()
+            observe(repository)
+            runCurrent()
+
+            repository.browseDataChanged.test {
+                repository.save("fr", listOf("fr"))
+                awaitItem()
+            }
+
+            coVerify(exactly = 1) { rig.itemDao.deleteBrowseCache(SERVER_A, ItemSource.BROWSE_CACHE) }
+        }
+
+    private companion object {
+        const val TRANSIENT_FAILURES = 20
+    }
 }

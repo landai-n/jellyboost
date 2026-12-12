@@ -1,6 +1,7 @@
 package dev.jellyboost.feature.settings.languages
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import app.cash.turbine.test
 import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
@@ -17,15 +18,16 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
-import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
@@ -53,8 +55,15 @@ class LanguagePickerViewModelTest {
     private val sessionRepository = mockk<SessionRepository>()
     private val offers = TrackLanguageOfferHolder()
 
-    /** Every save, as sent. */
+    /** Every save asked of the repository, in order. */
     private val saves = mutableListOf<Pair<String?, List<String>>>()
+
+    /** When set, saves wait in [held] for the test to answer them, as a slow server would. */
+    private var holdSaves = false
+    private val held = mutableListOf<CompletableDeferred<AppResult<UserLanguageSettings>>>()
+
+    /** The answer the next saves get; `null` is success. */
+    private var failWith: AppError? = null
 
     @BeforeEach
     fun setUp() {
@@ -62,11 +71,17 @@ class LanguagePickerViewModelTest {
         coEvery { repository.cultures() } returns AppResult.Success(cultures)
         coEvery { repository.trackLanguagePreferences() } returns
             AppResult.Success(TrackLanguagePreferences(null, null))
-        coEvery { repository.save(any(), any()) } answers {
-            val saved = french.copy(metadataLanguage = firstArg(), understoodLanguages = secondArg())
-            saves += firstArg<String?>() to secondArg<List<String>>()
-            state.value = LanguagesState.Available(saved, online = true)
-            AppResult.Success(saved)
+        every { repository.saveAsync(any(), any()) } answers {
+            val metadata = firstArg<String?>()
+            val ticks = secondArg<List<String>>()
+            saves += metadata to ticks
+            val answer = CompletableDeferred<AppResult<UserLanguageSettings>>()
+            if (holdSaves) {
+                held += answer
+            } else {
+                answer.complete(serverAnswer(metadata, ticks))
+            }
+            answer
         }
         every { sessionRepository.sessionState } returns
             MutableStateFlow(
@@ -81,17 +96,37 @@ class LanguagePickerViewModelTest {
             )
     }
 
-    private fun viewModel() = LanguagePickerViewModel(repository, offers, sessionRepository, SavedStateHandle())
-
-    private fun failSaves(error: AppError) {
-        coEvery { repository.save(any(), any()) } returns AppResult.Failure(error)
+    /** What the repository does with an answer: a success is recorded before the caller hears of it. */
+    private fun serverAnswer(
+        metadata: String?,
+        ticks: List<String>,
+    ): AppResult<UserLanguageSettings> {
+        failWith?.let { return AppResult.Failure(it) }
+        val saved = french.copy(metadataLanguage = metadata, understoodLanguages = ticks)
+        state.value = LanguagesState.Available(saved, online = true)
+        return AppResult.Success(saved)
     }
+
+    private fun answerHeld(index: Int) {
+        val (metadata, ticks) = saves[index]
+        held[index].complete(serverAnswer(metadata, ticks))
+    }
+
+    /** [LanguageChoices] lives on the application's scope: here one the view model's clearing cannot reach. */
+    private fun TestScope.viewModel() =
+        LanguagePickerViewModel(
+            repository = repository,
+            choices = LanguageChoices(repository, offers, sessionRepository, backgroundScope),
+            savedStateHandle = SavedStateHandle(),
+        )
+
+    private fun TestScope.observed(viewModel: LanguagePickerViewModel) =
+        viewModel.also { backgroundScope.launch { it.uiState.collect {} } }
 
     @Test
     fun `the state carries the server's values, the list and the filter`() =
         runTest(dispatcher) {
-            val viewModel = viewModel()
-            backgroundScope.launch { viewModel.uiState.collect {} }
+            val viewModel = observed(viewModel())
             viewModel.setFilter("ger")
             runCurrent()
 
@@ -99,6 +134,7 @@ class LanguagePickerViewModelTest {
             ui.metadataLanguage shouldBe "fr"
             ui.libraryLanguages shouldBe listOf("en")
             ui.understoodLanguages shouldBe listOf("fr", "en")
+            ui.openedTicks shouldBe listOf("fr", "en")
             ui.cultures shouldBe cultures
             ui.culturesStatus shouldBe CulturesStatus.READY
             ui.filter shouldBe "ger"
@@ -109,8 +145,7 @@ class LanguagePickerViewModelTest {
     fun `a list that could not be read says so and can be read again`() =
         runTest(dispatcher) {
             coEvery { repository.cultures() } returns AppResult.Failure(AppError.Network())
-            val viewModel = viewModel()
-            backgroundScope.launch { viewModel.uiState.collect {} }
+            val viewModel = observed(viewModel())
             runCurrent()
             viewModel.uiState.value.culturesStatus shouldBe CulturesStatus.FAILED
 
@@ -157,6 +192,35 @@ class LanguagePickerViewModelTest {
         }
 
     @Test
+    fun `choosing the selected row over a regional language keeps the region - no request`() =
+        runTest(dispatcher) {
+            state.value = LanguagesState.Available(french.copy(metadataLanguage = "fr-CA"), online = true)
+            val viewModel = viewModel()
+            viewModel.done.test {
+                viewModel.chooseMetadataLanguage("fr")
+                runCurrent()
+                awaitItem()
+            }
+            saves shouldBe emptyList()
+            offers.offer.value shouldBe null
+        }
+
+    @Test
+    fun `a second choice while the first is being saved is ignored`() =
+        runTest(dispatcher) {
+            holdSaves = true
+            val viewModel = observed(viewModel())
+            viewModel.chooseMetadataLanguage("de")
+            runCurrent()
+            viewModel.uiState.value.saving shouldBe true
+
+            viewModel.chooseMetadataLanguage("en")
+            runCurrent()
+
+            saves shouldContainExactly listOf("de" to listOf("fr", "en"))
+        }
+
+    @Test
     fun `a new language with both preferences empty leaves an offer for both`() =
         runTest(dispatcher) {
             val viewModel = viewModel()
@@ -196,6 +260,23 @@ class LanguagePickerViewModelTest {
         }
 
     @Test
+    fun `a choice still saves and still asks the track question when the picker is closed before the answer`() =
+        runTest(dispatcher) {
+            holdSaves = true
+            val viewModel = viewModel()
+            viewModel.chooseMetadataLanguage("de")
+            runCurrent()
+
+            viewModel.viewModelScope.cancel()
+            answerHeld(0)
+            runCurrent()
+
+            (state.value as LanguagesState.Available).settings?.metadataLanguage shouldBe "de"
+            offers.offer.value shouldBe
+                PendingTrackLanguageOffer(identity, TrackLanguageOffer("de", "ger", audio = true, subtitles = true))
+        }
+
+    @Test
     fun `a tick is added at the end and an untick removes it, the order kept`() =
         runTest(dispatcher) {
             val viewModel = viewModel()
@@ -208,38 +289,59 @@ class LanguagePickerViewModelTest {
         }
 
     @Test
-    fun `quick ticks are drawn at once and the server ends with the last list`() =
+    fun `quick ticks are drawn at once and each is sent at once, the last list last`() =
         runTest(dispatcher) {
-            val gate = CompletableDeferred<Unit>()
-            coEvery { repository.save(any(), any()) } coAnswers {
-                gate.await()
-                val saved = french.copy(understoodLanguages = secondArg())
-                saves += firstArg<String?>() to secondArg<List<String>>()
-                state.value = LanguagesState.Available(saved, online = true)
-                AppResult.Success(saved)
-            }
-            val viewModel = viewModel()
-            backgroundScope.launch { viewModel.uiState.collect {} }
+            holdSaves = true
+            val viewModel = observed(viewModel())
 
             viewModel.toggleUnderstood("de")
             runCurrent()
             viewModel.toggleUnderstood("en")
             runCurrent()
             viewModel.uiState.value.understoodLanguages shouldBe listOf("fr", "de")
+            saves shouldContainExactly listOf("fr" to listOf("fr", "en", "de"), "fr" to listOf("fr", "de"))
 
-            gate.complete(Unit)
+            answerHeld(0)
+            answerHeld(1)
+            runCurrent()
+
+            viewModel.uiState.value.understoodLanguages shouldBe listOf("fr", "de")
+        }
+
+    @Test
+    fun `ticks made just before the picker closes are all sent`() =
+        runTest(dispatcher) {
+            holdSaves = true
+            val viewModel = viewModel()
+            viewModel.toggleUnderstood("de")
+            runCurrent()
+            viewModel.toggleUnderstood("en")
+            runCurrent()
+
+            viewModel.viewModelScope.cancel()
             runCurrent()
 
             saves.last() shouldBe ("fr" to listOf("fr", "de"))
-            viewModel.uiState.value.understoodLanguages shouldBe listOf("fr", "de")
+        }
+
+    @Test
+    fun `a tick keeps its row where it was while the picker is open`() =
+        runTest(dispatcher) {
+            val viewModel = observed(viewModel())
+            runCurrent()
+
+            viewModel.toggleUnderstood("de")
+            runCurrent()
+
+            viewModel.uiState.value.understoodLanguages shouldBe listOf("fr", "en", "de")
+            viewModel.uiState.value.openedTicks shouldBe listOf("fr", "en")
         }
 
     @Test
     fun `a transient failure shows the server's value again and Retry sends the same change`() =
         runTest(dispatcher) {
-            failSaves(AppError.Server(statusCode = 503))
-            val viewModel = viewModel()
-            backgroundScope.launch { viewModel.uiState.collect {} }
+            failWith = AppError.Server(statusCode = 503)
+            val viewModel = observed(viewModel())
             viewModel.toggleUnderstood("de")
             runCurrent()
 
@@ -248,23 +350,38 @@ class LanguagePickerViewModelTest {
             ui.message.shouldNotBeNull().failure shouldBe SaveFailure.TRANSIENT
             verify(exactly = 0) { repository.refresh() }
 
-            coEvery { repository.save(any(), any()) } answers {
-                saves += firstArg<String?>() to secondArg<List<String>>()
-                AppResult.Success(french.copy(understoodLanguages = secondArg()))
-            }
+            failWith = null
             viewModel.messageShown()
             viewModel.retry()
             runCurrent()
 
-            saves shouldContainExactly listOf("fr" to listOf("fr", "en", "de"))
+            saves.last() shouldBe ("fr" to listOf("fr", "en", "de"))
+        }
+
+    @Test
+    fun `Retry after a failed tick keeps a tick saved since`() =
+        runTest(dispatcher) {
+            failWith = AppError.Network()
+            val viewModel = observed(viewModel())
+            viewModel.toggleUnderstood("de")
+            runCurrent()
+
+            failWith = null
+            viewModel.toggleUnderstood("ja")
+            runCurrent()
+            saves.last() shouldBe ("fr" to listOf("fr", "en", "ja"))
+
+            viewModel.retry()
+            runCurrent()
+
+            saves.last() shouldBe ("fr" to listOf("fr", "en", "ja", "de"))
         }
 
     @Test
     fun `a refused change says so, offers no retry and reads the server's value again`() =
         runTest(dispatcher) {
-            failSaves(AppError.Server(statusCode = 400))
-            val viewModel = viewModel()
-            backgroundScope.launch { viewModel.uiState.collect {} }
+            failWith = AppError.Server(statusCode = 400)
+            val viewModel = observed(viewModel())
             viewModel.chooseMetadataLanguage("de")
             runCurrent()
 
@@ -274,15 +391,14 @@ class LanguagePickerViewModelTest {
             verify(exactly = 1) { repository.refresh() }
             viewModel.retry()
             runCurrent()
-            coVerify(exactly = 1) { repository.save(any(), any()) }
+            saves.size shouldBe 1
         }
 
     @Test
     fun `two identical failures in a row are two messages`() =
         runTest(dispatcher) {
-            failSaves(AppError.Network())
-            val viewModel = viewModel()
-            backgroundScope.launch { viewModel.uiState.collect {} }
+            failWith = AppError.Network()
+            val viewModel = observed(viewModel())
             viewModel.chooseMetadataLanguage("de")
             runCurrent()
             val first = viewModel.uiState.value.message
@@ -296,31 +412,41 @@ class LanguagePickerViewModelTest {
     @Test
     fun `a 404 shows no message - the surface goes and the screen leaves on its own`() =
         runTest(dispatcher) {
-            coEvery { repository.save(any(), any()) } answers {
+            every { repository.saveAsync(any(), any()) } answers {
                 state.value = LanguagesState.Absent
-                AppResult.Failure(AppError.NotFound(id = ""))
+                CompletableDeferred(AppResult.Failure(AppError.NotFound(id = "")))
             }
-            val viewModel = viewModel()
-            backgroundScope.launch { viewModel.uiState.collect {} }
+            val viewModel = observed(viewModel())
             viewModel.chooseMetadataLanguage("de")
             runCurrent()
 
             viewModel.uiState.value.message shouldBe null
             viewModel.uiState.value.present shouldBe false
+            viewModel.uiState.value.gone shouldBe true
+        }
+
+    @Test
+    fun `not knowing yet is not gone - the picker stays`() =
+        runTest(dispatcher) {
+            state.value = LanguagesState.Unknown
+            val viewModel = observed(viewModel())
+            runCurrent()
+
+            viewModel.uiState.value.present shouldBe false
+            viewModel.uiState.value.gone shouldBe false
         }
 
     @Test
     fun `offline nothing can be changed and nothing is sent`() =
         runTest(dispatcher) {
             state.value = LanguagesState.Available(french, online = false)
-            val viewModel = viewModel()
-            backgroundScope.launch { viewModel.uiState.collect {} }
+            val viewModel = observed(viewModel())
             viewModel.chooseMetadataLanguage("de")
             viewModel.toggleUnderstood("de")
             runCurrent()
 
             viewModel.uiState.value.canChange shouldBe false
             viewModel.uiState.value.metadataLanguage shouldBe "fr"
-            coVerify(exactly = 0) { repository.save(any(), any()) }
+            saves shouldBe emptyList()
         }
 }

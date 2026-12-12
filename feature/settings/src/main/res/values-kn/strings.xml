@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">ನಿಮ್ಮ ಎಲ್ಲಾ ಸಾಧನಗಳಲ್ಲಿ ಶೀರ್ಷಿಕೆಗಳು, ವಿವರಣೆಗಳು, ಪೋಸ್ಟರ್‌ಗಳು ಮತ್ತು ವಿಂಗಡಣೆ.</string>
     <string name="settings_languages_understood">ನಾನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುವ ಭಾಷೆಗಳು</string>
     <string name="settings_languages_understood_caption">ಒಂದು ಶೀರ್ಷಿಕೆಗೆ ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಆವೃತ್ತಿಗಳಿದ್ದಾಗ ಯಾವ ಆಡಿಯೋ ಮತ್ತು ಉಪಶೀರ್ಷಿಕೆ ಭಾಷೆಗಳು ನಿಮಗೆ ಸೂಕ್ತ ಎಂದು ತಿಳಿಸುತ್ತದೆ.</string>
-    <string name="settings_languages_downloads_note">ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಶೀರ್ಷಿಕೆಗಳು ಉಳಿಸಿದಾಗಿನ ಪಠ್ಯ ಮತ್ತು ಚಿತ್ರಗಳನ್ನು ಉಳಿಸಿಕೊಳ್ಳುತ್ತವೆ.</string>
+    <string name="settings_languages_downloads_note">ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಶೀರ್ಷಿಕೆಗಳು ಮುಂದಿನ ಬಾರಿ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ರಿಫ್ರೆಶ್ ಆದಾಗ ಹೊಸ ಭಾಷೆಗೆ ಬದಲಾಗುತ್ತವೆ.</string>
     <string name="settings_languages_offline">ನಿಮ್ಮ ಭಾಷೆಗಳನ್ನು ಬದಲಾಯಿಸಲು ಸಂಪರ್ಕಿಸಿ</string>
     <string name="settings_languages_loading">ನಿಮ್ಮ ಭಾಷೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…</string>
     <string name="settings_languages_load_failed">ನಿಮ್ಮ ಭಾಷೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">ಉಪಶೀರ್ಷಿಕೆಗಳೊಂದಿಗೆ ಅಥವಾ ಇಲ್ಲದೆ ನೀವು ವೀಕ್ಷಿಸಬಹುದಾದ ಪ್ರತಿ ಭಾಷೆಯನ್ನು ಟಿಕ್ ಮಾಡಿ. ನಿಮ್ಮ ಟಿಕ್‌ಗಳು ತಕ್ಷಣ ಉಳಿಯುತ್ತವೆ.</string>
     <string name="settings_languages_ticked">ಟಿಕ್ ಮಾಡಿದವು</string>
     <string name="settings_languages_all">ಎಲ್ಲಾ ಭಾಷೆಗಳು</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d ಭಾಷೆ</item>
+        <item quantity="other">%1$d ಭಾಷೆಗಳು</item>
+    </plurals>
     <string name="settings_languages_no_match">“%1$s” ಗೆ ಹೊಂದುವ ಭಾಷೆ ಇಲ್ಲ</string>
     <string name="settings_languages_list_failed">ಭಾಷೆಗಳ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="settings_languages_saving">ಉಳಿಸಲಾಗುತ್ತಿದೆ…</string>

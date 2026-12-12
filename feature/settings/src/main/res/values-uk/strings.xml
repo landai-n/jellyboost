@@ -114,7 +114,7 @@
     <string name="settings_languages_language_caption">Назви, описи, постери та сортування — на всіх ваших пристроях.</string>
     <string name="settings_languages_understood">Мови, які я розумію</string>
     <string name="settings_languages_understood_caption">Визначає, які мови звуку та субтитрів вам підходять, коли в назви кілька версій.</string>
-    <string name="settings_languages_downloads_note">Завантажені назви зберігають текст і зображення, з якими їх було збережено.</string>
+    <string name="settings_languages_downloads_note">Завантажені назви перемкнуться на нову мову під час наступного оновлення онлайн.</string>
     <string name="settings_languages_offline">Підключіться, щоб змінити свої мови</string>
     <string name="settings_languages_loading">Завантаження ваших мов…</string>
     <string name="settings_languages_load_failed">Не вдалося завантажити ваші мови</string>
@@ -132,6 +132,12 @@
     <string name="settings_languages_understood_intro">Позначте кожну мову, якою ви можете дивитися, з субтитрами або без них. Позначки зберігаються одразу.</string>
     <string name="settings_languages_ticked">Позначені</string>
     <string name="settings_languages_all">Усі мови</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d мова</item>
+        <item quantity="few">%1$d мови</item>
+        <item quantity="many">%1$d мов</item>
+        <item quantity="other">%1$d мови</item>
+    </plurals>
     <string name="settings_languages_no_match">Жодна мова не відповідає «%1$s»</string>
     <string name="settings_languages_list_failed">Не вдалося завантажити список мов.</string>
     <string name="settings_languages_saving">Збереження…</string>

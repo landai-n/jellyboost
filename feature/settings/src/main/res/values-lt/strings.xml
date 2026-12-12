@@ -114,7 +114,7 @@
     <string name="settings_languages_language_caption">Pavadinimai, aprašymai, plakatai ir rikiavimas visuose jūsų įrenginiuose.</string>
     <string name="settings_languages_understood">Kalbos, kurias suprantu</string>
     <string name="settings_languages_understood_caption">Nurodo, kurios garso ir subtitrų kalbos jums tinka, kai pavadinimas turi daugiau nei vieną versiją.</string>
-    <string name="settings_languages_downloads_note">Atsisiųsti pavadinimai išlaiko tekstą ir paveikslėlius, su kuriais buvo išsaugoti.</string>
+    <string name="settings_languages_downloads_note">Atsisiųsti pavadinimai persijungs į naują kalbą, kai kitą kartą bus atnaujinti internetu.</string>
     <string name="settings_languages_offline">Prisijunkite, kad pakeistumėte kalbas</string>
     <string name="settings_languages_loading">Įkeliamos jūsų kalbos…</string>
     <string name="settings_languages_load_failed">Nepavyko įkelti jūsų kalbų</string>
@@ -132,6 +132,12 @@
     <string name="settings_languages_understood_intro">Pažymėkite kiekvieną kalbą, kuria galite žiūrėti, su subtitrais ar be jų. Jūsų pasirinkimai išsaugomi iškart.</string>
     <string name="settings_languages_ticked">Pažymėtos</string>
     <string name="settings_languages_all">Visos kalbos</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d kalba</item>
+        <item quantity="few">%1$d kalbos</item>
+        <item quantity="many">%1$d kalbos</item>
+        <item quantity="other">%1$d kalbų</item>
+    </plurals>
     <string name="settings_languages_no_match">Nė viena kalba neatitinka „%1$s“</string>
     <string name="settings_languages_list_failed">Nepavyko įkelti kalbų sąrašo.</string>
     <string name="settings_languages_saving">Išsaugoma…</string>

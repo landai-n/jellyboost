@@ -27,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -127,7 +126,7 @@ private fun SettingsPageScaffold(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    if (pane == SettingsPane.LANGUAGES) LeaveWhenGone(present = state.languages != null, onGone = onBack)
+    if (pane == SettingsPane.LANGUAGES) LeaveWhenGone(gone = state.languagesGone, onGone = onBack)
 
     SettingsPageChrome(pane = pane, onBack = onBack, modifier = modifier) {
         SettingsCategoryBody(
@@ -283,23 +282,17 @@ internal fun SettingsCategoryBody(
 }
 
 /**
- * Leaves a page whose surface went away under it — the server stopped answering the Languages routes. Only after
- * it was seen present: the first frames, before the gate has answered, read absent too.
+ * Leaves the screen once the server answered that the surface it shows does not exist (a stock server, or a 404
+ * mid-session). Not knowing yet, as before the capability gate answers, is not a reason to leave.
  */
 @Composable
 internal fun LeaveWhenGone(
-    present: Boolean,
+    gone: Boolean,
     onGone: () -> Unit,
 ) {
-    // Not saveable: restored after process death it would read the first, still-absent frame as a loss.
-    var seen by remember { mutableStateOf(false) }
     val currentOnGone by rememberUpdatedState(onGone)
-    LaunchedEffect(present) {
-        if (present) {
-            seen = true
-        } else if (seen) {
-            currentOnGone()
-        }
+    LaunchedEffect(gone) {
+        if (gone) currentOnGone()
     }
 }
 

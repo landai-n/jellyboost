@@ -16,8 +16,14 @@ data class UserLanguageSettings(
 /** What the languages settings can draw for the signed-in account. */
 sealed interface LanguagesState {
     /**
-     * Not a Jellyboost server, not known to be one yet, signed out, or the routes answered 404 this session:
-     * nothing to draw, and nothing went wrong.
+     * Signed out, or not known yet whether the server is a Jellyboost one: nothing to draw, but a surface already
+     * on screen stays, since the answer may still be yes.
+     */
+    data object Unknown : LanguagesState
+
+    /**
+     * A stock server, or the routes answered 404 this session: nothing to draw, nothing went wrong, and a surface
+     * on screen leaves.
      */
     data object Absent : LanguagesState
 

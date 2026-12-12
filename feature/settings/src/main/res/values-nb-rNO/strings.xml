@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">Titler, beskrivelser, plakater og sortering på alle enhetene dine.</string>
     <string name="settings_languages_understood">Språk jeg forstår</string>
     <string name="settings_languages_understood_caption">Forteller hvilke lyd- og undertekstspråk som passer for deg når en tittel har flere versjoner.</string>
-    <string name="settings_languages_downloads_note">Nedlastede titler beholder teksten og bildene de ble lagret med.</string>
+    <string name="settings_languages_downloads_note">Nedlastede titler bytter til det nye språket neste gang de oppdateres på nett.</string>
     <string name="settings_languages_offline">Koble til for å endre språkene dine</string>
     <string name="settings_languages_loading">Laster språkene dine …</string>
     <string name="settings_languages_load_failed">Språkene dine kunne ikke lastes</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">Kryss av for alle språk du kan se på, med eller uten undertekster. Valgene dine lagres underveis.</string>
     <string name="settings_languages_ticked">Valgt</string>
     <string name="settings_languages_all">Alle språk</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d språk</item>
+        <item quantity="other">%1$d språk</item>
+    </plurals>
     <string name="settings_languages_no_match">Ingen språk samsvarer med «%1$s»</string>
     <string name="settings_languages_list_failed">Språklisten kunne ikke lastes.</string>
     <string name="settings_languages_saving">Lagrer …</string>

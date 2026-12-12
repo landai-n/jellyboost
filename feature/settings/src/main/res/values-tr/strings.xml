@@ -108,7 +108,7 @@
     <string name="settings_languages_language_caption">Başlıklar, açıklamalar, posterler ve sıralama, tüm cihazlarınızda.</string>
     <string name="settings_languages_understood">Anladığım diller</string>
     <string name="settings_languages_understood_caption">Bir başlığın birden fazla sürümü olduğunda hangi ses ve altyazı dillerinin size uygun olduğunu belirtir.</string>
-    <string name="settings_languages_downloads_note">İndirilen başlıklar kaydedildikleri metni ve görselleri korur.</string>
+    <string name="settings_languages_downloads_note">İndirilen içerikler, bir sonraki çevrim içi yenilemede yeni dile geçer.</string>
     <string name="settings_languages_offline">Dillerinizi değiştirmek için bağlanın</string>
     <string name="settings_languages_loading">Dilleriniz yükleniyor…</string>
     <string name="settings_languages_load_failed">Dilleriniz yüklenemedi</string>
@@ -124,6 +124,10 @@
     <string name="settings_languages_understood_intro">İzleyebildiğiniz her dili, altyazılı ya da altyazısız, işaretleyin. İşaretleriniz anında kaydedilir.</string>
     <string name="settings_languages_ticked">İşaretlenenler</string>
     <string name="settings_languages_all">Tüm diller</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d dil</item>
+        <item quantity="other">%1$d dil</item>
+    </plurals>
     <string name="settings_languages_no_match">“%1$s” ile eşleşen dil yok</string>
     <string name="settings_languages_list_failed">Dil listesi yüklenemedi.</string>
     <string name="settings_languages_saving">Kaydediliyor…</string>

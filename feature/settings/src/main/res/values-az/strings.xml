@@ -108,7 +108,7 @@
     <string name="settings_languages_language_caption">Başlıqlar, təsvirlər, posterlər və sıralama, bütün cihazlarınızda.</string>
     <string name="settings_languages_understood">Başa düşdüyüm dillər</string>
     <string name="settings_languages_understood_caption">Bir başlığın bir neçə versiyası olduqda hansı audio və altyazı dillərinin sizə uyğun olduğunu müəyyən edir.</string>
-    <string name="settings_languages_downloads_note">Endirilmiş başlıqlar saxlandıqları mətn və şəkilləri qoruyur.</string>
+    <string name="settings_languages_downloads_note">Endirilmiş başlıqlar növbəti dəfə onlayn yenilənəndə yeni dilə keçir.</string>
     <string name="settings_languages_offline">Dillərinizi dəyişmək üçün qoşulun</string>
     <string name="settings_languages_loading">Dilləriniz yüklənir…</string>
     <string name="settings_languages_load_failed">Dilləriniz yüklənə bilmədi</string>
@@ -124,6 +124,10 @@
     <string name="settings_languages_understood_intro">Baxa bildiyiniz hər dili, altyazılı və ya altyazısız, işarələyin. İşarələriniz avtomatik saxlanılır.</string>
     <string name="settings_languages_ticked">İşarələnənlər</string>
     <string name="settings_languages_all">Bütün dillər</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d dil</item>
+        <item quantity="other">%1$d dil</item>
+    </plurals>
     <string name="settings_languages_no_match">“%1$s” ilə uyğun dil yoxdur</string>
     <string name="settings_languages_list_failed">Dillərin siyahısı yüklənə bilmədi.</string>
     <string name="settings_languages_saving">Saxlanılır…</string>

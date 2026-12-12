@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">Наслови, описи, постери и подредување, на сите ваши уреди.</string>
     <string name="settings_languages_understood">Јазици што ги разбирам</string>
     <string name="settings_languages_understood_caption">Покажува кои јазици за звук и титлови ви одговараат кога насловот има повеќе од една верзија.</string>
-    <string name="settings_languages_downloads_note">Преземените наслови го задржуваат текстот и сликите со кои биле зачувани.</string>
+    <string name="settings_languages_downloads_note">Преземените наслови ќе се префрлат на новиот јазик следниот пат кога ќе се освежат онлајн.</string>
     <string name="settings_languages_offline">Поврзете се за да ги промените јазиците</string>
     <string name="settings_languages_loading">Се вчитуваат вашите јазици…</string>
     <string name="settings_languages_load_failed">Вашите јазици не можеа да се вчитаат</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">Штиклирајте го секој јазик на кој можете да гледате, со или без титлови. Вашите избори се зачувуваат веднаш.</string>
     <string name="settings_languages_ticked">Штиклирани</string>
     <string name="settings_languages_all">Сите јазици</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d јазик</item>
+        <item quantity="other">%1$d јазици</item>
+    </plurals>
     <string name="settings_languages_no_match">Ниеден јазик не одговара на „%1$s“</string>
     <string name="settings_languages_list_failed">Списокот со јазици не можеше да се вчита.</string>
     <string name="settings_languages_saving">Се зачувува…</string>

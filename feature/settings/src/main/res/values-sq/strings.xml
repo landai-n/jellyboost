@@ -112,7 +112,7 @@
     <string name="settings_languages_language_caption">Titujt, përshkrimet, posterat dhe renditja, në të gjitha pajisjet tuaja.</string>
     <string name="settings_languages_understood">Gjuhët që kuptoj</string>
     <string name="settings_languages_understood_caption">Tregon cilat gjuhë audioje dhe titrash ju përshtaten kur një titull ka më shumë se një version.</string>
-    <string name="settings_languages_downloads_note">Titujt e shkarkuar ruajnë tekstin dhe imazhet me të cilat u ruajtën.</string>
+    <string name="settings_languages_downloads_note">Titujt e shkarkuar kalojnë në gjuhën e re herën tjetër që rifreskohen në internet.</string>
     <string name="settings_languages_offline">Lidhuni për të ndryshuar gjuhët tuaja</string>
     <string name="settings_languages_loading">Po ngarkohen gjuhët tuaja…</string>
     <string name="settings_languages_load_failed">Gjuhët tuaja nuk u ngarkuan dot</string>
@@ -128,6 +128,10 @@
     <string name="settings_languages_understood_intro">Shënoni çdo gjuhë në të cilën mund të shikoni, me ose pa titra. Shënimet tuaja ruhen menjëherë.</string>
     <string name="settings_languages_ticked">Të shënuara</string>
     <string name="settings_languages_all">Të gjitha gjuhët</string>
+    <plurals name="settings_languages_match_count">
+        <item quantity="one">%1$d gjuhë</item>
+        <item quantity="other">%1$d gjuhë</item>
+    </plurals>
     <string name="settings_languages_no_match">Asnjë gjuhë nuk përputhet me “%1$s”</string>
     <string name="settings_languages_list_failed">Lista e gjuhëve nuk u ngarkua dot.</string>
     <string name="settings_languages_saving">Po ruhet…</string>

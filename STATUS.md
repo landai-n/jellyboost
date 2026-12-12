@@ -94,7 +94,7 @@ Known issues / owed:
 ## Current milestone: M14 — Breadth & theming (approved 2026-08-28; tracks 4 and 6 landed, gate green; Settings hub landed on `m14/settings-hub`)
 
 **Track 1 (multi-server and account switching), review fixes (2026-12-12, merged to `main` as
-`9f094a5a`; device walk done except the cast row).** Every way of leaving an account (switcher, saved
+`9f094a5a`; device walk done, cast row dropped by the owner).** Every way of leaving an account (switcher, saved
 accounts, sign-in over, sign-out) asks first while anything plays, ends the outgoing account's
 video, music and detached cast with their stop reports, and no longer lets a late report or cache
 write land under the incoming account. DECISIONS.md 2026-12-12, *M14 track 1 review fixes*.
@@ -115,7 +115,7 @@ write land under the incoming account. DECISIONS.md 2026-12-12, *M14 track 1 rev
   | 6 | Libraries after a switch: Films opened under A, switched to B, Libraries tab reopens at the library list | PASS |
   | 7 | Switcher while music plays: "Switch to <account>? Playback will stop. <account>'s spot in <track> is saved"; Cancel keeps playing as A; Stop & switch posts `Sessions/Playing/Stopped` before the switch | PASS |
   | 8 | Saved accounts chip while music plays: same confirm, stop report then switch | PASS |
-  | 9 | Switch while a film casts with the player closed | BLOCKED — no Cast receiver visible to the tablet (no route in `media_router`); remaining step: power the Chromecast, cast a film, close the player, switch, confirm the TV stops and the stop report goes out under the outgoing account |
+  | 9 | Switch while a film casts with the player closed | SKIPPED — dropped by the owner 2026-12-12 (no Cast receiver was visible); covered by `CastSessionLeaveTest` and `PlaybackStopSignOutHookTest` only. The walk would be: power the Chromecast, cast a film, close the player, switch, confirm the TV stops and the stop report goes out under the outgoing account |
 
   Not walked: a second *server* (only one test server exists), the instrumented a11y suites added in
   this track (compiled only). The app was found freshly installed, most likely because the last `connectedDebugAndroidTest`

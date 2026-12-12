@@ -194,6 +194,16 @@ Order is the contract:
 
    Bitmap formats (PGS, VobSub) are skipped at every quality because ExoPlayer cannot play them
    from a sidecar file; they survive in an `ORIGINAL` download and nowhere else.
+
+   **Forced** text subtitles are fetched like any other: offline, the player's "Off" row plays the
+   forced track of the playing audio's language, and only a sidecar can supply it.
+
+**Track selection follows the server.** A transcoded download bakes in the source's
+`DefaultAudioStreamIndex` — the server's pick for the signed-in user's language preferences — and
+records it (`bakedAudioStreamIndex`); the other audio streams become sidecars. Every audio stream gets
+one, deliberately *not* one per plain-language picker row: a row's representative can change with the
+server's metadata, and a sidecar per stream keeps the file's own track the one the row resolves to on
+disk (`preferLocal`, docs/features/offline-playback.md).
 6. **`TRICKPLAY_TILE`** — `trickplay.<width>.<index>.jpg`, only the widest resolution the server
    generated. The tile count is derived: `ceil(thumbnailCount / (tileWidth × tileHeight))`.
 

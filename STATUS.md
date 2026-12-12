@@ -105,8 +105,17 @@ Waves 0–6 per `docs/notes/jellyboost-m15-plan.md`; stock-Jellyfin compatibilit
   reset on switch and sign-out); `StockServerFake` / `JellyboostServerFake`;
   `LanguagesStockServerTest`. Internal to `:core:network` and dormant until observed
   (DECISIONS 2026-12-12, wave 0). Doc: `docs/features/jellyboost-seam.md`.
-- **Next:** Wave 1 — stock-compatible wins (server-chosen tracks, plain-language pickers,
-  DTO image tags, server+user cache keys, seamless intro). The first wave that consumes the
+- **Wave 1 — tracks half done (2026-12-12, gate green; device walk owed):** server-chosen
+  tracks (opens name no track; every re-negotiation keeps "Off" as `-1`, fixing subtitles
+  coming back after a quality change, an audio switch or a cast transfer) and plain-language
+  pickers (`player/.../tracks/TrackMenu.kt`, the web fork's `trackMenu.ts` ported with its test
+  cases; one row per language, forced tracks folded into "Off", audio switch re-picks forced;
+  online sheet, offline player and cast share the menus; downloads fetch forced sidecars and
+  bake the server's default audio). Owed: the tablet walk on a stock and a Jellyboost server;
+  the instrumented `PlayerTrackDialogsA11yTest` compiles but needs a device that accepts test
+  APKs. DECISIONS 2026-12-12, wave 1 tracks. Other wave 1 items (image tags, cache keys,
+  seamless intro) are another agent's.
+- **Next:** the rest of Wave 1 — DTO image tags, server+user cache keys, seamless intro. The first wave that consumes the
   gate from `:data` makes it public (a deliberate `public-toplevel-layered` baseline bump)
   and moves the fakes to a shared test-fixtures source set.
 

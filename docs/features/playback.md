@@ -152,6 +152,53 @@ Two consequences worth stating:
   something the user can already see. That is the one place this path deliberately differs from the
   user-driven one.
 
+### Server-chosen tracks, and "Off" kept as "Off"
+
+The open never names a track: `PlaybackInfo` is posted with no `AudioStreamIndex` and no
+`SubtitleStreamIndex`, and the session starts on the source's `DefaultAudioStreamIndex` /
+`DefaultSubtitleStreamIndex` — what the server computed from the signed-in user's language and
+subtitle-mode preferences (10.9+ reads the user off the token, so no `userId` is sent). A forced
+subtitle the server picks is played like any other; the subtitle picker shows it as **Off**.
+
+Every **re-negotiation** after that (quality change, a track switch the stream cannot make, a cast
+transfer either way, a decoder fallback, a resend to a receiver) is built by `asRequest` from what is
+playing, and it names both indices. Subtitles off is sent as **`-1`**, never `null`: `null` lets the
+server choose its default again, which used to turn subtitles back on after a quality change or a cast
+transfer, and on every audio switch the stream could not make in place. The next episode (`playNextEpisode`)
+and a SyncPlay item swap deliberately start from the new item's server defaults.
+
+Nothing else overrides the server: no track choice is stored per item, ExoPlayer is given no
+preferred language, and a download bakes in the source's `DefaultAudioStreamIndex` at enqueue time
+(docs/features/downloads.md).
+
+### Plain-language pickers (`tracks/TrackMenu.kt`)
+
+The audio and subtitle pickers list **one entry per language**, named in the interface language
+(`LanguageNamer`, ICU dialect names: "Canadian French" for a VFQ dub), not one row per stream. The
+rules are the web fork's `playback/trackMenu.ts`, ported as a pure unit and pinned case for case by
+`TrackMenuTest`:
+
+- A language's representative: audio — the container's default-flagged stream, then the most
+  channels; subtitles — text before image (PGS/VobSub), the default-flagged one, ASS before SRT,
+  embedded before external, then stream order. A row is shown selected while **any** stream of its
+  language plays, so a server default on a non-representative stream still lights the right row, and
+  a tap on the selected row does nothing.
+- Commentary and audio description keep a row of their own ("English – Director's Commentary"); a
+  language with both plain and SDH subtitles gets an "English [CC]" row.
+- **Forced subtitles are never listed.** "Off" plays the forced track of the playing audio's language
+  (same Québec/France variant first) when there is one, nothing otherwise; its spoken sentence says
+  so, the row itself reads "Off".
+- **An audio switch re-picks the forced track** while subtitles are Off (`subtitleAfterAudioChange`):
+  in place when both switches can be made in the stream, otherwise one re-negotiation asking for both
+  indices. Full subtitles are left alone.
+- Deliberate difference from the web: a stream whose language is unknown keeps its own row (named by
+  its title) instead of sharing one row with every other untagged stream.
+- On a downloaded item, a row's representative the file lacks is swapped for a stream of the same row
+  the file holds (`preferLocal`), so picking a language already on disk never starts streaming; never
+  while casting.
+
+The audio/subtitle sheet chips hide when their menu offers a single row ("Off" alone is no choice).
+
 ### The parameter reset in `prepare`
 
 `TrackSelectionParameters` belong to the **player**, not to the item, and this app has exactly one

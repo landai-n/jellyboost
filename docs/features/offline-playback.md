@@ -194,6 +194,19 @@ Three consequences that are decisions rather than mechanics:
   therefore reopens the local file rather than showing an error over playback that was fine a second
   ago, with the same `TrackUnavailableOffline` message a refused offline switch gets.
 
+The pickers group these lists **one row per language** (docs/features/playback.md, *Plain-language
+pickers*). Two rules are specific to a download:
+
+- **A row the file can play stays on the file.** Online, a language's representative comes from the
+  source's full list and may be a stream the transcode did not keep (the TrueHD original beside the
+  baked AAC). `PlayerViewModel.preferLocal` swaps it for a stream of the same row the file holds, so
+  picking a language already on disk never starts streaming. The same rule decides what "Off" plays:
+  a forced track with no sidecar on disk gives plain Off rather than a stream.
+- **Offline, "Off" plays the forced sidecar** when the download fetched one for the playing audio's
+  language: forced text subtitles are planned as sidecars like any other (`DownloadFilePlannerTest`).
+  The server's default subtitle, a forced one included, is the selection a local open starts with
+  whenever its sidecar is on disk (`ServerChosenTracksTest`).
+
 `refuseLocalTrackChange` remains the offline backstop: with the picker no longer offering
 unplayable rows it should be unreachable from the UI, and it stays the honest answer for a selection
 restored from a previous session, a container that disagrees with the cached blob, or a tap that

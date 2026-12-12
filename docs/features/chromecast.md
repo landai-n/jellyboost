@@ -145,6 +145,16 @@ Both go through `openSession(..., endingAt = snapshot)` rather than `reopenSessi
 re-negotiation reads the *current* player for its resume position and `playWhenReady`, and across a
 routing flip both readings are the wrong player's.
 
+**Tracks cross with the film.** Both edges (and a resend to the receiver) re-ask `PlaybackInfo` for the
+audio and subtitle that were playing, subtitles off as `-1`: sending `null` let the server re-pick its
+default, which switched subtitles the user had turned off back on at the television
+(`PlayerViewModelCastTest`, *subtitles turned off here stay off on the television*). The receiver's
+pickers are the same plain-language menus as the phone's (docs/features/playback.md): "Off" there
+plays the forced track as a side-loaded VTT through `CastPlayerHandle.selectSubtitleTrack`, or by
+re-negotiation when the receiver does not hold it; an audio switch always re-negotiates and asks for
+the new language's forced track in the same request. Never `preferLocal`: a file on this device is
+out of the receiver's reach.
+
 ## Getting back to the television
 
 Leaving the player while casting leaves the television playing — the coordinator's detached ticker

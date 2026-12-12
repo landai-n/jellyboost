@@ -2,6 +2,7 @@ package dev.jellyboost.core.network
 
 import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
+import dev.jellyboost.core.network.jellyboost.JellyboostHttpException
 import org.jellyfin.sdk.api.client.exception.ApiClientException
 import org.jellyfin.sdk.api.client.exception.InvalidStatusException
 import org.jellyfin.sdk.api.client.exception.TimeoutException
@@ -38,6 +39,8 @@ inline fun <T> runCatchingApi(block: () -> T): AppResult<T> =
  * - **everything else → [AppError.Server]** carrying the code, which the delegating repository reads to tell
  *   "the server is down" (502/503/504) from "the server said no".
  *
+ * A Jellyboost route's status maps the same way, and its `{reason, message}` body's `reason` rides along.
+ *
  * Transport failures (network, timeout, TLS) stay distinct from server-side errors because they are the ones
  * the delegating repository treats as "fall back to offline".
  */
@@ -48,6 +51,15 @@ fun Throwable.toAppError(): AppError =
                 HttpURLConnection.HTTP_UNAUTHORIZED, HttpURLConnection.HTTP_FORBIDDEN -> AppError.Unauthorized(this)
                 HttpURLConnection.HTTP_NOT_FOUND -> AppError.NotFound(id = "")
                 else -> AppError.Server(statusCode = status, cause = this)
+            }
+
+        is JellyboostHttpException ->
+            when (status) {
+                HttpURLConnection.HTTP_UNAUTHORIZED, HttpURLConnection.HTTP_FORBIDDEN ->
+                    AppError.Unauthorized(this, reason)
+
+                HttpURLConnection.HTTP_NOT_FOUND -> AppError.NotFound(id = "", reason = reason)
+                else -> AppError.Server(statusCode = status, cause = this, reason = reason)
             }
 
         is TimeoutException, is IOException -> AppError.Network(this)

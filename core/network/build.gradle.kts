@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.jellyboost.android.library)
     alias(libs.plugins.jellyboost.android.hilt)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {

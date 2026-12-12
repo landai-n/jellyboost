@@ -1,0 +1,95 @@
+package dev.jellyboost.core.network.jellyboost
+
+import okhttp3.Interceptor
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import java.io.IOException
+import java.util.Collections
+
+/**
+ * A server answering in-process: an OkHttp application interceptor that never calls `proceed`, so no socket
+ * is opened. Put after [JellyboostAuthInterceptor] in a test client to see the headers it attached.
+ */
+internal abstract class FakeServer : Interceptor {
+    val requests: MutableList<Request> = Collections.synchronizedList(mutableListOf())
+
+    /** Runs on the calling thread just before the answer is built, e.g. to switch the session mid-call. */
+    @Volatile
+    var beforeAnswer: (Request) -> Unit = {}
+
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        requests += request
+        beforeAnswer(request)
+        val (code, body) = answer(request)
+        return Response
+            .Builder()
+            .request(request)
+            .protocol(Protocol.HTTP_1_1)
+            .code(code)
+            .message("HTTP $code")
+            .body(body.toResponseBody(JSON))
+            .build()
+    }
+
+    protected abstract fun answer(request: Request): Pair<Int, String>
+
+    protected fun isForkRoute(request: Request) = request.url.encodedPath.startsWith("/Jellyboost/")
+
+    companion object {
+        val JSON = "application/json".toMediaType()
+
+        /** The body ASP.NET's `NotFound()` writes on an unmodified Jellyfin server. */
+        const val PROBLEM_NOT_FOUND =
+            """{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404}"""
+    }
+}
+
+/** An unmodified Jellyfin server: every route under the fork's prefix answers 404. */
+internal class StockServerFake : FakeServer() {
+    override fun answer(request: Request): Pair<Int, String> {
+        check(isForkRoute(request)) { "StockServerFake only serves the fork's routes: ${request.url.encodedPath}" }
+        return 404 to PROBLEM_NOT_FOUND
+    }
+}
+
+/**
+ * A Jellyboost server. Answers queued with [enqueue] (a status and body, or [NetworkDown]) are served first,
+ * in order; after that every known route answers with its default body.
+ */
+internal class JellyboostServerFake : FakeServer() {
+    private val queued = ArrayDeque<Any>()
+
+    var languagesBody: String =
+        """{"metadataLanguage":"fr","understoodLanguages":["fr","en"],"libraryLanguages":["en"]}"""
+
+    fun enqueue(
+        code: Int,
+        body: String = "",
+    ) = synchronized(queued) { queued.addLast(code to body) }
+
+    fun enqueueNetworkDown() = synchronized(queued) { queued.addLast(NetworkDown) }
+
+    override fun answer(request: Request): Pair<Int, String> {
+        check(isForkRoute(request)) { "JellyboostServerFake only serves the fork's routes: ${request.url.encodedPath}" }
+        when (val next = synchronized(queued) { queued.removeFirstOrNull() }) {
+            NetworkDown -> throw IOException("connection reset")
+            is Pair<*, *> -> return (next.first as Int) to (next.second as String)
+            else -> Unit
+        }
+        return if (LANGUAGES.matches(request.url.encodedPath)) {
+            200 to languagesBody
+        } else {
+            404 to PROBLEM_NOT_FOUND
+        }
+    }
+
+    private object NetworkDown
+
+    private companion object {
+        val LANGUAGES = Regex("^/Jellyboost/Languages/Users/[0-9a-fA-F-]+$")
+    }
+}

@@ -1,6 +1,11 @@
 package dev.jellyboost.core.common
 
-/** Every repository maps transport/SDK exceptions onto one of these, so no UI layer reasons about status codes. */
+/**
+ * Every repository maps transport/SDK exceptions onto one of these, so no UI layer reasons about status codes.
+ *
+ * `reason` is the stable code a Jellyboost server puts in its `{reason, message}` error body (`already-best`,
+ * `not-configured`…); `null` for every stock Jellyfin answer.
+ */
 sealed interface AppError {
     data class Network(
         val cause: Throwable? = null,
@@ -8,10 +13,12 @@ sealed interface AppError {
 
     data class Unauthorized(
         val cause: Throwable? = null,
+        val reason: String? = null,
     ) : AppError
 
     data class NotFound(
         val id: String,
+        val reason: String? = null,
     ) : AppError
 
     /**
@@ -27,6 +34,7 @@ sealed interface AppError {
     data class Server(
         val statusCode: Int?,
         val cause: Throwable? = null,
+        val reason: String? = null,
     ) : AppError
 
     data class Storage(

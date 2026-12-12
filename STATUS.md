@@ -93,8 +93,8 @@ Known issues / owed:
 
 ## Current milestone: M14 — Breadth & theming (approved 2026-08-28; tracks 4 and 6 landed, gate green; Settings hub landed on `m14/settings-hub`)
 
-**Track 1 (multi-server and account switching), review fixes (2026-12-12, branch
-`m14-track1-switching-ui`; device walk owed).** Every way of leaving an account (switcher, saved
+**Track 1 (multi-server and account switching), review fixes (2026-12-12, merged to `main` as
+`9f094a5a`; device walk done except the cast row).** Every way of leaving an account (switcher, saved
 accounts, sign-in over, sign-out) asks first while anything plays, ends the outgoing account's
 video, music and detached cast with their stop reports, and no longer lets a late report or cache
 write land under the incoming account. DECISIONS.md 2026-12-12, *M14 track 1 review fixes*.
@@ -103,9 +103,23 @@ write land under the incoming account. DECISIONS.md 2026-12-12, *M14 track 1 rev
   saved-server cards, the saved-accounts screen and the Forget dialog. Login (error and progress
   states, the public-user picker, the password field) and Quick Connect have no ATF case yet; owner:
   the next `:feature:auth` change.
-- **Device walk owed:** switch while a film casts with the player closed (the TV stops, no report
-  under the new account); switch from Saved accounts and sign in over an account while music plays
-  (both ask); tap Libraries after a switch (fresh screen).
+- **Device walk (test tablet, test-server, two accounts on one server, 2026-12-12 build `9f094a5a`):**
+
+  | # | Check | Result |
+  |---|---|---|
+  | 1 | Account page: identity row, "N accounts on M servers", Manage servers (1 then 2 accounts) | PASS |
+  | 2 | Switcher sheet: current "Signed in now", other "Ready to switch", Add another server, shared-downloads note | PASS |
+  | 3 | Server Setup saved card: Current · On this network · 1 account; absent from the discovered list | PASS |
+  | 4 | Sign in as someone else while music plays: asks to stop the track; music stopped; Home shows the new account's rows | PASS |
+  | 5 | Switch via switcher: ~1 s, "Now watching as <account> · <server>" snackbar, outgoing browse cache dropped | PASS |
+  | 6 | Libraries after a switch: Films opened under A, switched to B, Libraries tab reopens at the library list | PASS |
+  | 7 | Switcher while music plays: "Switch to <account>? Playback will stop. <account>'s spot in <track> is saved"; Cancel keeps playing as A; Stop & switch posts `Sessions/Playing/Stopped` before the switch | PASS |
+  | 8 | Saved accounts chip while music plays: same confirm, stop report then switch | PASS |
+  | 9 | Switch while a film casts with the player closed | BLOCKED — no Cast receiver visible to the tablet (no route in `media_router`); remaining step: power the Chromecast, cast a film, close the player, switch, confirm the TV stops and the stop report goes out under the outgoing account |
+
+  Not walked: a second *server* (only one test server exists), the instrumented a11y suites added in
+  this track (compiled only). The app was found freshly installed, most likely because the last `connectedDebugAndroidTest`
+  run uninstalls the app under test; downloads on the tablet were lost with it.
 
 **Cast wave: device walk on the test tablet with a Chromecast Ultra (2026-09-27, all merged on
 main).** Walked and passing: a paused receiver loads playing and the transport toggles it; a

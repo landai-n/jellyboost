@@ -23,6 +23,9 @@
     <string name="player_audio">音軌</string>
     <string name="player_subtitles">字幕</string>
     <string name="player_subtitles_off">關閉</string>
+    <string name="player_track_audio_spoken">音軌：%1$s</string>
+    <string name="player_track_subtitles_spoken">字幕：%1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">字幕：關閉。外語對白仍會以%1$s顯示。</string>
     <string name="player_quality">畫質</string>
     <string name="player_speed">速度</string>
     <string name="player_display">畫面</string>

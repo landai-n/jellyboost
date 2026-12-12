@@ -67,6 +67,23 @@ internal class PlayerViewModelCastTest : PlayerViewModelCastFixture() {
         }
 
     @Test
+    fun `subtitles turned off here stay off on the television`() =
+        runTest(dispatcher) {
+            val model = castViewModel()
+            advanceUntilIdle()
+            model.selectSubtitleTrack(null)
+            advanceUntilIdle()
+            local.snapshot = ON_THE_PHONE
+            val requests = recordResolves()
+
+            framework.onSessionStarted("Living Room TV")
+            advanceUntilIdle()
+
+            requests.last().castTarget shouldBe true
+            requests.last().subtitleStreamIndex shouldBe PlayerViewModel.SUBTITLES_OFF
+        }
+
+    @Test
     fun `a film that was playing here carries on playing there`() =
         runTest(dispatcher) {
             castViewModel()

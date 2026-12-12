@@ -28,6 +28,9 @@
     <string name="player_audio">Audio</string>
     <string name="player_subtitles">Sottotitoli</string>
     <string name="player_subtitles_off">Disattivati</string>
+    <string name="player_track_audio_spoken">Audio: %1$s</string>
+    <string name="player_track_subtitles_spoken">Sottotitoli: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Sottotitoli: Disattivati. Le battute in lingua straniera vengono comunque mostrate in %1$s.</string>
     <string name="player_quality">Qualità</string>
     <string name="player_speed">Velocità</string>
     <string name="player_display">Schermo</string>

@@ -25,6 +25,9 @@
     <string name="player_audio">অডিও</string>
     <string name="player_subtitles">সাবটাইটেল</string>
     <string name="player_subtitles_off">বন্ধ</string>
+    <string name="player_track_audio_spoken">অডিও: %1$s</string>
+    <string name="player_track_subtitles_spoken">সাবটাইটেল: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">সাবটাইটেল: বন্ধ. বিদেশি ভাষার সংলাপ এখনও %1$s ভাষায় দেখানো হয়।</string>
     <string name="player_quality">মান</string>
     <string name="player_speed">গতি</string>
     <string name="player_display">ডিসপ্লে</string>

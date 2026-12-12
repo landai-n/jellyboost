@@ -29,6 +29,9 @@
     <string name="player_audio">Audio</string>
     <string name="player_subtitles">Subtitri</string>
     <string name="player_subtitles_off">Izslēgts</string>
+    <string name="player_track_audio_spoken">Audio: %1$s</string>
+    <string name="player_track_subtitles_spoken">Subtitri: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Subtitri: Izslēgts. Svešvalodas replikas joprojām tiek rādītas (%1$s).</string>
     <string name="player_quality">Kvalitāte</string>
     <string name="player_speed">Ātrums</string>
     <string name="player_display">Ekrāns</string>

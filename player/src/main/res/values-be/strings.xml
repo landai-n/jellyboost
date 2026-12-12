@@ -32,6 +32,9 @@
     <string name="player_audio">Аўдыё</string>
     <string name="player_subtitles">Субцітры</string>
     <string name="player_subtitles_off">Выключаны</string>
+    <string name="player_track_audio_spoken">Аўдыё: %1$s</string>
+    <string name="player_track_subtitles_spoken">Субцітры: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Субцітры: Выключаны. Рэплікі на замежнай мове ўсё роўна паказваюцца (%1$s).</string>
     <string name="player_quality">Якасць</string>
     <string name="player_speed">Хуткасць</string>
     <string name="player_display">Экран</string>

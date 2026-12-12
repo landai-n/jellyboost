@@ -38,6 +38,9 @@
     <string name="player_audio">الصوت</string>
     <string name="player_subtitles">الترجمة</string>
     <string name="player_subtitles_off">إيقاف</string>
+    <string name="player_track_audio_spoken">الصوت: %1$s</string>
+    <string name="player_track_subtitles_spoken">الترجمة: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">الترجمة: إيقاف. لا تزال السطور بلغة أجنبية تُعرض بـ%1$s.</string>
     <string name="player_quality">الجودة</string>
     <string name="player_speed">السرعة</string>
     <string name="player_display">العرض</string>

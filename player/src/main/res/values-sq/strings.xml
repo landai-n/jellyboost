@@ -26,6 +26,9 @@
     <string name="player_audio">Audio</string>
     <string name="player_subtitles">Titrat</string>
     <string name="player_subtitles_off">Joaktiv</string>
+    <string name="player_track_audio_spoken">Audio: %1$s</string>
+    <string name="player_track_subtitles_spoken">Titrat: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Titrat: Joaktiv. Rreshtat në gjuhë të huaj shfaqen ende në %1$s.</string>
     <string name="player_quality">Cilësia</string>
     <string name="player_speed">Shpejtësia</string>
     <string name="player_display">Ekrani</string>

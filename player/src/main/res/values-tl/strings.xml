@@ -25,6 +25,9 @@
     <string name="player_audio">Audio</string>
     <string name="player_subtitles">Subtitle</string>
     <string name="player_subtitles_off">Naka-off</string>
+    <string name="player_track_audio_spoken">Audio: %1$s</string>
+    <string name="player_track_subtitles_spoken">Subtitle: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Subtitle: Naka-off. Ipinapakita pa rin sa %1$s ang mga linya sa ibang wika.</string>
     <string name="player_quality">Kalidad</string>
     <string name="player_speed">Bilis</string>
     <string name="player_display">Display</string>

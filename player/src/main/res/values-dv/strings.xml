@@ -26,6 +26,9 @@
     <string name="player_audio">އޯޑިއޯ</string>
     <string name="player_subtitles">ސަބްޓައިޓަލް</string>
     <string name="player_subtitles_off">އޮފް</string>
+    <string name="player_track_audio_spoken">އޯޑިއޯ: %1$s</string>
+    <string name="player_track_subtitles_spoken">ސަބްޓައިޓަލް: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">ސަބްޓައިޓަލް: އޮފް. ބޭރު ބަހުގެ ޖުމްލަތައް އަދިވެސް %1$s ގައި ދައްކާނެ.</string>
     <string name="player_quality">ކޮލިޓީ</string>
     <string name="player_speed">ސްޕީޑް</string>
     <string name="player_display">ޑިސްޕްލޭ</string>

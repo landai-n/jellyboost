@@ -28,6 +28,9 @@
     <string name="player_audio">Áudio</string>
     <string name="player_subtitles">Legendas</string>
     <string name="player_subtitles_off">Desativadas</string>
+    <string name="player_track_audio_spoken">Áudio: %1$s</string>
+    <string name="player_track_subtitles_spoken">Legendas: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Legendas: Desativadas. As falas em língua estrangeira continuam a ser mostradas em %1$s.</string>
     <string name="player_quality">Qualidade</string>
     <string name="player_speed">Velocidade</string>
     <string name="player_display">Imagem</string>

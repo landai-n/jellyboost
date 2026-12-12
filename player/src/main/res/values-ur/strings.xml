@@ -26,6 +26,9 @@
     <string name="player_audio">آڈیو</string>
     <string name="player_subtitles">ذیلی سرخیاں</string>
     <string name="player_subtitles_off">آف</string>
+    <string name="player_track_audio_spoken">آڈیو: %1$s</string>
+    <string name="player_track_subtitles_spoken">ذیلی سرخیاں: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">ذیلی سرخیاں: آف. غیر ملکی زبان کی سطریں اب بھی %1$s میں دکھائی جاتی ہیں۔</string>
     <string name="player_quality">کوالٹی</string>
     <string name="player_speed">رفتار</string>
     <string name="player_display">ڈسپلے</string>

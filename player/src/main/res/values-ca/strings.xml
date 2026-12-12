@@ -28,6 +28,9 @@
     <string name="player_audio">Àudio</string>
     <string name="player_subtitles">Subtítols</string>
     <string name="player_subtitles_off">Desactivats</string>
+    <string name="player_track_audio_spoken">Àudio: %1$s</string>
+    <string name="player_track_subtitles_spoken">Subtítols: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Subtítols: Desactivats. Les línies en una altra llengua encara es mostren en %1$s.</string>
     <string name="player_quality">Qualitat</string>
     <string name="player_speed">Velocitat</string>
     <string name="player_display">Pantalla</string>

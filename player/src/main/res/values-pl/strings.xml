@@ -32,6 +32,9 @@
     <string name="player_audio">Dźwięk</string>
     <string name="player_subtitles">Napisy</string>
     <string name="player_subtitles_off">Wyłączone</string>
+    <string name="player_track_audio_spoken">Dźwięk: %1$s</string>
+    <string name="player_track_subtitles_spoken">Napisy: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Napisy: Wyłączone. Kwestie w języku obcym nadal są wyświetlane (%1$s).</string>
     <string name="player_quality">Jakość</string>
     <string name="player_speed">Szybkość</string>
     <string name="player_display">Obraz</string>

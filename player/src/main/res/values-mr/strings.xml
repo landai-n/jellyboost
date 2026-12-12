@@ -26,6 +26,9 @@
     <string name="player_audio">ऑडिओ</string>
     <string name="player_subtitles">सबटायटल्स</string>
     <string name="player_subtitles_off">बंद</string>
+    <string name="player_track_audio_spoken">ऑडिओ: %1$s</string>
+    <string name="player_track_subtitles_spoken">सबटायटल्स: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">सबटायटल्स: बंद. परदेशी भाषेतील ओळी अजूनही %1$s मध्ये दाखवल्या जातात.</string>
     <string name="player_quality">गुणवत्ता</string>
     <string name="player_speed">वेग</string>
     <string name="player_display">डिस्प्ले</string>

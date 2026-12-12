@@ -26,6 +26,9 @@
     <string name="player_audio">Ljóð</string>
     <string name="player_subtitles">Undirtekstir</string>
     <string name="player_subtitles_off">Sløkt</string>
+    <string name="player_track_audio_spoken">Ljóð: %1$s</string>
+    <string name="player_track_subtitles_spoken">Undirtekstir: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Undirtekstir: Sløkt. Linjur á fremmandamáli verða framvegis víst (%1$s).</string>
     <string name="player_quality">Gæði</string>
     <string name="player_speed">Ferð</string>
     <string name="player_display">Skermur</string>

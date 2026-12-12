@@ -25,6 +25,9 @@
     <string name="player_audio">ශබ්ද</string>
     <string name="player_subtitles">උපසිරැසි</string>
     <string name="player_subtitles_off">නැත</string>
+    <string name="player_track_audio_spoken">ශබ්ද: %1$s</string>
+    <string name="player_track_subtitles_spoken">උපසිරැසි: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">උපසිරැසි: නැත. විදේශ භාෂා පේළි තවමත් %1$s භාෂාවෙන් පෙන්වයි.</string>
     <string name="player_quality">ගුණත්වය</string>
     <string name="player_speed">වේගය</string>
     <string name="player_display">සංදර්ශකය</string>

@@ -23,6 +23,9 @@
     <string name="player_audio">音声</string>
     <string name="player_subtitles">字幕</string>
     <string name="player_subtitles_off">オフ</string>
+    <string name="player_track_audio_spoken">音声：%1$s</string>
+    <string name="player_track_subtitles_spoken">字幕：%1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">字幕：オフ。外国語のセリフは引き続き%1$sで表示されます。</string>
     <string name="player_quality">画質</string>
     <string name="player_speed">速度</string>
     <string name="player_display">画面</string>

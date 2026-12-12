@@ -26,6 +26,9 @@
     <string name="player_audio">ஆடியோ</string>
     <string name="player_subtitles">வசன வரிகள்</string>
     <string name="player_subtitles_off">ஆஃப்</string>
+    <string name="player_track_audio_spoken">ஆடியோ: %1$s</string>
+    <string name="player_track_subtitles_spoken">வசன வரிகள்: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">வசன வரிகள்: ஆஃப். வெளிநாட்டு மொழி வரிகள் இன்னும் %1$s மொழியில் காட்டப்படும்.</string>
     <string name="player_quality">தரம்</string>
     <string name="player_speed">வேகம்</string>
     <string name="player_display">காட்சி</string>

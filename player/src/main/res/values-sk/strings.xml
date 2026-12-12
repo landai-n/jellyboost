@@ -32,6 +32,9 @@
     <string name="player_audio">Zvuk</string>
     <string name="player_subtitles">Titulky</string>
     <string name="player_subtitles_off">Vypnuté</string>
+    <string name="player_track_audio_spoken">Zvuk: %1$s</string>
+    <string name="player_track_subtitles_spoken">Titulky: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Titulky: Vypnuté. Repliky v cudzom jazyku sa stále zobrazujú (%1$s).</string>
     <string name="player_quality">Kvalita</string>
     <string name="player_speed">Rýchlosť</string>
     <string name="player_display">Obraz</string>

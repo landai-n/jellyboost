@@ -25,6 +25,9 @@
     <string name="player_audio">Sono</string>
     <string name="player_subtitles">Subtekstoj</string>
     <string name="player_subtitles_off">Malŝaltitaj</string>
+    <string name="player_track_audio_spoken">Sono: %1$s</string>
+    <string name="player_track_subtitles_spoken">Subtekstoj: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Subtekstoj: Malŝaltitaj. Fremdlingvaj linioj ankoraŭ montriĝas (%1$s).</string>
     <string name="player_quality">Kvalito</string>
     <string name="player_speed">Rapido</string>
     <string name="player_display">Ekrano</string>

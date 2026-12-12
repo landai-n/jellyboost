@@ -28,6 +28,9 @@
     <string name="player_audio">Audio</string>
     <string name="player_subtitles">Sous-titres</string>
     <string name="player_subtitles_off">Désactivés</string>
+    <string name="player_track_audio_spoken">Audio: %1$s</string>
+    <string name="player_track_subtitles_spoken">Sous-titres: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Sous-titres: Désactivés. Les répliques en langue étrangère restent affichées en %1$s.</string>
     <string name="player_quality">Qualité</string>
     <string name="player_speed">Vitesse</string>
     <string name="player_display">Affichage</string>

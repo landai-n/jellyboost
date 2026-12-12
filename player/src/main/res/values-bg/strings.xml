@@ -26,6 +26,9 @@
     <string name="player_audio">Аудио</string>
     <string name="player_subtitles">Субтитри</string>
     <string name="player_subtitles_off">Изключени</string>
+    <string name="player_track_audio_spoken">Аудио: %1$s</string>
+    <string name="player_track_subtitles_spoken">Субтитри: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Субтитри: Изключени. Репликите на чужд език все още се показват (%1$s).</string>
     <string name="player_quality">Качество</string>
     <string name="player_speed">Скорост</string>
     <string name="player_display">Дисплей</string>

@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import dev.jellyboost.player.R
+import dev.jellyboost.player.tracks.entryFor
 
 /** Declaration order is the bottom bar's drawing order. */
 internal enum class SheetChipId {
@@ -41,8 +42,9 @@ internal data class SheetChipSpec(
  */
 internal fun sheetChipSpecs(state: PlayerUiState): List<SheetChipSpec> =
     listOf(
-        SheetChipSpec(SheetChipId.AUDIO, state.audioTracks.size > 1),
-        SheetChipSpec(SheetChipId.SUBTITLES, state.subtitleTracks.isNotEmpty()),
+        SheetChipSpec(SheetChipId.AUDIO, state.audioMenu.size > 1),
+        // "Off" alone is no choice: a file whose only subtitle is forced has nothing to pick.
+        SheetChipSpec(SheetChipId.SUBTITLES, state.subtitleMenu.size > 1),
         SheetChipSpec(SheetChipId.SPEED, !state.syncPlay.inGroup && state.canSetSpeed),
         SheetChipSpec(SheetChipId.GROUP, state.syncPlay.inGroup),
         SheetChipSpec(SheetChipId.QUEUE, state.syncPlay.inGroup && state.syncPlay.hasQueue),
@@ -123,6 +125,7 @@ internal class SheetChipValues(
 @Composable
 internal fun sheetChipValues(state: PlayerUiState): SheetChipValues {
     val subtitlesOff = stringResource(R.string.player_subtitles_off)
+    val nameOf = rememberLanguageNamer()
     val quality = stringResource(state.quality.labelRes())
     val queue =
         pluralStringResource(
@@ -132,10 +135,9 @@ internal fun sheetChipValues(state: PlayerUiState): SheetChipValues {
         )
 
     return SheetChipValues(
-        audio = state.audioTracks.firstOrNull { it.index == state.selectedAudioIndex }?.label,
+        audio = state.audioMenu.entryFor(state.selectedAudioIndex)?.label(nameOf, subtitlesOff),
         subtitles =
-            state.subtitleTracks.firstOrNull { it.index == state.selectedSubtitleIndex }?.label
-                ?: subtitlesOff,
+            state.subtitleMenu.entryFor(state.selectedSubtitleIndex)?.label(nameOf, subtitlesOff) ?: subtitlesOff,
         speed = state.speed.label,
         quality = quality,
         group = state.syncPlay.groupName,

@@ -82,6 +82,19 @@ class SheetChipSpecTest {
     }
 
     @Test
+    fun `two streams of one language are one menu row, so no picker`() {
+        val english = PlaybackTrack(index = 1, label = "English", language = "eng", codec = "truehd")
+        val state = PlayerUiState(audioTracks = listOf(english, english.copy(index = 2, codec = "ac3")))
+        SheetChipId.AUDIO.isVisibleIn(state) shouldBe false
+    }
+
+    @Test
+    fun `a file whose only subtitle is forced offers no subtitle picker`() {
+        val forced = PlaybackTrack(index = 3, label = "Forced", language = "eng", codec = "subrip", isForced = true)
+        SheetChipId.SUBTITLES.isVisibleIn(PlayerUiState(subtitleTracks = listOf(forced))) shouldBe false
+    }
+
+    @Test
     fun `subtitles are offered whenever the item has any`() {
         SheetChipId.SUBTITLES.isVisibleIn(state(subtitleTracks = 0)) shouldBe false
         SheetChipId.SUBTITLES.isVisibleIn(state(subtitleTracks = 1)) shouldBe true

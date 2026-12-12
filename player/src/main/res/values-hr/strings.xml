@@ -29,6 +29,9 @@
     <string name="player_audio">Zvuk</string>
     <string name="player_subtitles">Titlovi</string>
     <string name="player_subtitles_off">Isključeno</string>
+    <string name="player_track_audio_spoken">Zvuk: %1$s</string>
+    <string name="player_track_subtitles_spoken">Titlovi: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Titlovi: Isključeno. Replike na stranom jeziku i dalje se prikazuju (%1$s).</string>
     <string name="player_quality">Kvaliteta</string>
     <string name="player_speed">Brzina</string>
     <string name="player_display">Zaslon</string>

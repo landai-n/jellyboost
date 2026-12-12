@@ -23,6 +23,9 @@
     <string name="player_audio">오디오</string>
     <string name="player_subtitles">자막</string>
     <string name="player_subtitles_off">끄기</string>
+    <string name="player_track_audio_spoken">오디오: %1$s</string>
+    <string name="player_track_subtitles_spoken">자막: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">자막: 끄기. 외국어 대사는 계속 %1$s(으)로 표시됩니다.</string>
     <string name="player_quality">화질</string>
     <string name="player_speed">속도</string>
     <string name="player_display">화면</string>

@@ -25,6 +25,9 @@
     <string name="player_audio">აუდიო</string>
     <string name="player_subtitles">სუბტიტრები</string>
     <string name="player_subtitles_off">გამორთული</string>
+    <string name="player_track_audio_spoken">აუდიო: %1$s</string>
+    <string name="player_track_subtitles_spoken">სუბტიტრები: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">სუბტიტრები: გამორთული. უცხოენოვანი რეპლიკები მაინც ნაჩვენებია (%1$s).</string>
     <string name="player_quality">ხარისხი</string>
     <string name="player_speed">სისწრაფე</string>
     <string name="player_display">ეკრანი</string>

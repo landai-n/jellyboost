@@ -25,6 +25,9 @@
     <string name="player_audio">Ses</string>
     <string name="player_subtitles">Altyazı</string>
     <string name="player_subtitles_off">Kapalı</string>
+    <string name="player_track_audio_spoken">Ses: %1$s</string>
+    <string name="player_track_subtitles_spoken">Altyazı: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Altyazı: Kapalı. Yabancı dildeki satırlar yine de gösterilir (%1$s).</string>
     <string name="player_quality">Kalite</string>
     <string name="player_speed">Hız</string>
     <string name="player_display">Görüntü</string>

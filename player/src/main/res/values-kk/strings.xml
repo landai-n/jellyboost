@@ -26,6 +26,9 @@
     <string name="player_audio">Аудио</string>
     <string name="player_subtitles">Субтитрлер</string>
     <string name="player_subtitles_off">Өшірулі</string>
+    <string name="player_track_audio_spoken">Аудио: %1$s</string>
+    <string name="player_track_subtitles_spoken">Субтитрлер: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Субтитрлер: Өшірулі. Шет тіліндегі жолдар бәрібір көрсетіледі (%1$s).</string>
     <string name="player_quality">Сапа</string>
     <string name="player_speed">Жылдамдық</string>
     <string name="player_display">Экран</string>

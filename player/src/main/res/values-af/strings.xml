@@ -26,6 +26,9 @@
     <string name="player_audio">Oudio</string>
     <string name="player_subtitles">Onderskrifte</string>
     <string name="player_subtitles_off">Af</string>
+    <string name="player_track_audio_spoken">Oudio: %1$s</string>
+    <string name="player_track_subtitles_spoken">Onderskrifte: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Onderskrifte: Af. Reëls in ander tale word steeds in %1$s gewys.</string>
     <string name="player_quality">Gehalte</string>
     <string name="player_speed">Spoed</string>
     <string name="player_display">Skerm</string>

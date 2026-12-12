@@ -22,6 +22,9 @@
     <string name="player_audio">Âm thanh</string>
     <string name="player_subtitles">Phụ đề</string>
     <string name="player_subtitles_off">Tắt</string>
+    <string name="player_track_audio_spoken">Âm thanh: %1$s</string>
+    <string name="player_track_subtitles_spoken">Phụ đề: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Phụ đề: Tắt. Lời thoại tiếng nước ngoài vẫn được hiển thị bằng %1$s.</string>
     <string name="player_quality">Chất lượng</string>
     <string name="player_speed">Tốc độ</string>
     <string name="player_display">Hiển thị</string>

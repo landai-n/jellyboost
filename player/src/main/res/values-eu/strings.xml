@@ -25,6 +25,9 @@
     <string name="player_audio">Audioa</string>
     <string name="player_subtitles">Azpitituluak</string>
     <string name="player_subtitles_off">Itzalita</string>
+    <string name="player_track_audio_spoken">Audioa: %1$s</string>
+    <string name="player_track_subtitles_spoken">Azpitituluak: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Azpitituluak: Itzalita. Atzerriko hizkuntzako lerroak oraindik erakusten dira (%1$s).</string>
     <string name="player_quality">Kalitatea</string>
     <string name="player_speed">Abiadura</string>
     <string name="player_display">Pantaila</string>

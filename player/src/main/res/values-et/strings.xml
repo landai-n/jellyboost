@@ -26,6 +26,9 @@
     <string name="player_audio">Heli</string>
     <string name="player_subtitles">Subtiitrid</string>
     <string name="player_subtitles_off">Väljas</string>
+    <string name="player_track_audio_spoken">Heli: %1$s</string>
+    <string name="player_track_subtitles_spoken">Subtiitrid: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Subtiitrid: Väljas. Võõrkeelsed read kuvatakse endiselt (%1$s).</string>
     <string name="player_quality">Kvaliteet</string>
     <string name="player_speed">Kiirus</string>
     <string name="player_display">Ekraan</string>

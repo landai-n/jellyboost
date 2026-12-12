@@ -26,6 +26,9 @@
     <string name="player_audio">Ήχος</string>
     <string name="player_subtitles">Υπότιτλοι</string>
     <string name="player_subtitles_off">Ανενεργοί</string>
+    <string name="player_track_audio_spoken">Ήχος: %1$s</string>
+    <string name="player_track_subtitles_spoken">Υπότιτλοι: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Υπότιτλοι: Ανενεργοί. Οι γραμμές σε ξένη γλώσσα εξακολουθούν να εμφανίζονται (%1$s).</string>
     <string name="player_quality">Ποιότητα</string>
     <string name="player_speed">Ταχύτητα</string>
     <string name="player_display">Οθόνη</string>

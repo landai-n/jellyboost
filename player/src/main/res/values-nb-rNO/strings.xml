@@ -26,6 +26,9 @@
     <string name="player_audio">Lyd</string>
     <string name="player_subtitles">Undertekster</string>
     <string name="player_subtitles_off">Av</string>
+    <string name="player_track_audio_spoken">Lyd: %1$s</string>
+    <string name="player_track_subtitles_spoken">Undertekster: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Undertekster: Av. Replikker på fremmedspråk vises fortsatt på %1$s.</string>
     <string name="player_quality">Kvalitet</string>
     <string name="player_speed">Hastighet</string>
     <string name="player_display">Skjerm</string>

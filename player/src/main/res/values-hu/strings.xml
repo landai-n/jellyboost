@@ -26,6 +26,9 @@
     <string name="player_audio">Hang</string>
     <string name="player_subtitles">Feliratok</string>
     <string name="player_subtitles_off">Ki</string>
+    <string name="player_track_audio_spoken">Hang: %1$s</string>
+    <string name="player_track_subtitles_spoken">Feliratok: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Feliratok: Ki. Az idegen nyelvű sorok továbbra is megjelennek (%1$s).</string>
     <string name="player_quality">Minőség</string>
     <string name="player_speed">Sebesség</string>
     <string name="player_display">Kép</string>

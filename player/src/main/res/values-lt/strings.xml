@@ -32,6 +32,9 @@
     <string name="player_audio">Garsas</string>
     <string name="player_subtitles">Subtitrai</string>
     <string name="player_subtitles_off">Išjungta</string>
+    <string name="player_track_audio_spoken">Garsas: %1$s</string>
+    <string name="player_track_subtitles_spoken">Subtitrai: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Subtitrai: Išjungta. Užsienio kalba ištarti sakiniai vis tiek rodomi (%1$s).</string>
     <string name="player_quality">Kokybė</string>
     <string name="player_speed">Greitis</string>
     <string name="player_display">Vaizdas</string>

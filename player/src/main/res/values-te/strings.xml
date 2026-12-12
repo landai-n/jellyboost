@@ -26,6 +26,9 @@
     <string name="player_audio">ఆడియో</string>
     <string name="player_subtitles">సబ్‌టైటిల్స్</string>
     <string name="player_subtitles_off">ఆఫ్</string>
+    <string name="player_track_audio_spoken">ఆడియో: %1$s</string>
+    <string name="player_track_subtitles_spoken">సబ్‌టైటిల్స్: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">సబ్‌టైటిల్స్: ఆఫ్. విదేశీ భాషా పంక్తులు ఇప్పటికీ %1$sలో చూపబడతాయి.</string>
     <string name="player_quality">నాణ్యత</string>
     <string name="player_speed">వేగం</string>
     <string name="player_display">ప్రదర్శన</string>

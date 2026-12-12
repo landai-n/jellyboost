@@ -26,6 +26,9 @@
     <string name="player_audio">صدا</string>
     <string name="player_subtitles">زیرنویس</string>
     <string name="player_subtitles_off">خاموش</string>
+    <string name="player_track_audio_spoken">صدا: %1$s</string>
+    <string name="player_track_subtitles_spoken">زیرنویس: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">زیرنویس: خاموش. سطرهای زبان خارجی همچنان به %1$s نمایش داده می‌شوند.</string>
     <string name="player_quality">کیفیت</string>
     <string name="player_speed">سرعت</string>
     <string name="player_display">تصویر</string>

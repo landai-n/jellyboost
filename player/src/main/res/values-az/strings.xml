@@ -25,6 +25,9 @@
     <string name="player_audio">Səs</string>
     <string name="player_subtitles">Altyazı</string>
     <string name="player_subtitles_off">Deaktiv</string>
+    <string name="player_track_audio_spoken">Səs: %1$s</string>
+    <string name="player_track_subtitles_spoken">Altyazı: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Altyazı: Deaktiv. Xarici dildəki sətirlər yenə də göstərilir (%1$s).</string>
     <string name="player_quality">Keyfiyyət</string>
     <string name="player_speed">Sürət</string>
     <string name="player_display">Ekran</string>

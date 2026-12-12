@@ -35,7 +35,9 @@ import dev.jellyboost.core.ui.theme.JellyfinTypeExtras
 import dev.jellyboost.player.R
 import dev.jellyboost.player.model.PlaybackQuality
 import dev.jellyboost.player.model.PlaybackSpeed
-import dev.jellyboost.player.model.PlaybackTrack
+import dev.jellyboost.player.tracks.NO_SUBTITLES
+import dev.jellyboost.player.tracks.TrackEntry
+import dev.jellyboost.player.tracks.entryFor
 import kotlin.math.roundToInt
 import dev.jellyboost.core.ui.R as CoreUiR
 
@@ -47,35 +49,60 @@ import dev.jellyboost.core.ui.R as CoreUiR
  */
 @Composable
 internal fun PlayerAudioDialog(
-    state: PlayerUiState,
+    entries: List<TrackEntry>,
+    selectedIndex: Int?,
     onSelect: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val nameOf = rememberLanguageNamer()
+    val selected = entries.entryFor(selectedIndex)
     OptionDialog(
         title = stringResource(R.string.player_audio),
-        options = state.audioTracks.map { it.asOption(selected = it.index == state.selectedAudioIndex) },
+        options =
+            entries.map { entry ->
+                val label = entry.label(nameOf, offLabel = "")
+                Option(
+                    key = entry.index,
+                    label = label,
+                    selected = entry == selected,
+                    spoken = stringResource(R.string.player_track_audio_spoken, label),
+                )
+            },
         onSelect = { index -> index?.let(onSelect) },
         onDismiss = onDismiss,
     )
 }
 
-/** "Off" is the first row: a real choice, not an absence. */
+/**
+ * "Off" is the first row: a real choice, not an absence. It plays the forced track of the audio's language when
+ * there is one, so its spoken sentence says so; the row itself still reads "Off".
+ */
 @Composable
 internal fun PlayerSubtitleDialog(
-    state: PlayerUiState,
+    entries: List<TrackEntry>,
+    selectedIndex: Int?,
     onSelect: (Int?) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val nameOf = rememberLanguageNamer()
+    val offLabel = stringResource(R.string.player_subtitles_off)
+    val selected = entries.entryFor(selectedIndex)
     OptionDialog(
         title = stringResource(R.string.player_subtitles),
         options =
-            listOf(
+            entries.map { entry ->
+                val label = entry.label(nameOf, offLabel)
                 Option(
-                    key = null,
-                    label = stringResource(R.string.player_subtitles_off),
-                    selected = state.selectedSubtitleIndex == null,
-                ),
-            ) + state.subtitleTracks.map { it.asOption(selected = it.index == state.selectedSubtitleIndex) },
+                    key = entry.index.takeIf { it != NO_SUBTITLES },
+                    label = label,
+                    selected = entry == selected,
+                    spoken =
+                        when (val forced = entry.forcedLanguage?.takeIf { entry.off }) {
+                            null -> stringResource(R.string.player_track_subtitles_spoken, label)
+                            else -> stringResource(R.string.player_track_subtitles_off_forced_spoken, nameOf(forced))
+                        },
+                )
+            },
         onSelect = onSelect,
         onDismiss = onDismiss,
     )
@@ -191,11 +218,12 @@ private fun LevelSlider(
     }
 }
 
-/** [key] is `null` for the "off" entry. */
+/** [key] is `null` for the "off" entry; [spoken] replaces [label] for a screen reader. */
 private data class Option(
     val key: Int?,
     val label: String,
     val selected: Boolean,
+    val spoken: String? = null,
 )
 
 @Composable
@@ -226,9 +254,14 @@ private fun OptionDialog(
                                     // (`onClick = null`), so without the role the picker announces as bare taps.
                                     role = Role.RadioButton,
                                     onClick = {
-                                        onSelect(option.key)
+                                        // The selected row stands for every stream of its language, so a tap on it
+                                        // must not swap the one playing for the row's representative.
+                                        if (!option.selected) onSelect(option.key)
                                         onDismiss()
                                     },
+                                ).then(
+                                    option.spoken?.let { spoken -> Modifier.semantics { contentDescription = spoken } }
+                                        ?: Modifier,
                                 ).padding(vertical = Dimens.SpaceSmall),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -244,9 +277,6 @@ private fun OptionDialog(
         },
     )
 }
-
-private fun PlaybackTrack.asOption(selected: Boolean): Option =
-    Option(key = index, label = label.ifBlank { language.orEmpty() }, selected = selected)
 
 /** Shared with the bottom bar's quality chip. */
 internal fun PlaybackQuality.labelRes(): Int =

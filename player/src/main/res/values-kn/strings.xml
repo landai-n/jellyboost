@@ -26,6 +26,9 @@
     <string name="player_audio">ಆಡಿಯೋ</string>
     <string name="player_subtitles">ಉಪಶೀರ್ಷಿಕೆಗಳು</string>
     <string name="player_subtitles_off">ಆಫ್</string>
+    <string name="player_track_audio_spoken">ಆಡಿಯೋ: %1$s</string>
+    <string name="player_track_subtitles_spoken">ಉಪಶೀರ್ಷಿಕೆಗಳು: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">ಉಪಶೀರ್ಷಿಕೆಗಳು: ಆಫ್. ವಿದೇಶಿ ಭಾಷೆಯ ಸಾಲುಗಳನ್ನು ಇನ್ನೂ %1$s ನಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="player_quality">ಗುಣಮಟ್ಟ</string>
     <string name="player_speed">ವೇಗ</string>
     <string name="player_display">ಪ್ರದರ್ಶನ</string>

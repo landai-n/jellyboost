@@ -25,6 +25,9 @@
     <string name="player_audio">Audio</string>
     <string name="player_subtitles">Subtitles</string>
     <string name="player_subtitles_off">Off</string>
+    <string name="player_track_audio_spoken">Audio: %1$s</string>
+    <string name="player_track_subtitles_spoken">Subtitles: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Subtitles: Off. Foreign-language lines are still shown in %1$s.</string>
     <string name="player_quality">Quality</string>
     <string name="player_speed">Speed</string>
     <string name="player_display">Display</string>

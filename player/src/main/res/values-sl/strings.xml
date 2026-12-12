@@ -32,6 +32,9 @@
     <string name="player_audio">Zvok</string>
     <string name="player_subtitles">Podnapisi</string>
     <string name="player_subtitles_off">Izklopljeno</string>
+    <string name="player_track_audio_spoken">Zvok: %1$s</string>
+    <string name="player_track_subtitles_spoken">Podnapisi: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Podnapisi: Izklopljeno. Replike v tujem jeziku so še vedno prikazane (%1$s).</string>
     <string name="player_quality">Kakovost</string>
     <string name="player_speed">Hitrost</string>
     <string name="player_display">Zaslon</string>

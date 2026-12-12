@@ -26,6 +26,9 @@
     <string name="player_audio">Ääni</string>
     <string name="player_subtitles">Tekstitykset</string>
     <string name="player_subtitles_off">Pois</string>
+    <string name="player_track_audio_spoken">Ääni: %1$s</string>
+    <string name="player_track_subtitles_spoken">Tekstitykset: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Tekstitykset: Pois. Vieraskieliset repliikit näytetään silti (%1$s).</string>
     <string name="player_quality">Laatu</string>
     <string name="player_speed">Nopeus</string>
     <string name="player_display">Kuva</string>

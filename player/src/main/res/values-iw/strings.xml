@@ -29,6 +29,9 @@
     <string name="player_audio">שמע</string>
     <string name="player_subtitles">כתוביות</string>
     <string name="player_subtitles_off">כבוי</string>
+    <string name="player_track_audio_spoken">שמע: %1$s</string>
+    <string name="player_track_subtitles_spoken">כתוביות: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">כתוביות: כבוי. שורות בשפה זרה עדיין מוצגות (%1$s).</string>
     <string name="player_quality">איכות</string>
     <string name="player_speed">מהירות</string>
     <string name="player_display">תצוגה</string>

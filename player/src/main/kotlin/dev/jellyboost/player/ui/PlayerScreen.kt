@@ -132,8 +132,8 @@ internal fun PlayerScreen(
                 onPlayPause = viewModel::togglePlayPause,
                 onSeekTo = viewModel::seekTo,
                 onSeekBy = viewModel::seekBy,
-                onSelectAudio = viewModel::selectAudioTrack,
-                onSelectSubtitle = viewModel::selectSubtitleTrack,
+                onSelectAudio = viewModel::selectAudioEntry,
+                onSelectSubtitle = viewModel::selectSubtitleEntry,
                 onSelectQuality = viewModel::selectQuality,
                 onSelectSpeed = viewModel::selectSpeed,
                 onSkipSegment = viewModel::skipCurrentSegment,
@@ -360,10 +360,20 @@ private fun PanelHost(
         null -> Unit
 
         PlayerPanel.AUDIO ->
-            PlayerAudioDialog(state = state, onSelect = actions.onSelectAudio, onDismiss = onDismiss)
+            PlayerAudioDialog(
+                entries = state.audioMenu,
+                selectedIndex = state.selectedAudioIndex,
+                onSelect = actions.onSelectAudio,
+                onDismiss = onDismiss,
+            )
 
         PlayerPanel.SUBTITLES ->
-            PlayerSubtitleDialog(state = state, onSelect = actions.onSelectSubtitle, onDismiss = onDismiss)
+            PlayerSubtitleDialog(
+                entries = state.subtitleMenu,
+                selectedIndex = state.selectedSubtitleIndex,
+                onSelect = actions.onSelectSubtitle,
+                onDismiss = onDismiss,
+            )
 
         PlayerPanel.SPEED ->
             PlayerSpeedDialog(state = state, onSelect = actions.onSelectSpeed, onDismiss = onDismiss)

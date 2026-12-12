@@ -321,6 +321,24 @@ class DownloadFilePlannerTest {
     }
 
     @Test
+    fun `a forced subtitle is fetched like any other, so Off can still play it offline`() {
+        val plan =
+            planner.plan(
+                movie(
+                    streams =
+                        listOf(
+                            subtitleStream(index = 6, language = "fra", external = false).copy(isForced = true),
+                            subtitleStream(index = 7, language = "fra", external = false),
+                        ),
+                ),
+                DIRECTORY,
+                quality = DownloadQuality.MEDIUM,
+            )
+
+        plan.filter { it.type == DownloadFileType.SUBTITLE }.map { it.streamIndex } shouldContainExactly listOf(6, 7)
+    }
+
+    @Test
     fun `a stream the server will not hand over separately is never asked for`() {
         // `supportsExternalStream = false` is the server saying it cannot extract this one; asking
         // anyway is a 404 for every optional file of every download.

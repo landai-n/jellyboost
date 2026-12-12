@@ -22,6 +22,9 @@
     <string name="player_audio">เสียง</string>
     <string name="player_subtitles">คำบรรยาย</string>
     <string name="player_subtitles_off">ปิด</string>
+    <string name="player_track_audio_spoken">เสียง: %1$s</string>
+    <string name="player_track_subtitles_spoken">คำบรรยาย: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">คำบรรยาย: ปิด บทพูดภาษาต่างประเทศยังคงแสดงเป็นภาษา%1$s</string>
     <string name="player_quality">คุณภาพ</string>
     <string name="player_speed">ความเร็ว</string>
     <string name="player_display">การแสดงผล</string>

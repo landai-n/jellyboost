@@ -26,6 +26,9 @@
     <string name="player_audio">Audio</string>
     <string name="player_subtitles">Ënnertitelen</string>
     <string name="player_subtitles_off">Aus</string>
+    <string name="player_track_audio_spoken">Audio: %1$s</string>
+    <string name="player_track_subtitles_spoken">Ënnertitelen: %1$s</string>
+    <string name="player_track_subtitles_off_forced_spoken">Ënnertitelen: Aus. Passagen an enger Friemsprooch ginn ëmmer nach op %1$s ugewisen.</string>
     <string name="player_quality">Qualitéit</string>
     <string name="player_speed">Vitesse</string>
     <string name="player_display">Uweisung</string>

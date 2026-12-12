@@ -56,6 +56,9 @@ import dev.jellyboost.player.syncplay.SyncPlayHostSnapshot
 import dev.jellyboost.player.syncplay.SyncPlayLocalSession
 import dev.jellyboost.player.syncplay.SyncPlayPlaybackHost
 import dev.jellyboost.player.syncplay.model.SyncPlayRepeatMode
+import dev.jellyboost.player.tracks.NO_SUBTITLES
+import dev.jellyboost.player.tracks.subtitleAfterAudioSwitch
+import dev.jellyboost.player.tracks.subtitleMenu
 import dev.jellyboost.player.trickplay.TrickplayResolver
 import dev.jellyboost.player.upnext.UpNextController
 import dev.jellyboost.player.upnext.UpNextEpisode
@@ -740,21 +743,90 @@ internal class PlayerViewModel
          * exception is [goesHome] — an in-stream switch that happened to succeed would strand a
          * forced-remote session on the network when its file can serve the selection.
          */
-        internal fun selectAudioTrack(jellyfinIndex: Int) {
+        internal fun selectAudioTrack(jellyfinIndex: Int) = switchAudio(jellyfinIndex, subtitleAfter = null)
+
+        /**
+         * A pick from the audio menu, whose rows stand for every stream of a language: [entryIndex] is the row's
+         * representative, swapped for a stream of the same row the download holds when it does not. While
+         * subtitles are "Off" the switch also moves to the forced track of the new language
+         * ([subtitleAfterAudioSwitch]) in the same step, so a re-negotiation asks for both at once.
+         */
+        internal fun selectAudioEntry(entryIndex: Int) {
+            val active = session ?: return
+            val state = _uiState.value
+            val entry = state.audioMenu.firstOrNull { it.index == entryIndex }
+            val target =
+                entry?.let { active.preferLocal(it.index, it.indexes) { index -> playsAudioLocally(index) } }
+                    ?: entryIndex
+            val subtitles = state.subtitleTracks
+            val subtitleAfter =
+                subtitles
+                    .subtitleAfterAudioSwitch(state.audioTracks, active.source.selectedSubtitleIndex, target)
+                    ?.let { forced ->
+                        val off = subtitles.subtitleMenu(state.audioTracks, target).first()
+                        active.preferLocal(forced, off.indexes) { index ->
+                            playsSubtitleLocally(index.takeIf { it != NO_SUBTITLES })
+                        }
+                    }?.takeIf { it != (active.source.selectedSubtitleIndex ?: NO_SUBTITLES) }
+            switchAudio(target, subtitleAfter)
+        }
+
+        /** A pick from the subtitle menu; `null` is "Off" with no forced track to play. */
+        internal fun selectSubtitleEntry(entryIndex: Int?) {
+            val active = session ?: return
+            val wanted = entryIndex ?: NO_SUBTITLES
+            val entry = _uiState.value.subtitleMenu.firstOrNull { it.index == wanted }
+            val target =
+                entry?.let {
+                    active.preferLocal(it.index, it.indexes) { index ->
+                        playsSubtitleLocally(index.takeIf { it != NO_SUBTITLES })
+                    }
+                } ?: wanted
+            selectSubtitleTrack(target.takeIf { it != NO_SUBTITLES })
+        }
+
+        /**
+         * The row's representative unless the download cannot play it and another stream of the row can: streaming
+         * a second copy of a language the file already holds buys nothing. Never while casting, where the file is
+         * out of reach anyway.
+         */
+        private fun ActiveSession.preferLocal(
+            index: Int,
+            indexes: List<Int>,
+            plays: LocalPlaybackMediaSource.(Int) -> Boolean,
+        ): Int {
+            val local = localSource?.takeIf { !isCasting } ?: return index
+            if (local.plays(index)) return index
+            return indexes.firstOrNull { local.plays(it) } ?: index
+        }
+
+        /** @param subtitleAfter the subtitle the switch moves to, [NO_SUBTITLES] for off; `null` keeps it. */
+        private fun switchAudio(
+            jellyfinIndex: Int,
+            subtitleAfter: Int?,
+        ) {
             // A tap that beats the first `TracksChanged` outranks the open's own choice.
             updateSession { it.copy(pendingAudioIndex = null) }
             val active = session ?: return
             val current = active.source
-            val home = active.goesHome(audioIndex = jellyfinIndex, subtitleIndex = current.selectedSubtitleIndex)
+            val subtitleIndex =
+                when (subtitleAfter) {
+                    null -> current.selectedSubtitleIndex
+                    NO_SUBTITLES -> null
+                    else -> subtitleAfter
+                }
+            val home = active.goesHome(audioIndex = jellyfinIndex, subtitleIndex = subtitleIndex)
             if (!home && playerHandle.selectAudioTrack(current, jellyfinIndex)) {
                 updateSession { it.copy(source = current.withSelectedAudio(jellyfinIndex)) }
                 _uiState.update { it.copy(selectedAudioIndex = jellyfinIndex) }
+                if (subtitleAfter != null) selectSubtitleTrack(subtitleIndex)
                 return
             }
             if (current is LocalPlaybackMediaSource && !isOnline) return refuseLocalTrackChange(current)
             val remote = active.needsServer(home)
+            val request = current.asRequest(remote, isCasting).copy(audioStreamIndex = jellyfinIndex)
             reopenSession(
-                current.asRequest(remote, isCasting).copy(audioStreamIndex = jellyfinIndex),
+                if (subtitleAfter == null) request else request.copy(subtitleStreamIndex = subtitleAfter),
                 trackChangeMessage(current, remote),
             )
         }
@@ -1654,7 +1726,9 @@ private fun PlaybackMediaSource.asRequest(
         mediaSourceId = mediaSourceId,
         maxStreamingBitrate = (this as? RemotePlaybackMediaSource)?.maxStreamingBitrate,
         audioStreamIndex = selectedAudioIndex,
-        subtitleStreamIndex = selectedSubtitleIndex,
+        // `null` here would let the server pick its default again, undoing an "Off" across a quality change, a
+        // cast transfer or a decoder fallback.
+        subtitleStreamIndex = selectedSubtitleIndex ?: PlayerViewModel.SUBTITLES_OFF,
         forceRemote = forceRemote,
         castTarget = castTarget,
         // A track change on an Auto stream is still an Auto stream; the resolver re-fills the cap.

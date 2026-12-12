@@ -12,6 +12,9 @@ import dev.jellyboost.player.model.TrickplayTiles
 import dev.jellyboost.player.segments.MediaSegment
 import dev.jellyboost.player.session.tapPlays
 import dev.jellyboost.player.syncplay.model.SyncPlayRepeatMode
+import dev.jellyboost.player.tracks.TrackEntry
+import dev.jellyboost.player.tracks.audioMenu
+import dev.jellyboost.player.tracks.subtitleMenu
 import dev.jellyboost.player.upnext.UpNextEpisode
 
 /**
@@ -107,6 +110,12 @@ internal data class PlayerUiState(
     val receiverLetGo: Boolean = false,
 ) {
     val isReady: Boolean get() = !isLoading && errorMessage == null
+
+    /** What the audio picker lists: one entry per language. */
+    val audioMenu: List<TrackEntry> by lazy { audioTracks.audioMenu() }
+
+    /** What the subtitle picker lists: "Off" first, forced tracks folded into it for the playing audio. */
+    val subtitleMenu: List<TrackEntry> by lazy { subtitleTracks.subtitleMenu(audioTracks, selectedAudioIndex) }
 
     /**
      * **The tap's own rule** (`PlayerViewModel.togglePlayPause`), so the label never offers the opposite

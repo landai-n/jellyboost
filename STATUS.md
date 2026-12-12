@@ -181,8 +181,8 @@ Waves 0–6 per `docs/notes/jellyboost-m15-plan.md`; stock-Jellyfin compatibilit
   uiautomator the picker's selected flag sits on an unlabelled node beside the labelled row: the
   ATF run should confirm TalkBack reads "selected" on the row itself.
 
-**Wave 2 — per-user languages (implemented 2026-12-12 on a worktree branch; adversarially reviewed,
-14 confirmed findings fixed; not walked on a device).** Settings gains a Languages category on
+**Wave 2 — per-user languages (2026-12-12; adversarially reviewed, 14 confirmed findings fixed; merged
+to `main` as `5b8c1127`, walk fix `100e2443`; walked on the test tablet).** Settings gains a Languages category on
 Jellyboost servers only (absent on stock): the metadata language and the languages the user
 understands, both saved on the server; a new metadata language may offer to fill empty stock
 audio/subtitle preferences; a save drops the browse cache and reloads browse screens. Saves run in
@@ -195,9 +195,26 @@ lives in `:core:network` (gate and seam stay internal). See
   session where losing the sign-ins is fine. Translations of the new strings for dv, fo, lb, eo, si, mn,
   kn, te, pa, ka, ta and yue are lower-confidence; the plural `many`/`zero` forms of ar, iw, be, lt and
   sl deserve a native check.
-- **Next:** the device walk (Jellyboost account: change the language, check Home/Detail titles and
-  posters refetch; tick then Back at once, the tick is kept; offline rows; the question; a stock server
-  shows no Languages row), and the instrumented run above.
+- **Device walk (test tablet, build `100e2443`; the test account on test-server, the demo account on the
+  public Jellyfin demo server):**
+
+  | # | Check | Result |
+  |---|---|---|
+  | L1 | Jellyboost server: Languages row after Playback, summary = current language | PASS |
+  | L2 | Page matches the canvas: two rows with values and captions, the downloads note | PASS |
+  | L3 | "Find a language" filters and announces the count; each language listed once | FAIL → fixed (`100e2443`): the server's regional listings (`fr-ca`, `pt-br`, `es-419`, `zh-*`) showed as a second French etc.; they now fold into their language |
+  | L4 | Tick French, tick English, Back twice at once: both kept, page reads "French, English" | PASS |
+  | L5 | Reopen: Ticked section first, in tick order; while open, a tick does not move its row | PASS |
+  | L6 | Language picker: Library default first, naming the library language; choosing saves and returns | PASS |
+  | L7 | The question after a new language, empty audio/subtitle preferences ("Not now" walked; accept covered by tests) | PASS |
+  | L8 | Home reloads in the new language at once ("Les Moutons détectives" → "The Sheep Detectives") | PASS |
+  | L9 | Stock server (demo account): no Languages row, no error | PASS |
+
+  The test account was set back to French with nothing ticked afterwards. Not walked: offline rows,
+  the two-pane landscape layout. Deviation from the canvas: the question's buttons are M3 text
+  buttons, not the canvas's pill buttons (minor; left as is).
+- **Next:** Wave 3 (Leaving soon / Keep it / Keep forever; Claude Design canvas first), and the
+  instrumented run above.
 
 ## Milestone: M14 — Breadth & theming (paused 2026-12-12: tracks 1, 4 and 6 landed; tracks 2, 3, 5 and track 6's owed checks deferred to after M15; `m14` not yet tagged)
 

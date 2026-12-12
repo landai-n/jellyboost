@@ -9,6 +9,7 @@ import org.jellyfin.sdk.api.client.extensions.mediaInfoApi
 import org.jellyfin.sdk.api.client.extensions.mediaSegmentsApi
 import org.jellyfin.sdk.api.client.extensions.playStateApi
 import org.jellyfin.sdk.api.client.extensions.userLibraryApi
+import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.MediaSegmentDto
 import org.jellyfin.sdk.model.api.MediaSegmentType
 import org.jellyfin.sdk.model.api.PlaybackInfoDto
@@ -81,6 +82,13 @@ internal class SdkPlayerApi
             withContext(ioDispatcher) {
                 apiClient.mediaSegmentsApi
                     .getItemSegments(itemId = itemId, includeSegmentTypes = types)
+                    .content.items
+            }
+
+        override suspend fun getIntros(itemId: UUID): List<BaseItemDto> =
+            withContext(ioDispatcher) {
+                apiClient.userLibraryApi
+                    .getIntros(itemId = itemId)
                     .content.items
             }
 

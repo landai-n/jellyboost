@@ -76,6 +76,12 @@ internal data class PlayerUiState(
      * by the time the state is written (`SegmentSkipController`).
      */
     val skippableSegment: MediaSegment? = null,
+    /**
+     * Non-`null` while an intro queued ahead of the film plays: the screen offers a way straight to the
+     * film and says which intro this is. The seek bar then reads the intro, and nothing that belongs to the
+     * film — segments, up next, trickplay — is offered over it.
+     */
+    val intro: IntroProgress? = null,
     /** Drives the picture-in-picture window's aspect ratio. */
     val videoWidth: Int = 0,
     val videoHeight: Int = 0,
@@ -278,6 +284,12 @@ internal enum class PlayerMessage {
     CastPlaybackStopped,
 }
 
+/** Which of the intros queued ahead of the film is playing: [number] of [count], counted from 1. */
+internal data class IntroProgress(
+    val number: Int,
+    val count: Int,
+)
+
 /** Bundled so the composables stay under the parameter limit. */
 internal data class PlayerActions(
     val onPlayPause: () -> Unit,
@@ -297,6 +309,8 @@ internal data class PlayerActions(
     val onSetGroupShuffle: (Boolean) -> Unit = {},
     val onSetGroupRepeat: (SyncPlayRepeatMode) -> Unit = {},
     val onLeaveGroup: () -> Unit = {},
+    /** Jumps past the intros still queued, straight to the film. */
+    val onSkipIntros: () -> Unit = {},
 )
 
 /**
@@ -321,6 +335,7 @@ internal fun PlayerActions.reportingInteraction(onInteraction: () -> Unit): Play
         onSetGroupShuffle = reporting(onInteraction, onSetGroupShuffle),
         onSetGroupRepeat = reporting(onInteraction, onSetGroupRepeat),
         onLeaveGroup = reporting(onInteraction, onLeaveGroup),
+        onSkipIntros = reporting(onInteraction, onSkipIntros),
     )
 
 private fun reporting(

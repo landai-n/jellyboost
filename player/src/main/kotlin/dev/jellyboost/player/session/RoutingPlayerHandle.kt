@@ -85,6 +85,15 @@ internal class RoutingPlayerHandle
             playWhenReady: Boolean,
         ) = active.prepare(source, spec, startPositionMs, playWhenReady)
 
+        override fun prepareWithIntros(
+            intros: List<PlaybackMediaItemSpec>,
+            source: PlaybackMediaSource,
+            spec: PlaybackMediaItemSpec,
+            playWhenReady: Boolean,
+        ): Boolean = active.prepareWithIntros(intros, source, spec, playWhenReady)
+
+        override fun skipToFeature(): Boolean = active.skipToFeature()
+
         override fun play() = active.play()
 
         override fun pause() = active.pause()

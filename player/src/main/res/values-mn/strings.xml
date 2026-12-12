@@ -38,6 +38,7 @@
     <string name="player_done">Болсон</string>
 
     <string name="player_skip_intro">Эхлэлийг алгасах</string>
+    <string name="player_intro_playing">Оршил %1$d / %2$d тоглож байна</string>
     <string name="player_skip_outro">Төгсгөлийг алгасах</string>
 
     <string name="player_up_next_title">Дараагийн</string>

@@ -39,6 +39,7 @@
     <string name="player_percent">%1$d pour cent</string>
     <string name="player_done">Terminé</string>
     <string name="player_skip_intro">Ignorer le générique</string>
+    <string name="player_intro_playing">Intro %1$d sur %2$d en cours</string>
     <string name="player_skip_outro">Ignorer la fin</string>
 
     <string name="player_up_next_title">À suivre</string>

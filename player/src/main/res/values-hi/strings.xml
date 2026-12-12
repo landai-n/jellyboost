@@ -38,6 +38,7 @@
     <string name="player_done">हो गया</string>
 
     <string name="player_skip_intro">इंट्रो छोड़ें</string>
+    <string name="player_intro_playing">इंट्रो %1$d / %2$d चल रहा है</string>
     <string name="player_skip_outro">आउट्रो छोड़ें</string>
 
     <string name="player_up_next_title">आगे देखें</string>

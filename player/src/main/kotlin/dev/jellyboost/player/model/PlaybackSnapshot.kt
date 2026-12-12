@@ -8,6 +8,10 @@ import dev.jellyboost.core.common.Ticks
  * @property isValid whether the reading describes **this session's own media**. Always `true` for a
  *   local player; a cast player mirrors a receiver anything on the network may reload, and such a
  *   reading is a position belonging to nothing of ours. `PlaybackReporter` refuses to write one.
+ * @property mediaId the Jellyfin item id of the playlist entry the reading was taken on, when the player
+ *   knows it; `null` from a player that does not say (a receiver, a test double). With intros queued ahead
+ *   of a feature the local player holds several items, and this is the only thing telling an intro's
+ *   position from the feature's ([isOf]).
  */
 data class PlaybackSnapshot(
     val positionMs: Long = 0L,
@@ -16,10 +20,18 @@ data class PlaybackSnapshot(
     val isPlaying: Boolean = false,
     val hasEnded: Boolean = false,
     val isValid: Boolean = true,
+    val mediaId: String? = null,
 ) {
     /** Jellyfin ticks (100 ns units) — the unit every server-side report uses. */
     val positionTicks: Long get() = Ticks.millisToTicks(positionMs)
 }
+
+/**
+ * `false` only when the reading names another item than [source]. A reading that names none is not
+ * refused: only the local player queues more than one item, and it always names the one it is on.
+ */
+internal fun PlaybackSnapshot.isOf(source: PlaybackMediaSource): Boolean =
+    mediaId == null || mediaId == source.itemId.toString()
 
 internal fun Long.ticksToMillis(): Long = Ticks.ticksToMillis(this)
 

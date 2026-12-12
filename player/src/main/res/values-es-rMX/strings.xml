@@ -39,6 +39,7 @@
     <string name="player_percent">%1$d por ciento</string>
     <string name="player_done">Listo</string>
     <string name="player_skip_intro">Saltar introducción</string>
+    <string name="player_intro_playing">Reproduciendo intro %1$d de %2$d</string>
     <string name="player_skip_outro">Saltar créditos finales</string>
 
     <string name="player_up_next_title">A continuación</string>

@@ -36,6 +36,7 @@
     <string name="player_percent">%1$d პროცენტი</string>
     <string name="player_done">მზადაა</string>
     <string name="player_skip_intro">შესავლის გამოტოვება</string>
+    <string name="player_intro_playing">მიმდინარეობს ინტრო %1$d / %2$d</string>
     <string name="player_skip_outro">დასასრულის გამოტოვება</string>
 
     <string name="player_up_next_title">შემდეგი</string>

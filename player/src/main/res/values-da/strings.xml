@@ -38,6 +38,7 @@
     <string name="player_done">Færdig</string>
 
     <string name="player_skip_intro">Spring intro over</string>
+    <string name="player_intro_playing">Intro %1$d af %2$d afspilles</string>
     <string name="player_skip_outro">Spring outro over</string>
 
     <string name="player_up_next_title">Op næste</string>

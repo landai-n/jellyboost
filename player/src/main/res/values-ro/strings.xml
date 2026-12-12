@@ -39,6 +39,7 @@
     <string name="player_percent">%1$d la sută</string>
     <string name="player_done">Gata</string>
     <string name="player_skip_intro">Sari peste genericul de început</string>
+    <string name="player_intro_playing">Se redă introducerea %1$d din %2$d</string>
     <string name="player_skip_outro">Sari peste genericul de final</string>
 
     <string name="player_up_next_title">Urmează</string>

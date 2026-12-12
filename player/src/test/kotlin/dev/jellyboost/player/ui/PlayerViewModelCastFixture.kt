@@ -76,6 +76,7 @@ internal abstract class PlayerViewModelCastFixture : PlayerViewModelFixture() {
                     // Must be the same holder the coordinator writes: the controller re-checks it at
                     // prepare time, and a private never-casting default would re-resolve every open.
                     castStatus = castStatus,
+                    intros = introSource,
                 ),
             playerHandle = routing,
             reporter = reporter,

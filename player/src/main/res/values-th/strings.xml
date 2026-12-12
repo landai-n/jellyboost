@@ -33,6 +33,7 @@
     <string name="player_percent">%1$d เปอร์เซ็นต์</string>
     <string name="player_done">เสร็จสิ้น</string>
     <string name="player_skip_intro">ข้ามอินโทร</string>
+    <string name="player_intro_playing">กำลังเล่นอินโทร %1$d จาก %2$d</string>
     <string name="player_skip_outro">ข้ามเอาต์โทร</string>
 
     <string name="player_up_next_title">ตอนถัดไป</string>

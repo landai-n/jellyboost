@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -82,6 +83,7 @@ import dev.jellyboost.core.ui.theme.GlassDefaults
 import dev.jellyboost.core.ui.theme.JellyfinTheme
 import dev.jellyboost.player.R
 import dev.jellyboost.player.cast.rememberCastStatusIsLive
+import dev.jellyboost.player.segments.MediaSegment
 import dev.jellyboost.player.syncplay.ui.SyncPlayGroupSheet
 import dev.jellyboost.player.syncplay.ui.SyncPlayQueueSheet
 import io.github.peerless2012.ass.media.AssHandler
@@ -144,6 +146,7 @@ internal fun PlayerScreen(
                 onSetGroupShuffle = viewModel::setGroupShuffle,
                 onSetGroupRepeat = viewModel::setGroupRepeat,
                 onLeaveGroup = viewModel::leaveGroup,
+                onSkipIntros = viewModel::skipIntros,
                 // One wrapper for the whole bundle, so an action added later cannot quietly stop
                 // counting as use of the player.
             ).reportingInteraction { interactions++ }
@@ -289,35 +292,16 @@ internal fun PlayerScreen(
                 BufferingIndicator(state = state, modifier = Modifier.align(Alignment.Center))
             }
 
-            // Stacked, not aligned independently: an intro offer can co-occur with the up-next card
-            // (the outro one is suppressed by `PlayerViewModel.applySegmentDecision`), and two
-            // overlays sharing a corner must not draw on top of each other.
-            Column(
+            CornerOffers(
+                upNext = state.upNext,
+                intro = state.intro,
+                skippableSegment = state.skippableSegment,
+                actions = actions,
                 modifier =
                     Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = Dimens.SpaceExtraLarge, bottom = SKIP_BUTTON_BOTTOM_PADDING),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium),
-            ) {
-                state.upNext?.let { upNext ->
-                    UpNextCard(
-                        episode = upNext.episode,
-                        onPlayNext = actions.onPlayNext,
-                        onDismiss = actions.onDismissUpNext,
-                    )
-                }
-
-                state.skippableSegment?.let { segment ->
-                    SkipSegmentButton(
-                        kind = segment.kind,
-                        onClick = actions.onSkipSegment,
-                        // Time-boxed: gone once the segment is, so it has to be announced rather
-                        // than found by traversal.
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
-                }
-            }
+            )
 
             // The player is immersive and consumes no window insets, so the shared host's
             // chrome/gesture-bar rule resolves to zero and [SNACKBAR_PADDING] is the floor that
@@ -491,6 +475,76 @@ private fun SkipSegmentButton(
         leadingIcon = Icons.Filled.SkipNext,
         // Over raw video with no controls scrim behind it: the flat dark fill, not white@6% —
         // and with it the ink and edge, which cannot follow a page this pill is never drawn on.
+        tint = VIDEO_GLASS_FILL,
+        contentColor = Color.White,
+        borderColor = GlassDefaults.DarkGhostBorder,
+    )
+}
+
+/**
+ * Stacked, not aligned independently: a segment offer can co-occur with the up-next card (the outro one
+ * is suppressed by `PlayerViewModel.applySegmentDecision`), and two overlays sharing a corner must not draw
+ * on top of each other. The intro offer never shows with either — nothing of the film's is decided while an
+ * intro plays.
+ */
+@Composable
+private fun CornerOffers(
+    upNext: UpNextState?,
+    intro: IntroProgress?,
+    skippableSegment: MediaSegment?,
+    actions: PlayerActions,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium),
+    ) {
+        upNext?.let {
+            UpNextCard(
+                episode = it.episode,
+                onPlayNext = actions.onPlayNext,
+                onDismiss = actions.onDismissUpNext,
+            )
+        }
+
+        intro?.let { SkipIntrosButton(intro = it, onClick = actions.onSkipIntros) }
+
+        skippableSegment?.let { segment ->
+            SkipSegmentButton(
+                kind = segment.kind,
+                onClick = actions.onSkipSegment,
+                // Time-boxed: gone once the segment is, so it has to be announced rather
+                // than found by traversal.
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+    }
+}
+
+/**
+ * The way past the intros queued ahead of the film, drawn as the segment skip is and in the same place (the
+ * two never show together: no segment is offered over an intro). Shown for as long as an intro plays, not
+ * time-boxed, and it says which intro this is through its state, announced politely as each one starts — a
+ * film that opens on a trailer is otherwise indistinguishable from the wrong film.
+ */
+@Composable
+private fun SkipIntrosButton(
+    intro: IntroProgress,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val playing = stringResource(R.string.player_intro_playing, intro.number, intro.count)
+    GhostPillButton(
+        text = stringResource(R.string.player_skip_intro),
+        onClick = onClick,
+        modifier =
+            modifier.semantics {
+                stateDescription = playing
+                liveRegion = LiveRegionMode.Polite
+            },
+        small = true,
+        leadingIcon = Icons.Filled.SkipNext,
         tint = VIDEO_GLASS_FILL,
         contentColor = Color.White,
         borderColor = GlassDefaults.DarkGhostBorder,

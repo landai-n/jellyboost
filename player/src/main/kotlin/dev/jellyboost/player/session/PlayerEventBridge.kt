@@ -1,5 +1,6 @@
 package dev.jellyboost.player.session
 
+import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
@@ -52,6 +53,18 @@ internal fun playerEventListener(
                 Player.STATE_ENDED -> emit(PlayerEvent.Ended)
                 else -> Unit
             }
+        }
+
+        override fun onMediaItemTransition(
+            mediaItem: MediaItem?,
+            reason: Int,
+        ) {
+            emit(
+                PlayerEvent.MediaItemChanged(
+                    mediaId = mediaItem?.mediaId,
+                    automatic = reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO,
+                ),
+            )
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {

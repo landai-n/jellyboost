@@ -180,6 +180,7 @@ class PlayerActionsInteractionTest {
                 "shuffle:true" to { actions.onSetGroupShuffle(true) },
                 "repeat:None" to { actions.onSetGroupRepeat(SyncPlayRepeatMode.None) },
                 "leaveGroup" to { actions.onLeaveGroup() },
+                "skipIntros" to { actions.onSkipIntros() },
             )
 
         invocations.forEach { (_, invoke) -> invoke() }
@@ -205,5 +206,6 @@ class PlayerActionsInteractionTest {
             onSetGroupShuffle = { shuffle -> forwarded += "shuffle:$shuffle" },
             onSetGroupRepeat = { mode -> forwarded += "repeat:$mode" },
             onLeaveGroup = { forwarded += "leaveGroup" },
+            onSkipIntros = { forwarded += "skipIntros" },
         )
 }

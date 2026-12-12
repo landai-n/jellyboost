@@ -38,6 +38,7 @@
     <string name="player_done">ಮುಗಿದಿದೆ</string>
 
     <string name="player_skip_intro">ಇಂಟ್ರೋ ಬಿಟ್ಟುಬಿಡಿ</string>
+    <string name="player_intro_playing">ಇಂಟ್ರೋ %1$d / %2$d ಪ್ಲೇ ಆಗುತ್ತಿದೆ</string>
     <string name="player_skip_outro">ಔಟ್ರೋ ಬಿಟ್ಟುಬಿಡಿ</string>
 
     <string name="player_up_next_title">ಮುಂದಿನದು</string>

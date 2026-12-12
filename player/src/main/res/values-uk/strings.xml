@@ -44,6 +44,7 @@
     <string name="player_done">Готово</string>
 
     <string name="player_skip_intro">Пропустити заставку</string>
+    <string name="player_intro_playing">Відтворюється вступ %1$d з %2$d</string>
     <string name="player_skip_outro">Пропустити завершення</string>
 
     <string name="player_up_next_title">Далі</string>

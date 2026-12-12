@@ -166,6 +166,55 @@ internal class ExoPlayerHandle
         }
 
         /**
+         * Intros first, the feature last, in one timeline: ExoPlayer buffers the feature while the last
+         * intro plays and moves into it without a reopen. Each entry is built exactly as [prepare] builds a
+         * lone item — the feature keeps its sidecar merge and child order — and every entry keeps its Jellyfin
+         * item id as `mediaId`, which is how [snapshot] says whose position it is reading.
+         */
+        override fun prepareWithIntros(
+            intros: List<PlaybackMediaItemSpec>,
+            source: PlaybackMediaSource,
+            spec: PlaybackMediaItemSpec,
+            playWhenReady: Boolean,
+        ): Boolean {
+            if (intros.isEmpty()) {
+                prepare(spec, startPositionMs = 0L, playWhenReady = playWhenReady)
+                return true
+            }
+            startPlaybackService()
+            with(requirePlayer()) {
+                assSubtitles.addFonts(spec.fonts)
+                TrackSelectionController(this).reset()
+                val factory = styledAssMediaSourceFactory ?: mediaSourceFactory
+                val feature =
+                    if (spec.audioSidecars.isEmpty()) {
+                        factory.createMediaSource(spec.toMediaItem())
+                    } else {
+                        spec.toMergedSource()
+                    }
+                val playlist = intros.map { factory.createMediaSource(it.toMediaItem()) } + feature
+                setMediaSources(
+                    playlist,
+                    // startMediaItemIndex =
+                    0,
+                    // startPositionMs =
+                    0L,
+                )
+                this.playWhenReady = playWhenReady
+                prepare()
+            }
+            return true
+        }
+
+        override fun skipToFeature(): Boolean {
+            val current = exoPlayer ?: return false
+            val last = current.mediaItemCount - 1
+            if (last <= 0 || current.currentMediaItemIndex >= last) return false
+            current.seekTo(last, 0L)
+            return true
+        }
+
+        /**
          * The main source and its audio sidecars, in the child order [prepare] documents.
          *
          * The children are built by the *plain* factory whenever libass could not survive the second
@@ -217,6 +266,7 @@ internal class ExoPlayerHandle
                 bufferedMs = current.bufferedPosition.coerceAtLeast(0L),
                 isPlaying = current.isPlaying,
                 hasEnded = current.playbackState == Player.STATE_ENDED,
+                mediaId = current.currentMediaItem?.mediaId,
             )
         }
 

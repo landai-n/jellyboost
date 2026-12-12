@@ -384,7 +384,8 @@ private fun BottomBar(
         Scrubber(
             position = position,
             durationMs = state.durationMs,
-            trickplay = state.trickplay,
+            // The film's thumbnails say nothing about an intro's frames.
+            trickplay = state.trickplay.takeIf { state.intro == null },
             onSeekTo = actions.onSeekTo,
         )
 

@@ -1,5 +1,6 @@
 package dev.jellyboost.player.api
 
+import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.MediaSegmentDto
 import org.jellyfin.sdk.model.api.MediaSegmentType
 import org.jellyfin.sdk.model.api.PlaybackInfoDto
@@ -50,6 +51,12 @@ internal interface PlayerApi {
         itemId: UUID,
         types: Collection<MediaSegmentType>,
     ): List<MediaSegmentDto>
+
+    /**
+     * `GET /Items/{itemId}/Intros` — stock Jellyfin: what an intro provider (a cinema-mode plugin, local
+     * trailers) queues ahead of [itemId]. A server with no provider answers an empty list.
+     */
+    suspend fun getIntros(itemId: UUID): List<BaseItemDto>
 
     /**
      * `GET /Playback/BitrateTest` — [size] bytes of zeroes, worth nothing but the time they took to arrive.

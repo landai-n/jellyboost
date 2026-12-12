@@ -99,6 +99,38 @@ internal class FakePlayerHandle : PlayerHandle {
         prepare(spec, startPositionMs, playWhenReady)
     }
 
+    /** `false` makes this a handle that cannot queue intros — a receiver's answer. */
+    var queuesIntros = true
+
+    /** The intros of every [prepareWithIntros] that queued them, oldest first. */
+    val preparedIntros = mutableListOf<List<PlaybackMediaItemSpec>>()
+
+    /** How many times [skipToFeature] moved the player. */
+    var skipsToFeature = 0
+        private set
+
+    override fun prepareWithIntros(
+        intros: List<PlaybackMediaItemSpec>,
+        source: PlaybackMediaSource,
+        spec: PlaybackMediaItemSpec,
+        playWhenReady: Boolean,
+    ): Boolean {
+        if (!queuesIntros) return super.prepareWithIntros(intros, source, spec, playWhenReady)
+        preparedIntros += intros
+        preparedSource = source
+        prepare(spec, startPositionMs = 0L, playWhenReady = playWhenReady)
+        // As the real player does: the reading is of the first intro until the playlist moves on.
+        snapshot = snapshot.copy(mediaId = intros.firstOrNull()?.mediaId)
+        return true
+    }
+
+    override fun skipToFeature(): Boolean {
+        if (preparedIntros.isEmpty()) return false
+        skipsToFeature++
+        snapshot = PlaybackSnapshot(mediaId = preparedSource?.itemId?.toString(), isPlaying = snapshot.isPlaying)
+        return true
+    }
+
     /**
      * Writable so a test can be a receiver left paused under a masked `playWhenReady = true`;
      * cleared by [play], as a receiver that received the play no longer is.

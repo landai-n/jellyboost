@@ -36,6 +36,7 @@
     <string name="player_percent">%1$d procentoj</string>
     <string name="player_done">Farita</string>
     <string name="player_skip_intro">Preterlasi la enkondukon</string>
+    <string name="player_intro_playing">Ludanta enkondukon %1$d el %2$d</string>
     <string name="player_skip_outro">Preterlasi la finaĵon</string>
 
     <string name="player_up_next_title">Sekve</string>

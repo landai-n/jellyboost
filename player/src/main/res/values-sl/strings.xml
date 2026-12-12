@@ -44,6 +44,7 @@
     <string name="player_done">Končano</string>
 
     <string name="player_skip_intro">Preskoči uvod</string>
+    <string name="player_intro_playing">Predvaja se uvod %1$d od %2$d</string>
     <string name="player_skip_outro">Preskoči zaključek</string>
 
     <string name="player_up_next_title">Naslednje</string>

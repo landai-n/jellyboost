@@ -38,6 +38,7 @@
     <string name="player_done">ہو گیا</string>
 
     <string name="player_skip_intro">انٹرو نظر انداز کریں</string>
+    <string name="player_intro_playing">انٹرو %1$d از %2$d چل رہا ہے</string>
     <string name="player_skip_outro">آؤٹرو نظر انداز کریں</string>
 
     <string name="player_up_next_title">اگلا</string>

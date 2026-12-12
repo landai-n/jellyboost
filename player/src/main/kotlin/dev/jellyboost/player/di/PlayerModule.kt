@@ -27,6 +27,8 @@ import dev.jellyboost.player.cast.GmsCastSessionMonitor
 import dev.jellyboost.player.cast.SyncPlayCastExclusion
 import dev.jellyboost.player.deviceprofile.MediaCodecProbe
 import dev.jellyboost.player.deviceprofile.PlatformMediaCodecProbe
+import dev.jellyboost.player.intro.IntroSource
+import dev.jellyboost.player.intro.ServerIntroSource
 import dev.jellyboost.player.session.ExoPlayerHandle
 import dev.jellyboost.player.session.HandoverActivePlayback
 import dev.jellyboost.player.session.JellyfinAuthInterceptor
@@ -61,6 +63,10 @@ internal interface PlayerBindingsModule {
     @Binds
     @Singleton
     fun bindPlayerApi(impl: SdkPlayerApi): PlayerApi
+
+    @Binds
+    @Singleton
+    fun bindIntroSource(impl: ServerIntroSource): IntroSource
 
     @Binds
     @Singleton

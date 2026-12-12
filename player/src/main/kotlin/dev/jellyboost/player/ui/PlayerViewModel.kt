@@ -33,6 +33,7 @@ import dev.jellyboost.player.model.PlaybackSpeed
 import dev.jellyboost.player.model.RemotePlaybackMediaSource
 import dev.jellyboost.player.model.audioTracksFor
 import dev.jellyboost.player.model.contradicts
+import dev.jellyboost.player.model.isOf
 import dev.jellyboost.player.model.millisToTicks
 import dev.jellyboost.player.model.subtitleTracksFor
 import dev.jellyboost.player.model.ticksToMillis
@@ -249,7 +250,8 @@ internal class PlayerViewModel
          *   against [isCasting]): the idle local player after routing fell back from a receiver, at zero or
          *   at whatever it held before the cast — or a receiver's first readings after a transfer to it;
          * - **a receiver's zero after a later valid reading** ([contradicts]): a torn-down `RemoteCastPlayer`
-         *   still claims our item there. The screen's own [seekTo] moves the anchor, so a seek to 0 stands.
+         *   still claims our item there. The screen's own [seekTo] moves the anchor, so a seek to 0 stands;
+         * - **a reading of another item** ([isOf]): an intro queued ahead of the film in the same playlist.
          *
          * A local player playing its own session is never second-guessed: SyncPlay commands and
          * media-session seeks move it without passing through [seekTo], and its zero is real.
@@ -258,7 +260,10 @@ internal class PlayerViewModel
             val active = session ?: return reading
             val foreign = active.onReceiver != isCasting
             val staleZero = active.onReceiver && reading.contradicts(active.lastValidReading)
-            return if (reading.isValid && (foreign || staleZero)) reading.copy(isValid = false) else reading
+            // An intro queued ahead of the film: the player's position, but not the film's.
+            val otherItem = !reading.isOf(active.source)
+            val untrusted = foreign || staleZero || otherItem
+            return if (reading.isValid && untrusted) reading.copy(isValid = false) else reading
         }
 
         /**
@@ -277,8 +282,18 @@ internal class PlayerViewModel
          * else the invalid reading itself — which a report then carries no position for.
          */
         private fun vouchedReading(): PlaybackSnapshot {
-            val reading = vetted(playerHandle.snapshot())
-            return reading.takeIf { it.isValid } ?: session?.lastValidReading ?: reading
+            val raw = playerHandle.snapshot()
+            val reading = vetted(raw)
+            val active = session
+            val lastValid = active?.lastValidReading
+            return when {
+                reading.isValid || active == null -> reading
+                lastValid != null -> lastValid
+                // An intro's reading positions nothing in the film: while one plays, the film is where it
+                // will start — which is what a re-negotiation during an intro must open it at.
+                !raw.isOf(active.source) -> active.source.notStartedReading()
+                else -> reading
+            }
         }
 
         /**
@@ -310,9 +325,22 @@ internal class PlayerViewModel
                     // In a group, **paused**: the group decides when playback starts, and a member that
                     // started on its own would be out of sync from the first frame.
                     playWhenReady = sessionStore.playWhenReady && !syncPlay.isInGroup,
+                    withIntros = wantsIntros(),
                 )
             }
         }
+
+        /**
+         * The first open of the screen only, and only for a film played from its start, alone, on this
+         * device, from the signed-in server — the web client's rule. Not a re-negotiation, a transfer, the
+         * group's next item or an up-next episode, which all reach [openSession] or [replaceItem] another way.
+         * There is no cinema-mode preference to consult: the server's intro provider is the switch.
+         */
+        private fun wantsIntros(): Boolean =
+            sessionStore.startPositionTicks == 0L &&
+                !syncPlay.isInGroup &&
+                !isCasting &&
+                sessionStore.ownerServerId == null
 
         /**
          * Fire and forget — cosmetic, and must never delay the first frame. A *cast* open awaits it
@@ -397,7 +425,11 @@ internal class PlayerViewModel
                 syncPlay.messages.collect { message -> _uiState.update { it.copy(userMessage = message) } }
             }
             viewModelScope.launch {
-                syncPlay.membership.collect { syncPlay.syncServerSession(source, playerHandle.snapshot()) }
+                syncPlay.membership.collect { inGroup ->
+                    // A member mid-intro would be somewhere the group cannot follow: the film starts now.
+                    if (inGroup) skipIntros()
+                    syncPlay.syncServerSession(source, playerHandle.snapshot())
+                }
             }
         }
 
@@ -457,6 +489,8 @@ internal class PlayerViewModel
                     onReceiver = true,
                     // The coordinator adopts only a source the receiver holds (`heldSourceFor`).
                     receiverLetGo = false,
+                    // A receiver plays the film alone.
+                    intros = null,
                 )
             _videoPlayer.value = playerHandle.player
             val reading = held.reading.takeIf { it.isValid }
@@ -500,8 +534,10 @@ internal class PlayerViewModel
             }
             val current = active.source
             Timber.i("Moving %s to %s at %d ms", current.itemId, deviceName ?: "a receiver", from.positionMs)
+            // Mid-intro the reading is the intro's: the film goes to the receiver from its own start, alone.
+            val startTicks = if (active.intros != null) current.startPositionTicks else from.positionTicks
             openSession(
-                current.asRequest(active.forcedRemote, castTarget = true).copy(startPositionTicks = from.positionTicks),
+                current.asRequest(active.forcedRemote, castTarget = true).copy(startPositionTicks = startTicks),
                 // The local player's intent, carried by the coordinator: `from.isPlaying` is `false` while
                 // the phone buffers toward play, and the receiver is loaded once, with whatever it is told.
                 playWhenReady = playWhenReady,
@@ -647,7 +683,9 @@ internal class PlayerViewModel
         }
 
         override fun snapshot(): SyncPlayHostSnapshot {
-            val playback = playerHandle.snapshot()
+            val raw = playerHandle.snapshot()
+            // Never an intro's position under the film's id.
+            val playback = session?.source?.takeUnless { raw.isOf(it) }?.notStartedReading() ?: raw
             return SyncPlayHostSnapshot(
                 itemId = source?.itemId,
                 positionTicks = playback.positionTicks,
@@ -659,16 +697,23 @@ internal class PlayerViewModel
          * Closes the outgoing session before something else takes its place; the stop report is what
          * kills the encoder. Idempotent per source ([ActiveSession.stopReported]).
          *
-         * @param at where to report the stop from. The default asks the player — falling back to the
+         * @param at where to report the stop from. `null` asks the player — falling back to the
          *   session's last valid reading when the player's is not ([vouchedReading]) — which is wrong for
          *   a transfer: by then [playerHandle] is the *other* player.
          */
-        private suspend fun endCurrentSource(at: PlaybackSnapshot = vouchedReading()) {
+        private suspend fun endCurrentSource(at: PlaybackSnapshot? = null) {
             val active = session ?: return
             setReportingActive(false)
             if (active.stopReported) return
             updateSession { it.copy(stopReported = true) }
-            reporter.reportStop(active.source, at)
+            val phase = active.intros
+            if (phase == null) return reporter.reportStop(active.source, at ?: vouchedReading())
+            // The film never started, so it gets no stop — but its stream, and every intro's after the one
+            // playing, may have been buffered already, and their encoders are killed before anything new is
+            // negotiated.
+            leaveIntroPhase()
+            reporter.reportIntroStop(phase.current, at ?: playerHandle.snapshot())
+            (phase.after + active.source).forEach { reporter.stopTranscoding(it) }
         }
 
         // ---- user actions -------------------------------------------------------------------------
@@ -816,7 +861,8 @@ internal class PlayerViewModel
                     else -> subtitleAfter
                 }
             val home = active.goesHome(audioIndex = jellyfinIndex, subtitleIndex = subtitleIndex)
-            if (!home && playerHandle.selectAudioTrack(current, jellyfinIndex)) {
+            // During an intro the player's tracks are the intro's: the change re-negotiates the film instead.
+            if (!home && active.intros == null && playerHandle.selectAudioTrack(current, jellyfinIndex)) {
                 updateSession { it.copy(source = current.withSelectedAudio(jellyfinIndex)) }
                 _uiState.update { it.copy(selectedAudioIndex = jellyfinIndex) }
                 if (subtitleAfter != null) selectSubtitleTrack(subtitleIndex)
@@ -838,7 +884,7 @@ internal class PlayerViewModel
             val active = session ?: return
             val current = active.source
             val home = active.goesHome(audioIndex = current.selectedAudioIndex, subtitleIndex = jellyfinIndex)
-            if (!home && playerHandle.selectSubtitleTrack(current, jellyfinIndex)) {
+            if (!home && active.intros == null && playerHandle.selectSubtitleTrack(current, jellyfinIndex)) {
                 updateSession { it.copy(source = current.withSelectedSubtitle(jellyfinIndex)) }
                 _uiState.update { it.copy(selectedSubtitleIndex = jellyfinIndex) }
                 return
@@ -952,6 +998,21 @@ internal class PlayerViewModel
         }
 
         /**
+         * Straight to the film: the intro on screen is stopped where it was, the ones still queued are
+         * abandoned (their encoders killed, in case the playlist buffered them), and the film starts — the
+         * same entry the last intro would have flowed into, so nothing is re-negotiated.
+         */
+        internal fun skipIntros() {
+            val active = session ?: return
+            val phase = active.intros ?: return
+            val reading = playerHandle.snapshot()
+            if (!playerHandle.skipToFeature()) return
+            Timber.i("Skipping %d intro(s) ahead of %s", phase.queue.size - phase.playing, active.source.itemId)
+            reporter.closeIntrosDetached(phase.current, reading, abandoned = phase.after)
+            enterFeature()
+        }
+
+        /**
          * Deliberately not a navigation event: popping and re-pushing the player would tear down the
          * ExoPlayer, the media session and the surface between two episodes. The quality terms carry
          * over; the track choices do not, since another episode's stream list may not support them.
@@ -1037,6 +1098,7 @@ internal class PlayerViewModel
             // readable when its snapshot is not, and the transport's label must follow the tap's rule
             // ([tapPlays]) either way.
             publishTransport()
+            if (session?.intros != null) return onIntroTick(reading)
             val snapshot = vetted(reading)
             if (!snapshot.isValid) return
             rememberReading(snapshot)
@@ -1051,6 +1113,22 @@ internal class PlayerViewModel
             publishPipState()
             applySegmentDecision(decision)
             applyUpNextDecision(snapshot)
+        }
+
+        /**
+         * The seek bar follows the intro, and nothing else does: no segment, no up-next card and no resume
+         * position of the film's is decided from an intro's position.
+         */
+        private fun onIntroTick(reading: PlaybackSnapshot) {
+            if (!reading.isValid) return
+            positionTracker.onTick(reading, segments = emptyList(), skipModes = emptyMap())
+            _uiState.update {
+                it.copy(
+                    durationMs = reading.durationMs.takeIf { ms -> ms > 0L } ?: it.durationMs,
+                    isPlaying = reading.isPlaying,
+                )
+            }
+            publishPipState()
         }
 
         /**
@@ -1149,6 +1227,7 @@ internal class PlayerViewModel
             playWhenReady: Boolean,
             message: PlayerMessage? = null,
             endingAt: PlaybackSnapshot? = null,
+            withIntros: Boolean = false,
         ) {
             // Whatever an earlier re-negotiation stashed belongs to a stream this open replaces.
             updateSession { it.copy(recoverySource = null) }
@@ -1159,7 +1238,7 @@ internal class PlayerViewModel
                 // cast open waits for the fetch that names the film. Bounded by the repository's own
                 // ceiling (`JellyfinRepository.ONLINE_CALL_TIMEOUT_MS`).
                 if (request.castTarget) metadataLoad?.join()
-                publish(sessionController.open(request, playWhenReady), message)
+                publish(sessionController.open(request, playWhenReady, withIntros), message)
             }
         }
 
@@ -1178,6 +1257,11 @@ internal class PlayerViewModel
             val meantToPlay = meansToPlay()
             // A receiver's invalid reading is at zero; a re-negotiation must not restart the film there.
             val resumeTicks = vouchedReading().positionTicks
+            // The re-negotiated film plays alone. The film's own encoder is `reopen`'s to stop.
+            session?.intros?.let { phase ->
+                leaveIntroPhase()
+                reporter.closeIntrosDetached(phase.current, playerHandle.snapshot(), abandoned = phase.after)
+            }
             updateSession { it.copy(forcedRemote = request.forceRemote) }
             setReportingActive(false)
             // `PlayerEvent` has no "buffering", so nothing else can tell the group this member is
@@ -1267,6 +1351,7 @@ internal class PlayerViewModel
                             onReceiver = isCasting,
                             // A fresh load: presence starts over with it (`RemoteItemPresence.onLoad`).
                             receiverLetGo = false,
+                            intros = result.intros.takeIf { it.isNotEmpty() }?.let { IntroPhase(it, playing = 0) },
                         )
                     // A re-resolve builds a fresh media item, which starts at 1×; the speed belongs
                     // to the session, not to the media item.
@@ -1285,14 +1370,23 @@ internal class PlayerViewModel
 
                     // Before the start report, not after: the id that report is keyed on is minted here.
                     syncPlay.syncServerSession(resolved, playerHandle.snapshot())
-                    reporter.reportStart(resolved, playerHandle.snapshot())
-                    setReportingActive(true)
+                    val phase = session?.intros
+                    if (phase == null) {
+                        reporter.reportStart(resolved, playerHandle.snapshot())
+                        setReportingActive(true)
+                    } else {
+                        // The film's start is reported when the playlist reaches it ([enterFeature]).
+                        reporter.reportIntroStart(phase.current)
+                    }
+                    publishIntro()
                     loadPlaybackExtras(resolved)
                     // Idempotent, which matters: also reached from the group's own `loadItem`.
                     syncPlay.attach()
                     // From here the cast coordinator stays quiet: the ticker above is the one telling
                     // the server where the film is, wherever the bytes are decoded.
                     cast.attach()
+                    // A group joined while this open resolved: everyone starts the film together.
+                    if (phase != null && syncPlay.isInGroup) skipIntros()
                 }
             }
         }
@@ -1418,6 +1512,8 @@ internal class PlayerViewModel
 
                 is PlayerEvent.TracksChanged -> applyPendingTrackSelections()
 
+                is PlayerEvent.MediaItemChanged -> onMediaItemChanged(event)
+
                 is PlayerEvent.VideoSizeChanged -> {
                     _uiState.update { it.copy(videoWidth = event.width, videoHeight = event.height) }
                     publishPipState()
@@ -1441,6 +1537,68 @@ internal class PlayerViewModel
         }
 
         /**
+         * The playlist moved while intros were queued. The intro that was playing is closed as itself — at its
+         * runtime when it played out, with no position when something jumped past it — and whatever the
+         * player is on now is reported: the next intro, or the film. Outside an intro phase there is one item,
+         * and nothing to do.
+         */
+        private fun onMediaItemChanged(event: PlayerEvent.MediaItemChanged) {
+            val active = session ?: return
+            val phase = active.intros ?: return
+            val playing = phase.current
+            val playingId = playing.itemId.toString()
+            val next = phase.queue.indexOfFirst { it.itemId.toString() == event.mediaId }
+            val isFeature = event.mediaId == active.source.itemId.toString()
+            // Moved to *another known* entry: the first transition of a new playlist names the intro already
+            // playing, and a cleared one names nothing.
+            if (event.mediaId == playingId || (next < 0 && !isFeature)) return
+            val closing =
+                if (event.automatic) {
+                    PlaybackSnapshot(hasEnded = true, mediaId = playingId)
+                } else {
+                    PlaybackSnapshot(isValid = false, mediaId = playingId)
+                }
+            if (next >= 0) {
+                reporter.closeIntrosDetached(playing, closing, abandoned = emptyList())
+                updateSession { it.copy(intros = phase.copy(playing = next)) }
+                viewModelScope.launch { reporter.reportIntroStart(phase.queue[next]) }
+                publishIntro()
+            } else {
+                reporter.closeIntrosDetached(playing, closing, abandoned = phase.after)
+                enterFeature()
+            }
+        }
+
+        /**
+         * The playlist has reached the film: from here the session is the one it would have been without
+         * intros — its start reported now, its progress ticked, its tracks applied on the next `TracksChanged`,
+         * its segments and up-next card decided from its own position.
+         */
+        private fun enterFeature() {
+            val active = session ?: return
+            leaveIntroPhase()
+            val feature = active.source
+            positionTracker.onSessionOpened(feature.startPositionTicks.ticksToMillis())
+            _uiState.update { it.copy(durationMs = feature.runTimeTicks.ticksToMillis()) }
+            val reading = playerHandle.snapshot()
+            viewModelScope.launch { reporter.reportStart(feature, reading) }
+            setReportingActive(true)
+            applyPendingTrackSelections()
+        }
+
+        /** Clears the phase and its offer together, so no exit can leave a button that skips nothing. */
+        private fun leaveIntroPhase() {
+            updateSession { it.copy(intros = null) }
+            publishIntro()
+        }
+
+        private fun publishIntro() {
+            val phase = session?.intros
+            val progress = phase?.let { IntroProgress(number = it.playing + 1, count = it.queue.size) }
+            _uiState.update { if (it.intro == progress) it else it.copy(intro = progress) }
+        }
+
+        /**
          * Retried on every `TracksChanged` because tracks arrive in stages — a side-loaded subtitle's
          * group appears after the container's. Each half clears itself the moment it lands, so a
          * later event cannot undo a choice the user has since made.
@@ -1451,6 +1609,8 @@ internal class PlayerViewModel
         private fun applyPendingTrackSelections() {
             val active = session ?: return
             val current = active.source
+            // The film's choices wait for the film: until the playlist reaches it, the tracks are an intro's.
+            if (active.intros != null || !playerHandle.snapshot().isOf(current)) return
             active.pendingAudioIndex?.let { index ->
                 if (playerHandle.selectAudioTrack(current, index)) updateSession { it.copy(pendingAudioIndex = null) }
             }
@@ -1500,6 +1660,13 @@ internal class PlayerViewModel
             val active = session ?: return
             val current = active.source
             val positionTicks = playerHandle.snapshot().positionTicks
+
+            // An intro that cannot play costs the intros, never the film: the film is re-negotiated on its own
+            // (its stream may be what failed to buffer), and only a failure of the film alone reaches the ladder.
+            if (active.intros != null && !isCasting) {
+                Timber.w("An intro ahead of %s failed with %d; playing the film alone", current.itemId, event.errorCode)
+                return reopenSession(current.asRequest(active.forcedRemote, isCasting))
+            }
 
             if (isCasting) {
                 Timber.w("Giving up on %s after a cast error %d", current.itemId, event.errorCode)
@@ -1608,7 +1775,13 @@ internal class PlayerViewModel
             val active = session
             if (active != null && !active.stopReported && !isCasting) {
                 updateSession { it.copy(stopReported = true) }
-                reporter.reportStopDetached(active.source, vouchedReading())
+                val phase = active.intros
+                if (phase == null) {
+                    reporter.reportStopDetached(active.source, vouchedReading())
+                } else {
+                    // The film never started: no stop of its own, only its possibly buffered encoder killed.
+                    reporter.closeIntrosDetached(phase.current, playerHandle.snapshot(), phase.after + active.source)
+                }
             }
             // After the stop report is handed over, never before: this closes the group's view of a
             // downloaded item and reads the minted id on its way out.
@@ -1680,6 +1853,9 @@ internal class PlayerViewModel
  * @property receiverLetGo the receiver stopped holding [source] and the cast coordinator's grace period
  *   runs (`PlayerEvent.RemoteItemMissing`, cleared by `RemoteItemMissingCleared`): the transport acts on
  *   nothing and Play sends the film back, as it does once [castItemLostAt] is set.
+ * @property intros the intros queued ahead of [source] in the same playlist while one of them plays; `null`
+ *   once the film is reached or when it plays alone. While it is set the film has **not started**: no start,
+ *   progress or stop report names it, and no reading of the player is the film's.
  * @property lastValidReading the last [valid][PlaybackSnapshot.isValid] reading taken for [source] —
  *   the only position this session can vouch for once its player stops answering (a receiver that has
  *   gone). Here and not on the ViewModel or the tracker: its lifetime is exactly this source's, so a
@@ -1702,10 +1878,33 @@ private data class ActiveSession(
     val lastValidReading: PlaybackSnapshot?,
     val onReceiver: Boolean,
     val receiverLetGo: Boolean,
+    val intros: IntroPhase?,
 ) {
     /** Nothing of this session's is on the receiver any more: lost, or letting go inside the grace period. */
     val receiverHasLetGo: Boolean get() = castItemLostAt != null || receiverLetGo
 }
+
+/**
+ * @property queue the intros in play order.
+ * @property playing the index in [queue] of the intro the player is on.
+ */
+private data class IntroPhase(
+    val queue: List<PlaybackMediaSource>,
+    val playing: Int,
+) {
+    val current: PlaybackMediaSource get() = queue[playing]
+
+    /** Queued after [current]: never started, possibly buffered. */
+    val after: List<PlaybackMediaSource> get() = queue.drop(playing + 1)
+}
+
+/** Where a film that has not started yet stands: at its own start, a position no player has vouched for. */
+private fun PlaybackMediaSource.notStartedReading(): PlaybackSnapshot =
+    PlaybackSnapshot(
+        positionMs = startPositionTicks.ticksToMillis(),
+        isValid = false,
+        mediaId = itemId.toString(),
+    )
 
 /**
  * The request that would reproduce what is playing right now; callers `copy()` the one thing they

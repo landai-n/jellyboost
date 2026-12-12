@@ -42,6 +42,29 @@ internal interface PlayerHandle {
     ) = prepare(spec, startPositionMs, playWhenReady)
 
     /**
+     * Prepares [intros] and then the feature as one playlist, so the feature follows the last intro with
+     * no reopen. The feature starts at its beginning: intros never precede a resume.
+     *
+     * @return `false` when this handle cannot queue — a receiver loads one item — in which case it has
+     *   prepared the feature alone, exactly as [prepare] would.
+     */
+    fun prepareWithIntros(
+        intros: List<PlaybackMediaItemSpec>,
+        source: PlaybackMediaSource,
+        spec: PlaybackMediaItemSpec,
+        playWhenReady: Boolean,
+    ): Boolean {
+        prepare(source, spec, startPositionMs = 0L, playWhenReady = playWhenReady)
+        return false
+    }
+
+    /**
+     * Jumps past whatever intros are still queued to the start of the feature, the playlist's last entry.
+     * `false` when nothing is queued ahead of it. Main thread only.
+     */
+    fun skipToFeature(): Boolean = false
+
+    /**
      * The source this handle was last prepared with through the source overload of [prepare] — what
      * its [snapshot] describes — or `null` when it does not track one (a local player, which only ever
      * plays the screen's own session) or has been [stopped][stop]. A reader holding a source of its own
@@ -177,6 +200,17 @@ internal sealed interface PlayerEvent {
 
     /** Cast only: whatever raised [RemoteItemMissing] is over — the item came back, or a new load replaced it. */
     data object RemoteItemMissingCleared : PlayerEvent
+
+    /**
+     * The player moved to another playlist entry — only the local player queues more than one, for intros
+     * ([PlayerHandle.prepareWithIntros]).
+     *
+     * @param automatic `true` when the previous entry played to its end, `false` for a seek or a new playlist.
+     */
+    data class MediaItemChanged(
+        val mediaId: String?,
+        val automatic: Boolean,
+    ) : PlayerEvent
 
     /** Picture-in-picture needs this: the floating window is created with the decoded aspect ratio. */
     data class VideoSizeChanged(

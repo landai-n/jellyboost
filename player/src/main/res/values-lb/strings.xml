@@ -38,6 +38,7 @@
     <string name="player_done">Fäerdeg</string>
 
     <string name="player_skip_intro">Intro iwwersprangen</string>
+    <string name="player_intro_playing">Intro %1$d vu(n) %2$d gëtt ofgespillt</string>
     <string name="player_skip_outro">Outro iwwersprangen</string>
 
     <string name="player_up_next_title">Als Nächst</string>

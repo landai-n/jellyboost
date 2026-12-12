@@ -36,6 +36,7 @@
     <string name="player_percent">Ehuneko %1$d</string>
     <string name="player_done">Eginda</string>
     <string name="player_skip_intro">Saltatu sarrera</string>
+    <string name="player_intro_playing">%1$d/%2$d sarrera erreproduzitzen</string>
     <string name="player_skip_outro">Saltatu amaiera</string>
 
     <string name="player_up_next_title">Hurrengoa</string>

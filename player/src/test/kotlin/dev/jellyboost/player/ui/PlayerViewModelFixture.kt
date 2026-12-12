@@ -15,6 +15,7 @@ import dev.jellyboost.data.JellyfinRepository
 import dev.jellyboost.player.PlayMethod
 import dev.jellyboost.player.PlayerFixtures
 import dev.jellyboost.player.fallback.DecoderFallbackHandler
+import dev.jellyboost.player.intro.IntroSource
 import dev.jellyboost.player.model.PlaybackMediaItemSpec
 import dev.jellyboost.player.model.PlaybackTrack
 import dev.jellyboost.player.model.TrickplayTiles
@@ -72,6 +73,9 @@ internal abstract class PlayerViewModelFixture {
     protected val upNextResolver = mockk<UpNextResolver>()
 
     protected val pipController = PipController()
+
+    /** None by default: every test that does not exercise intros opens the film alone, as before them. */
+    protected open val introSource: IntroSource = IntroSource.None
 
     /**
      * The app's online/offline verdict, writable so a test can drop the network mid-session.
@@ -186,6 +190,7 @@ internal abstract class PlayerViewModelFixture {
                     ioDispatcher = UnconfinedTestDispatcher(),
                     playerHandle = playerHandle,
                     reporter = reporter,
+                    intros = introSource,
                 ),
             playerHandle = playerHandle,
             reporter = reporter,

@@ -36,6 +36,7 @@
     <string name="player_percent">Yüzde %1$d</string>
     <string name="player_done">Bitti</string>
     <string name="player_skip_intro">Girişi atla</string>
+    <string name="player_intro_playing">Giriş %1$d / %2$d oynatılıyor</string>
     <string name="player_skip_outro">Kapanışı atla</string>
 
     <string name="player_up_next_title">Sırada</string>

@@ -41,6 +41,7 @@
     <string name="player_done">Gatavs</string>
 
     <string name="player_skip_intro">Izlaist ievadu</string>
+    <string name="player_intro_playing">Atskaņo ievadu %1$d no %2$d</string>
     <string name="player_skip_outro">Izlaist nobeigumu</string>
 
     <string name="player_up_next_title">Nākamais</string>

@@ -9,6 +9,7 @@ import dev.jellyboost.player.model.LocalPlaybackMediaSource
 import dev.jellyboost.player.model.PlaybackMediaSource
 import dev.jellyboost.player.model.PlaybackSnapshot
 import dev.jellyboost.player.model.RemotePlaybackMediaSource
+import dev.jellyboost.player.model.isOf
 import dev.jellyboost.player.syncplay.SyncPlayStatusHolder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -105,8 +106,10 @@ internal class PlaybackReporter
                 Timber.w("Refusing a progress tick for %s: it opened under another session", source.itemId)
                 return
             }
-            if (!snapshot.isValid) {
-                Timber.d("Skipping a progress tick for %s: the player no longer holds it", source.itemId)
+            // Not valid: the player no longer holds this source. Not of it: the player holds several items (an
+            // intro queued ahead of a film) and is on another one.
+            if (!snapshot.isValid || !snapshot.isOf(source)) {
+                Timber.d("Skipping a progress tick for %s: the reading is not of it", source.itemId)
                 return
             }
 
@@ -158,10 +161,13 @@ internal class PlaybackReporter
                 return
             }
             guard.closed(key)
-            if (!snapshot.isValid) {
+            // Another item's reading (an intro queued ahead of this one) is no evidence about this item at all,
+            // not even that it ended.
+            val foreign = !snapshot.isOf(source)
+            if (foreign || !snapshot.isValid) {
                 // An ended item has no position to lose: the server's "played to the end" is the truth.
                 source.serverTarget()?.let {
-                    sendStopReport(it, positionTicks = null, keepUserData = !snapshot.hasEnded)
+                    sendStopReport(it, positionTicks = null, keepUserData = foreign || !snapshot.hasEnded)
                 }
                 stopTranscoding(source)
                 return
@@ -189,6 +195,80 @@ internal class PlaybackReporter
             snapshot: PlaybackSnapshot,
         ) {
             detachedScope.launch { reportStop(source, snapshot) }
+        }
+
+        /**
+         * An intro queued ahead of a feature, reported **as its own item** with its own play session, as
+         * jellyfin-web reports one. Server only: an intro writes nothing into the local watch state, which
+         * holds resume positions the user cares about, and sends no progress ticks — its stop carries the
+         * one position the server needs.
+         */
+        suspend fun reportIntroStart(intro: PlaybackMediaSource) {
+            if (intro.isForeignDownload) return
+            guard.opened(intro.itemId.toString())
+            val target = intro.serverTarget() ?: return
+            runReport("intro start") {
+                api.reportPlaybackStart(
+                    PlaybackStartInfo(
+                        itemId = target.itemId,
+                        playMethod = target.playMethod.toSdk(),
+                        playSessionId = target.playSessionId,
+                        liveStreamId = target.liveStreamId,
+                        mediaSourceId = target.mediaSourceId,
+                        isPaused = false,
+                        isMuted = false,
+                        canSeek = true,
+                        positionTicks = 0L,
+                        repeatMode = RepeatMode.REPEAT_NONE,
+                        playbackOrder = PlaybackOrder.DEFAULT,
+                    ),
+                )
+            }
+        }
+
+        /**
+         * [reportIntroStart]'s close, and its encoder's kill. A reading that is not of [intro] — the player
+         * has already moved on, or it is invalid — closes the session without a position and flagged
+         * `failed`, so the server writes nothing for the intro either.
+         */
+        suspend fun reportIntroStop(
+            intro: PlaybackMediaSource,
+            snapshot: PlaybackSnapshot,
+        ) {
+            if (intro.isForeignDownload) return
+            val key = intro.itemId.toString()
+            val current = guard.stillCurrent(key)
+            guard.closed(key)
+            if (!current) {
+                Timber.w("Refusing an intro stop for %s: it opened under another session", intro.itemId)
+                return
+            }
+            val vouched = snapshot.isValid && snapshot.mediaId == key
+            val positionTicks =
+                when {
+                    !vouched -> null
+                    snapshot.hasEnded -> intro.runTimeTicks
+                    else -> snapshot.positionTicks
+                }
+            intro.serverTarget()?.let { sendStopReport(it, positionTicks, keepUserData = !vouched) }
+            stopTranscoding(intro)
+        }
+
+        /**
+         * Closes an intro phase that is over before its feature started: [playing] — the intro on screen, if
+         * any — stopped as itself, then the encoders of [abandoned] killed. A playlist buffers its next entry
+         * before that entry's turn, so a later intro or the feature itself can have a transcode running that
+         * no stop report would ever reach. Detached for the same reason [reportStopDetached] is.
+         */
+        fun closeIntrosDetached(
+            playing: PlaybackMediaSource?,
+            snapshot: PlaybackSnapshot,
+            abandoned: List<PlaybackMediaSource>,
+        ) {
+            detachedScope.launch {
+                playing?.let { reportIntroStop(it, snapshot) }
+                abandoned.forEach { stopTranscoding(it) }
+            }
         }
 
         /**

@@ -38,6 +38,7 @@
     <string name="player_done">முடிந்தது</string>
 
     <string name="player_skip_intro">தொடக்கத்தைத் தவிர்</string>
+    <string name="player_intro_playing">அறிமுகம் %1$d / %2$d இயங்குகிறது</string>
     <string name="player_skip_outro">முடிவைத் தவிர்</string>
 
     <string name="player_up_next_title">அடுத்தது</string>

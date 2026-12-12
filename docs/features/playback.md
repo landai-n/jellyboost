@@ -61,6 +61,7 @@ PlayerViewModel ──► PlaybackInfoResolver ──► POST /Items/{id}/Playba
 | `POST /Sessions/Playing/Progress` | Every 5 seconds. |
 | `POST /Sessions/Playing/Stopped` | Playback ended, for any reason. |
 | `DELETE /Videos/ActiveEncodings` | On stop, when transcoding. |
+| `GET /Items/{itemId}/Intros` | A fresh open from 0, alone, on this device — see *Seamless intro*. Stock; empty without an intro provider. |
 
 ## The three things that are easy to get wrong
 
@@ -207,6 +208,51 @@ disabled text renderer that "subtitles off" leaves behind — governs whatever i
 film watched without subtitles would keep every later one from ever showing any. So
 `ExoPlayerHandle.prepare` calls `TrackSelectionController.reset()` before `setMediaItem`, clearing
 both types' overrides and re-enabling text; the session's own choice is applied afterwards, above.
+
+## Seamless intro (M15 wave 1 — DECISIONS 2026-12-12, seamless intro)
+
+Intros an intro provider lists for the item (a cinema-mode plugin, local trailers) play ahead of the
+film **in the same Media3 playlist**, so the last intro flows into the film with no gap and no reopen.
+Stock endpoint only; a stock server without a provider answers an empty list and the film opens
+exactly as it always did.
+
+**When.** Only the screen's first open (`PlayerViewModel.wantsIntros`): from position 0, not in a
+SyncPlay group, not casting, not another server's download. `PlaybackSessionController` re-checks
+after resolving: the film must be a streamed `RemotePlaybackMediaSource` at 0 on this device — a
+downloaded file (and so offline), a resume, or a cast session that started mid-resolve plays the film
+alone. Re-negotiations, cast transfers, the group's next item and up-next episodes never ask. There is
+no cinema-mode setting: the server's provider is the switch.
+
+**Order.** `GET /Items/{id}/Intros` runs concurrently with the film's `PlaybackInfo`; the intros'
+own `PlaybackInfo` follow under the film's bitrate cap, subtitles off; then one
+`ExoPlayerHandle.prepareWithIntros` sets `[intro…, film]`. The film is therefore resolved before the
+first intro starts, and ExoPlayer buffers it while the last intro plays. Each half has a 5 s budget
+(`ServerIntroSource.INTRO_BUDGET`), at most 5 intros. Any failure — 404, 5xx, transport, timeout, one
+intro's `PlaybackInfo` — drops that part and plays the film; nothing is retried.
+
+**Identity.** `PlaybackSnapshot.mediaId` is the playlist entry the reading was taken on.
+`PlaybackReporter` refuses a progress tick of another item and closes the film positionless and
+`failed` on a stop read on one (an ended intro is not an ended film); `PlayerViewModel.vetted` marks it
+invalid, so no scrubber anchor, `lastValidReading`, saved-state position, segment or up-next decision
+comes from an intro, and `vouchedReading` answers the film's own start while one plays.
+
+**Reporting.** Intros report as their own items, as jellyfin-web does — `reportIntroStart` at 0,
+`reportIntroStop` at the intro's runtime when it played out, at its position when skipped — to the
+server only: no progress ticks, no local `user_data` write. The film's start report, its progress
+ticker and its pending track selection all wait for the playlist to reach it
+(`PlayerEvent.MediaItemChanged` → `enterFeature`).
+
+**Exits.** Skip (`skipIntros` → `PlayerHandle.skipToFeature`, no re-negotiation), a track, quality or
+fallback change (re-negotiates the film from its start, alone), leaving the screen, a cast transfer
+(the film goes to the receiver from its start), a new item, a SyncPlay group joined mid-intro (the
+film starts at once) and a music claim each stop the intro on screen as itself and kill the encoders of
+whatever was queued after it, film included — a playlist buffers its next entry early. An intro that
+fails while playing re-negotiates the film alone; only the film's own failure reaches the fallback
+ladder.
+
+**Screen.** While an intro plays, the segment-skip pill's place holds a "Skip intro" pill in the same
+style whose state reads "Intro 1 of 2 playing" (`stateDescription`, polite live region); the seek bar
+reads the intro, trickplay is hidden, and no segment or up-next card is decided.
 
 ## Subtitles on a transcode
 

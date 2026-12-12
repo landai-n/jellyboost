@@ -121,8 +121,17 @@ Waves 0–6 per `docs/notes/jellyboost-m15-plan.md`; stock-Jellyfin compatibilit
   (`DownloadedArtworkRefresh`, on the metadata-refresh pass). Downloads and the item cache stay
   per server (DECISIONS 2026-12-12, wave 1 images). Docs: `server-scoping.md` (Images),
   `downloads.md`.
-- **Next:** the rest of Wave 1 — the seamless intro; then the wave's adversarial review and the
-  tablet walk on a stock and a Jellyboost server. The first wave that consumes the
+- **Wave 1 — seamless intro: done on branch (2026-12-12, gate green; device walk owed with the
+  rest of the wave):** stock `GET /Items/{id}/Intros` listed alongside the film's `PlaybackInfo`;
+  intros and the film prepared as one Media3 playlist (`prepareWithIntros`), so the film follows
+  the last intro without a reopen. Identity by item id (`PlaybackSnapshot.mediaId`): no start,
+  progress, stop, saved position, segment or up-next decision is taken for the film from an
+  intro's reading; intros report as their own items, server only, start and stop. Skipped on
+  resume, downloaded/offline, SyncPlay (also when joined mid-intro), casting; any Intros failure
+  plays the film. "Skip intro" pill with an "Intro 1 of 2 playing" state. No cinema-mode
+  setting exists, none added (DECISIONS 2026-12-12, seamless intro). Doc: `playback.md`.
+  Owed: the tablet walk, which needs an intro provider installed on the Jellyboost server.
+- **Next:** Wave 1's adversarial review and the tablet walk on a stock and a Jellyboost server. The first wave that consumes the
   gate from `:data` makes it public (a deliberate `public-toplevel-layered` baseline bump)
   and moves the fakes to a shared test-fixtures source set.
 

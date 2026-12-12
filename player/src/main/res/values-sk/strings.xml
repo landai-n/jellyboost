@@ -155,4 +155,5 @@
     <string name="player_error_server_with_code">Server nedokázal spustiť prehrávanie (%1$d).</string>
     <string name="player_error_unknown">Pri spúšťaní prehrávania sa niečo pokazilo.</string>
     <string name="player_error_unsupported_source">Túto položku nie je možné na tomto zariadení prehrať.</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

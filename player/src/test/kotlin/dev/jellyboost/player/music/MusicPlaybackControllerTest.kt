@@ -210,6 +210,27 @@ class MusicPlaybackControllerTest {
         }
 
     @Test
+    fun `a stop whose report is cut short still stops the player and goes Idle`() =
+        musicTest {
+            val controller = controller()
+            controller.play(MusicFixtures.album())
+            runCurrent()
+            // A server that never answers, and a leave whose goodbye budget runs out on it.
+            io.mockk.coEvery { reporter.reportMusicStop(any(), any(), any()) } coAnswers {
+                kotlinx.coroutines.awaitCancellation()
+            }
+
+            val leave = launch { controller.stopAndAwait() }
+            runCurrent()
+            leave.cancel()
+            runCurrent()
+
+            port.stopped shouldBe true
+            controller.state.value shouldBe MusicPlaybackState.Idle
+            handover.currentOwner shouldBe null
+        }
+
+    @Test
     fun `the transport verbs reach the player rather than recursing into the controller`() =
         musicTest {
             val controller = controller()

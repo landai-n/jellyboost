@@ -128,4 +128,5 @@
     <string name="player_error_server_with_code">La servilo ne povis komenci ludadon (%1$d).</string>
     <string name="player_error_unknown">Io misfunkciis dum komenco de ludado.</string>
     <string name="player_error_unsupported_source">Ĉi tiu ero ne ludeblas sur ĉi tiu aparato.</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

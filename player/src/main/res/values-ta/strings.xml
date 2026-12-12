@@ -145,4 +145,5 @@
     <string name="player_error_server_with_code">சேவையகத்தால் பிளேபேக்கைத் தொடங்க முடியவில்லை (%1$d).</string>
     <string name="player_error_unknown">பிளேபேக்கைத் தொடங்குவதில் ஏதோ தவறு நடந்தது.</string>
     <string name="player_error_unsupported_source">இந்த உருப்படியை இந்தச் சாதனத்தில் இயக்க முடியாது.</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

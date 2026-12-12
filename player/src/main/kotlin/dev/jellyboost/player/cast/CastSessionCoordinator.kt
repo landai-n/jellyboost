@@ -15,6 +15,7 @@ import dev.jellyboost.player.session.togglePlayWhenReady
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.util.UUID
 import javax.inject.Inject
@@ -70,7 +72,7 @@ class CastSessionCoordinator
         private val reporter: PlaybackReporter,
         private val status: CastStatusHolder,
         @DetachedPlayerScope detachedScope: CoroutineScope,
-        @MainDispatcher mainDispatcher: CoroutineDispatcher,
+        @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
         /** Read once per detach, so what the casting bar names cannot be replaced by a later item's fetch. */
         private val metadata: CastMetadataHolder = CastMetadataHolder(),
         private val groups: CastGroupExclusion = NoCastGroupExclusion,
@@ -409,6 +411,35 @@ class CastSessionCoordinator
             // its media items and the `loaded` spec a later subtitle selection would match against.
             routing.stopInactive()
             host?.onCastEnded(last)
+        }
+
+        /**
+         * A session is being left (sign-out, switch, a sign-in over this account) while a film this app
+         * cast plays on with no screen open. Its reports run under the *outgoing* account, so they end
+         * here, before the client is re-pointed: the receiver is stopped and the ticker with it, then the
+         * stop report goes out at the last reading this source can vouch for, on the token that started
+         * it. The local half comes first and cannot be cancelled, so a goodbye budget that runs out
+         * mid-report still leaves nothing ticking under the next account.
+         *
+         * @return `true` when a detached cast was ended.
+         */
+        internal suspend fun endDetachedForSessionLeave(): Boolean {
+            val ended =
+                withContext(NonCancellable + mainDispatcher) {
+                    val orphaned = detachedSource?.takeIf { host == null } ?: return@withContext null
+                    val raw = detachedReading()
+                    val known = lastHeldReading
+                    val at = raw.takeIf { it.isValid && !it.contradicts(known) } ?: known ?: raw
+                    Timber.i("Leaving the session; stopping the cast it left playing")
+                    stopTicker()
+                    cancelItemLost()
+                    lastDetachExit = CastExitReason.STOPPED
+                    detachedSource = null
+                    routing.stop()
+                    orphaned to at
+                } ?: return false
+            reporter.reportStop(ended.first, ended.second)
+            return true
         }
 
         /** Nothing is torn down: the receiver plays on, and the session usually resumes within seconds. */

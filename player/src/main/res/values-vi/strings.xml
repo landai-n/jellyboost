@@ -123,4 +123,5 @@
     <string name="player_error_server_with_code">Máy chủ không thể bắt đầu phát (%1$d).</string>
     <string name="player_error_unknown">Đã xảy ra lỗi khi bắt đầu phát.</string>
     <string name="player_error_unsupported_source">Không thể phát mục này trên thiết bị này.</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

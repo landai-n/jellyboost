@@ -30,9 +30,13 @@ import kotlin.time.Duration.Companion.seconds
  * Keeps the server's idea of this session in step with the player's: the dashboard, the resume
  * position on every other client, and whether a transcode's ffmpeg process is still running.
  *
- * **The local write is never conditional** — every position also goes through [UserDataRepository],
- * which stores the row `toBeSynced = true` regardless of the network, so an airplane-mode session
- * accumulates exactly the pending rows `UserDataSyncWorker` drains on reconnect.
+ * **The local write does not depend on the network** — every position also goes through
+ * [UserDataRepository], which stores the row `toBeSynced = true` whether or not the server call went
+ * out, so an airplane-mode session accumulates exactly the pending rows `UserDataSyncWorker` drains on
+ * reconnect. Two things do stop it, along with the server half: another server's download
+ * ([isForeignDownload], [MusicReportTarget.foreign]) reports and writes nothing, since the signed-in
+ * account does not own it; and a session opened under one account writes nothing once another is
+ * current ([ReportSessionGuard]).
  *
  * The *server* half is skipped when there is nothing to tell ([serverTarget]): a
  * [LocalPlaybackMediaSource] played alone has no `playSessionId` and no encoder, and offline every
@@ -50,6 +54,8 @@ internal class PlaybackReporter
         @DetachedPlayerScope private val detachedScope: CoroutineScope,
         /** Defaulted so a reporter built without SyncPlay gets exactly the solo behaviour. */
         private val syncPlay: SyncPlayStatusHolder = SyncPlayStatusHolder(),
+        /** Defaulted so a reporter built without a session refuses nothing. */
+        private val guard: ReportSessionGuard = ReportSessionGuard.Unguarded,
     ) {
         /** [repeatMode] and [playbackOrder] default to what a film always is; music passes its own. */
         suspend fun reportStart(
@@ -59,6 +65,7 @@ internal class PlaybackReporter
             playbackOrder: PlaybackOrder = PlaybackOrder.DEFAULT,
         ) {
             if (source.isForeignDownload) return
+            guard.opened(source.itemId.toString())
             val target = source.serverTarget() ?: return
 
             runReport("start") {
@@ -94,6 +101,10 @@ internal class PlaybackReporter
             playbackOrder: PlaybackOrder = PlaybackOrder.DEFAULT,
         ) {
             if (snapshot.hasEnded || source.isForeignDownload) return
+            if (!guard.stillCurrent(source.itemId.toString())) {
+                Timber.w("Refusing a progress tick for %s: it opened under another session", source.itemId)
+                return
+            }
             if (!snapshot.isValid) {
                 Timber.d("Skipping a progress tick for %s: the player no longer holds it", source.itemId)
                 return
@@ -140,6 +151,13 @@ internal class PlaybackReporter
             snapshot: PlaybackSnapshot,
         ) {
             if (source.isForeignDownload) return
+            val key = source.itemId.toString()
+            if (!guard.stillCurrent(key)) {
+                Timber.w("Refusing a stop for %s: it opened under another session", source.itemId)
+                guard.closed(key)
+                return
+            }
+            guard.closed(key)
             if (!snapshot.isValid) {
                 // An ended item has no position to lose: the server's "played to the end" is the truth.
                 source.serverTarget()?.let {
@@ -243,6 +261,7 @@ internal class PlaybackReporter
             playbackOrder: PlaybackOrder,
         ) {
             if (target.foreign) return
+            guard.opened(target.itemId.toString())
             val server = target.serverTarget(positionTicks) ?: return
             runReport("music start") {
                 api.reportPlaybackStart(
@@ -262,7 +281,7 @@ internal class PlaybackReporter
             }
         }
 
-        /** The local write-through is unconditional, exactly as it is for video. */
+        /** The local write-through follows the same rules as video's. */
         suspend fun reportMusicProgress(
             target: MusicReportTarget,
             positionTicks: Long,
@@ -270,7 +289,7 @@ internal class PlaybackReporter
             repeatMode: RepeatMode,
             playbackOrder: PlaybackOrder,
         ) {
-            if (target.foreign) return
+            if (target.foreign || !guard.stillCurrent(target.itemId.toString())) return
             target.serverTarget(positionTicks)?.let { server ->
                 runReport("music progress") {
                     api.reportPlaybackProgress(
@@ -302,6 +321,10 @@ internal class PlaybackReporter
             hasEnded: Boolean,
         ) {
             if (target.foreign) return
+            val key = target.itemId.toString()
+            val current = guard.stillCurrent(key)
+            guard.closed(key)
+            if (!current) return
             val reportedTicks = if (hasEnded) target.runTimeTicks else positionTicks
             target.serverTarget(reportedTicks)?.let { sendStopReport(it, reportedTicks) }
             stopMusicTranscoding(target)

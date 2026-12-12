@@ -145,4 +145,5 @@
     <string name="player_error_server_with_code">Der Server konnte die Wiedergabe nicht starten (%1$d).</string>
     <string name="player_error_unknown">Beim Starten der Wiedergabe ist etwas schiefgegangen.</string>
     <string name="player_error_unsupported_source">Dieser Titel kann auf diesem Gerät nicht wiedergegeben werden.</string>
+    <string name="player_error_foreign_not_castable">Dieser Download gehört zu einem anderen Server, von dem der Fernseher nicht abspielen kann. Trenne die Verbindung zum Fernseher, um ihn auf diesem Gerät abzuspielen.</string>
 </resources>

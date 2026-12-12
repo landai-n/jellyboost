@@ -140,4 +140,5 @@
     <string name="player_error_server_with_code">서버가 재생을 시작하지 못했습니다 (%1$d).</string>
     <string name="player_error_unknown">재생을 시작하는 중 문제가 발생했습니다.</string>
     <string name="player_error_unsupported_source">이 항목은 이 기기에서 재생할 수 없습니다.</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

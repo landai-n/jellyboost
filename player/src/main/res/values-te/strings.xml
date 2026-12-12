@@ -145,4 +145,5 @@
     <string name="player_error_server_with_code">సర్వర్ ప్లేబ్యాక్‌ను ప్రారంభించలేకపోయింది (%1$d).</string>
     <string name="player_error_unknown">ప్లేబ్యాక్ ప్రారంభించడంలో ఏదో తప్పు జరిగింది.</string>
     <string name="player_error_unsupported_source">ఈ అంశాన్ని ఈ పరికరంలో ప్లే చేయలేరు.</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

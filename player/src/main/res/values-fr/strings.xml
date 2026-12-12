@@ -131,4 +131,5 @@
     <string name="player_error_server_with_code">Le serveur n\'a pas pu démarrer la lecture (%1$d).</string>
     <string name="player_error_unknown">Une erreur est survenue au démarrage de la lecture.</string>
     <string name="player_error_unsupported_source">Cet élément ne peut pas être lu sur cet appareil.</string>
+    <string name="player_error_foreign_not_castable">Ce téléchargement appartient à un autre serveur, que la TV ne peut pas lire. Déconnectez-vous de la TV pour le lire sur cet appareil.</string>
 </resources>

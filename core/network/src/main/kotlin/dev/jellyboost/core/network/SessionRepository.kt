@@ -19,6 +19,7 @@ import dev.jellyboost.core.network.model.SwitchResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -83,15 +84,21 @@ class SessionRepository
          * [consumeInvoluntarySignOut]. Having *no* stored session is not one of those paths: that is a first run.
          */
         suspend fun restoreSession() {
-            when (val result = storageCall { readStoredSession() }) {
-                is AppResult.Success -> {
-                    sessionStateHolder.update(result.value)
-                    (result.value as? SessionState.LoggedIn)?.let { markUsed(it.userId) }
-                }
-                is AppResult.Failure -> {
-                    Timber.e("Could not read the stored session: %s", result.error)
-                    involuntarySignOut.set(true)
-                    sessionStateHolder.update(SessionState.LoggedOut)
+            val asked = sessionStateHolder.state.value
+            transitions.withLock {
+                // A switch or sign-out that finished while this waited has published the answer already;
+                // a restore read before it landed would overwrite it with the store as it used to be.
+                if (sessionStateHolder.state.value !== asked) return@withLock
+                when (val result = storageCall { readStoredSession() }) {
+                    is AppResult.Success -> {
+                        sessionStateHolder.update(result.value)
+                        (result.value as? SessionState.LoggedIn)?.let { markUsed(it.userId) }
+                    }
+                    is AppResult.Failure -> {
+                        Timber.e("Could not read the stored session: %s", result.error)
+                        involuntarySignOut.set(true)
+                        sessionStateHolder.update(SessionState.LoggedOut)
+                    }
                 }
             }
         }
@@ -126,12 +133,8 @@ class SessionRepository
         }
 
         private suspend fun runSignOut() {
-            val saidGoodbye =
-                withTimeoutOrNull(SERVER_GOODBYE_TIMEOUT) {
-                    // Both halves share the cap: a hook that hangs strands the sign-out as surely as a request
-                    // that hangs, and they are talking to the same unreachable server.
-                    tellTheServerGoodbye()
-                }
+            runSignOutHooks()
+            val saidGoodbye = withTimeoutOrNull(SERVER_GOODBYE_TIMEOUT) { tellTheServerGoodbye() }
             if (saidGoodbye == null) {
                 Timber.w("The server could not be told the session ended in time; signing out regardless")
             }
@@ -142,8 +145,10 @@ class SessionRepository
             }
             sessionStateHolder.credentialsChanged()
 
-            forgetLocalDataOf(sessionStateHolder.identity)
+            val outgoing = sessionStateHolder.identity
+            // Before the purge: a write racing it re-checks the identity and must find nobody.
             apiClientProvider.clearSession()
+            forgetLocalDataOf(outgoing)
             sessionStateHolder.update(SessionState.LoggedOut)
             Timber.i("Signed out")
         }
@@ -229,10 +234,7 @@ class SessionRepository
             if (outgoing?.let { it.serverId == target.server.id && it.userId == target.user.id } == true) {
                 return SwitchResult.Switched
             }
-            if (outgoing != null) {
-                val said = withTimeoutOrNull(SERVER_GOODBYE_TIMEOUT) { runSignOutHooks() }
-                if (said == null) Timber.w("The outgoing session's hooks ran out of time; switching regardless")
-            }
+            if (outgoing != null) runSignOutHooks()
 
             val activated = storageCall { secureCredentialStore.save(target.stored) }
             if (activated is AppResult.Failure) {
@@ -241,6 +243,9 @@ class SessionRepository
             }
             sessionStateHolder.credentialsChanged()
 
+            // The outgoing identity stops being current before its data goes, so a write it had in flight
+            // fails its own identity check instead of landing after the purge.
+            apiClientProvider.clearSession()
             forgetLocalDataOf(outgoing)
 
             val identity =
@@ -279,8 +284,8 @@ class SessionRepository
                     transitions.withLock {
                         val outgoing = sessionStateHolder.identity ?: return@withLock
                         if (outgoing.isSameAccountAs(incoming)) return@withLock
-                        val said = withTimeoutOrNull(SERVER_GOODBYE_TIMEOUT) { runSignOutHooks() }
-                        if (said == null) Timber.w("The outgoing session's hooks timed out; signing in regardless")
+                        runSignOutHooks()
+                        apiClientProvider.clearSession()
                         forgetLocalDataOf(outgoing)
                     }
                 }.join()
@@ -304,11 +309,12 @@ class SessionRepository
          * go — leaving never deletes anyone's downloads, and another server's cache is not this session's to
          * judge. The home layout cache goes for the same reason: it is server-derived with no id of its own.
          *
-         * Deliberately **not** a [SignOutHook]: hooks need the still-valid token and share the
+         * Deliberately **not** a [SignOutHook]: hooks need the still-valid token and run under a
          * [SERVER_GOODBYE_TIMEOUT] budget, while this is local work that must finish even after an
-         * unreachable host exhausted it. It runs before [SessionState.LoggedOut] is published, both so the
-         * user id is still readable and so nothing can observe a half-cleared database. A failure is logged
-         * and the sign-out continues.
+         * unreachable host exhausted it. Every caller clears the client's identity first, so a cache or
+         * user-data write that was in flight fails its identity check rather than landing after the purge;
+         * and it runs before the next state is published, so nothing can observe a half-cleared database.
+         * A failure is logged and the leave continues.
          */
         private suspend fun forgetLocalDataOf(outgoing: SessionIdentity?) {
             homeLayoutStore.clear()
@@ -332,24 +338,38 @@ class SessionRepository
         }
 
         private suspend fun tellTheServerGoodbye() {
-            runSignOutHooks()
-
             val reported = runCatchingApi { apiFacade.reportSessionEnded() }
             if (reported is AppResult.Failure) {
                 Timber.w("Could not report session end to the server: %s", reported.error)
             }
         }
 
+        /**
+         * Side by side, each under its own [SERVER_GOODBYE_TIMEOUT]: one hook hanging on an unreachable
+         * server can neither starve another of its turn nor push the leave past one budget. A hook's local
+         * teardown must therefore survive its own cancellation (the playback stop does).
+         */
         private suspend fun runSignOutHooks() {
-            signOutHooks.forEach { hook ->
-                try {
-                    hook.onSignOut()
-                } catch (cancellation: CancellationException) {
-                    throw cancellation
-                } catch (
-                    @Suppress("TooGenericExceptionCaught") error: Throwable,
-                ) {
-                    Timber.w(error, "A sign-out hook failed; leaving the session regardless")
+            coroutineScope {
+                signOutHooks.forEach { hook ->
+                    launch {
+                        val finished =
+                            try {
+                                withTimeoutOrNull(SERVER_GOODBYE_TIMEOUT) { hook.onSignOut() }
+                            } catch (cancellation: CancellationException) {
+                                throw cancellation
+                            } catch (
+                                @Suppress("TooGenericExceptionCaught") error: Throwable,
+                            ) {
+                                Timber.w(error, "A sign-out hook failed; leaving the session regardless")
+                                Unit
+                            }
+                        if (finished ==
+                            null
+                        ) {
+                            Timber.w("A sign-out hook ran out of time; leaving the session regardless")
+                        }
+                    }
                 }
             }
         }

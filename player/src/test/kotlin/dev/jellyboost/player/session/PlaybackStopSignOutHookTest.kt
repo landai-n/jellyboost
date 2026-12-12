@@ -2,6 +2,10 @@ package dev.jellyboost.player.session
 
 import dev.jellyboost.core.common.music.MusicPlaybackState
 import dev.jellyboost.core.common.playback.NowPlaying
+import dev.jellyboost.player.PlayerFixtures
+import dev.jellyboost.player.cast.CastMetadata
+import dev.jellyboost.player.cast.CastSessionCoordinator
+import dev.jellyboost.player.cast.DetachedCast
 import dev.jellyboost.player.music.MusicPlaybackController
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
@@ -21,6 +25,15 @@ class PlaybackStopSignOutHookTest {
             every { state } returns musicState
         }
     private val transcript = mutableListOf<String>()
+    private val detached = MutableStateFlow<DetachedCast?>(null)
+    private val cast =
+        mockk<CastSessionCoordinator> {
+            every { this@mockk.detached } returns this@PlaybackStopSignOutHookTest.detached
+            coEvery { endDetachedForSessionLeave() } answers {
+                transcript += "cast ended"
+                false
+            }
+        }
 
     @Test
     fun `leaving a session stops the film with its stop report, then ends the music queue`() =
@@ -28,16 +41,16 @@ class PlaybackStopSignOutHookTest {
             handover.claim(PlaybackKind.VIDEO) { transcript += "video stop report" }
             coEvery { music.stopAndAwait() } answers { transcript += "music ended" }
 
-            PlaybackStopSignOutHook(handover, { music }).onSignOut()
+            PlaybackStopSignOutHook(handover, { music }, { cast }).onSignOut()
 
-            transcript.shouldContainExactly("video stop report", "music ended")
+            transcript.shouldContainExactly("cast ended", "video stop report", "music ended")
             handover.currentOwner shouldBe null
         }
 
     @Test
     fun `nothing playing still ends a parked music queue`() =
         runTest {
-            PlaybackStopSignOutHook(handover, { music }).onSignOut()
+            PlaybackStopSignOutHook(handover, { music }, { cast }).onSignOut()
 
             coVerify(exactly = 1) { music.stopAndAwait() }
         }
@@ -47,11 +60,20 @@ class PlaybackStopSignOutHookTest {
         runTest {
             handover.claim(PlaybackKind.VIDEO) {}
 
-            HandoverActivePlayback(handover, music).current() shouldBe NowPlaying(NowPlaying.Kind.VIDEO, title = null)
+            HandoverActivePlayback(handover, music, { cast }).current() shouldBe
+                NowPlaying(NowPlaying.Kind.VIDEO, title = null)
         }
 
     @Test
+    fun `a film left casting with no screen open is what is playing`() {
+        detached.value = DetachedCast(PlayerFixtures.remoteSource(), CastMetadata(title = "A film"))
+
+        HandoverActivePlayback(handover, music, { cast }).current() shouldBe
+            NowPlaying(NowPlaying.Kind.VIDEO, title = "A film")
+    }
+
+    @Test
     fun `nothing is playing with no owner and an idle queue`() {
-        HandoverActivePlayback(handover, music).current() shouldBe null
+        HandoverActivePlayback(handover, music, { cast }).current() shouldBe null
     }
 }

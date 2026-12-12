@@ -145,4 +145,5 @@
     <string name="player_error_server_with_code">A szerver nem tudta elindítani a lejátszást (%1$d).</string>
     <string name="player_error_unknown">Hiba történt a lejátszás indítása közben.</string>
     <string name="player_error_unsupported_source">Ez az elem nem játszható le ezen az eszközön.</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

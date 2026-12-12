@@ -1159,6 +1159,8 @@ internal class PlayerViewModel
 
                 SessionOpenResult.UnsupportedSource -> fail(UNSUPPORTED_SOURCE)
 
+                SessionOpenResult.NotCastable -> fail(NOT_CASTABLE)
+
                 is SessionOpenResult.Opened -> {
                     val resolved = result.source
                     val previous = session
@@ -1572,6 +1574,7 @@ internal class PlayerViewModel
              * that *did* is passed through verbatim as `UiText.Raw`.
              */
             private val UNSUPPORTED_SOURCE = UiText.res(R.string.player_error_unsupported_source)
+            private val NOT_CASTABLE = UiText.res(R.string.player_error_foreign_not_castable)
             private val PLAYBACK_FAILED = UiText.res(R.string.player_message_failed)
         }
     }

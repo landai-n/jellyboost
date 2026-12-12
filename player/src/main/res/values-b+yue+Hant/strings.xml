@@ -140,4 +140,5 @@
     <string name="player_error_server_with_code">伺服器開唔到播放 (%1$d)。</string>
     <string name="player_error_unknown">開始播放嗰陣出咗問題。</string>
     <string name="player_error_unsupported_source">呢個項目喺呢部裝置度播唔到。</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

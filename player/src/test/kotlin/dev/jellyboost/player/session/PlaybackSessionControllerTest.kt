@@ -172,6 +172,29 @@ class PlaybackSessionControllerTest {
         }
 
     @Test
+    fun `a leave whose stop report is cut short still stops the film`() =
+        runTest {
+            coEvery { reporter.reportStop(any(), any()) } coAnswers { kotlinx.coroutines.awaitCancellation() }
+            val handover = PlaybackHandover()
+            val controller =
+                PlaybackSessionController(
+                    resolver = resolver,
+                    mediaSourceFactory = mediaSourceFactory,
+                    ioDispatcher = UnconfinedTestDispatcher(testScheduler),
+                    playerHandle = playerHandle,
+                    reporter = reporter,
+                    handover = handover,
+                    mainDispatcher = UnconfinedTestDispatcher(testScheduler),
+                )
+            controller.open(request(), playWhenReady = true)
+
+            kotlinx.coroutines.withTimeoutOrNull(1_000L) { handover.stopOwner(PlaybackKind.VIDEO) }
+
+            playerHandle.stopped shouldBe true
+            handover.currentOwner shouldBe null
+        }
+
+    @Test
     fun `the spec is built off the calling thread, because that is where the fonts are read`() =
         runTest {
             // Not a style point: `create` opens every attached font, and `open` runs on the main
@@ -239,6 +262,28 @@ class PlaybackSessionControllerTest {
             requests.map { it.castTarget } shouldBe listOf(false, true)
             // One prepare, off the re-negotiated resolve — not one per attempt.
             playerHandle.prepared.size shouldBe 1
+        }
+
+    @Test
+    fun `another server's download asked for while casting is refused before anything is prepared`() =
+        runTest {
+            val status = CastStatusHolder()
+            status.setConnection(CastConnection.Connected("Living Room TV"))
+            coEvery { resolver.resolve(any()) } returns AppResult.Success(PlayerFixtures.localSource())
+            val controller =
+                PlaybackSessionController(
+                    resolver = resolver,
+                    mediaSourceFactory = mediaSourceFactory,
+                    ioDispatcher = UnconfinedTestDispatcher(),
+                    playerHandle = playerHandle,
+                    reporter = reporter,
+                    castStatus = status,
+                )
+
+            val result = controller.open(request().copy(castTarget = true), playWhenReady = true)
+
+            result shouldBe SessionOpenResult.NotCastable
+            playerHandle.prepared.size shouldBe 0
         }
 
     @Test

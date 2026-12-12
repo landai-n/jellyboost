@@ -5,6 +5,7 @@ import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.di.IoDispatcher
 import dev.jellyboost.core.common.di.MainDispatcher
 import dev.jellyboost.player.cast.CastStatusHolder
+import dev.jellyboost.player.model.LocalPlaybackMediaSource
 import dev.jellyboost.player.model.PlaybackMediaSource
 import dev.jellyboost.player.model.ticksToMillis
 import dev.jellyboost.player.report.PlaybackReporter
@@ -13,6 +14,7 @@ import dev.jellyboost.player.resolve.PlaybackResolveRequest
 import dev.jellyboost.player.resolve.PlaybackSourceResolver
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
@@ -87,11 +89,18 @@ internal class PlaybackSessionController
                 effective = effective.copy(castTarget = casting)
                 outcome = resolver.resolve(effective)
             }
-            val resolved =
-                when (val result = outcome) {
-                    is AppResult.Failure -> return SessionOpenResult.ResolveFailed(result.error)
-                    is AppResult.Success -> result.value
+            val result = outcome
+            val resolved = (result as? AppResult.Success)?.value
+            val refusal =
+                when {
+                    result is AppResult.Failure -> SessionOpenResult.ResolveFailed(result.error)
+                    // Only another server's download resolves to a file while casting: the receiver can
+                    // open neither this device's file nor that server, so it is said before anything is
+                    // prepared.
+                    effective.castTarget && resolved is LocalPlaybackMediaSource -> SessionOpenResult.NotCastable
+                    else -> null
                 }
+            if (refusal != null || resolved == null) return refusal ?: SessionOpenResult.UnsupportedSource
 
             // On IO, not here: building the spec reads every attached font off disk, and `open` runs on
             // the main thread — `prepare` below has to, since Media3 binds the player to this looper.
@@ -104,9 +113,13 @@ internal class PlaybackSessionController
             // film's start report. Inside the closure the stop report must complete before the
             // player is let go.
             handover.claim(PlaybackKind.VIDEO) {
-                val snapshot = withContext(mainDispatcher) { playerHandle.snapshot() }
-                reporter.reportStop(resolved, snapshot)
-                withContext(mainDispatcher) { playerHandle.stop() }
+                try {
+                    val snapshot = withContext(mainDispatcher) { playerHandle.snapshot() }
+                    reporter.reportStop(resolved, snapshot)
+                } finally {
+                    // A cancelled report (a leave's goodbye budget) must still stop the film.
+                    withContext(NonCancellable + mainDispatcher) { playerHandle.stop() }
+                }
             }
 
             // The source travels alongside the spec: a cast receiver needs more of the negotiation
@@ -159,4 +172,7 @@ internal sealed interface SessionOpenResult {
 
     /** The source resolved, but nothing on this device can be pointed at it. */
     data object UnsupportedSource : SessionOpenResult
+
+    /** Another server's download, asked for while casting: it plays here only once the cast ends. */
+    data object NotCastable : SessionOpenResult
 }

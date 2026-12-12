@@ -145,4 +145,5 @@
     <string name="player_error_server_with_code">Palvelin ei voinut aloittaa toistoa (%1$d).</string>
     <string name="player_error_unknown">Jokin meni pieleen toistoa aloitettaessa.</string>
     <string name="player_error_unsupported_source">Tätä kohdetta ei voi toistaa tällä laitteella.</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

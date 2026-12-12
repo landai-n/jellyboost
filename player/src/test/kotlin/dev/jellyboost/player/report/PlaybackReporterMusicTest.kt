@@ -4,6 +4,7 @@ import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.UserData
 import dev.jellyboost.core.network.ConnectionState
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
+import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.data.userdata.UserDataRepository
 import dev.jellyboost.player.PlayMethod
 import dev.jellyboost.player.api.PlayerApi
@@ -161,12 +162,45 @@ class PlaybackReporterMusicTest {
             coVerify(exactly = 1) { userDataRepository.setPosition(ITEM_ID.toString(), 900L) }
         }
 
-    private fun kotlinx.coroutines.test.TestScope.reporter() =
+    @Test
+    fun `another server's downloaded track reports nothing and writes nothing`() =
+        runTest {
+            val target = target().copy(foreign = true)
+
+            reporter().reportMusicStart(target, 0L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
+            reporter().reportMusicProgress(target, 900L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
+            reporter().reportMusicStop(target, 900L, hasEnded = true)
+
+            coVerify(exactly = 0) { api.reportPlaybackStart(any()) }
+            coVerify(exactly = 0) { api.reportPlaybackProgress(any()) }
+            coVerify(exactly = 0) { api.reportPlaybackStopped(any()) }
+            coVerify(exactly = 0) { userDataRepository.setPosition(any(), any()) }
+            coVerify(exactly = 0) { userDataRepository.setPlayed(any(), any()) }
+        }
+
+    @Test
+    fun `a queue opened under one account reports and writes nothing once another is current`() =
+        runTest {
+            var current: SessionIdentity? = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
+            val reporter = reporter(ReportSessionGuard { current })
+            reporter.reportMusicStart(target(), 0L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
+
+            current = SessionIdentity(UUID(0L, 1L), UUID(0L, 3L), generation = 2)
+            reporter.reportMusicProgress(target(), 900L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
+            reporter.reportMusicStop(target(), 900L, hasEnded = false)
+
+            coVerify(exactly = 0) { api.reportPlaybackProgress(any()) }
+            coVerify(exactly = 0) { api.reportPlaybackStopped(any()) }
+            coVerify(exactly = 0) { userDataRepository.setPosition(any(), any()) }
+        }
+
+    private fun kotlinx.coroutines.test.TestScope.reporter(guard: ReportSessionGuard = ReportSessionGuard.Unguarded) =
         PlaybackReporter(
             api = api,
             userDataRepository = userDataRepository,
             connectionState = connectionState,
             detachedScope = this,
+            guard = guard,
         )
 
     private fun target(

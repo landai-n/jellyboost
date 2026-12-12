@@ -128,4 +128,5 @@
     <string name="player_error_server_with_code">සේවාදායකයට වාදනය ආරම්භ කළ නොහැකි විය (%1$d).</string>
     <string name="player_error_unknown">වාදනය ආරම්භ කිරීමේදී යම් දෙයක් වැරදුණි.</string>
     <string name="player_error_unsupported_source">මෙම අයිතමය මෙම උපාංගයේ වාදනය කළ නොහැක.</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

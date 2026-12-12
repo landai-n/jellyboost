@@ -4,6 +4,7 @@ import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.UserData
 import dev.jellyboost.core.network.ConnectionState
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
+import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.data.userdata.UserDataRepository
 import dev.jellyboost.player.PlayMethod
 import dev.jellyboost.player.PlayerFixtures
@@ -28,6 +29,7 @@ import org.jellyfin.sdk.model.api.PlaybackStopInfo
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.io.IOException
+import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -442,12 +444,62 @@ class PlaybackReporterTest {
             coVerify(exactly = 1) { userDataRepository.setPosition(any(), 450_000_000L) }
         }
 
-    private fun kotlinx.coroutines.test.TestScope.reporter() =
+    @Test
+    fun `another server's download reports nothing and writes nothing`() =
+        runTest {
+            val source = PlayerFixtures.localSource().copy(foreign = true)
+            val reporter = reporter()
+
+            reporter.reportStart(source, PlaybackSnapshot(isPlaying = true))
+            reporter.reportProgress(source, PlaybackSnapshot(positionMs = 45_000L))
+            reporter.reportStop(source, PlaybackSnapshot(positionMs = 45_000L))
+            reporter.reportStop(source, PlaybackSnapshot(hasEnded = true))
+
+            coVerify(exactly = 0) { api.reportPlaybackStart(any()) }
+            coVerify(exactly = 0) { api.reportPlaybackProgress(any()) }
+            coVerify(exactly = 0) { api.reportPlaybackStopped(any()) }
+            coVerify(exactly = 0) { userDataRepository.setPosition(any(), any()) }
+            coVerify(exactly = 0) { userDataRepository.setPlayed(any(), any()) }
+        }
+
+    @Test
+    fun `a film opened under one account reports and writes nothing once another is current`() =
+        runTest {
+            var current: SessionIdentity? = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
+            val reporter = reporter(ReportSessionGuard { current })
+            val source = PlayerFixtures.remoteSource()
+            reporter.reportStart(source, PlaybackSnapshot(isPlaying = true))
+
+            current = SessionIdentity(UUID(0L, 1L), UUID(0L, 3L), generation = 2)
+            reporter.reportProgress(source, PlaybackSnapshot(positionMs = 45_000L))
+            reporter.reportStop(source, PlaybackSnapshot(positionMs = 45_000L))
+
+            coVerify(exactly = 0) { api.reportPlaybackProgress(any()) }
+            coVerify(exactly = 0) { api.reportPlaybackStopped(any()) }
+            coVerify(exactly = 0) { userDataRepository.setPosition(any(), any()) }
+        }
+
+    @Test
+    fun `a film still under the account that opened it reports as before`() =
+        runTest {
+            val same = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
+            val reporter = reporter(ReportSessionGuard { same })
+            val source = PlayerFixtures.remoteSource()
+            reporter.reportStart(source, PlaybackSnapshot(isPlaying = true))
+
+            reporter.reportProgress(source, PlaybackSnapshot(positionMs = 45_000L))
+
+            coVerify(exactly = 1) { api.reportPlaybackProgress(any()) }
+            coVerify(exactly = 1) { userDataRepository.setPosition(any(), 450_000_000L) }
+        }
+
+    private fun kotlinx.coroutines.test.TestScope.reporter(guard: ReportSessionGuard = ReportSessionGuard.Unguarded) =
         PlaybackReporter(
             api = api,
             userDataRepository = userDataRepository,
             connectionState = connectionState,
             detachedScope = this,
+            guard = guard,
         )
 
     private companion object {

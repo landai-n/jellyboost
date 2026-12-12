@@ -145,4 +145,5 @@
     <string name="player_error_server_with_code">Ambætarin kundi ikki byrja avspælingina (%1$d).</string>
     <string name="player_error_unknown">Naka fór skeivt, tá avspælingin skuldi byrja.</string>
     <string name="player_error_unsupported_source">Hesin luturin kann ikki spælast á hesum tólinum.</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

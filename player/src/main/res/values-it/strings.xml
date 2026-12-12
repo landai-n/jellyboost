@@ -131,4 +131,5 @@
     <string name="player_error_server_with_code">Il server non è riuscito ad avviare la riproduzione (%1$d).</string>
     <string name="player_error_unknown">Si è verificato un errore durante l\'avvio della riproduzione.</string>
     <string name="player_error_unsupported_source">Questo elemento non può essere riprodotto su questo dispositivo.</string>
+    <string name="player_error_foreign_not_castable">Questo download appartiene a un altro server, da cui la TV non può riprodurre. Disconnettiti dalla TV per riprodurlo su questo dispositivo.</string>
 </resources>

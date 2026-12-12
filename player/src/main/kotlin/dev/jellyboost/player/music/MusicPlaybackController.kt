@@ -16,6 +16,7 @@ import dev.jellyboost.player.syncplay.SyncPlayStatusHolder
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.BufferOverflow
@@ -434,8 +435,18 @@ internal class MusicPlaybackController
         private suspend fun endSession() {
             if (_state.value !is MusicPlaybackState.Active) return
             stopTicker()
-            val positionMs = if (relinquished) _state.value.positionMsOrZero() else onPlayer { snapshot() }.positionMs
-            closeOpenSession(hasEnded = false, positionMs = positionMs)
+            try {
+                val positionMs =
+                    if (relinquished) _state.value.positionMsOrZero() else onPlayer { snapshot() }.positionMs
+                closeOpenSession(hasEnded = false, positionMs = positionMs)
+            } finally {
+                // The report is network and may be cancelled (a leave's goodbye budget running out); the
+                // local stop must not be, or the queue plays on — and reports — under the next account.
+                withContext(NonCancellable) { releaseLocally() }
+            }
+        }
+
+        private suspend fun releaseLocally() {
             if (!relinquished) onPlayer { stopAndRelease() }
             handover.release(PlaybackKind.MUSIC)
             items = emptyList()

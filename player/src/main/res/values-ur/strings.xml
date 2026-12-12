@@ -145,4 +145,5 @@
     <string name="player_error_server_with_code">سرور پلے بیک شروع نہیں کر سکا (%1$d)۔</string>
     <string name="player_error_unknown">پلے بیک شروع کرتے وقت کچھ غلط ہو گیا۔</string>
     <string name="player_error_unsupported_source">یہ آئٹم اس ڈیوائس پر نہیں چلایا جا سکتا۔</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

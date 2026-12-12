@@ -145,4 +145,5 @@
     <string name="player_error_server_with_code">Сървърът не можа да започне възпроизвеждането (%1$d).</string>
     <string name="player_error_unknown">Нещо се обърка при започването на възпроизвеждането.</string>
     <string name="player_error_unsupported_source">Този елемент не може да се възпроизведе на това устройство.</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

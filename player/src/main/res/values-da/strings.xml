@@ -145,4 +145,5 @@
     <string name="player_error_server_with_code">Serveren kunne ikke starte afspilningen (%1$d).</string>
     <string name="player_error_unknown">Noget gik galt, da afspilningen skulle starte.</string>
     <string name="player_error_unsupported_source">Dette element kan ikke afspilles på denne enhed.</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

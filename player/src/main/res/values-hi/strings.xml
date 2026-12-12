@@ -145,4 +145,5 @@
     <string name="player_error_server_with_code">सर्वर प्लेबैक शुरू नहीं कर सका (%1$d)।</string>
     <string name="player_error_unknown">प्लेबैक शुरू करने में कुछ गड़बड़ हुई।</string>
     <string name="player_error_unsupported_source">यह आइटम इस डिवाइस पर नहीं चलाया जा सकता।</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

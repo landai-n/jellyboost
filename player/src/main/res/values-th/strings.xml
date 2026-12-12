@@ -123,4 +123,5 @@
     <string name="player_error_server_with_code">เซิร์ฟเวอร์ไม่สามารถเริ่มเล่นได้ (%1$d)</string>
     <string name="player_error_unknown">เกิดข้อผิดพลาดขณะเริ่มเล่น</string>
     <string name="player_error_unsupported_source">ไม่สามารถเล่นรายการนี้บนอุปกรณ์นี้ได้</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

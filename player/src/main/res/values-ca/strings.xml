@@ -131,4 +131,5 @@
     <string name="player_error_server_with_code">El servidor no ha pogut iniciar la reproducció (%1$d).</string>
     <string name="player_error_unknown">Alguna cosa ha fallat en iniciar la reproducció.</string>
     <string name="player_error_unsupported_source">Aquest element no es pot reproduir en aquest dispositiu.</string>
+    <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
 </resources>

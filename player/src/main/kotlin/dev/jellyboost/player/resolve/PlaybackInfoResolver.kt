@@ -321,9 +321,11 @@ internal class PlaybackInfoResolver
                 subtitleTracks = subtitles.map { it.toTrack(defaultSubtitleStreamIndex, it.sideLoadedSubtitle()) },
                 externalSubtitles = subtitles.mapNotNull(MediaStream::toExternalSubtitle),
                 selectedAudioIndex = request.audioStreamIndex ?: defaultAudioStreamIndex,
+                // The server's -1 is a remembered Off (stock `RememberSubtitleSelections`), which is `null` here
+                // exactly as the request's own -1 is: an index no stream has would leave the container's default on.
                 selectedSubtitleIndex =
                     request.subtitleStreamIndex?.takeIf { it >= 0 }
-                        ?: defaultSubtitleStreamIndex.takeIf { request.subtitleStreamIndex == null },
+                        ?: defaultSubtitleStreamIndex?.takeIf { it >= 0 && request.subtitleStreamIndex == null },
                 videoFrameRate = streams.firstOrNull { it.type == MediaStreamType.VIDEO }?.frameRate(),
             )
         }

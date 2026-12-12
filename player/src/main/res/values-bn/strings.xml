@@ -37,6 +37,7 @@
     <string name="player_done">সম্পন্ন</string>
     <string name="player_skip_intro">ইন্ট্রো এড়িয়ে যান</string>
     <string name="player_intro_playing">ইন্ট্রো %1$d/%2$d চলছে</string>
+    <string name="player_skip_to_film">সিনেমায় চলে যান</string>
     <string name="player_skip_outro">আউট্রো এড়িয়ে যান</string>
 
     <string name="player_up_next_title">পরবর্তী</string>

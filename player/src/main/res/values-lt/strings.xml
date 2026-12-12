@@ -45,6 +45,7 @@
 
     <string name="player_skip_intro">Praleisti įžangą</string>
     <string name="player_intro_playing">Leidžiama įžanga %1$d iš %2$d</string>
+    <string name="player_skip_to_film">Pereiti prie filmo</string>
     <string name="player_skip_outro">Praleisti pabaigą</string>
 
     <string name="player_up_next_title">Kas toliau</string>

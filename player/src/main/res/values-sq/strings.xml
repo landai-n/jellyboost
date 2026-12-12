@@ -39,6 +39,7 @@
 
     <string name="player_skip_intro">Kapërce hyrjen</string>
     <string name="player_intro_playing">Po luhet hyrja %1$d nga %2$d</string>
+    <string name="player_skip_to_film">Kalo te filmi</string>
     <string name="player_skip_outro">Kapërce mbylljen</string>
 
     <string name="player_up_next_title">Në vijim</string>

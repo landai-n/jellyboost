@@ -34,6 +34,7 @@
     <string name="player_done">Selesai</string>
     <string name="player_skip_intro">Lewati intro</string>
     <string name="player_intro_playing">Memutar intro %1$d dari %2$d</string>
+    <string name="player_skip_to_film">Langsung ke film</string>
     <string name="player_skip_outro">Lewati outro</string>
 
     <string name="player_up_next_title">Berikutnya</string>

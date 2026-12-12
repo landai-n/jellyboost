@@ -40,6 +40,7 @@
     <string name="player_done">Fet</string>
     <string name="player_skip_intro">Omet la introducció</string>
     <string name="player_intro_playing">S\'està reproduint la introducció %1$d de %2$d</string>
+    <string name="player_skip_to_film">Salta a la pel·lícula</string>
     <string name="player_skip_outro">Omet els crèdits finals</string>
 
     <string name="player_up_next_title">A continuació</string>

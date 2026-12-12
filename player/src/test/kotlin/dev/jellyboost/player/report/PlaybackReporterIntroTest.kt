@@ -10,6 +10,7 @@ import dev.jellyboost.player.PlayerFixtures
 import dev.jellyboost.player.api.PlayerApi
 import dev.jellyboost.player.model.PlaybackSnapshot
 import dev.jellyboost.player.model.RemotePlaybackMediaSource
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.mockk.Runs
 import io.mockk.coEvery
@@ -18,8 +19,10 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.slot
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -164,6 +167,56 @@ class PlaybackReporterIntroTest {
             coVerify(exactly = 1) { api.stopEncodingProcess("device-1", "later") }
             coVerify(exactly = 1) { api.stopEncodingProcess("device-1", "film") }
             coVerify(exactly = 0) { userDataRepository.setPosition(any(), any()) }
+        }
+
+    @Test
+    fun `a start that follows an intro is sent only once that intro's stop has been`() =
+        runTest {
+            val stopSent = CompletableDeferred<Unit>()
+            val sent = mutableListOf<String>()
+            coEvery { api.reportPlaybackStopped(any()) } coAnswers {
+                stopSent.await()
+                sent += "stop"
+            }
+            coEvery { api.reportPlaybackStart(any()) } coAnswers { sent += "start" }
+            val reporter = reporter()
+
+            reporter.closeIntrosDetached(intro, introReading(positionMs = 3_000L), abandoned = emptyList())
+            launch {
+                reporter.reportStart(feature, PlaybackSnapshot(isPlaying = true, mediaId = feature.itemId.toString()))
+            }
+            advanceUntilIdle()
+            // The stock server's stop clears "now playing" whichever item it names: the film's start waits.
+            sent.isEmpty() shouldBe true
+
+            stopSent.complete(Unit)
+            advanceUntilIdle()
+
+            sent shouldContainExactly listOf("stop", "start")
+        }
+
+    @Test
+    fun `the next intro's start also waits for the previous intro's stop`() =
+        runTest {
+            val stopSent = CompletableDeferred<Unit>()
+            val sent = mutableListOf<String>()
+            coEvery { api.reportPlaybackStopped(any()) } coAnswers {
+                stopSent.await()
+                sent += "stop"
+            }
+            coEvery { api.reportPlaybackStart(any()) } coAnswers { sent += "start" }
+            val reporter = reporter()
+            val next = intro.copy(itemId = UUID.randomUUID(), playSessionId = "next")
+
+            reporter.closeIntrosDetached(intro, introReading(positionMs = 3_000L), abandoned = emptyList())
+            launch { reporter.reportIntroStart(next) }
+            advanceUntilIdle()
+            sent.isEmpty() shouldBe true
+
+            stopSent.complete(Unit)
+            advanceUntilIdle()
+
+            sent shouldContainExactly listOf("stop", "start")
         }
 
     private fun introReading(positionMs: Long) =

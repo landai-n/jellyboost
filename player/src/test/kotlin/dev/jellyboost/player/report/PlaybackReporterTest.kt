@@ -138,6 +138,24 @@ class PlaybackReporterTest {
         }
 
     @Test
+    fun `subtitles off are reported as -1, so a server remembering choices remembers Off`() =
+        runTest {
+            val reporter = reporter()
+            val start = slot<PlaybackStartInfo>()
+            val progress = slot<PlaybackProgressInfo>()
+            coEvery { api.reportPlaybackStart(capture(start)) } just Runs
+            coEvery { api.reportPlaybackProgress(capture(progress)) } just Runs
+            val off = PlayerFixtures.remoteSource(selectedSubtitleIndex = null)
+
+            reporter.reportStart(off, PlaybackSnapshot(isPlaying = true))
+            reporter.reportProgress(off, PlaybackSnapshot(positionMs = 90_000L, isPlaying = true))
+
+            // A stored `null` is "no choice", and the server's default subtitle comes back on the next open.
+            start.captured.subtitleStreamIndex shouldBe -1
+            progress.captured.subtitleStreamIndex shouldBe -1
+        }
+
+    @Test
     fun `every progress report also writes the position locally`() =
         runTest {
             // Makes resume identical online and offline.

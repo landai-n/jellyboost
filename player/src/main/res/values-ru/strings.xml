@@ -45,6 +45,7 @@
 
     <string name="player_skip_intro">Пропустить заставку</string>
     <string name="player_intro_playing">Воспроизводится вступление %1$d из %2$d</string>
+    <string name="player_skip_to_film">Перейти к фильму</string>
     <string name="player_skip_outro">Пропустить титры</string>
 
     <string name="player_up_next_title">Далее</string>

@@ -45,6 +45,7 @@
 
     <string name="player_skip_intro">Прапусціць уступ</string>
     <string name="player_intro_playing">Прайграецца ўступ %1$d з %2$d</string>
+    <string name="player_skip_to_film">Перайсці да фільма</string>
     <string name="player_skip_outro">Прапусціць канцоўку</string>
 
     <string name="player_up_next_title">Далей</string>

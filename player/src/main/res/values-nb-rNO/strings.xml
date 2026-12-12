@@ -39,6 +39,7 @@
 
     <string name="player_skip_intro">Hopp over intro</string>
     <string name="player_intro_playing">Intro %1$d av %2$d spilles</string>
+    <string name="player_skip_to_film">Hopp til filmen</string>
     <string name="player_skip_outro">Hopp over avslutning</string>
 
     <string name="player_up_next_title">Neste</string>

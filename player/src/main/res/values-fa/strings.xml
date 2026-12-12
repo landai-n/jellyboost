@@ -39,6 +39,7 @@
 
     <string name="player_skip_intro">رد کردن مقدمه</string>
     <string name="player_intro_playing">در حال پخش پیش‌درآمد %1$d از %2$d</string>
+    <string name="player_skip_to_film">رفتن به فیلم</string>
     <string name="player_skip_outro">رد کردن پایان‌بندی</string>
 
     <string name="player_up_next_title">بعدی</string>

@@ -36,6 +36,7 @@
 
     <string name="player_skip_intro">인트로 건너뛰기</string>
     <string name="player_intro_playing">인트로 %1$d/%2$d 재생 중</string>
+    <string name="player_skip_to_film">본편으로 건너뛰기</string>
     <string name="player_skip_outro">아웃트로 건너뛰기</string>
 
     <string name="player_up_next_title">다음 시청</string>

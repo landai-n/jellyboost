@@ -39,6 +39,7 @@
 
     <string name="player_skip_intro">Slaan intro oor</string>
     <string name="player_intro_playing">Intro %1$d van %2$d speel</string>
+    <string name="player_skip_to_film">Slaan oor na die film</string>
     <string name="player_skip_outro">Slaan uittrede oor</string>
 
     <string name="player_up_next_title">Volgende</string>

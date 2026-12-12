@@ -39,6 +39,7 @@
 
     <string name="player_skip_intro">އިންޓްރޯ ސްކިޕްކުރޭ</string>
     <string name="player_intro_playing">އިންޓްރޯ %1$d / %2$d ކުޅެނީ</string>
+    <string name="player_skip_to_film">ފިލްމަށް ސްކިޕްކުރޭ</string>
     <string name="player_skip_outro">އައުޓްރޯ ސްކިޕްކުރޭ</string>
 
     <string name="player_up_next_title">ދެން އޮތީ</string>

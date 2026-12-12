@@ -37,6 +37,7 @@
     <string name="player_done">නිමයි</string>
     <string name="player_skip_intro">හැඳින්වීම මඟහරින්න</string>
     <string name="player_intro_playing">හැඳින්වීම %1$d / %2$d ධාවනය වේ</string>
+    <string name="player_skip_to_film">චිත්‍රපටයට යන්න</string>
     <string name="player_skip_outro">අවසානය මඟහරින්න</string>
 
     <string name="player_up_next_title">ඊළඟට</string>

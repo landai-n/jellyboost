@@ -40,6 +40,7 @@
     <string name="player_done">Fatto</string>
     <string name="player_skip_intro">Salta la sigla iniziale</string>
     <string name="player_intro_playing">Intro %1$d di %2$d in riproduzione</string>
+    <string name="player_skip_to_film">Vai al film</string>
     <string name="player_skip_outro">Salta la sigla finale</string>
 
     <string name="player_up_next_title">Prossimamente</string>

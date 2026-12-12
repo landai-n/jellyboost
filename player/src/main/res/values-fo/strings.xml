@@ -39,6 +39,7 @@
 
     <string name="player_skip_intro">Sleppa intro</string>
     <string name="player_intro_playing">Intro %1$d av %2$d verður spælt</string>
+    <string name="player_skip_to_film">Leyp til filmin</string>
     <string name="player_skip_outro">Sleppa outro</string>
 
     <string name="player_up_next_title">Næsta</string>

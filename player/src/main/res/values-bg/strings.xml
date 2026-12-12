@@ -39,6 +39,7 @@
 
     <string name="player_skip_intro">Пропускане на въведението</string>
     <string name="player_intro_playing">Възпроизвежда се интро %1$d от %2$d</string>
+    <string name="player_skip_to_film">Прескочи към филма</string>
     <string name="player_skip_outro">Пропускане на финалните надписи</string>
 
     <string name="player_up_next_title">Следващо</string>

@@ -39,6 +39,7 @@
 
     <string name="player_skip_intro">ਇੰਟਰੋ ਛੱਡੋ</string>
     <string name="player_intro_playing">ਇੰਟਰੋ %1$d / %2$d ਚੱਲ ਰਿਹਾ ਹੈ</string>
+    <string name="player_skip_to_film">ਫ਼ਿਲਮ ਉੱਤੇ ਜਾਓ</string>
     <string name="player_skip_outro">ਆਉਟਰੋ ਛੱਡੋ</string>
 
     <string name="player_up_next_title">ਅੱਗੇ</string>

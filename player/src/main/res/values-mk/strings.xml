@@ -39,6 +39,7 @@
 
     <string name="player_skip_intro">Прескокни го уводот</string>
     <string name="player_intro_playing">Се репродуцира интро %1$d од %2$d</string>
+    <string name="player_skip_to_film">Прескокни до филмот</string>
     <string name="player_skip_outro">Прескокни го крајот</string>
 
     <string name="player_up_next_title">Следно</string>

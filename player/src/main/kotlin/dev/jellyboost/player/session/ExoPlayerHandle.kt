@@ -214,6 +214,12 @@ internal class ExoPlayerHandle
             return true
         }
 
+        override fun dropIntros() {
+            val current = exoPlayer ?: return
+            val playing = current.currentMediaItemIndex
+            if (playing > 0) current.removeMediaItems(0, playing)
+        }
+
         /**
          * The main source and its audio sidecars, in the child order [prepare] documents.
          *

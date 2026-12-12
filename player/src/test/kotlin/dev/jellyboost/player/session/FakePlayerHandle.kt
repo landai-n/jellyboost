@@ -124,11 +124,26 @@ internal class FakePlayerHandle : PlayerHandle {
         return true
     }
 
+    /**
+     * Runs inside [skipToFeature], after the move: ExoPlayer delivers the seek's item transition from inside
+     * `seekTo`, before the call returns, and a test sets this to be that delivery.
+     */
+    var duringSkip: () -> Unit = {}
+
     override fun skipToFeature(): Boolean {
         if (preparedIntros.isEmpty()) return false
         skipsToFeature++
         snapshot = PlaybackSnapshot(mediaId = preparedSource?.itemId?.toString(), isPlaying = snapshot.isPlaying)
+        duringSkip()
         return true
+    }
+
+    /** How many times [dropIntros] was called. */
+    var droppedIntros = 0
+        private set
+
+    override fun dropIntros() {
+        droppedIntros++
     }
 
     /**

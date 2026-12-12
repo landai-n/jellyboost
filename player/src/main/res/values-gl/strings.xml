@@ -37,6 +37,7 @@
     <string name="player_done">Feito</string>
     <string name="player_skip_intro">Saltar introdución</string>
     <string name="player_intro_playing">Reproducindo a intro %1$d de %2$d</string>
+    <string name="player_skip_to_film">Saltar á película</string>
     <string name="player_skip_outro">Saltar créditos finais</string>
 
     <string name="player_up_next_title">A seguir</string>

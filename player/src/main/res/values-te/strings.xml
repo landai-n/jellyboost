@@ -39,6 +39,7 @@
 
     <string name="player_skip_intro">ఇంట్రోను దాటవేయండి</string>
     <string name="player_intro_playing">ఇంట్రో %1$d / %2$d ప్లే అవుతోంది</string>
+    <string name="player_skip_to_film">చిత్రానికి వెళ్ళండి</string>
     <string name="player_skip_outro">అవుట్రోను దాటవేయండి</string>
 
     <string name="player_up_next_title">తర్వాత రానున్నవి</string>

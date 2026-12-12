@@ -39,6 +39,7 @@
 
     <string name="player_skip_intro">Кіріспені өткізіп жіберу</string>
     <string name="player_intro_playing">Кіріспе %1$d / %2$d ойнатылуда</string>
+    <string name="player_skip_to_film">Фильмге өту</string>
     <string name="player_skip_outro">Соңғы титрді өткізіп жіберу</string>
 
     <string name="player_up_next_title">Келесі</string>

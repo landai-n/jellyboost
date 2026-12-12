@@ -39,6 +39,7 @@
 
     <string name="player_skip_intro">Intro überspringen</string>
     <string name="player_intro_playing">Intro %1$d von %2$d wird abgespielt</string>
+    <string name="player_skip_to_film">Zum Film springen</string>
     <string name="player_skip_outro">Outro überspringen</string>
 
     <string name="player_up_next_title">Als Nächstes</string>

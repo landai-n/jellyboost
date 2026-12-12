@@ -31,7 +31,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -185,6 +187,9 @@ fun PrimaryPillButton(
  * @param tint a pill floating over raw video (the player's skip offer) must pass a dark fill.
  * @param contentColor and [borderColor] travel with [tint], for [overMedia]'s reason.
  * @param loading only swaps the leading glyph for a spinner — the caller still disables the pill.
+ * @param stateDescription what the pill's action applies to now ("Intro 1 of 2 playing"), on the button
+ *   node itself — the one a screen reader focuses — and announced politely each time it changes. Busy
+ *   ([loading]) is said instead while it lasts.
  */
 @Composable
 fun GhostPillButton(
@@ -201,6 +206,7 @@ fun GhostPillButton(
     loading: Boolean = false,
     progress: Float? = null,
     leadingIconTint: Color? = null,
+    stateDescription: String? = null,
 ) {
     PillFrame(
         onClick = onClick,
@@ -209,7 +215,8 @@ fun GhostPillButton(
         surface = Modifier.glassSurface(shape = CircleShape, borderColor = borderColor, tint = tint),
         contentPadding = pillContentPadding(small),
         contentColor = contentColor,
-        stateDescription = busyStateDescription(loading),
+        stateDescription = busyStateDescription(loading) ?: stateDescription,
+        announcesState = stateDescription != null,
         modifier = modifier,
     ) {
         PillContent(
@@ -288,6 +295,7 @@ private fun PillFrame(
     contentPadding: PaddingValues,
     contentColor: Color,
     stateDescription: String? = null,
+    announcesState: Boolean = false,
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -304,8 +312,10 @@ private fun PillFrame(
                     .clip(CircleShape)
                     .then(surface)
                     .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-                    .semantics { stateDescription?.let { this.stateDescription = it } }
-                    .padding(contentPadding),
+                    .semantics {
+                        stateDescription?.let { this.stateDescription = it }
+                        if (announcesState) liveRegion = LiveRegionMode.Polite
+                    }.padding(contentPadding),
             horizontalArrangement = Arrangement.spacedBy(PillIconGap, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {

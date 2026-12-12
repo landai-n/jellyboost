@@ -173,13 +173,82 @@ class PlaybackSessionControllerIntroTest {
             coVerify(exactly = 0) { reporter.reportStop(any(), any()) }
         }
 
+    @Test
+    fun `a music claim mid-intro also kills the encoders of the intros queued after it`() =
+        runTest {
+            val later = introSource(LATER_INTRO_ID)
+            val laterSpec = PlaybackMediaItemSpec(mediaId = LATER_INTRO_ID.toString(), uri = "https://server/l")
+            val handover = PlaybackHandover()
+            val controller =
+                PlaybackSessionController(
+                    resolver = resolver,
+                    mediaSourceFactory = mediaSourceFactory,
+                    ioDispatcher = UnconfinedTestDispatcher(),
+                    playerHandle = playerHandle,
+                    reporter = reporter,
+                    handover = handover,
+                    mainDispatcher = UnconfinedTestDispatcher(),
+                    intros = RecordingIntroSource(listOf(QueuedIntro(intro, introSpec), QueuedIntro(later, laterSpec))),
+                )
+            controller.open(request(), playWhenReady = true, withIntros = true)
+            playerHandle.snapshot = PlaybackSnapshot(positionMs = 88_000L, mediaId = INTRO_ID.toString())
+
+            handover.claim(PlaybackKind.MUSIC) {}
+
+            coVerify(exactly = 1) { reporter.reportIntroStop(intro, playerHandle.snapshot) }
+            coVerify(exactly = 1) { reporter.stopTranscoding(later) }
+            coVerify(exactly = 1) { reporter.stopTranscoding(feature) }
+            coVerify(exactly = 0) { reporter.stopTranscoding(intro) }
+        }
+
+    @Test
+    fun `a receiver connecting while intros resolve re-opens the feature for it, without intros`() =
+        runTest {
+            val requests = mutableListOf<PlaybackResolveRequest>()
+            coEvery { resolver.resolve(capture(requests)) } returns AppResult.Success(feature)
+            val flipping =
+                RecordingIntroSource(listOf(QueuedIntro(intro, introSpec))) {
+                    castStatus.setConnection(CastConnection.Connected("Living Room TV"))
+                }
+
+            val result = controller(flipping).open(request(), playWhenReady = true, withIntros = true)
+
+            requests.map { it.castTarget } shouldContainExactly listOf(false, true)
+            result.shouldBeInstanceOf<SessionOpenResult.Opened>().intros.shouldBeEmpty()
+            playerHandle.preparedIntros.shouldBeEmpty()
+            playerHandle.prepared.single().spec shouldBe featureSpec
+        }
+
+    @Test
+    fun `a receiver connecting while intros resolve re-opens the feature for it even when none survive`() =
+        runTest {
+            val requests = mutableListOf<PlaybackResolveRequest>()
+            coEvery { resolver.resolve(capture(requests)) } returns AppResult.Success(feature)
+            // Every intro failed to resolve, or the budget ran out: nothing to queue, but the wait happened.
+            val flipping =
+                RecordingIntroSource(listOf(QueuedIntro(intro, introSpec)), survives = false) {
+                    castStatus.setConnection(CastConnection.Connected("Living Room TV"))
+                }
+
+            controller(flipping).open(request(), playWhenReady = true, withIntros = true)
+
+            requests.map { it.castTarget } shouldContainExactly listOf(false, true)
+            playerHandle.prepared.single().spec shouldBe featureSpec
+        }
+
     private fun request() = PlaybackResolveRequest(itemId = PlayerFixtures.ITEM_ID)
 
     private fun introSource(id: UUID): RemotePlaybackMediaSource =
         PlayerFixtures.remoteSource().copy(itemId = id, mediaSourceId = id.toString(), playSessionId = "intro")
 
+    /**
+     * @param survives `false` answers the listing but drops every intro at resolve, as failed resolves do.
+     * @param duringResolve runs while the intros resolve: the window a cast session can start in.
+     */
     private class RecordingIntroSource(
         private val queue: List<QueuedIntro>,
+        private val survives: Boolean = true,
+        private val duringResolve: () -> Unit = {},
     ) : IntroSource {
         var listed = 0
             private set
@@ -196,12 +265,14 @@ class PlaybackSessionControllerIntroTest {
             feature: RemotePlaybackMediaSource,
         ): List<QueuedIntro> {
             resolvedFor = feature
-            return queue.filter { it.source.itemId in ids }
+            duringResolve()
+            return if (survives) queue.filter { it.source.itemId in ids } else emptyList()
         }
     }
 
     private companion object {
         const val RESUME_TICKS = 12_000_000_000L
         val INTRO_ID: UUID = UUID.fromString("33333333-3333-4333-8333-333333333333")
+        val LATER_INTRO_ID: UUID = UUID.fromString("44444444-4444-4444-8444-444444444444")
     }
 }

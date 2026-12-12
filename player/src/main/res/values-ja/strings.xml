@@ -36,6 +36,7 @@
 
     <string name="player_skip_intro">オープニングをスキップ</string>
     <string name="player_intro_playing">イントロ %1$d／%2$d を再生中</string>
+    <string name="player_skip_to_film">本編へスキップ</string>
     <string name="player_skip_outro">エンディングをスキップ</string>
 
     <string name="player_up_next_title">次のエピソード</string>

@@ -37,6 +37,7 @@
     <string name="player_done">Tapos na</string>
     <string name="player_skip_intro">Laktawan ang intro</string>
     <string name="player_intro_playing">Nagpe-play ang intro %1$d ng %2$d</string>
+    <string name="player_skip_to_film">Lumaktaw sa pelikula</string>
     <string name="player_skip_outro">Laktawan ang outro</string>
 
     <string name="player_up_next_title">Susunod</string>

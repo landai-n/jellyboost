@@ -37,6 +37,7 @@
     <string name="player_done">Hazırdır</string>
     <string name="player_skip_intro">Girişi keç</string>
     <string name="player_intro_playing">İntro %1$d / %2$d oynadılır</string>
+    <string name="player_skip_to_film">Filmə keç</string>
     <string name="player_skip_outro">Sonluğu keç</string>
 
     <string name="player_up_next_title">Növbəti</string>

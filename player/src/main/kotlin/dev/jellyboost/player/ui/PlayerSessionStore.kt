@@ -42,10 +42,11 @@ internal class PlayerSessionStore(
      * Without this a restored back stack re-opens at the position Play was *tapped* at, and the next progress
      * tick stamps that stale position with a fresh timestamp for most-recent-wins sync to propagate.
      *
-     * Position 0 is not written: it cannot be told from "no session yet".
+     * Position 0 is not written: it cannot be told from "no session yet". Nor is an invalid reading: it is a
+     * position of something else — another item in the player's playlist, or a player that let the film go.
      */
     fun rememberLivePosition(snapshot: PlaybackSnapshot) {
-        if (snapshot.positionTicks <= 0L) return
+        if (!snapshot.isValid || snapshot.positionTicks <= 0L) return
         handle[PlayerViewModel.KEY_LIVE_POSITION_TICKS] = snapshot.positionTicks
         handle[PlayerViewModel.KEY_WAS_PLAYING] = snapshot.isPlaying
     }

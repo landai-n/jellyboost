@@ -39,6 +39,7 @@
 
     <string name="player_skip_intro">Intro overslaan</string>
     <string name="player_intro_playing">Intro %1$d van %2$d speelt</string>
+    <string name="player_skip_to_film">Naar de film</string>
     <string name="player_skip_outro">Outro overslaan</string>
 
     <string name="player_up_next_title">Volgende</string>

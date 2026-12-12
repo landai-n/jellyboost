@@ -94,6 +94,8 @@ internal class RoutingPlayerHandle
 
         override fun skipToFeature(): Boolean = active.skipToFeature()
 
+        override fun dropIntros() = active.dropIntros()
+
         override fun play() = active.play()
 
         override fun pause() = active.pause()

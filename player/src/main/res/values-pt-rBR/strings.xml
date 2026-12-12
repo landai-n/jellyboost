@@ -40,6 +40,7 @@
     <string name="player_done">Concluído</string>
     <string name="player_skip_intro">Pular abertura</string>
     <string name="player_intro_playing">Reproduzindo introdução %1$d de %2$d</string>
+    <string name="player_skip_to_film">Pular para o filme</string>
     <string name="player_skip_outro">Pular encerramento</string>
 
     <string name="player_up_next_title">A seguir</string>

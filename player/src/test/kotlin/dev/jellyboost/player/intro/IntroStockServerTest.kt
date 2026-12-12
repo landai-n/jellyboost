@@ -125,6 +125,15 @@ class IntroStockServerTest {
         }
 
     @Test
+    fun `at most five intros are queued, the server's first five`() =
+        runTest {
+            val listed = List(6) { UUID.randomUUID() }
+            coEvery { api.getIntros(any()) } returns listed.map { item(it) }
+
+            source().introIds(PlayerFixtures.ITEM_ID) shouldContainExactly listed.take(5)
+        }
+
+    @Test
     fun `negotiates each intro under the film's cap, without subtitles, dropping one that fails`() =
         runTest {
             val good = UUID.randomUUID()

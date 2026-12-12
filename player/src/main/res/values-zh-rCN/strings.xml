@@ -36,6 +36,7 @@
 
     <string name="player_skip_intro">跳过片头</string>
     <string name="player_intro_playing">正在播放片头 %1$d/%2$d</string>
+    <string name="player_skip_to_film">跳到正片</string>
     <string name="player_skip_outro">跳过片尾</string>
 
     <string name="player_up_next_title">接下来</string>

@@ -83,6 +83,21 @@ class ServerChosenTracksTest {
         }
 
     @Test
+    fun `a remembered Off from the server opens with subtitles off, not on an index no stream has`() =
+        runTest {
+            // Stock `RememberSubtitleSelections` serves a user's Off back as DefaultSubtitleStreamIndex = -1.
+            coEvery { api.getPlaybackInfo(any(), any()) } returns
+                PlayerFixtures.playbackInfoResponse(listOf(source.copy(defaultSubtitleStreamIndex = -1)))
+
+            val result = remote.resolve(PlaybackResolveRequest(itemId = PlayerFixtures.ITEM_ID))
+
+            result.shouldBeInstanceOf<AppResult.Success<RemotePlaybackMediaSource>>()
+            // `null` is what the player turns into a disabled text renderer, and what the picker shows as Off.
+            result.value.selectedSubtitleIndex.shouldBeNull()
+            result.value.subtitleTracks.none { it.isDefault } shouldBe true
+        }
+
+    @Test
     fun `a forced sidecar the server chose starts selected offline, and stays forced`() =
         runTest {
             coEvery { downloads.get(PlayerFixtures.ITEM_ID) } returns

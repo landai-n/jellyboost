@@ -91,6 +91,17 @@ class PlayerSessionStoreTest {
         handle.get<Long>(PlayerViewModel.KEY_LIVE_POSITION_TICKS).shouldBeNull()
     }
 
+    @Test
+    fun `an invalid reading is not recorded as the film's position`() {
+        val handle = navArgs()
+        val store = PlayerSessionStore(handle)
+
+        // Another playlist entry's position — an intro the media session's "previous" went back to.
+        store.rememberLivePosition(PlaybackSnapshot(positionMs = 40_000L, isPlaying = true, isValid = false))
+
+        handle.get<Long>(PlayerViewModel.KEY_LIVE_POSITION_TICKS).shouldBeNull()
+    }
+
     private fun navArgs(vararg extra: Pair<String, Any>) =
         SavedStateHandle(
             mapOf(

@@ -54,7 +54,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -525,24 +524,21 @@ private fun CornerOffers(
 /**
  * The way past the intros queued ahead of the film, drawn as the segment skip is and in the same place (the
  * two never show together: no segment is offered over an intro). Shown for as long as an intro plays, not
- * time-boxed, and it says which intro this is through its state, announced politely as each one starts — a
- * film that opens on a trailer is otherwise indistinguishable from the wrong film.
+ * time-boxed. The button says which intro this is through its state, read on focus and announced politely as
+ * each one starts — a film that opens on a trailer is otherwise indistinguishable from the wrong film. Its
+ * label is its own, not the segment skip's: several languages say "skip the opening credits" there.
  */
 @Composable
-private fun SkipIntrosButton(
+internal fun SkipIntrosButton(
     intro: IntroProgress,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val playing = stringResource(R.string.player_intro_playing, intro.number, intro.count)
     GhostPillButton(
-        text = stringResource(R.string.player_skip_intro),
+        text = stringResource(R.string.player_skip_to_film),
         onClick = onClick,
-        modifier =
-            modifier.semantics {
-                stateDescription = playing
-                liveRegion = LiveRegionMode.Polite
-            },
+        modifier = modifier,
+        stateDescription = stringResource(R.string.player_intro_playing, intro.number, intro.count),
         small = true,
         leadingIcon = Icons.Filled.SkipNext,
         tint = VIDEO_GLASS_FILL,

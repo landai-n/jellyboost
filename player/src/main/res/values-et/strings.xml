@@ -39,6 +39,7 @@
 
     <string name="player_skip_intro">Jäta intro vahele</string>
     <string name="player_intro_playing">Esitatakse sissejuhatust %1$d/%2$d</string>
+    <string name="player_skip_to_film">Mine filmi juurde</string>
     <string name="player_skip_outro">Jäta outro vahele</string>
 
     <string name="player_up_next_title">Järgmisena</string>

@@ -119,9 +119,10 @@ internal class PlaybackSessionController
                     ?: return SessionOpenResult.UnsupportedSource
 
             val queued = listing?.let { queueIntros(it, resolved, effective) }.orEmpty()
-            // The intros' negotiation is one more suspension a cast session can start or end in, and the
-            // feature was negotiated for the player routing chose before it: start over, without intros.
-            return if (queued.isNotEmpty() && castStatus.isCasting != effective.castTarget) {
+            // The intros' listing and negotiation are more suspensions a cast session can start or end in —
+            // whether or not any intro came of them — and the feature was negotiated for the player routing
+            // chose before them: start over, without intros.
+            return if (listing != null && castStatus.isCasting != effective.castTarget) {
                 openListed(request.copy(castTarget = castStatus.isCasting), playWhenReady, listing = null)
             } else {
                 // Must stay immediately before `prepare`: it suspends until whatever held the player
@@ -161,7 +162,8 @@ internal class PlaybackSessionController
          * Registers how this video session is closed when music claims the player. Inside the closure the
          * stop report must complete before the player is let go. Whichever item the player is on is the one
          * whose session is closed: an intro's position is never the feature's, and the feature never started
-         * while an intro played.
+         * while an intro played. Mid-intro, every entry queued after the one playing — later intros, then the
+         * feature — may already be buffering, so each has its encoder killed.
          */
         private suspend fun claimPlayer(
             resolved: PlaybackMediaSource,
@@ -170,9 +172,10 @@ internal class PlaybackSessionController
             handover.claim(PlaybackKind.VIDEO) {
                 try {
                     val snapshot = withContext(mainDispatcher) { playerHandle.snapshot() }
-                    val intro = queued.firstOrNull { snapshot.mediaId == it.source.itemId.toString() }
-                    if (intro != null) {
-                        reporter.reportIntroStop(intro.source, snapshot)
+                    val playing = queued.indexOfFirst { snapshot.mediaId == it.source.itemId.toString() }
+                    if (playing >= 0) {
+                        reporter.reportIntroStop(queued[playing].source, snapshot)
+                        queued.drop(playing + 1).forEach { reporter.stopTranscoding(it.source) }
                         reporter.stopTranscoding(resolved)
                     } else {
                         reporter.reportStop(resolved, snapshot)

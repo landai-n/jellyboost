@@ -1001,12 +1001,21 @@ internal class PlayerViewModel
          * Straight to the film: the intro on screen is stopped where it was, the ones still queued are
          * abandoned (their encoders killed, in case the playlist buffered them), and the film starts — the
          * same entry the last intro would have flowed into, so nothing is re-negotiated.
+         *
+         * The phase is left *before* the player moves: ExoPlayer reports the seek's item transition from inside
+         * the call, and that [onMediaItemChanged] must find no phase to close a second time.
          */
         internal fun skipIntros() {
             val active = session ?: return
             val phase = active.intros ?: return
             val reading = playerHandle.snapshot()
-            if (!playerHandle.skipToFeature()) return
+            leaveIntroPhase()
+            if (!playerHandle.skipToFeature()) {
+                // Already on the film: its own transition is on its way, and closes the phase it finds.
+                updateSession { it.copy(intros = phase) }
+                publishIntro()
+                return
+            }
             Timber.i("Skipping %d intro(s) ahead of %s", phase.queue.size - phase.playing, active.source.itemId)
             reporter.closeIntrosDetached(phase.current, reading, abandoned = phase.after)
             enterFeature()
@@ -1483,7 +1492,8 @@ internal class PlayerViewModel
             }
         }
 
-        private fun onPlayerEvent(event: PlayerEvent) {
+        /** Internal so a test can deliver an event from inside a player call, as ExoPlayer does. */
+        internal fun onPlayerEvent(event: PlayerEvent) {
             when (event) {
                 is PlayerEvent.Ready -> {
                     fallback.onPlaybackStarted()
@@ -1539,8 +1549,9 @@ internal class PlayerViewModel
         /**
          * The playlist moved while intros were queued. The intro that was playing is closed as itself — at its
          * runtime when it played out, with no position when something jumped past it — and whatever the
-         * player is on now is reported: the next intro, or the film. Outside an intro phase there is one item,
-         * and nothing to do.
+         * player is on now is reported, after that close: the next intro, or the film. Outside an intro phase
+         * the playlist holds the film alone ([enterFeature] drops what came before it), and there is nothing
+         * to do.
          */
         private fun onMediaItemChanged(event: PlayerEvent.MediaItemChanged) {
             val active = session ?: return
@@ -1561,9 +1572,11 @@ internal class PlayerViewModel
             if (next >= 0) {
                 reporter.closeIntrosDetached(playing, closing, abandoned = emptyList())
                 updateSession { it.copy(intros = phase.copy(playing = next)) }
+                // Sent after the close above: the reporter orders a start behind every intro close before it.
                 viewModelScope.launch { reporter.reportIntroStart(phase.queue[next]) }
                 publishIntro()
             } else {
+                leaveIntroPhase()
                 reporter.closeIntrosDetached(playing, closing, abandoned = phase.after)
                 enterFeature()
             }
@@ -1572,15 +1585,19 @@ internal class PlayerViewModel
         /**
          * The playlist has reached the film: from here the session is the one it would have been without
          * intros — its start reported now, its progress ticked, its tracks applied on the next `TracksChanged`,
-         * its segments and up-next card decided from its own position.
+         * its segments and up-next card decided from its own position. The intros leave the playlist too: a
+         * media-session "previous" would otherwise replay one that nothing here reports or follows.
+         *
+         * Every caller has already left the phase, before anything that could re-enter here.
          */
         private fun enterFeature() {
             val active = session ?: return
-            leaveIntroPhase()
+            playerHandle.dropIntros()
             val feature = active.source
             positionTracker.onSessionOpened(feature.startPositionTicks.ticksToMillis())
             _uiState.update { it.copy(durationMs = feature.runTimeTicks.ticksToMillis()) }
             val reading = playerHandle.snapshot()
+            // After the last intro's stop, which the reporter orders it behind.
             viewModelScope.launch { reporter.reportStart(feature, reading) }
             setReportingActive(true)
             applyPendingTrackSelections()

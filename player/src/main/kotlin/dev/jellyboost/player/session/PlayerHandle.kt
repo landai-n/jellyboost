@@ -65,6 +65,13 @@ internal interface PlayerHandle {
     fun skipToFeature(): Boolean = false
 
     /**
+     * Removes the entries queued ahead of the one playing, once the feature is reached: the playlist is then
+     * the feature alone, as a session that never had intros. Removing what precedes the current entry is no
+     * item transition. Main thread only.
+     */
+    fun dropIntros() = Unit
+
+    /**
      * The source this handle was last prepared with through the source overload of [prepare] — what
      * its [snapshot] describes — or `null` when it does not track one (a local player, which only ever
      * plays the screen's own session) or has been [stopped][stop]. A reader holding a source of its own

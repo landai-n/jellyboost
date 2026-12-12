@@ -11,10 +11,14 @@ import dev.jellyboost.player.model.PlaybackSnapshot
 import dev.jellyboost.player.model.RemotePlaybackMediaSource
 import dev.jellyboost.player.model.isOf
 import dev.jellyboost.player.syncplay.SyncPlayStatusHolder
+import dev.jellyboost.player.tracks.NO_SUBTITLES
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.jellyfin.sdk.model.api.PlaybackOrder
 import org.jellyfin.sdk.model.api.PlaybackProgressInfo
 import org.jellyfin.sdk.model.api.PlaybackStartInfo
@@ -66,6 +70,7 @@ internal class PlaybackReporter
             playbackOrder: PlaybackOrder = PlaybackOrder.DEFAULT,
         ) {
             if (source.isForeignDownload) return
+            introCloses.withLock { }
             guard.opened(source.itemId.toString())
             val target = source.serverTarget() ?: return
 
@@ -205,6 +210,7 @@ internal class PlaybackReporter
          */
         suspend fun reportIntroStart(intro: PlaybackMediaSource) {
             if (intro.isForeignDownload) return
+            introCloses.withLock { }
             guard.opened(intro.itemId.toString())
             val target = intro.serverTarget() ?: return
             runReport("intro start") {
@@ -265,11 +271,23 @@ internal class PlaybackReporter
             snapshot: PlaybackSnapshot,
             abandoned: List<PlaybackMediaSource>,
         ) {
-            detachedScope.launch {
-                playing?.let { reportIntroStop(it, snapshot) }
-                abandoned.forEach { stopTranscoding(it) }
+            // Undispatched: the lane is taken here, synchronously, so a start the caller launches next cannot
+            // get ahead of this close ([introCloses]).
+            detachedScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                introCloses.withLock {
+                    playing?.let { reportIntroStop(it, snapshot) }
+                    abandoned.forEach { stopTranscoding(it) }
+                }
             }
         }
+
+        /**
+         * Held by every [closeIntrosDetached] while it sends, and passed through by both start reports, which so
+         * go out only after every intro close handed over before them. The stock server's stop clears the
+         * session's "now playing" whichever item it names, so a stop landing after the next item's start — the
+         * next intro, or the film — would blank it.
+         */
+        private val introCloses = Mutex()
 
         /**
          * Membership and [playSessionId] are passed in rather than read from [SyncPlayStatusHolder]:
@@ -506,7 +524,9 @@ internal class PlaybackReporter
                 playSessionId = playSessionId,
                 liveStreamId = liveStreamId,
                 selectedAudioIndex = selectedAudioIndex,
-                selectedSubtitleIndex = selectedSubtitleIndex,
+                // Off is -1 on the wire, as jellyfin-web sends it: a server remembering subtitle choices stores
+                // what a progress report says, and a stored `null` means "no choice" — its default comes back.
+                selectedSubtitleIndex = selectedSubtitleIndex ?: NO_SUBTITLES,
                 startPositionTicks = startPositionTicks,
             )
 

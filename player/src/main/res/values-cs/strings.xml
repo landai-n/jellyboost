@@ -45,6 +45,7 @@
 
     <string name="player_skip_intro">Přeskočit úvod</string>
     <string name="player_intro_playing">Přehrává se úvod %1$d z %2$d</string>
+    <string name="player_skip_to_film">Přeskočit na film</string>
     <string name="player_skip_outro">Přeskočit závěr</string>
 
     <string name="player_up_next_title">Další v pořadí</string>

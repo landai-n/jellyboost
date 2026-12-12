@@ -7,6 +7,7 @@ import dev.jellyboost.player.PlayerFixtures
 import dev.jellyboost.player.intro.IntroSource
 import dev.jellyboost.player.intro.QueuedIntro
 import dev.jellyboost.player.model.PlaybackMediaItemSpec
+import dev.jellyboost.player.model.PlaybackQuality
 import dev.jellyboost.player.model.PlaybackSnapshot
 import dev.jellyboost.player.model.PlaybackTrack
 import dev.jellyboost.player.model.RemotePlaybackMediaSource
@@ -22,6 +23,7 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -254,7 +256,129 @@ internal class PlayerViewModelIntroTest : PlayerViewModelFixture() {
                 .shouldBeNull()
         }
 
+    @Test
+    fun `skip closes the intros once even when the player reports the move from inside the seek`() =
+        runTest(dispatcher) {
+            val model = viewModel(fromTheStart())
+            advanceUntilIdle()
+            playerHandle.snapshot = introReading(positionMs = 12_000L)
+            // ExoPlayer's seekTo delivers onMediaItemTransition before it returns, and on the main thread the
+            // event reaches the ViewModel inline.
+            playerHandle.duringSkip = {
+                model.onPlayerEvent(PlayerEvent.MediaItemChanged(feature.itemId.toString(), automatic = false))
+            }
+
+            model.skipIntros()
+            advanceUntilIdle()
+
+            verify(exactly = 1) { reporter.closeIntrosDetached(any(), any(), any()) }
+            coVerify(exactly = 1) { reporter.reportStart(feature, any()) }
+            verify(exactly = 1) { reporter.startReporting(any(), any(), any()) }
+        }
+
+    @Test
+    fun `the film reached leaves the playlist the film alone`() =
+        runTest(dispatcher) {
+            viewModel(fromTheStart())
+            advanceUntilIdle()
+
+            playerHandle.emit(PlayerEvent.MediaItemChanged(SECOND_INTRO_ID.toString(), automatic = true))
+            advanceUntilIdle()
+            playerHandle.droppedIntros shouldBe 0
+
+            playerHandle.emit(PlayerEvent.MediaItemChanged(feature.itemId.toString(), automatic = true))
+            advanceUntilIdle()
+
+            // A media-session "previous" then has no intro to go back to.
+            playerHandle.droppedIntros shouldBe 1
+        }
+
+    @Test
+    fun `skipping also leaves the playlist the film alone`() =
+        runTest(dispatcher) {
+            val model = viewModel(fromTheStart())
+            advanceUntilIdle()
+
+            model.skipIntros()
+            advanceUntilIdle()
+
+            playerHandle.droppedIntros shouldBe 1
+        }
+
+    @Test
+    fun `each start after an intro is handed to the reporter after that intro's close`() =
+        runTest(dispatcher) {
+            viewModel(fromTheStart())
+            advanceUntilIdle()
+
+            playerHandle.emit(PlayerEvent.MediaItemChanged(SECOND_INTRO_ID.toString(), automatic = true))
+            advanceUntilIdle()
+            playerHandle.emit(PlayerEvent.MediaItemChanged(feature.itemId.toString(), automatic = true))
+            advanceUntilIdle()
+
+            // The reporter sends each start behind every close handed to it before (`PlaybackReporterIntroTest`).
+            coVerifyOrder {
+                reporter.closeIntrosDetached(firstIntro, any(), any())
+                reporter.reportIntroStart(secondIntro)
+                reporter.closeIntrosDetached(secondIntro, any(), any())
+                reporter.reportStart(feature, any())
+            }
+        }
+
+    @Test
+    fun `the group is told the film is at its start while an intro plays`() =
+        runTest(dispatcher) {
+            val model = viewModel(fromTheStart())
+            advanceUntilIdle()
+            playerHandle.snapshot = introReading(positionMs = 70_000L)
+
+            val told = model.snapshot()
+
+            told.itemId shouldBe feature.itemId
+            told.positionTicks shouldBe 0L
+        }
+
     // ---- failures and re-negotiations ----------------------------------------------------------------
+
+    @Test
+    fun `a quality change during an intro closes the intros and re-negotiates the film alone`() =
+        runTest(dispatcher) {
+            val requests = mutableListOf<PlaybackResolveRequest>()
+            coEvery { resolver.resolve(capture(requests)) } returns AppResult.Success(feature)
+            val model = viewModel(fromTheStart())
+            advanceUntilIdle()
+            playerHandle.snapshot = introReading(positionMs = 20_000L)
+
+            model.selectQuality(PlaybackQuality.LOW)
+            advanceUntilIdle()
+
+            verify(exactly = 1) {
+                reporter.closeIntrosDetached(firstIntro, introReading(positionMs = 20_000L), listOf(secondIntro))
+            }
+            requests.last().maxStreamingBitrate shouldBe PlaybackQuality.LOW.maxStreamingBitrate
+            requests.last().startPositionTicks shouldBe 0L
+            playerHandle.preparedIntros.size shouldBe 1
+            coVerify(exactly = 0) { reporter.reportStop(feature, introReading(positionMs = 20_000L)) }
+            model.uiState.value.intro
+                .shouldBeNull()
+        }
+
+    @Test
+    fun `a new item during an intro stops the intro as itself and every encoder queued after it`() =
+        runTest(dispatcher) {
+            val model = viewModel(fromTheStart())
+            advanceUntilIdle()
+            val reading = introReading(positionMs = 25_000L)
+            playerHandle.snapshot = reading
+
+            model.loadItem(UUID.fromString("66666666-6666-4666-8666-666666666666"), startPositionTicks = 0L)
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { reporter.reportIntroStop(firstIntro, reading) }
+            coVerify(exactly = 1) { reporter.stopTranscoding(secondIntro) }
+            coVerify(exactly = 1) { reporter.stopTranscoding(feature) }
+            coVerify(exactly = 0) { reporter.reportStop(feature, any()) }
+        }
 
     @Test
     fun `an intro that fails plays the film alone from its start`() =

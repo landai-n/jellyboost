@@ -39,6 +39,7 @@
 
     <string name="player_skip_intro">Bevezető kihagyása</string>
     <string name="player_intro_playing">%1$d./%2$d bevezető lejátszása</string>
+    <string name="player_skip_to_film">Ugrás a filmre</string>
     <string name="player_skip_outro">Végjelenet kihagyása</string>
 
     <string name="player_up_next_title">Következő</string>

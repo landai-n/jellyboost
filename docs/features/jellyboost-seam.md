@@ -4,8 +4,8 @@
 
 The app talks to two kinds of server: an unmodified Jellyfin server, and a Jellyboost server (the
 owner's fork, which adds routes under `/Jellyboost/`). This is the plumbing every Jellyboost-only
-feature goes through. It has no screen and no user-visible behaviour yet: no feature reads it, so a
-build with it makes no fork request at all.
+feature goes through. Its first user-visible consumer is the Languages settings
+([`languages.md`](languages.md)).
 
 - **The seam** (`core/network/.../jellyboost/`) is the only package allowed to name a `/Jellyboost/`
   route (`scripts/check_stock_compat.py`, governance rule 7). It makes raw authenticated calls on its
@@ -14,10 +14,10 @@ build with it makes no fork request at all.
   is a Jellyboost one, and exposes the answer as a `StateFlow` scoped to the session. Features are to
   observe it rather than probe on their own.
 
-Everything here is `internal` to `:core:network` today. The first consumer outside the module (wave 2's
-languages repository in `:data`) makes `ServerCapabilitiesRepository` and the calls it needs public,
-which is a deliberate `public-toplevel-layered` baseline bump in `scripts/check_patterns.py`.
-`feature/*` and `player` never import the seam package; they see capability-gated repositories only.
+The seam and the gate stay `internal` to `:core:network`. Their first consumer, the languages
+repository ([`languages.md`](languages.md)), lives in the same module (`core/network/.../languages/`)
+and is the public surface: `LanguagesRepository` and its models. `feature/*` and `player` never import
+the seam package; they see capability-gated repositories only.
 
 ## Key classes
 
@@ -28,6 +28,7 @@ which is a deliberate `public-toplevel-layered` baseline bump in `scripts/check_
 | `JellyboostHttpClient` / `JellyboostModule` | `…/jellyboost/di/JellyboostModule.kt` | The qualified OkHttp client every seam call shares. |
 | `JellyboostHttpException`, `SessionChangedException`, `parseJellyboostError` | `…/jellyboost/JellyboostErrors.kt` | A non-2xx answer with the fork's `{reason, message}` body; a call whose session changed under it. |
 | `JellyboostUserLanguagesDto`, `JellyboostJson` | `…/jellyboost/JellyboostDtos.kt` | DTOs; unknown keys ignored. `understoodLanguages` and `libraryLanguages` are required: the fork always sends both. |
+| `JellyboostUserLanguagesUpdateDto`, `JellyboostRequestJson` | `…/jellyboost/JellyboostDtos.kt` | The languages POST body, in the fork's PascalCase, with `MetadataLanguage: null` written out (Library default). |
 | `toAppError` | `core/network/.../ApiCalls.kt` | Maps a `JellyboostHttpException` like an SDK status (401/403 → `Unauthorized`, 404 → `NotFound`, else `Server`), carrying the fork's `reason` on the `AppError`. |
 | `ServerCapabilities`, `ServerKind` | `core/network/.../capabilities/ServerCapabilities.kt` | `UNKNOWN` / `STOCK` / `JELLYBOOST`, the identity it is for, and whether this session confirmed it. |
 | `ServerCapabilitiesRepository` | `…/capabilities/ServerCapabilitiesRepository.kt` | The gate: probe, classification, retry, session scoping. |
@@ -92,6 +93,9 @@ call and reset with the session like `kind`. No feature has one yet.
 - `GET /Jellyboost/Languages/Users/{userId}` (fork only), the capability probe. Response
   `{metadataLanguage, understoodLanguages, libraryLanguages}`; 403 somebody else's, 404 no such user
   (on a stock server: no such route).
+- `POST /Jellyboost/Languages/Users/{userId}` (fork only), `JellyboostApi.setUserLanguages`: body
+  `{"MetadataLanguage", "UnderstoodLanguages"}`, answers the saved object; 400 for a language the server
+  does not know. Only `LanguagesRepository` calls it.
 
 No jellyfin-sdk-kotlin API call is added; the SDK's `ApiClient` is used only for its base URL, token and
 `createUrl`.
@@ -107,7 +111,8 @@ and user (unconfirmed) and retries with backoff while observed. An account never
 `core/network/src/test/kotlin/dev/jellyboost/core/network/`:
 
 - `jellyboost/FakeServers.kt`: `StockServerFake` (every fork route → 404 with ASP.NET's ProblemDetails
-  body) and `JellyboostServerFake` (default answers per route, plus queued statuses and network drops).
+  body) and `JellyboostServerFake` (default answers per route, plus queued statuses and network drops;
+  a languages POST is recorded in `postedBodies` and answered with the saved object).
   Both are in-process OkHttp interceptors; no socket is opened, no library was added.
 - `jellyboost/TestSession.kt`: the real `ApiClientProvider` and `SessionStateHolder` over a stubbed
   SDK client, and a seam client whose calls complete on the calling thread.
@@ -139,6 +144,5 @@ and user (unconfirmed) and retries with backoff while observed. An account never
 `JellyboostHttpException`'s message carries only the status and the reason; a transport failure reaches
 callers as `JellyboostTransportException`, which keeps only the original exception's type.
 
-**Gaps:** the fakes live in `:core:network`'s test sources; the first `:data` consumer needs them
-shared (a test-fixtures source set). No device walk: there is nothing to see until a feature observes
-the gate.
+**Gaps:** the fakes live in `:core:network`'s test sources, which is enough while every seam consumer
+lives in that module; a consumer elsewhere would need them shared (a test-fixtures source set).

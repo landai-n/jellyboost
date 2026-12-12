@@ -180,9 +180,20 @@ Waves 0–6 per `docs/notes/jellyboost-m15-plan.md`; stock-Jellyfin compatibilit
   uninstalls the app under test, so it needs a session where losing the sign-ins is fine. In
   uiautomator the picker's selected flag sits on an unlabelled node beside the labelled row: the
   ATF run should confirm TalkBack reads "selected" on the row itself.
-- **Next:** Wave 2 (per-user languages in Settings), from the "Jellyboost M15 Wave 2 — Languages settings" canvas (seeded 2026-12-12, awaiting review). The first wave that consumes the
-  gate from `:data` makes it public (a deliberate `public-toplevel-layered` baseline bump)
-  and moves the fakes to a shared test-fixtures source set.
+
+**Wave 2 — per-user languages (implemented 2026-12-12 on a worktree branch; not yet adversarially
+reviewed, not walked on a device).** Settings gains a Languages category on Jellyboost servers only
+(absent on stock): the metadata language and the languages the user understands, both saved on the
+server; a new metadata language may offer to fill empty stock audio/subtitle preferences; a save drops
+the browse cache and reloads browse screens. `LanguagesRepository` lives in `:core:network` (gate and
+seam stay internal). See [`docs/features/languages.md`](docs/features/languages.md); DECISIONS.md
+2026-12-12, *M15 wave 2*.
+- **Known gaps:** `LanguagesA11yTest` (ATF on the page, both pickers, the question) is compiled, not run
+  (the test tablet refuses instrumented APKs). Translations of the 31 new strings for dv, fo, lb, eo,
+  si, mn, kn, te, pa, ka and yue are lower-confidence.
+- **Next:** `/adversarial-review` of wave 2, then the device walk (Jellyboost account: change the
+  language, check Home/Detail titles and posters refetch; offline rows; the question; a stock server
+  shows no Languages row).
 
 ## Milestone: M14 — Breadth & theming (paused 2026-12-12: tracks 1, 4 and 6 landed; tracks 2, 3, 5 and track 6's owed checks deferred to after M15; `m14` not yet tagged)
 

@@ -86,4 +86,43 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Tindakan lainnya</string>
+    <string name="prune_row_title">Segera keluar dari Jellyboost</string>
+    <string name="prune_leaves_today">Keluar hari ini</string>
+    <string name="prune_leaves_tomorrow">Keluar besok</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="other">Keluar dalam %d hari</item>
+    </plurals>
+    <string name="prune_season">Musim %1$d</string>
+    <string name="prune_specials">Spesial</string>
+    <string name="prune_keep_it">Simpan</string>
+    <string name="prune_keeping">Menyimpan…</string>
+    <string name="prune_keep_forever">Simpan selamanya</string>
+    <string name="prune_stop_keeping_forever">Berhenti menyimpan selamanya</string>
+    <string name="prune_kept_forever">Disimpan selamanya</string>
+    <string name="prune_not_kept_forever">Tidak disimpan selamanya</string>
+    <string name="prune_kept_forever_with_series">Disimpan selamanya bersama serialnya</string>
+    <string name="prune_help_keepable">Penyimpanan hampir penuh, jadi judul yang tidak ditonton siapa pun dihapus untuk memberi ruang. Jika Anda menyimpannya, judul ini tetap ada dan judul lain yang dihapus. Anda juga bisa memintanya lagi nanti.</string>
+    <string name="prune_help">Penyimpanan hampir penuh, jadi judul yang tidak ditonton siapa pun dihapus untuk memberi ruang. Anda bisa memintanya lagi kapan saja.</string>
+    <string name="prune_kept">%1$s akan tetap ada.</string>
+    <string name="prune_kept_forever_done">%1$s tidak akan pernah dihapus.</string>
+    <string name="prune_no_longer_leaving">Judul ini tidak lagi dihapus.</string>
+    <string name="prune_keep_failed">Tidak dapat menyimpan judul ini. Coba lagi.</string>
+    <string name="prune_keep_forever_failed">Tidak dapat menyimpan judul ini selamanya. Coba lagi.</string>
+    <string name="prune_release_failed">Tidak dapat melepaskan judul ini. Coba lagi.</string>
+    <string name="prune_keep_refused">Anda tidak dapat menyimpan judul di server ini.</string>
+    <string name="prune_undo_failed">Tidak dapat mengurungkan. Coba lagi.</string>
+    <string name="prune_undo_too_late">Sudah terlambat untuk mengurungkan: judul tetap ada.</string>
+    <string name="prune_offline_keep">Hubungkan untuk menyimpan judul ini.</string>
+    <string name="prune_offline_keep_forever">Hubungkan untuk menyimpan judul selamanya.</string>
+    <string name="prune_action_undo">Urungkan</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="other">%d judul tidak akan pernah dihapus.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="other">%d judul dapat dihapus lagi.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="other">Tidak dapat mengubah %d judul. Coba lagi.</item>
+    </plurals>
 </resources>

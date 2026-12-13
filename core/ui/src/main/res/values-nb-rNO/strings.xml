@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Flere handlinger</string>
+    <string name="prune_row_title">Forlater snart Jellyboost</string>
+    <string name="prune_leaves_today">Forsvinner i dag</string>
+    <string name="prune_leaves_tomorrow">Forsvinner i morgen</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Forsvinner om %d dag</item>
+        <item quantity="other">Forsvinner om %d dager</item>
+    </plurals>
+    <string name="prune_season">Sesong %1$d</string>
+    <string name="prune_specials">Spesialer</string>
+    <string name="prune_keep_it">Behold</string>
+    <string name="prune_keeping">Beholder…</string>
+    <string name="prune_keep_forever">Behold for alltid</string>
+    <string name="prune_stop_keeping_forever">Slutt å beholde for alltid</string>
+    <string name="prune_kept_forever">Beholdt for alltid</string>
+    <string name="prune_not_kept_forever">Ikke beholdt for alltid</string>
+    <string name="prune_kept_forever_with_series">Beholdt for alltid sammen med serien</string>
+    <string name="prune_help_keepable">Lagringsplassen er i ferd med å ta slutt, så titler ingen ser på fjernes for å lage plass. Hvis du beholder den, blir den, og en annen tittel forsvinner i stedet. Du kan også be om den igjen senere.</string>
+    <string name="prune_help">Lagringsplassen er i ferd med å ta slutt, så titler ingen ser på fjernes for å lage plass. Du kan be om den igjen når som helst.</string>
+    <string name="prune_kept">%1$s blir.</string>
+    <string name="prune_kept_forever_done">%1$s blir aldri fjernet.</string>
+    <string name="prune_no_longer_leaving">Tittelen forsvinner ikke lenger.</string>
+    <string name="prune_keep_failed">Kunne ikke beholde denne tittelen. Prøv igjen.</string>
+    <string name="prune_keep_forever_failed">Kunne ikke beholde denne tittelen for alltid. Prøv igjen.</string>
+    <string name="prune_release_failed">Kunne ikke gi slipp på denne tittelen. Prøv igjen.</string>
+    <string name="prune_keep_refused">Du kan ikke beholde titler på denne serveren.</string>
+    <string name="prune_undo_failed">Kunne ikke angre. Prøv igjen.</string>
+    <string name="prune_undo_too_late">Det er for sent å angre: tittelen blir.</string>
+    <string name="prune_offline_keep">Koble til for å beholde denne tittelen.</string>
+    <string name="prune_offline_keep_forever">Koble til for å beholde titler for alltid.</string>
+    <string name="prune_action_undo">Angre</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d tittel blir aldri fjernet.</item>
+        <item quantity="other">%d titler blir aldri fjernet.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d tittel kan fjernes igjen.</item>
+        <item quantity="other">%d titler kan fjernes igjen.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Kunne ikke endre %d tittel. Prøv igjen.</item>
+        <item quantity="other">Kunne ikke endre %d titler. Prøv igjen.</item>
+    </plurals>
 </resources>

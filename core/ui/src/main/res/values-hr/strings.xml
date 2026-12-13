@@ -110,4 +110,51 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Više radnji</string>
+    <string name="prune_row_title">Uskoro napušta Jellyboost</string>
+    <string name="prune_leaves_today">Odlazi danas</string>
+    <string name="prune_leaves_tomorrow">Odlazi sutra</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Odlazi za %d dan</item>
+        <item quantity="few">Odlazi za %d dana</item>
+        <item quantity="other">Odlazi za %d dana</item>
+    </plurals>
+    <string name="prune_season">%1$d. sezona</string>
+    <string name="prune_specials">Specijalne epizode</string>
+    <string name="prune_keep_it">Zadrži</string>
+    <string name="prune_keeping">Zadržavanje…</string>
+    <string name="prune_keep_forever">Zadrži zauvijek</string>
+    <string name="prune_stop_keeping_forever">Prestani zadržavati zauvijek</string>
+    <string name="prune_kept_forever">Zadržano zauvijek</string>
+    <string name="prune_not_kept_forever">Nije zadržano zauvijek</string>
+    <string name="prune_kept_forever_with_series">Zadržano zauvijek sa svojom serijom</string>
+    <string name="prune_help_keepable">Ponestaje prostora za pohranu pa se naslovi koje nitko ne gleda uklanjaju kako bi se oslobodilo mjesto. Ako ga zadržite, ostaje, a umjesto njega odlazi neki drugi naslov. Kasnije ga možete i ponovno zatražiti.</string>
+    <string name="prune_help">Ponestaje prostora za pohranu pa se naslovi koje nitko ne gleda uklanjaju kako bi se oslobodilo mjesto. Možete ga ponovno zatražiti u bilo kojem trenutku.</string>
+    <string name="prune_kept">%1$s ostaje.</string>
+    <string name="prune_kept_forever_done">%1$s neće nikada biti uklonjen.</string>
+    <string name="prune_no_longer_leaving">Naslov više ne odlazi.</string>
+    <string name="prune_keep_failed">Nije moguće zadržati ovaj naslov. Pokušajte ponovno.</string>
+    <string name="prune_keep_forever_failed">Nije moguće zauvijek zadržati ovaj naslov. Pokušajte ponovno.</string>
+    <string name="prune_release_failed">Nije moguće otpustiti ovaj naslov. Pokušajte ponovno.</string>
+    <string name="prune_keep_refused">Na ovom poslužitelju ne možete zadržavati naslove.</string>
+    <string name="prune_undo_failed">Poništavanje nije uspjelo. Pokušajte ponovno.</string>
+    <string name="prune_undo_too_late">Prekasno je za poništavanje: naslov ostaje.</string>
+    <string name="prune_offline_keep">Povežite se kako biste zadržali ovaj naslov.</string>
+    <string name="prune_offline_keep_forever">Povežite se kako biste zauvijek zadržali naslove.</string>
+    <string name="prune_action_undo">Poništi</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d naslov neće nikada biti uklonjen.</item>
+        <item quantity="few">%d naslova neće nikada biti uklonjena.</item>
+        <item quantity="other">%d naslova neće nikada biti uklonjeno.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d naslov ponovno se može ukloniti.</item>
+        <item quantity="few">%d naslova ponovno se mogu ukloniti.</item>
+        <item quantity="other">%d naslova ponovno se može ukloniti.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Nije moguće promijeniti %d naslov. Pokušajte ponovno.</item>
+        <item quantity="few">Nije moguće promijeniti %d naslova. Pokušajte ponovno.</item>
+        <item quantity="other">Nije moguće promijeniti %d naslova. Pokušajte ponovno.</item>
+    </plurals>
 </resources>

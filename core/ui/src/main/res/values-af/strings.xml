@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Meer aksies</string>
+    <string name="prune_row_title">Binnekort van Jellyboost af</string>
+    <string name="prune_leaves_today">Verdwyn vandag</string>
+    <string name="prune_leaves_tomorrow">Verdwyn môre</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Verdwyn oor %d dag</item>
+        <item quantity="other">Verdwyn oor %d dae</item>
+    </plurals>
+    <string name="prune_season">Seisoen %1$d</string>
+    <string name="prune_specials">Spesiale</string>
+    <string name="prune_keep_it">Hou dit</string>
+    <string name="prune_keeping">Hou tans…</string>
+    <string name="prune_keep_forever">Hou vir altyd</string>
+    <string name="prune_stop_keeping_forever">Hou nie meer vir altyd nie</string>
+    <string name="prune_kept_forever">Vir altyd gehou</string>
+    <string name="prune_not_kept_forever">Nie vir altyd gehou nie</string>
+    <string name="prune_kept_forever_with_series">Vir altyd gehou saam met sy reeks</string>
+    <string name="prune_help_keepable">Bergingspasie raak min, so titels wat niemand kyk nie, word verwyder om plek te maak. As jy dit hou, bly dit en \'n ander titel gaan in die plek. Jy kan dit later ook weer aanvra.</string>
+    <string name="prune_help">Bergingspasie raak min, so titels wat niemand kyk nie, word verwyder om plek te maak. Jy kan dit enige tyd weer aanvra.</string>
+    <string name="prune_kept">%1$s sal bly.</string>
+    <string name="prune_kept_forever_done">%1$s sal nooit verwyder word nie.</string>
+    <string name="prune_no_longer_leaving">Die titel verdwyn nie meer nie.</string>
+    <string name="prune_keep_failed">Kon nie hierdie titel hou nie. Probeer asseblief weer.</string>
+    <string name="prune_keep_forever_failed">Kon nie hierdie titel vir altyd hou nie. Probeer asseblief weer.</string>
+    <string name="prune_release_failed">Kon nie hierdie titel laat gaan nie. Probeer asseblief weer.</string>
+    <string name="prune_keep_refused">Jy kan nie titels op hierdie bediener hou nie.</string>
+    <string name="prune_undo_failed">Kon nie ontdoen nie. Probeer asseblief weer.</string>
+    <string name="prune_undo_too_late">Dit is te laat om te ontdoen: die titel bly.</string>
+    <string name="prune_offline_keep">Koppel om hierdie titel te hou.</string>
+    <string name="prune_offline_keep_forever">Koppel om titels vir altyd te hou.</string>
+    <string name="prune_action_undo">Ontdoen</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d titel sal nooit verwyder word nie.</item>
+        <item quantity="other">%d titels sal nooit verwyder word nie.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d titel kan weer verwyder word.</item>
+        <item quantity="other">%d titels kan weer verwyder word.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Kon %d titel nie verander nie. Probeer asseblief weer.</item>
+        <item quantity="other">Kon %d titels nie verander nie. Probeer asseblief weer.</item>
+    </plurals>
 </resources>

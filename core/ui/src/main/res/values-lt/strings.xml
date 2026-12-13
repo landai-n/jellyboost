@@ -119,4 +119,55 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Daugiau veiksmų</string>
+    <string name="prune_row_title">Netrukus išeis iš Jellyboost</string>
+    <string name="prune_leaves_today">Išeina šiandien</string>
+    <string name="prune_leaves_tomorrow">Išeina rytoj</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Išeina po %d dienos</item>
+        <item quantity="few">Išeina po %d dienų</item>
+        <item quantity="many">Išeina po %d dienos</item>
+        <item quantity="other">Išeina po %d dienų</item>
+    </plurals>
+    <string name="prune_season">%1$d sezonas</string>
+    <string name="prune_specials">Specialūs epizodai</string>
+    <string name="prune_keep_it">Palikti</string>
+    <string name="prune_keeping">Paliekama…</string>
+    <string name="prune_keep_forever">Palikti visam laikui</string>
+    <string name="prune_stop_keeping_forever">Nebepalikti visam laikui</string>
+    <string name="prune_kept_forever">Paliktas visam laikui</string>
+    <string name="prune_not_kept_forever">Nepaliktas visam laikui</string>
+    <string name="prune_kept_forever_with_series">Paliktas visam laikui kartu su serialu</string>
+    <string name="prune_help_keepable">Baigiasi saugyklos vieta, todėl pavadinimai, kurių niekas nežiūri, pašalinami, kad atsirastų vietos. Jei jį paliksite, jis liks, o vietoj jo išeis kitas pavadinimas. Vėliau galėsite jo paprašyti dar kartą.</string>
+    <string name="prune_help">Baigiasi saugyklos vieta, todėl pavadinimai, kurių niekas nežiūri, pašalinami, kad atsirastų vietos. Galite jo paprašyti dar kartą bet kada.</string>
+    <string name="prune_kept">%1$s liks.</string>
+    <string name="prune_kept_forever_done">%1$s niekada nebus pašalintas.</string>
+    <string name="prune_no_longer_leaving">Pavadinimas nebeišeina.</string>
+    <string name="prune_keep_failed">Nepavyko palikti šio pavadinimo. Bandykite dar kartą.</string>
+    <string name="prune_keep_forever_failed">Nepavyko palikti šio pavadinimo visam laikui. Bandykite dar kartą.</string>
+    <string name="prune_release_failed">Nepavyko paleisti šio pavadinimo. Bandykite dar kartą.</string>
+    <string name="prune_keep_refused">Šiame serveryje negalite palikti pavadinimų.</string>
+    <string name="prune_undo_failed">Nepavyko atšaukti. Bandykite dar kartą.</string>
+    <string name="prune_undo_too_late">Atšaukti per vėlu: pavadinimas lieka.</string>
+    <string name="prune_offline_keep">Prisijunkite, kad paliktumėte šį pavadinimą.</string>
+    <string name="prune_offline_keep_forever">Prisijunkite, kad pavadinimus paliktumėte visam laikui.</string>
+    <string name="prune_action_undo">Atšaukti</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d pavadinimas niekada nebus pašalintas.</item>
+        <item quantity="few">%d pavadinimai niekada nebus pašalinti.</item>
+        <item quantity="many">%d pavadinimo niekada nebus pašalinta.</item>
+        <item quantity="other">%d pavadinimų niekada nebus pašalinta.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d pavadinimą vėl galima pašalinti.</item>
+        <item quantity="few">%d pavadinimus vėl galima pašalinti.</item>
+        <item quantity="many">%d pavadinimo vėl galima pašalinti.</item>
+        <item quantity="other">%d pavadinimų vėl galima pašalinti.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Nepavyko pakeisti %d pavadinimo. Bandykite dar kartą.</item>
+        <item quantity="few">Nepavyko pakeisti %d pavadinimų. Bandykite dar kartą.</item>
+        <item quantity="many">Nepavyko pakeisti %d pavadinimo. Bandykite dar kartą.</item>
+        <item quantity="other">Nepavyko pakeisti %d pavadinimų. Bandykite dar kartą.</item>
+    </plurals>
 </resources>

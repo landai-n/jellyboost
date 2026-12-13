@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Περισσότερες ενέργειες</string>
+    <string name="prune_row_title">Φεύγει σύντομα από το Jellyboost</string>
+    <string name="prune_leaves_today">Φεύγει σήμερα</string>
+    <string name="prune_leaves_tomorrow">Φεύγει αύριο</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Φεύγει σε %d ημέρα</item>
+        <item quantity="other">Φεύγει σε %d ημέρες</item>
+    </plurals>
+    <string name="prune_season">Σεζόν %1$d</string>
+    <string name="prune_specials">Ειδικά επεισόδια</string>
+    <string name="prune_keep_it">Κράτησέ το</string>
+    <string name="prune_keeping">Γίνεται διατήρηση…</string>
+    <string name="prune_keep_forever">Κράτησέ το για πάντα</string>
+    <string name="prune_stop_keeping_forever">Διακοπή διατήρησης για πάντα</string>
+    <string name="prune_kept_forever">Διατηρείται για πάντα</string>
+    <string name="prune_not_kept_forever">Δεν διατηρείται για πάντα</string>
+    <string name="prune_kept_forever_with_series">Διατηρείται για πάντα μαζί με τη σειρά του</string>
+    <string name="prune_help_keepable">Ο αποθηκευτικός χώρος εξαντλείται, γι\' αυτό οι τίτλοι που δεν παρακολουθεί κανείς αφαιρούνται για να δημιουργηθεί χώρος. Αν το κρατήσεις, παραμένει και φεύγει άλλος τίτλος στη θέση του. Μπορείς επίσης να το ζητήσεις ξανά αργότερα.</string>
+    <string name="prune_help">Ο αποθηκευτικός χώρος εξαντλείται, γι\' αυτό οι τίτλοι που δεν παρακολουθεί κανείς αφαιρούνται για να δημιουργηθεί χώρος. Μπορείς να το ζητήσεις ξανά ανά πάσα στιγμή.</string>
+    <string name="prune_kept">Το «%1$s» θα μείνει.</string>
+    <string name="prune_kept_forever_done">Το «%1$s» δεν θα αφαιρεθεί ποτέ.</string>
+    <string name="prune_no_longer_leaving">Ο τίτλος δεν φεύγει πια.</string>
+    <string name="prune_keep_failed">Δεν ήταν δυνατή η διατήρηση αυτού του τίτλου. Δοκίμασε ξανά.</string>
+    <string name="prune_keep_forever_failed">Δεν ήταν δυνατή η διατήρηση αυτού του τίτλου για πάντα. Δοκίμασε ξανά.</string>
+    <string name="prune_release_failed">Δεν ήταν δυνατή η αποδέσμευση αυτού του τίτλου. Δοκίμασε ξανά.</string>
+    <string name="prune_keep_refused">Δεν μπορείς να κρατήσεις τίτλους σε αυτόν τον διακομιστή.</string>
+    <string name="prune_undo_failed">Δεν ήταν δυνατή η αναίρεση. Δοκίμασε ξανά.</string>
+    <string name="prune_undo_too_late">Είναι πολύ αργά για αναίρεση: ο τίτλος μένει.</string>
+    <string name="prune_offline_keep">Συνδέσου για να κρατήσεις αυτόν τον τίτλο.</string>
+    <string name="prune_offline_keep_forever">Συνδέσου για να κρατάς τίτλους για πάντα.</string>
+    <string name="prune_action_undo">Αναίρεση</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d τίτλος δεν θα αφαιρεθεί ποτέ.</item>
+        <item quantity="other">%d τίτλοι δεν θα αφαιρεθούν ποτέ.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d τίτλος μπορεί να αφαιρεθεί ξανά.</item>
+        <item quantity="other">%d τίτλοι μπορούν να αφαιρεθούν ξανά.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Δεν ήταν δυνατή η αλλαγή %d τίτλου. Δοκίμασε ξανά.</item>
+        <item quantity="other">Δεν ήταν δυνατή η αλλαγή %d τίτλων. Δοκίμασε ξανά.</item>
+    </plurals>
 </resources>

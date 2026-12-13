@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Meer acties</string>
+    <string name="prune_row_title">Verdwijnt binnenkort uit Jellyboost</string>
+    <string name="prune_leaves_today">Verdwijnt vandaag</string>
+    <string name="prune_leaves_tomorrow">Verdwijnt morgen</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Verdwijnt over %d dag</item>
+        <item quantity="other">Verdwijnt over %d dagen</item>
+    </plurals>
+    <string name="prune_season">Seizoen %1$d</string>
+    <string name="prune_specials">Specials</string>
+    <string name="prune_keep_it">Bewaren</string>
+    <string name="prune_keeping">Bewaren…</string>
+    <string name="prune_keep_forever">Voor altijd bewaren</string>
+    <string name="prune_stop_keeping_forever">Niet meer voor altijd bewaren</string>
+    <string name="prune_kept_forever">Voor altijd bewaard</string>
+    <string name="prune_not_kept_forever">Niet voor altijd bewaard</string>
+    <string name="prune_kept_forever_with_series">Voor altijd bewaard samen met de serie</string>
+    <string name="prune_help_keepable">De opslagruimte raakt op, dus titels die niemand kijkt worden verwijderd om ruimte te maken. Als je hem bewaart, blijft hij staan en gaat er een andere titel weg. Je kunt hem later ook opnieuw aanvragen.</string>
+    <string name="prune_help">De opslagruimte raakt op, dus titels die niemand kijkt worden verwijderd om ruimte te maken. Je kunt hem op elk moment opnieuw aanvragen.</string>
+    <string name="prune_kept">%1$s blijft.</string>
+    <string name="prune_kept_forever_done">%1$s wordt nooit verwijderd.</string>
+    <string name="prune_no_longer_leaving">De titel verdwijnt niet meer.</string>
+    <string name="prune_keep_failed">Kan deze titel niet bewaren. Probeer het opnieuw.</string>
+    <string name="prune_keep_forever_failed">Kan deze titel niet voor altijd bewaren. Probeer het opnieuw.</string>
+    <string name="prune_release_failed">Kan deze titel niet loslaten. Probeer het opnieuw.</string>
+    <string name="prune_keep_refused">Je kunt op deze server geen titels bewaren.</string>
+    <string name="prune_undo_failed">Ongedaan maken is mislukt. Probeer het opnieuw.</string>
+    <string name="prune_undo_too_late">Het is te laat om ongedaan te maken: de titel blijft.</string>
+    <string name="prune_offline_keep">Maak verbinding om deze titel te bewaren.</string>
+    <string name="prune_offline_keep_forever">Maak verbinding om titels voor altijd te bewaren.</string>
+    <string name="prune_action_undo">Ongedaan maken</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d titel wordt nooit verwijderd.</item>
+        <item quantity="other">%d titels worden nooit verwijderd.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d titel kan weer worden verwijderd.</item>
+        <item quantity="other">%d titels kunnen weer worden verwijderd.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Kan %d titel niet wijzigen. Probeer het opnieuw.</item>
+        <item quantity="other">Kan %d titels niet wijzigen. Probeer het opnieuw.</item>
+    </plurals>
 </resources>

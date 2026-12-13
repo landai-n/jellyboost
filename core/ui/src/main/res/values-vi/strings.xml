@@ -86,4 +86,43 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Thêm thao tác</string>
+    <string name="prune_row_title">Sắp rời khỏi Jellyboost</string>
+    <string name="prune_leaves_today">Rời đi hôm nay</string>
+    <string name="prune_leaves_tomorrow">Rời đi ngày mai</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="other">Rời đi sau %d ngày</item>
+    </plurals>
+    <string name="prune_season">Mùa %1$d</string>
+    <string name="prune_specials">Tập đặc biệt</string>
+    <string name="prune_keep_it">Giữ lại</string>
+    <string name="prune_keeping">Đang giữ…</string>
+    <string name="prune_keep_forever">Giữ mãi mãi</string>
+    <string name="prune_stop_keeping_forever">Ngừng giữ mãi mãi</string>
+    <string name="prune_kept_forever">Đã giữ mãi mãi</string>
+    <string name="prune_not_kept_forever">Chưa giữ mãi mãi</string>
+    <string name="prune_kept_forever_with_series">Đã giữ mãi mãi cùng với bộ phim</string>
+    <string name="prune_help_keepable">Dung lượng lưu trữ đang cạn, nên các tựa không ai xem sẽ bị gỡ để lấy chỗ. Nếu bạn giữ lại, tựa này sẽ ở lại và một tựa khác sẽ bị gỡ thay. Bạn cũng có thể yêu cầu lại sau.</string>
+    <string name="prune_help">Dung lượng lưu trữ đang cạn, nên các tựa không ai xem sẽ bị gỡ để lấy chỗ. Bạn có thể yêu cầu lại bất cứ lúc nào.</string>
+    <string name="prune_kept">%1$s sẽ ở lại.</string>
+    <string name="prune_kept_forever_done">%1$s sẽ không bao giờ bị gỡ.</string>
+    <string name="prune_no_longer_leaving">Tựa này sẽ không bị gỡ nữa.</string>
+    <string name="prune_keep_failed">Không thể giữ tựa này. Vui lòng thử lại.</string>
+    <string name="prune_keep_forever_failed">Không thể giữ tựa này mãi mãi. Vui lòng thử lại.</string>
+    <string name="prune_release_failed">Không thể thả tựa này. Vui lòng thử lại.</string>
+    <string name="prune_keep_refused">Bạn không thể giữ tựa trên máy chủ này.</string>
+    <string name="prune_undo_failed">Không thể hoàn tác. Vui lòng thử lại.</string>
+    <string name="prune_undo_too_late">Đã quá muộn để hoàn tác: tựa này vẫn ở lại.</string>
+    <string name="prune_offline_keep">Hãy kết nối để giữ tựa này.</string>
+    <string name="prune_offline_keep_forever">Hãy kết nối để giữ tựa mãi mãi.</string>
+    <string name="prune_action_undo">Hoàn tác</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="other">%d tựa sẽ không bao giờ bị gỡ.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="other">%d tựa có thể bị gỡ lại.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="other">Không thể thay đổi %d tựa. Vui lòng thử lại.</item>
+    </plurals>
 </resources>

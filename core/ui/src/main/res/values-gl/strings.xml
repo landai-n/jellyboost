@@ -95,4 +95,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Máis accións</string>
+    <string name="prune_row_title">Logo sairá de Jellyboost</string>
+    <string name="prune_leaves_today">Sae hoxe</string>
+    <string name="prune_leaves_tomorrow">Sae mañá</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Sae en %d día</item>
+        <item quantity="other">Sae en %d días</item>
+    </plurals>
+    <string name="prune_season">Tempada %1$d</string>
+    <string name="prune_specials">Especiais</string>
+    <string name="prune_keep_it">Conservar</string>
+    <string name="prune_keeping">Conservando…</string>
+    <string name="prune_keep_forever">Conservar para sempre</string>
+    <string name="prune_stop_keeping_forever">Deixar de conservar para sempre</string>
+    <string name="prune_kept_forever">Conservado para sempre</string>
+    <string name="prune_not_kept_forever">Non conservado para sempre</string>
+    <string name="prune_kept_forever_with_series">Conservado para sempre coa súa serie</string>
+    <string name="prune_help_keepable">Queda pouco espazo, así que se eliminan os títulos que ninguén está vendo para facer sitio. Se o conservas, queda e sae outro título no seu lugar. Tamén podes volver pedilo máis tarde.</string>
+    <string name="prune_help">Queda pouco espazo, así que se eliminan os títulos que ninguén está vendo para facer sitio. Podes volver pedilo en calquera momento.</string>
+    <string name="prune_kept">%1$s queda.</string>
+    <string name="prune_kept_forever_done">%1$s nunca se eliminará.</string>
+    <string name="prune_no_longer_leaving">O título xa non sae.</string>
+    <string name="prune_keep_failed">Non se puido conservar este título. Téntao de novo.</string>
+    <string name="prune_keep_forever_failed">Non se puido conservar este título para sempre. Téntao de novo.</string>
+    <string name="prune_release_failed">Non se puido soltar este título. Téntao de novo.</string>
+    <string name="prune_keep_refused">Non podes conservar títulos neste servidor.</string>
+    <string name="prune_undo_failed">Non se puido desfacer. Téntao de novo.</string>
+    <string name="prune_undo_too_late">É demasiado tarde para desfacer: o título queda.</string>
+    <string name="prune_offline_keep">Conéctate para conservar este título.</string>
+    <string name="prune_offline_keep_forever">Conéctate para conservar títulos para sempre.</string>
+    <string name="prune_action_undo">Desfacer</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d título nunca se eliminará.</item>
+        <item quantity="other">%d títulos nunca se eliminarán.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d título pode eliminarse de novo.</item>
+        <item quantity="other">%d títulos poden eliminarse de novo.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Non se puido cambiar %d título. Téntao de novo.</item>
+        <item quantity="other">Non se puideron cambiar %d títulos. Téntao de novo.</item>
+    </plurals>
 </resources>

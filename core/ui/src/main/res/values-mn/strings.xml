@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Бусад үйлдэл</string>
+    <string name="prune_row_title">Удахгүй Jellyboost-оос устна</string>
+    <string name="prune_leaves_today">Өнөөдөр устна</string>
+    <string name="prune_leaves_tomorrow">Маргааш устна</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">%d өдрийн дараа устна</item>
+        <item quantity="other">%d өдрийн дараа устна</item>
+    </plurals>
+    <string name="prune_season">%1$d-р улирал</string>
+    <string name="prune_specials">Тусгай ангиуд</string>
+    <string name="prune_keep_it">Хадгалах</string>
+    <string name="prune_keeping">Хадгалж байна…</string>
+    <string name="prune_keep_forever">Үүрд хадгалах</string>
+    <string name="prune_stop_keeping_forever">Үүрд хадгалахаа болих</string>
+    <string name="prune_kept_forever">Үүрд хадгалсан</string>
+    <string name="prune_not_kept_forever">Үүрд хадгалаагүй</string>
+    <string name="prune_kept_forever_with_series">Цувралтайгаа хамт үүрд хадгалсан</string>
+    <string name="prune_help_keepable">Хадгалах зай дуусч байгаа тул хэн ч үзэхгүй байгаа гарчгуудыг зай гаргахын тулд устгадаг. Хэрэв хадгалбал энэ нь үлдэж, оронд нь өөр гарчиг устна. Дараа нь дахин хүсэх ч боломжтой.</string>
+    <string name="prune_help">Хадгалах зай дуусч байгаа тул хэн ч үзэхгүй байгаа гарчгуудыг зай гаргахын тулд устгадаг. Та үүнийг хэзээ ч дахин хүсэж болно.</string>
+    <string name="prune_kept">%1$s үлдэнэ.</string>
+    <string name="prune_kept_forever_done">%1$s хэзээ ч устахгүй.</string>
+    <string name="prune_no_longer_leaving">Энэ гарчиг цаашид устахгүй.</string>
+    <string name="prune_keep_failed">Энэ гарчгийг хадгалж чадсангүй. Дахин оролдоно уу.</string>
+    <string name="prune_keep_forever_failed">Энэ гарчгийг үүрд хадгалж чадсангүй. Дахин оролдоно уу.</string>
+    <string name="prune_release_failed">Энэ гарчгийг явуулж чадсангүй. Дахин оролдоно уу.</string>
+    <string name="prune_keep_refused">Та энэ сервер дээр гарчиг хадгалах боломжгүй.</string>
+    <string name="prune_undo_failed">Буцаж чадсангүй. Дахин оролдоно уу.</string>
+    <string name="prune_undo_too_late">Буцаахад хэтэрхий оройтсон: гарчиг үлдэнэ.</string>
+    <string name="prune_offline_keep">Энэ гарчгийг хадгалахын тулд холбогдоно уу.</string>
+    <string name="prune_offline_keep_forever">Гарчгийг үүрд хадгалахын тулд холбогдоно уу.</string>
+    <string name="prune_action_undo">Буцаах</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d гарчиг хэзээ ч устахгүй.</item>
+        <item quantity="other">%d гарчиг хэзээ ч устахгүй.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d гарчгийг дахин устгах боломжтой.</item>
+        <item quantity="other">%d гарчгийг дахин устгах боломжтой.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d гарчгийг өөрчилж чадсангүй. Дахин оролдоно уу.</item>
+        <item quantity="other">%d гарчгийг өөрчилж чадсангүй. Дахин оролдоно уу.</item>
+    </plurals>
 </resources>

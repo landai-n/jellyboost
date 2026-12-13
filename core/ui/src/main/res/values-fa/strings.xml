@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">اقدامات بیشتر</string>
+    <string name="prune_row_title">به‌زودی از Jellyboost حذف می‌شود</string>
+    <string name="prune_leaves_today">امروز حذف می‌شود</string>
+    <string name="prune_leaves_tomorrow">فردا حذف می‌شود</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">%d روز دیگر حذف می‌شود</item>
+        <item quantity="other">%d روز دیگر حذف می‌شود</item>
+    </plurals>
+    <string name="prune_season">فصل %1$d</string>
+    <string name="prune_specials">ویژه‌ها</string>
+    <string name="prune_keep_it">نگه‌دار</string>
+    <string name="prune_keeping">در حال نگه‌داشتن…</string>
+    <string name="prune_keep_forever">برای همیشه نگه‌دار</string>
+    <string name="prune_stop_keeping_forever">توقف نگه‌داری همیشگی</string>
+    <string name="prune_kept_forever">برای همیشه نگه‌داشته شد</string>
+    <string name="prune_not_kept_forever">برای همیشه نگه‌داشته نشده</string>
+    <string name="prune_kept_forever_with_series">همراه با مجموعه‌اش برای همیشه نگه‌داشته شد</string>
+    <string name="prune_help_keepable">فضای ذخیره‌سازی رو به اتمام است، بنابراین عنوان‌هایی که کسی تماشا نمی‌کند برای باز شدن جا حذف می‌شوند. اگر آن را نگه دارید، می‌ماند و به‌جایش عنوان دیگری حذف می‌شود. بعداً هم می‌توانید دوباره آن را درخواست کنید.</string>
+    <string name="prune_help">فضای ذخیره‌سازی رو به اتمام است، بنابراین عنوان‌هایی که کسی تماشا نمی‌کند برای باز شدن جا حذف می‌شوند. هر زمان بخواهید می‌توانید دوباره آن را درخواست کنید.</string>
+    <string name="prune_kept">%1$s می‌ماند.</string>
+    <string name="prune_kept_forever_done">%1$s هرگز حذف نخواهد شد.</string>
+    <string name="prune_no_longer_leaving">این عنوان دیگر حذف نمی‌شود.</string>
+    <string name="prune_keep_failed">نگه‌داشتن این عنوان ممکن نشد. لطفاً دوباره تلاش کنید.</string>
+    <string name="prune_keep_forever_failed">نگه‌داشتن همیشگی این عنوان ممکن نشد. لطفاً دوباره تلاش کنید.</string>
+    <string name="prune_release_failed">رها کردن این عنوان ممکن نشد. لطفاً دوباره تلاش کنید.</string>
+    <string name="prune_keep_refused">نمی‌توانید در این سرور عنوان‌ها را نگه دارید.</string>
+    <string name="prune_undo_failed">واگرد ممکن نشد. لطفاً دوباره تلاش کنید.</string>
+    <string name="prune_undo_too_late">برای واگرد دیر شده است: عنوان می‌ماند.</string>
+    <string name="prune_offline_keep">برای نگه‌داشتن این عنوان وصل شوید.</string>
+    <string name="prune_offline_keep_forever">برای نگه‌داشتن همیشگی عنوان‌ها وصل شوید.</string>
+    <string name="prune_action_undo">واگرد</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d عنوان هرگز حذف نخواهد شد.</item>
+        <item quantity="other">%d عنوان هرگز حذف نخواهد شد.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d عنوان دوباره قابل حذف است.</item>
+        <item quantity="other">%d عنوان دوباره قابل حذف‌اند.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">تغییر %d عنوان ممکن نشد. لطفاً دوباره تلاش کنید.</item>
+        <item quantity="other">تغییر %d عنوان ممکن نشد. لطفاً دوباره تلاش کنید.</item>
+    </plurals>
 </resources>

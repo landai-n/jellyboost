@@ -119,4 +119,55 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">פעולות נוספות</string>
+    <string name="prune_row_title">יוסר בקרוב מ-Jellyboost</string>
+    <string name="prune_leaves_today">יוסר היום</string>
+    <string name="prune_leaves_tomorrow">יוסר מחר</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">יוסר בעוד יום</item>
+        <item quantity="two">יוסר בעוד יומיים</item>
+        <item quantity="many">יוסר בעוד %d ימים</item>
+        <item quantity="other">יוסר בעוד %d ימים</item>
+    </plurals>
+    <string name="prune_season">עונה %1$d</string>
+    <string name="prune_specials">פרקים מיוחדים</string>
+    <string name="prune_keep_it">שמור</string>
+    <string name="prune_keeping">שומר…</string>
+    <string name="prune_keep_forever">שמור לתמיד</string>
+    <string name="prune_stop_keeping_forever">הפסק לשמור לתמיד</string>
+    <string name="prune_kept_forever">נשמר לתמיד</string>
+    <string name="prune_not_kept_forever">לא נשמר לתמיד</string>
+    <string name="prune_kept_forever_with_series">נשמר לתמיד יחד עם הסדרה שלו</string>
+    <string name="prune_help_keepable">שטח האחסון אוזל, ולכן כותרים שאף אחד לא צופה בהם מוסרים כדי לפנות מקום. אם תשמרו אותו, הוא יישאר וכותר אחר יוסר במקומו. אפשר גם לבקש אותו שוב בהמשך.</string>
+    <string name="prune_help">שטח האחסון אוזל, ולכן כותרים שאף אחד לא צופה בהם מוסרים כדי לפנות מקום. אפשר לבקש אותו שוב בכל עת.</string>
+    <string name="prune_kept">%1$s יישאר.</string>
+    <string name="prune_kept_forever_done">%1$s לא יוסר לעולם.</string>
+    <string name="prune_no_longer_leaving">הכותר כבר לא יוסר.</string>
+    <string name="prune_keep_failed">לא ניתן היה לשמור את הכותר. נסו שוב.</string>
+    <string name="prune_keep_forever_failed">לא ניתן היה לשמור את הכותר לתמיד. נסו שוב.</string>
+    <string name="prune_release_failed">לא ניתן היה לשחרר את הכותר. נסו שוב.</string>
+    <string name="prune_keep_refused">אי אפשר לשמור כותרים בשרת הזה.</string>
+    <string name="prune_undo_failed">לא ניתן היה לבטל. נסו שוב.</string>
+    <string name="prune_undo_too_late">מאוחר מדי לבטל: הכותר נשאר.</string>
+    <string name="prune_offline_keep">התחברו כדי לשמור את הכותר.</string>
+    <string name="prune_offline_keep_forever">התחברו כדי לשמור כותרים לתמיד.</string>
+    <string name="prune_action_undo">ביטול</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">כותר אחד לא יוסר לעולם.</item>
+        <item quantity="two">שני כותרים לא יוסרו לעולם.</item>
+        <item quantity="many">%d כותרים לא יוסרו לעולם.</item>
+        <item quantity="other">%d כותרים לא יוסרו לעולם.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">אפשר שוב להסיר כותר אחד.</item>
+        <item quantity="two">אפשר שוב להסיר שני כותרים.</item>
+        <item quantity="many">אפשר שוב להסיר %d כותרים.</item>
+        <item quantity="other">אפשר שוב להסיר %d כותרים.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">לא ניתן היה לשנות כותר אחד. נסו שוב.</item>
+        <item quantity="two">לא ניתן היה לשנות שני כותרים. נסו שוב.</item>
+        <item quantity="many">לא ניתן היה לשנות %d כותרים. נסו שוב.</item>
+        <item quantity="other">לא ניתן היה לשנות %d כותרים. נסו שוב.</item>
+    </plurals>
 </resources>

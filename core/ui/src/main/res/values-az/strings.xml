@@ -95,4 +95,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Daha çox əməliyyat</string>
+    <string name="prune_row_title">Tezliklə Jellyboost-dan silinəcək</string>
+    <string name="prune_leaves_today">Bu gün silinir</string>
+    <string name="prune_leaves_tomorrow">Sabah silinir</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">%d gün sonra silinir</item>
+        <item quantity="other">%d gün sonra silinir</item>
+    </plurals>
+    <string name="prune_season">%1$d-ci sezon</string>
+    <string name="prune_specials">Xüsusi epizodlar</string>
+    <string name="prune_keep_it">Saxla</string>
+    <string name="prune_keeping">Saxlanılır…</string>
+    <string name="prune_keep_forever">Həmişəlik saxla</string>
+    <string name="prune_stop_keeping_forever">Həmişəlik saxlamağı dayandır</string>
+    <string name="prune_kept_forever">Həmişəlik saxlanılıb</string>
+    <string name="prune_not_kept_forever">Həmişəlik saxlanılmayıb</string>
+    <string name="prune_kept_forever_with_series">Seriyası ilə birlikdə həmişəlik saxlanılıb</string>
+    <string name="prune_help_keepable">Yaddaş azalır, ona görə heç kimin izləmədiyi başlıqlar yer açmaq üçün silinir. Saxlasanız, o qalır, əvəzində başqa başlıq silinir. Sonra yenidən də istəyə bilərsiniz.</string>
+    <string name="prune_help">Yaddaş azalır, ona görə heç kimin izləmədiyi başlıqlar yer açmaq üçün silinir. İstənilən vaxt yenidən istəyə bilərsiniz.</string>
+    <string name="prune_kept">%1$s qalacaq.</string>
+    <string name="prune_kept_forever_done">%1$s heç vaxt silinməyəcək.</string>
+    <string name="prune_no_longer_leaving">Başlıq artıq silinməyəcək.</string>
+    <string name="prune_keep_failed">Bu başlığı saxlamaq alınmadı. Yenidən cəhd edin.</string>
+    <string name="prune_keep_forever_failed">Bu başlığı həmişəlik saxlamaq alınmadı. Yenidən cəhd edin.</string>
+    <string name="prune_release_failed">Bu başlığın silinməsinə icazə vermək alınmadı. Yenidən cəhd edin.</string>
+    <string name="prune_keep_refused">Bu serverdə başlıqları saxlaya bilməzsiniz.</string>
+    <string name="prune_undo_failed">Geri qaytarmaq alınmadı. Yenidən cəhd edin.</string>
+    <string name="prune_undo_too_late">Geri qaytarmaq üçün gecdir: başlıq qalır.</string>
+    <string name="prune_offline_keep">Bu başlığı saxlamaq üçün qoşulun.</string>
+    <string name="prune_offline_keep_forever">Başlıqları həmişəlik saxlamaq üçün qoşulun.</string>
+    <string name="prune_action_undo">Geri qaytar</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d başlıq heç vaxt silinməyəcək.</item>
+        <item quantity="other">%d başlıq heç vaxt silinməyəcək.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d başlıq yenidən silinə bilər.</item>
+        <item quantity="other">%d başlıq yenidən silinə bilər.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d başlığı dəyişmək alınmadı. Yenidən cəhd edin.</item>
+        <item quantity="other">%d başlığı dəyişmək alınmadı. Yenidən cəhd edin.</item>
+    </plurals>
 </resources>

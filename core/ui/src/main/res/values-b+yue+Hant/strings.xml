@@ -92,4 +92,43 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">更多操作</string>
+    <string name="prune_row_title">即將從 Jellyboost 移除</string>
+    <string name="prune_leaves_today">今日移除</string>
+    <string name="prune_leaves_tomorrow">聽日移除</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="other">%d 日後移除</item>
+    </plurals>
+    <string name="prune_season">第 %1$d 季</string>
+    <string name="prune_specials">特別篇</string>
+    <string name="prune_keep_it">保留</string>
+    <string name="prune_keeping">保留緊…</string>
+    <string name="prune_keep_forever">永久保留</string>
+    <string name="prune_stop_keeping_forever">停止永久保留</string>
+    <string name="prune_kept_forever">已永久保留</string>
+    <string name="prune_not_kept_forever">未永久保留</string>
+    <string name="prune_kept_forever_with_series">已連同所屬劇集永久保留</string>
+    <string name="prune_help_keepable">儲存空間不足，所以冇人睇嘅片名會被移除嚟騰出空間。如果你保留，佢就會留低，由另一個片名代替被移除。你之後亦可以再次申請。</string>
+    <string name="prune_help">儲存空間不足，所以冇人睇嘅片名會被移除嚟騰出空間。你可以隨時再次申請。</string>
+    <string name="prune_kept">%1$s 會留低。</string>
+    <string name="prune_kept_forever_done">%1$s 永遠唔會被移除。</string>
+    <string name="prune_no_longer_leaving">呢個片名唔會再被移除。</string>
+    <string name="prune_keep_failed">保留唔到呢個片名，請再試一次。</string>
+    <string name="prune_keep_forever_failed">永久保留唔到呢個片名，請再試一次。</string>
+    <string name="prune_release_failed">放棄唔到呢個片名，請再試一次。</string>
+    <string name="prune_keep_refused">你喺呢部伺服器上面保留唔到片名。</string>
+    <string name="prune_undo_failed">還原唔到，請再試一次。</string>
+    <string name="prune_undo_too_late">太遲喇，還原唔到：呢個片名會留低。</string>
+    <string name="prune_offline_keep">連線後先可以保留呢個片名。</string>
+    <string name="prune_offline_keep_forever">連線後先可以永久保留片名。</string>
+    <string name="prune_action_undo">還原</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="other">%d 個片名永遠唔會被移除。</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="other">%d 個片名可以再次被移除。</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="other">更改唔到 %d 個片名，請再試一次。</item>
+    </plurals>
 </resources>

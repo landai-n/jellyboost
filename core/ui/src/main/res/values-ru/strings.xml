@@ -119,4 +119,55 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Другие действия</string>
+    <string name="prune_row_title">Скоро исчезнет из Jellyboost</string>
+    <string name="prune_leaves_today">Исчезнет сегодня</string>
+    <string name="prune_leaves_tomorrow">Исчезнет завтра</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Исчезнет через %d день</item>
+        <item quantity="few">Исчезнет через %d дня</item>
+        <item quantity="many">Исчезнет через %d дней</item>
+        <item quantity="other">Исчезнет через %d дня</item>
+    </plurals>
+    <string name="prune_season">Сезон %1$d</string>
+    <string name="prune_specials">Спецвыпуски</string>
+    <string name="prune_keep_it">Оставить</string>
+    <string name="prune_keeping">Сохраняется…</string>
+    <string name="prune_keep_forever">Оставить навсегда</string>
+    <string name="prune_stop_keeping_forever">Не оставлять навсегда</string>
+    <string name="prune_kept_forever">Оставлено навсегда</string>
+    <string name="prune_not_kept_forever">Не оставлено навсегда</string>
+    <string name="prune_kept_forever_with_series">Оставлено навсегда вместе с сериалом</string>
+    <string name="prune_help_keepable">Место в хранилище заканчивается, поэтому названия, которые никто не смотрит, удаляются, чтобы освободить место. Если вы оставите это название, оно останется, а вместо него исчезнет другое. Позже вы также сможете запросить его снова.</string>
+    <string name="prune_help">Место в хранилище заканчивается, поэтому названия, которые никто не смотрит, удаляются, чтобы освободить место. Вы можете запросить его снова в любое время.</string>
+    <string name="prune_kept">«%1$s» останется.</string>
+    <string name="prune_kept_forever_done">«%1$s» никогда не будет удалено.</string>
+    <string name="prune_no_longer_leaving">Это название больше не исчезнет.</string>
+    <string name="prune_keep_failed">Не удалось оставить это название. Попробуйте ещё раз.</string>
+    <string name="prune_keep_forever_failed">Не удалось оставить это название навсегда. Попробуйте ещё раз.</string>
+    <string name="prune_release_failed">Не удалось отпустить это название. Попробуйте ещё раз.</string>
+    <string name="prune_keep_refused">На этом сервере нельзя оставлять названия.</string>
+    <string name="prune_undo_failed">Не удалось отменить. Попробуйте ещё раз.</string>
+    <string name="prune_undo_too_late">Отменить уже поздно: название остаётся.</string>
+    <string name="prune_offline_keep">Подключитесь, чтобы оставить это название.</string>
+    <string name="prune_offline_keep_forever">Подключитесь, чтобы оставлять названия навсегда.</string>
+    <string name="prune_action_undo">Отменить</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d название никогда не будет удалено.</item>
+        <item quantity="few">%d названия никогда не будут удалены.</item>
+        <item quantity="many">%d названий никогда не будут удалены.</item>
+        <item quantity="other">%d названия никогда не будут удалены.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d название снова можно удалить.</item>
+        <item quantity="few">%d названия снова можно удалить.</item>
+        <item quantity="many">%d названий снова можно удалить.</item>
+        <item quantity="other">%d названия снова можно удалить.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Не удалось изменить %d название. Попробуйте ещё раз.</item>
+        <item quantity="few">Не удалось изменить %d названия. Попробуйте ещё раз.</item>
+        <item quantity="many">Не удалось изменить %d названий. Попробуйте ещё раз.</item>
+        <item quantity="other">Не удалось изменить %d названия. Попробуйте ещё раз.</item>
+    </plurals>
 </resources>

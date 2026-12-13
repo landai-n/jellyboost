@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Fleiri atgerðir</string>
+    <string name="prune_row_title">Fer bráðliga úr Jellyboost</string>
+    <string name="prune_leaves_today">Fer í dag</string>
+    <string name="prune_leaves_tomorrow">Fer í morgin</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Fer um %d dag</item>
+        <item quantity="other">Fer um %d dagar</item>
+    </plurals>
+    <string name="prune_season">Sesong %1$d</string>
+    <string name="prune_specials">Serstakir tættir</string>
+    <string name="prune_keep_it">Varðveit</string>
+    <string name="prune_keeping">Varðveiti…</string>
+    <string name="prune_keep_forever">Varðveit altíð</string>
+    <string name="prune_stop_keeping_forever">Steðga við at varðveita altíð</string>
+    <string name="prune_kept_forever">Varðveitt altíð</string>
+    <string name="prune_not_kept_forever">Ikki varðveitt altíð</string>
+    <string name="prune_kept_forever_with_series">Varðveitt altíð saman við seriuni</string>
+    <string name="prune_help_keepable">Goymslurúm minkar, so heitini, sum eingin hyggur at, verða tikin burtur fyri at gera pláss. Um tú varðveitir tað, verður tað verandi og eitt annað heiti fer í staðin. Tú kanst eisini biðja um tað aftur seinni.</string>
+    <string name="prune_help">Goymslurúm minkar, so heitini, sum eingin hyggur at, verða tikin burtur fyri at gera pláss. Tú kanst biðja um tað aftur hvørja løtu.</string>
+    <string name="prune_kept">%1$s verður verandi.</string>
+    <string name="prune_kept_forever_done">%1$s verður aldrin tikið burtur.</string>
+    <string name="prune_no_longer_leaving">Heitið fer ikki longur.</string>
+    <string name="prune_keep_failed">Ikki eydnaðist at varðveita hetta heitið. Royn aftur.</string>
+    <string name="prune_keep_forever_failed">Ikki eydnaðist at varðveita hetta heitið altíð. Royn aftur.</string>
+    <string name="prune_release_failed">Ikki eydnaðist at lata hetta heitið fara. Royn aftur.</string>
+    <string name="prune_keep_refused">Tú kanst ikki varðveita heiti á hesum ambætaranum.</string>
+    <string name="prune_undo_failed">Ikki eydnaðist at angra. Royn aftur.</string>
+    <string name="prune_undo_too_late">Tað er ov seint at angra: heitið verður verandi.</string>
+    <string name="prune_offline_keep">Fá samband fyri at varðveita hetta heitið.</string>
+    <string name="prune_offline_keep_forever">Fá samband fyri at varðveita heiti altíð.</string>
+    <string name="prune_action_undo">Angra</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d heiti verður aldrin tikið burtur.</item>
+        <item quantity="other">%d heiti verða aldrin tikin burtur.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d heiti kann takast burtur aftur.</item>
+        <item quantity="other">%d heiti kunnu takast burtur aftur.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Ikki eydnaðist at broyta %d heiti. Royn aftur.</item>
+        <item quantity="other">Ikki eydnaðist at broyta %d heiti. Royn aftur.</item>
+    </plurals>
 </resources>

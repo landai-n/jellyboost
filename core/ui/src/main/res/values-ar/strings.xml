@@ -137,4 +137,63 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">المزيد من الإجراءات</string>
+    <string name="prune_row_title">سيغادر Jellyboost قريبًا</string>
+    <string name="prune_leaves_today">يغادر اليوم</string>
+    <string name="prune_leaves_tomorrow">يغادر غدًا</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="zero">يغادر خلال %d يوم</item>
+        <item quantity="one">يغادر خلال يوم واحد</item>
+        <item quantity="two">يغادر خلال يومين</item>
+        <item quantity="few">يغادر خلال %d أيام</item>
+        <item quantity="many">يغادر خلال %d يومًا</item>
+        <item quantity="other">يغادر خلال %d يوم</item>
+    </plurals>
+    <string name="prune_season">الموسم %1$d</string>
+    <string name="prune_specials">حلقات خاصة</string>
+    <string name="prune_keep_it">احتفظ به</string>
+    <string name="prune_keeping">جارٍ الاحتفاظ…</string>
+    <string name="prune_keep_forever">احتفظ به دائمًا</string>
+    <string name="prune_stop_keeping_forever">إيقاف الاحتفاظ الدائم</string>
+    <string name="prune_kept_forever">محفوظ دائمًا</string>
+    <string name="prune_not_kept_forever">غير محفوظ دائمًا</string>
+    <string name="prune_kept_forever_with_series">محفوظ دائمًا مع مسلسله</string>
+    <string name="prune_help_keepable">مساحة التخزين تنفد، لذا تُزال العناوين التي لا يشاهدها أحد لتوفير مساحة. إذا احتفظت به فسيبقى ويُزال عنوان آخر بدلًا منه. يمكنك أيضًا طلبه مجددًا لاحقًا.</string>
+    <string name="prune_help">مساحة التخزين تنفد، لذا تُزال العناوين التي لا يشاهدها أحد لتوفير مساحة. يمكنك طلبه مجددًا في أي وقت.</string>
+    <string name="prune_kept">سيبقى %1$s.</string>
+    <string name="prune_kept_forever_done">لن تتم إزالة %1$s أبدًا.</string>
+    <string name="prune_no_longer_leaving">لم يعد العنوان سيُزال.</string>
+    <string name="prune_keep_failed">تعذر الاحتفاظ بهذا العنوان. يُرجى المحاولة مرة أخرى.</string>
+    <string name="prune_keep_forever_failed">تعذر الاحتفاظ بهذا العنوان دائمًا. يُرجى المحاولة مرة أخرى.</string>
+    <string name="prune_release_failed">تعذر السماح بإزالة هذا العنوان. يُرجى المحاولة مرة أخرى.</string>
+    <string name="prune_keep_refused">لا يمكنك الاحتفاظ بالعناوين على هذا الخادم.</string>
+    <string name="prune_undo_failed">تعذر التراجع. يُرجى المحاولة مرة أخرى.</string>
+    <string name="prune_undo_too_late">فات أوان التراجع: سيبقى العنوان.</string>
+    <string name="prune_offline_keep">اتصل بالإنترنت للاحتفاظ بهذا العنوان.</string>
+    <string name="prune_offline_keep_forever">اتصل بالإنترنت للاحتفاظ بالعناوين دائمًا.</string>
+    <string name="prune_action_undo">تراجع</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="zero">لن تتم إزالة %d عنوان أبدًا.</item>
+        <item quantity="one">لن تتم إزالة عنوان واحد أبدًا.</item>
+        <item quantity="two">لن تتم إزالة عنوانين أبدًا.</item>
+        <item quantity="few">لن تتم إزالة %d عناوين أبدًا.</item>
+        <item quantity="many">لن تتم إزالة %d عنوانًا أبدًا.</item>
+        <item quantity="other">لن تتم إزالة %d عنوان أبدًا.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="zero">يمكن إزالة %d عنوان مجددًا.</item>
+        <item quantity="one">يمكن إزالة عنوان واحد مجددًا.</item>
+        <item quantity="two">يمكن إزالة عنوانين مجددًا.</item>
+        <item quantity="few">يمكن إزالة %d عناوين مجددًا.</item>
+        <item quantity="many">يمكن إزالة %d عنوانًا مجددًا.</item>
+        <item quantity="other">يمكن إزالة %d عنوان مجددًا.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="zero">تعذر تغيير %d عنوان. يُرجى المحاولة مرة أخرى.</item>
+        <item quantity="one">تعذر تغيير عنوان واحد. يُرجى المحاولة مرة أخرى.</item>
+        <item quantity="two">تعذر تغيير عنوانين. يُرجى المحاولة مرة أخرى.</item>
+        <item quantity="few">تعذر تغيير %d عناوين. يُرجى المحاولة مرة أخرى.</item>
+        <item quantity="many">تعذر تغيير %d عنوانًا. يُرجى المحاولة مرة أخرى.</item>
+        <item quantity="other">تعذر تغيير %d عنوان. يُرجى المحاولة مرة أخرى.</item>
+    </plurals>
 </resources>

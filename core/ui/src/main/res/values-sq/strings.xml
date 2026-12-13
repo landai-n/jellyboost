@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Më shumë veprime</string>
+    <string name="prune_row_title">Së shpejti largohet nga Jellyboost</string>
+    <string name="prune_leaves_today">Largohet sot</string>
+    <string name="prune_leaves_tomorrow">Largohet nesër</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Largohet pas %d dite</item>
+        <item quantity="other">Largohet pas %d ditësh</item>
+    </plurals>
+    <string name="prune_season">Sezoni %1$d</string>
+    <string name="prune_specials">Speciale</string>
+    <string name="prune_keep_it">Mbaje</string>
+    <string name="prune_keeping">Po mbahet…</string>
+    <string name="prune_keep_forever">Mbaje përgjithmonë</string>
+    <string name="prune_stop_keeping_forever">Ndalo mbajtjen përgjithmonë</string>
+    <string name="prune_kept_forever">Mbajtur përgjithmonë</string>
+    <string name="prune_not_kept_forever">Nuk mbahet përgjithmonë</string>
+    <string name="prune_kept_forever_with_series">Mbajtur përgjithmonë së bashku me serialin</string>
+    <string name="prune_help_keepable">Hapësira ruajtëse po mbaron, ndaj titujt që askush nuk i shikon hiqen për të bërë vend. Nëse e mban, ai mbetet dhe në vend të tij largohet një titull tjetër. Mund ta kërkosh përsëri edhe më vonë.</string>
+    <string name="prune_help">Hapësira ruajtëse po mbaron, ndaj titujt që askush nuk i shikon hiqen për të bërë vend. Mund ta kërkosh përsëri në çdo kohë.</string>
+    <string name="prune_kept">%1$s do të mbetet.</string>
+    <string name="prune_kept_forever_done">%1$s nuk do të hiqet kurrë.</string>
+    <string name="prune_no_longer_leaving">Titulli nuk largohet më.</string>
+    <string name="prune_keep_failed">Ky titull nuk u mbajt dot. Provo përsëri.</string>
+    <string name="prune_keep_forever_failed">Ky titull nuk u mbajt dot përgjithmonë. Provo përsëri.</string>
+    <string name="prune_release_failed">Ky titull nuk u lirua dot. Provo përsëri.</string>
+    <string name="prune_keep_refused">Në këtë server nuk mund të mbash tituj.</string>
+    <string name="prune_undo_failed">Nuk u zhbë dot. Provo përsëri.</string>
+    <string name="prune_undo_too_late">Është shumë vonë për të zhbërë: titulli mbetet.</string>
+    <string name="prune_offline_keep">Lidhu për ta mbajtur këtë titull.</string>
+    <string name="prune_offline_keep_forever">Lidhu për të mbajtur tituj përgjithmonë.</string>
+    <string name="prune_action_undo">Zhbëj</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d titull nuk do të hiqet kurrë.</item>
+        <item quantity="other">%d tituj nuk do të hiqen kurrë.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d titull mund të hiqet përsëri.</item>
+        <item quantity="other">%d tituj mund të hiqen përsëri.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d titull nuk u ndryshua dot. Provo përsëri.</item>
+        <item quantity="other">%d tituj nuk u ndryshuan dot. Provo përsëri.</item>
+    </plurals>
 </resources>

@@ -95,4 +95,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Ekintza gehiago</string>
+    <string name="prune_row_title">Laster utziko du Jellyboost</string>
+    <string name="prune_leaves_today">Gaur ateratzen da</string>
+    <string name="prune_leaves_tomorrow">Bihar ateratzen da</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Egun %d barru ateratzen da</item>
+        <item quantity="other">%d egun barru ateratzen da</item>
+    </plurals>
+    <string name="prune_season">%1$d. denboraldia</string>
+    <string name="prune_specials">Bereziak</string>
+    <string name="prune_keep_it">Mantendu</string>
+    <string name="prune_keeping">Mantentzen…</string>
+    <string name="prune_keep_forever">Mantendu betiko</string>
+    <string name="prune_stop_keeping_forever">Utzi betiko mantentzeari</string>
+    <string name="prune_kept_forever">Betiko mantenduta</string>
+    <string name="prune_not_kept_forever">Ez dago betiko mantenduta</string>
+    <string name="prune_kept_forever_with_series">Betiko mantenduta, bere serierekin batera</string>
+    <string name="prune_help_keepable">Biltegiratzea eskas dago, beraz inork ikusten ez dituen izenburuak kentzen dira lekua egiteko. Mantentzen baduzu, geratu egingo da eta beste izenburu bat aterako da haren ordez. Geroago berriro eska dezakezu.</string>
+    <string name="prune_help">Biltegiratzea eskas dago, beraz inork ikusten ez dituen izenburuak kentzen dira lekua egiteko. Edonoiz eska dezakezu berriro.</string>
+    <string name="prune_kept">%1$s geratuko da.</string>
+    <string name="prune_kept_forever_done">%1$s ez da inoiz kenduko.</string>
+    <string name="prune_no_longer_leaving">Izenburua jada ez da aterako.</string>
+    <string name="prune_keep_failed">Ezin izan da izenburu hau mantendu. Saiatu berriro.</string>
+    <string name="prune_keep_forever_failed">Ezin izan da izenburu hau betiko mantendu. Saiatu berriro.</string>
+    <string name="prune_release_failed">Ezin izan da izenburu hau utzi. Saiatu berriro.</string>
+    <string name="prune_keep_refused">Ezin duzu izenbururik mantendu zerbitzari honetan.</string>
+    <string name="prune_undo_failed">Ezin izan da desegin. Saiatu berriro.</string>
+    <string name="prune_undo_too_late">Beranduegi da desegiteko: izenburua geratuko da.</string>
+    <string name="prune_offline_keep">Konektatu izenburu hau mantentzeko.</string>
+    <string name="prune_offline_keep_forever">Konektatu izenburuak betiko mantentzeko.</string>
+    <string name="prune_action_undo">Desegin</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">Izenburu %d ez da inoiz kenduko.</item>
+        <item quantity="other">%d izenburu ez dira inoiz kenduko.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">Izenburu %d berriro kendu daiteke.</item>
+        <item quantity="other">%d izenburu berriro kendu daitezke.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Ezin izan da %d izenburu aldatu. Saiatu berriro.</item>
+        <item quantity="other">Ezin izan dira %d izenburu aldatu. Saiatu berriro.</item>
+    </plurals>
 </resources>

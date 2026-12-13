@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">އިތުރު އަމަލުތައް</string>
+    <string name="prune_row_title">އަވަހަށް Jellyboost އިން ނައްތާލާނެ</string>
+    <string name="prune_leaves_today">މިއަދު ނައްތާލާނެ</string>
+    <string name="prune_leaves_tomorrow">މާދަމާ ނައްތާލާނެ</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">%d ދުވަސްތެރޭ ނައްތާލާނެ</item>
+        <item quantity="other">%d ދުވަސްތެރޭ ނައްތާލާނެ</item>
+    </plurals>
+    <string name="prune_season">ސީޒަން %1$d</string>
+    <string name="prune_specials">ސްޕެޝަލްސް</string>
+    <string name="prune_keep_it">ބަހައްޓާ</string>
+    <string name="prune_keeping">ބަހައްޓަނީ…</string>
+    <string name="prune_keep_forever">ދާއިމުގައި ބަހައްޓާ</string>
+    <string name="prune_stop_keeping_forever">ދާއިމުގައި ބެހެއްޓުން ހުއްޓުވާ</string>
+    <string name="prune_kept_forever">ދާއިމުގައި ބެހެއްޓިފައި</string>
+    <string name="prune_not_kept_forever">ދާއިމުގައި ނުބެހެއްޓޭ</string>
+    <string name="prune_kept_forever_with_series">ސީރީޒާއެކު ދާއިމުގައި ބެހެއްޓިފައި</string>
+    <string name="prune_help_keepable">ސްޓޯރޭޖް މަދުވަމުން ދާތީ، އެއްވެސް މީހަކު ނުބަލާ ޓައިޓަލްތައް ޖާގަ ހެދުމަށް ނައްތާލެވެއެވެ. ތިބާ އެ ބެހެއްޓުމުން އެ ހުންނާނެ، އަދި އޭގެ ބަދަލުގައި އެހެން ޓައިޓަލެއް ދާނެއެވެ. ފަހުން އަލުން އެދެވިދާނެއެވެ.</string>
+    <string name="prune_help">ސްޓޯރޭޖް މަދުވަމުން ދާތީ، އެއްވެސް މީހަކު ނުބަލާ ޓައިޓަލްތައް ޖާގަ ހެދުމަށް ނައްތާލެވެއެވެ. ކޮންމެ ވަގުތެއްގައި ވެސް އަލުން އެދެވިދާނެއެވެ.</string>
+    <string name="prune_kept">%1$s ހުންނާނެ.</string>
+    <string name="prune_kept_forever_done">%1$s ދުވަހަކުވެސް ނައްތާނުލެވޭނެ.</string>
+    <string name="prune_no_longer_leaving">މި ޓައިޓަލް ދެން ނުދާނެ.</string>
+    <string name="prune_keep_failed">މި ޓައިޓަލް ބެހެއްޓެވޭކަށް ނެތް. އަލުން މަސައްކަތް ކުރައްވާ.</string>
+    <string name="prune_keep_forever_failed">މި ޓައިޓަލް ދާއިމުގައި ބެހެއްޓެވޭކަށް ނެތް. އަލުން މަސައްކަތް ކުރައްވާ.</string>
+    <string name="prune_release_failed">މި ޓައިޓަލް ދޫކޮށްލެވޭކަށް ނެތް. އަލުން މަސައްކަތް ކުރައްވާ.</string>
+    <string name="prune_keep_refused">މި ސާވަރުގައި ޓައިޓަލްތައް ބެހެއްޓެވޭކަށް ނެތް.</string>
+    <string name="prune_undo_failed">އަނބުރާ ނުނެގުނު. އަލުން މަސައްކަތް ކުރައްވާ.</string>
+    <string name="prune_undo_too_late">އަނބުރާ ނެގުމަށް ލަސްވެއްޖެ: ޓައިޓަލް ހުންނާނެ.</string>
+    <string name="prune_offline_keep">މި ޓައިޓަލް ބެހެއްޓުމަށް ކަނެކްޓް ވާށެވެ.</string>
+    <string name="prune_offline_keep_forever">ޓައިޓަލްތައް ދާއިމުގައި ބެހެއްޓުމަށް ކަނެކްޓް ވާށެވެ.</string>
+    <string name="prune_action_undo">އަނބުރާ ނަގާ</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d ޓައިޓަލް ދުވަހަކުވެސް ނައްތާނުލެވޭނެ.</item>
+        <item quantity="other">%d ޓައިޓަލް ދުވަހަކުވެސް ނައްތާނުލެވޭނެ.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d ޓައިޓަލް އަލުން ނައްތާލެވިދާނެ.</item>
+        <item quantity="other">%d ޓައިޓަލް އަލުން ނައްތާލެވިދާނެ.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d ޓައިޓަލް ބަދަލެއް ނުގެނުވުނު. އަލުން މަސައްކަތް ކުރައްވާ.</item>
+        <item quantity="other">%d ޓައިޓަލް ބަދަލެއް ނުގެނުވުނު. އަލުން މަސައްކަތް ކުރައްވާ.</item>
+    </plurals>
 </resources>

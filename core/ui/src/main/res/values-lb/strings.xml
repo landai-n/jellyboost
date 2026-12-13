@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Méi Aktiounen</string>
+    <string name="prune_row_title">Verléisst geschwënn Jellyboost</string>
+    <string name="prune_leaves_today">Geet haut fort</string>
+    <string name="prune_leaves_tomorrow">Geet muer fort</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Geet an %d Dag fort</item>
+        <item quantity="other">Geet an %d Deeg fort</item>
+    </plurals>
+    <string name="prune_season">Staffel %1$d</string>
+    <string name="prune_specials">Specials</string>
+    <string name="prune_keep_it">Behalen</string>
+    <string name="prune_keeping">Gëtt behalen…</string>
+    <string name="prune_keep_forever">Fir ëmmer behalen</string>
+    <string name="prune_stop_keeping_forever">Net méi fir ëmmer behalen</string>
+    <string name="prune_kept_forever">Fir ëmmer behal</string>
+    <string name="prune_not_kept_forever">Net fir ëmmer behal</string>
+    <string name="prune_kept_forever_with_series">Fir ëmmer behal, zesumme mat senger Serie</string>
+    <string name="prune_help_keepable">De Späicherplaz gëtt knapp, dofir ginn Titelen, déi keen kuckt, ewechgeholl fir Plaz ze maachen. Wann Dir en behalt, bleift en, an en aneren Titel geet amplaz. Dir kënnt en och méi spéit nees ufroen.</string>
+    <string name="prune_help">De Späicherplaz gëtt knapp, dofir ginn Titelen, déi keen kuckt, ewechgeholl fir Plaz ze maachen. Dir kënnt en iergendwann nees ufroen.</string>
+    <string name="prune_kept">%1$s bleift.</string>
+    <string name="prune_kept_forever_done">%1$s gëtt ni ewechgeholl.</string>
+    <string name="prune_no_longer_leaving">Den Titel geet net méi fort.</string>
+    <string name="prune_keep_failed">Dësen Titel konnt net behal ginn. Probéiert w.e.g. nach eng Kéier.</string>
+    <string name="prune_keep_forever_failed">Dësen Titel konnt net fir ëmmer behal ginn. Probéiert w.e.g. nach eng Kéier.</string>
+    <string name="prune_release_failed">Dësen Titel konnt net fräigi ginn. Probéiert w.e.g. nach eng Kéier.</string>
+    <string name="prune_keep_refused">Op dësem Server kënnt Dir keng Titelen behalen.</string>
+    <string name="prune_undo_failed">Réckgängeg maache war net méiglech. Probéiert w.e.g. nach eng Kéier.</string>
+    <string name="prune_undo_too_late">Et ass ze spéit fir réckgängeg ze maachen: den Titel bleift.</string>
+    <string name="prune_offline_keep">Verbënnt Iech, fir dësen Titel ze behalen.</string>
+    <string name="prune_offline_keep_forever">Verbënnt Iech, fir Titelen fir ëmmer ze behalen.</string>
+    <string name="prune_action_undo">Réckgängeg</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d Titel gëtt ni ewechgeholl.</item>
+        <item quantity="other">%d Titele ginn ni ewechgeholl.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d Titel kann nees ewechgeholl ginn.</item>
+        <item quantity="other">%d Titele kënnen nees ewechgeholl ginn.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d Titel konnt net geännert ginn. Probéiert w.e.g. nach eng Kéier.</item>
+        <item quantity="other">%d Titele konnten net geännert ginn. Probéiert w.e.g. nach eng Kéier.</item>
+    </plurals>
 </resources>

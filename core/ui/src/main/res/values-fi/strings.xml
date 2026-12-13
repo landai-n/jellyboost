@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Lisää toimintoja</string>
+    <string name="prune_row_title">Poistuu pian Jellyboostista</string>
+    <string name="prune_leaves_today">Poistuu tänään</string>
+    <string name="prune_leaves_tomorrow">Poistuu huomenna</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Poistuu %d päivän päästä</item>
+        <item quantity="other">Poistuu %d päivän päästä</item>
+    </plurals>
+    <string name="prune_season">Kausi %1$d</string>
+    <string name="prune_specials">Erikoisjaksot</string>
+    <string name="prune_keep_it">Säilytä</string>
+    <string name="prune_keeping">Säilytetään…</string>
+    <string name="prune_keep_forever">Säilytä ikuisesti</string>
+    <string name="prune_stop_keeping_forever">Lopeta ikuinen säilytys</string>
+    <string name="prune_kept_forever">Säilytetty ikuisesti</string>
+    <string name="prune_not_kept_forever">Ei säilytetä ikuisesti</string>
+    <string name="prune_kept_forever_with_series">Säilytetty ikuisesti sarjansa kanssa</string>
+    <string name="prune_help_keepable">Tallennustila on vähissä, joten nimikkeet, joita kukaan ei katso, poistetaan tilan vapauttamiseksi. Jos säilytät sen, se jää ja jokin toinen nimike poistuu tilalle. Voit myös pyytää sitä uudelleen myöhemmin.</string>
+    <string name="prune_help">Tallennustila on vähissä, joten nimikkeet, joita kukaan ei katso, poistetaan tilan vapauttamiseksi. Voit pyytää sitä uudelleen milloin tahansa.</string>
+    <string name="prune_kept">%1$s jää.</string>
+    <string name="prune_kept_forever_done">%1$s ei poisteta koskaan.</string>
+    <string name="prune_no_longer_leaving">Nimike ei enää poistu.</string>
+    <string name="prune_keep_failed">Nimikkeen säilyttäminen epäonnistui. Yritä uudelleen.</string>
+    <string name="prune_keep_forever_failed">Nimikkeen säilyttäminen ikuisesti epäonnistui. Yritä uudelleen.</string>
+    <string name="prune_release_failed">Nimikkeestä luopuminen epäonnistui. Yritä uudelleen.</string>
+    <string name="prune_keep_refused">Et voi säilyttää nimikkeitä tällä palvelimella.</string>
+    <string name="prune_undo_failed">Kumoaminen epäonnistui. Yritä uudelleen.</string>
+    <string name="prune_undo_too_late">Kumoamiseen on liian myöhäistä: nimike jää.</string>
+    <string name="prune_offline_keep">Muodosta yhteys säilyttääksesi tämän nimikkeen.</string>
+    <string name="prune_offline_keep_forever">Muodosta yhteys säilyttääksesi nimikkeitä ikuisesti.</string>
+    <string name="prune_action_undo">Kumoa</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d nimikettä ei poisteta koskaan.</item>
+        <item quantity="other">%d nimikettä ei poisteta koskaan.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d nimike voidaan taas poistaa.</item>
+        <item quantity="other">%d nimikettä voidaan taas poistaa.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d nimikkeen muuttaminen epäonnistui. Yritä uudelleen.</item>
+        <item quantity="other">%d nimikkeen muuttaminen epäonnistui. Yritä uudelleen.</item>
+    </plurals>
 </resources>

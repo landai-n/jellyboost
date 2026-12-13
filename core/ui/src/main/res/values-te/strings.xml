@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">మరిన్ని చర్యలు</string>
+    <string name="prune_row_title">త్వరలో Jellyboost నుండి తొలగించబడుతుంది</string>
+    <string name="prune_leaves_today">ఈరోజు తొలగించబడుతుంది</string>
+    <string name="prune_leaves_tomorrow">రేపు తొలగించబడుతుంది</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">%d రోజులో తొలగించబడుతుంది</item>
+        <item quantity="other">%d రోజుల్లో తొలగించబడుతుంది</item>
+    </plurals>
+    <string name="prune_season">సీజన్ %1$d</string>
+    <string name="prune_specials">ప్రత్యేకాలు</string>
+    <string name="prune_keep_it">ఉంచండి</string>
+    <string name="prune_keeping">ఉంచుతోంది…</string>
+    <string name="prune_keep_forever">ఎప్పటికీ ఉంచండి</string>
+    <string name="prune_stop_keeping_forever">ఎప్పటికీ ఉంచడం ఆపండి</string>
+    <string name="prune_kept_forever">ఎప్పటికీ ఉంచబడింది</string>
+    <string name="prune_not_kept_forever">ఎప్పటికీ ఉంచబడలేదు</string>
+    <string name="prune_kept_forever_with_series">దాని సిరీస్‌తో పాటు ఎప్పటికీ ఉంచబడింది</string>
+    <string name="prune_help_keepable">నిల్వ తగ్గిపోతోంది, కాబట్టి స్థలం కోసం ఎవరూ చూడని శీర్షికలు తొలగించబడతాయి. మీరు దీన్ని ఉంచితే ఇది ఉంటుంది, దాని బదులు మరొక శీర్షిక పోతుంది. తర్వాత దీన్ని మళ్లీ అభ్యర్థించవచ్చు కూడా.</string>
+    <string name="prune_help">నిల్వ తగ్గిపోతోంది, కాబట్టి స్థలం కోసం ఎవరూ చూడని శీర్షికలు తొలగించబడతాయి. మీరు ఎప్పుడైనా దీన్ని మళ్లీ అభ్యర్థించవచ్చు.</string>
+    <string name="prune_kept">%1$s ఉంటుంది.</string>
+    <string name="prune_kept_forever_done">%1$s ఎప్పటికీ తొలగించబడదు.</string>
+    <string name="prune_no_longer_leaving">ఈ శీర్షిక ఇక తొలగించబడదు.</string>
+    <string name="prune_keep_failed">ఈ శీర్షికను ఉంచలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="prune_keep_forever_failed">ఈ శీర్షికను ఎప్పటికీ ఉంచలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="prune_release_failed">ఈ శీర్షికను వదిలివేయలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="prune_keep_refused">ఈ సర్వర్‌లో మీరు శీర్షికలను ఉంచలేరు.</string>
+    <string name="prune_undo_failed">చర్యరద్దు చేయలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="prune_undo_too_late">చర్యరద్దు చేయడానికి చాలా ఆలస్యమైంది: శీర్షిక ఉంటుంది.</string>
+    <string name="prune_offline_keep">ఈ శీర్షికను ఉంచడానికి కనెక్ట్ చేయండి.</string>
+    <string name="prune_offline_keep_forever">శీర్షికలను ఎప్పటికీ ఉంచడానికి కనెక్ట్ చేయండి.</string>
+    <string name="prune_action_undo">చర్యరద్దు</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d శీర్షిక ఎప్పటికీ తొలగించబడదు.</item>
+        <item quantity="other">%d శీర్షికలు ఎప్పటికీ తొలగించబడవు.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d శీర్షికను మళ్లీ తొలగించవచ్చు.</item>
+        <item quantity="other">%d శీర్షికలను మళ్లీ తొలగించవచ్చు.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d శీర్షికను మార్చలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.</item>
+        <item quantity="other">%d శీర్షికలను మార్చలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.</item>
+    </plurals>
 </resources>

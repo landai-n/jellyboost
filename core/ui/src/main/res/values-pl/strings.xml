@@ -119,4 +119,55 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Więcej działań</string>
+    <string name="prune_row_title">Wkrótce opuści Jellyboost</string>
+    <string name="prune_leaves_today">Znika dziś</string>
+    <string name="prune_leaves_tomorrow">Znika jutro</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Znika za %d dzień</item>
+        <item quantity="few">Znika za %d dni</item>
+        <item quantity="many">Znika za %d dni</item>
+        <item quantity="other">Znika za %d dnia</item>
+    </plurals>
+    <string name="prune_season">Sezon %1$d</string>
+    <string name="prune_specials">Odcinki specjalne</string>
+    <string name="prune_keep_it">Zachowaj</string>
+    <string name="prune_keeping">Zachowywanie…</string>
+    <string name="prune_keep_forever">Zachowaj na zawsze</string>
+    <string name="prune_stop_keeping_forever">Przestań zachowywać na zawsze</string>
+    <string name="prune_kept_forever">Zachowano na zawsze</string>
+    <string name="prune_not_kept_forever">Nie zachowano na zawsze</string>
+    <string name="prune_kept_forever_with_series">Zachowano na zawsze razem z serialem</string>
+    <string name="prune_help_keepable">Kończy się miejsce w pamięci, więc tytuły, których nikt nie ogląda, są usuwane, by je zwolnić. Jeśli go zachowasz, zostanie, a zamiast niego zniknie inny tytuł. Możesz też poprosić o niego ponownie później.</string>
+    <string name="prune_help">Kończy się miejsce w pamięci, więc tytuły, których nikt nie ogląda, są usuwane, by je zwolnić. Możesz poprosić o niego ponownie w dowolnym momencie.</string>
+    <string name="prune_kept">%1$s zostaje.</string>
+    <string name="prune_kept_forever_done">%1$s nigdy nie zostanie usunięty.</string>
+    <string name="prune_no_longer_leaving">Tytuł już nie znika.</string>
+    <string name="prune_keep_failed">Nie udało się zachować tego tytułu. Spróbuj ponownie.</string>
+    <string name="prune_keep_forever_failed">Nie udało się zachować tego tytułu na zawsze. Spróbuj ponownie.</string>
+    <string name="prune_release_failed">Nie udało się zwolnić tego tytułu. Spróbuj ponownie.</string>
+    <string name="prune_keep_refused">Na tym serwerze nie możesz zachowywać tytułów.</string>
+    <string name="prune_undo_failed">Nie udało się cofnąć. Spróbuj ponownie.</string>
+    <string name="prune_undo_too_late">Na cofnięcie jest za późno: tytuł zostaje.</string>
+    <string name="prune_offline_keep">Połącz się, aby zachować ten tytuł.</string>
+    <string name="prune_offline_keep_forever">Połącz się, aby zachowywać tytuły na zawsze.</string>
+    <string name="prune_action_undo">Cofnij</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d tytuł nigdy nie zostanie usunięty.</item>
+        <item quantity="few">%d tytuły nigdy nie zostaną usunięte.</item>
+        <item quantity="many">%d tytułów nigdy nie zostanie usuniętych.</item>
+        <item quantity="other">%d tytułu nigdy nie zostanie usuniętego.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d tytuł można znów usunąć.</item>
+        <item quantity="few">%d tytuły można znów usunąć.</item>
+        <item quantity="many">%d tytułów można znów usunąć.</item>
+        <item quantity="other">%d tytułu można znów usunąć.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Nie udało się zmienić %d tytułu. Spróbuj ponownie.</item>
+        <item quantity="few">Nie udało się zmienić %d tytułów. Spróbuj ponownie.</item>
+        <item quantity="many">Nie udało się zmienić %d tytułów. Spróbuj ponownie.</item>
+        <item quantity="other">Nie udało się zmienić %d tytułu. Spróbuj ponownie.</item>
+    </plurals>
 </resources>

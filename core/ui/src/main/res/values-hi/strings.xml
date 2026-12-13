@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">और कार्रवाइयाँ</string>
+    <string name="prune_row_title">जल्द ही Jellyboost से हट जाएगा</string>
+    <string name="prune_leaves_today">आज हट रहा है</string>
+    <string name="prune_leaves_tomorrow">कल हट रहा है</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">%d दिन में हट जाएगा</item>
+        <item quantity="other">%d दिन में हट जाएगा</item>
+    </plurals>
+    <string name="prune_season">सीज़न %1$d</string>
+    <string name="prune_specials">स्पेशल</string>
+    <string name="prune_keep_it">रखें</string>
+    <string name="prune_keeping">रखा जा रहा है…</string>
+    <string name="prune_keep_forever">हमेशा के लिए रखें</string>
+    <string name="prune_stop_keeping_forever">हमेशा के लिए रखना बंद करें</string>
+    <string name="prune_kept_forever">हमेशा के लिए रखा गया</string>
+    <string name="prune_not_kept_forever">हमेशा के लिए नहीं रखा गया</string>
+    <string name="prune_kept_forever_with_series">अपनी सीरीज़ के साथ हमेशा के लिए रखा गया</string>
+    <string name="prune_help_keepable">स्टोरेज कम हो रहा है, इसलिए जगह बनाने के लिए वे टाइटल हटाए जाते हैं जिन्हें कोई नहीं देख रहा। अगर आप इसे रखते हैं, तो यह रहेगा और इसकी जगह कोई दूसरा टाइटल हटेगा। आप बाद में इसे दोबारा भी माँग सकते हैं।</string>
+    <string name="prune_help">स्टोरेज कम हो रहा है, इसलिए जगह बनाने के लिए वे टाइटल हटाए जाते हैं जिन्हें कोई नहीं देख रहा। आप इसे कभी भी दोबारा माँग सकते हैं।</string>
+    <string name="prune_kept">%1$s रहेगा।</string>
+    <string name="prune_kept_forever_done">%1$s को कभी नहीं हटाया जाएगा।</string>
+    <string name="prune_no_longer_leaving">यह टाइटल अब नहीं हट रहा।</string>
+    <string name="prune_keep_failed">यह टाइटल रखा नहीं जा सका। कृपया फिर से कोशिश करें।</string>
+    <string name="prune_keep_forever_failed">यह टाइटल हमेशा के लिए रखा नहीं जा सका। कृपया फिर से कोशिश करें।</string>
+    <string name="prune_release_failed">यह टाइटल छोड़ा नहीं जा सका। कृपया फिर से कोशिश करें।</string>
+    <string name="prune_keep_refused">आप इस सर्वर पर टाइटल नहीं रख सकते।</string>
+    <string name="prune_undo_failed">पूर्ववत नहीं किया जा सका। कृपया फिर से कोशिश करें।</string>
+    <string name="prune_undo_too_late">पूर्ववत करने में बहुत देर हो चुकी है: टाइटल रहेगा।</string>
+    <string name="prune_offline_keep">इस टाइटल को रखने के लिए कनेक्ट करें।</string>
+    <string name="prune_offline_keep_forever">टाइटल हमेशा के लिए रखने के लिए कनेक्ट करें।</string>
+    <string name="prune_action_undo">पूर्ववत करें</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d टाइटल को कभी नहीं हटाया जाएगा।</item>
+        <item quantity="other">%d टाइटल को कभी नहीं हटाया जाएगा।</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d टाइटल को फिर से हटाया जा सकता है।</item>
+        <item quantity="other">%d टाइटल को फिर से हटाया जा सकता है।</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d टाइटल बदला नहीं जा सका। कृपया फिर से कोशिश करें।</item>
+        <item quantity="other">%d टाइटल बदले नहीं जा सके। कृपया फिर से कोशिश करें।</item>
+    </plurals>
 </resources>

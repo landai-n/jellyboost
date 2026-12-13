@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">ಇನ್ನಷ್ಟು ಕ್ರಿಯೆಗಳು</string>
+    <string name="prune_row_title">ಶೀಘ್ರದಲ್ಲೇ Jellyboost ನಿಂದ ತೆಗೆಯಲಾಗುತ್ತದೆ</string>
+    <string name="prune_leaves_today">ಇಂದು ತೆಗೆಯಲಾಗುತ್ತದೆ</string>
+    <string name="prune_leaves_tomorrow">ನಾಳೆ ತೆಗೆಯಲಾಗುತ್ತದೆ</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">%d ದಿನದಲ್ಲಿ ತೆಗೆಯಲಾಗುತ್ತದೆ</item>
+        <item quantity="other">%d ದಿನಗಳಲ್ಲಿ ತೆಗೆಯಲಾಗುತ್ತದೆ</item>
+    </plurals>
+    <string name="prune_season">ಸೀಸನ್ %1$d</string>
+    <string name="prune_specials">ವಿಶೇಷಗಳು</string>
+    <string name="prune_keep_it">ಉಳಿಸಿಕೊಳ್ಳಿ</string>
+    <string name="prune_keeping">ಉಳಿಸಿಕೊಳ್ಳಲಾಗುತ್ತಿದೆ…</string>
+    <string name="prune_keep_forever">ಯಾವಾಗಲೂ ಉಳಿಸಿಕೊಳ್ಳಿ</string>
+    <string name="prune_stop_keeping_forever">ಯಾವಾಗಲೂ ಉಳಿಸಿಕೊಳ್ಳುವುದನ್ನು ನಿಲ್ಲಿಸಿ</string>
+    <string name="prune_kept_forever">ಯಾವಾಗಲೂ ಉಳಿಸಿಕೊಳ್ಳಲಾಗಿದೆ</string>
+    <string name="prune_not_kept_forever">ಯಾವಾಗಲೂ ಉಳಿಸಿಕೊಂಡಿಲ್ಲ</string>
+    <string name="prune_kept_forever_with_series">ಅದರ ಸರಣಿಯೊಂದಿಗೆ ಯಾವಾಗಲೂ ಉಳಿಸಿಕೊಳ್ಳಲಾಗಿದೆ</string>
+    <string name="prune_help_keepable">ಸಂಗ್ರಹಣೆ ಕಡಿಮೆಯಾಗುತ್ತಿದೆ, ಆದ್ದರಿಂದ ಯಾರೂ ನೋಡದ ಶೀರ್ಷಿಕೆಗಳನ್ನು ಸ್ಥಳ ಮಾಡಲು ತೆಗೆಯಲಾಗುತ್ತದೆ. ನೀವು ಇದನ್ನು ಉಳಿಸಿಕೊಂಡರೆ, ಇದು ಉಳಿಯುತ್ತದೆ ಮತ್ತು ಬದಲಿಗೆ ಬೇರೆ ಶೀರ್ಷಿಕೆ ಹೋಗುತ್ತದೆ. ನಂತರ ಇದನ್ನು ಮತ್ತೆ ವಿನಂತಿಸಬಹುದು.</string>
+    <string name="prune_help">ಸಂಗ್ರಹಣೆ ಕಡಿಮೆಯಾಗುತ್ತಿದೆ, ಆದ್ದರಿಂದ ಯಾರೂ ನೋಡದ ಶೀರ್ಷಿಕೆಗಳನ್ನು ಸ್ಥಳ ಮಾಡಲು ತೆಗೆಯಲಾಗುತ್ತದೆ. ನೀವು ಯಾವಾಗ ಬೇಕಾದರೂ ಇದನ್ನು ಮತ್ತೆ ವಿನಂತಿಸಬಹುದು.</string>
+    <string name="prune_kept">%1$s ಉಳಿಯುತ್ತದೆ.</string>
+    <string name="prune_kept_forever_done">%1$s ಅನ್ನು ಎಂದಿಗೂ ತೆಗೆಯಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="prune_no_longer_leaving">ಈ ಶೀರ್ಷಿಕೆಯನ್ನು ಇನ್ನು ತೆಗೆಯಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="prune_keep_failed">ಈ ಶೀರ್ಷಿಕೆಯನ್ನು ಉಳಿಸಿಕೊಳ್ಳಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="prune_keep_forever_failed">ಈ ಶೀರ್ಷಿಕೆಯನ್ನು ಯಾವಾಗಲೂ ಉಳಿಸಿಕೊಳ್ಳಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="prune_release_failed">ಈ ಶೀರ್ಷಿಕೆಯನ್ನು ಬಿಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="prune_keep_refused">ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ನೀವು ಶೀರ್ಷಿಕೆಗಳನ್ನು ಉಳಿಸಿಕೊಳ್ಳಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
+    <string name="prune_undo_failed">ರದ್ದುಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="prune_undo_too_late">ರದ್ದುಗೊಳಿಸಲು ತುಂಬಾ ತಡವಾಗಿದೆ: ಶೀರ್ಷಿಕೆ ಉಳಿಯುತ್ತದೆ.</string>
+    <string name="prune_offline_keep">ಈ ಶೀರ್ಷಿಕೆಯನ್ನು ಉಳಿಸಿಕೊಳ್ಳಲು ಸಂಪರ್ಕಿಸಿ.</string>
+    <string name="prune_offline_keep_forever">ಶೀರ್ಷಿಕೆಗಳನ್ನು ಯಾವಾಗಲೂ ಉಳಿಸಿಕೊಳ್ಳಲು ಸಂಪರ್ಕಿಸಿ.</string>
+    <string name="prune_action_undo">ರದ್ದುಮಾಡಿ</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d ಶೀರ್ಷಿಕೆಯನ್ನು ಎಂದಿಗೂ ತೆಗೆಯಲಾಗುವುದಿಲ್ಲ.</item>
+        <item quantity="other">%d ಶೀರ್ಷಿಕೆಗಳನ್ನು ಎಂದಿಗೂ ತೆಗೆಯಲಾಗುವುದಿಲ್ಲ.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d ಶೀರ್ಷಿಕೆಯನ್ನು ಮತ್ತೆ ತೆಗೆಯಬಹುದು.</item>
+        <item quantity="other">%d ಶೀರ್ಷಿಕೆಗಳನ್ನು ಮತ್ತೆ ತೆಗೆಯಬಹುದು.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d ಶೀರ್ಷಿಕೆಯನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</item>
+        <item quantity="other">%d ಶೀರ್ಷಿಕೆಗಳನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</item>
+    </plurals>
 </resources>

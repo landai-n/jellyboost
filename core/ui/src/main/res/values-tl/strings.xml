@@ -95,4 +95,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Higit pang aksyon</string>
+    <string name="prune_row_title">Malapit nang umalis sa Jellyboost</string>
+    <string name="prune_leaves_today">Aalis ngayong araw</string>
+    <string name="prune_leaves_tomorrow">Aalis bukas</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Aalis sa loob ng %d araw</item>
+        <item quantity="other">Aalis sa loob ng %d araw</item>
+    </plurals>
+    <string name="prune_season">Season %1$d</string>
+    <string name="prune_specials">Mga special</string>
+    <string name="prune_keep_it">Itago</string>
+    <string name="prune_keeping">Itinatago…</string>
+    <string name="prune_keep_forever">Itago habambuhay</string>
+    <string name="prune_stop_keeping_forever">Itigil ang pagtatago habambuhay</string>
+    <string name="prune_kept_forever">Naitago habambuhay</string>
+    <string name="prune_not_kept_forever">Hindi naitago habambuhay</string>
+    <string name="prune_kept_forever_with_series">Naitago habambuhay kasama ang serye nito</string>
+    <string name="prune_help_keepable">Paubos na ang storage, kaya inaalis ang mga pamagat na walang nanonood para magkaroon ng espasyo. Kung itatago mo ito, mananatili ito at ibang pamagat ang aalis. Maaari mo rin itong hilingin muli mamaya.</string>
+    <string name="prune_help">Paubos na ang storage, kaya inaalis ang mga pamagat na walang nanonood para magkaroon ng espasyo. Maaari mo itong hilingin muli anumang oras.</string>
+    <string name="prune_kept">Mananatili ang %1$s.</string>
+    <string name="prune_kept_forever_done">Hindi kailanman aalisin ang %1$s.</string>
+    <string name="prune_no_longer_leaving">Hindi na aalis ang pamagat.</string>
+    <string name="prune_keep_failed">Hindi naitago ang pamagat na ito. Pakisubukan muli.</string>
+    <string name="prune_keep_forever_failed">Hindi naitago habambuhay ang pamagat na ito. Pakisubukan muli.</string>
+    <string name="prune_release_failed">Hindi nabitawan ang pamagat na ito. Pakisubukan muli.</string>
+    <string name="prune_keep_refused">Hindi ka maaaring magtago ng mga pamagat sa server na ito.</string>
+    <string name="prune_undo_failed">Hindi na-undo. Pakisubukan muli.</string>
+    <string name="prune_undo_too_late">Huli na para mag-undo: mananatili ang pamagat.</string>
+    <string name="prune_offline_keep">Kumonekta para itago ang pamagat na ito.</string>
+    <string name="prune_offline_keep_forever">Kumonekta para itago habambuhay ang mga pamagat.</string>
+    <string name="prune_action_undo">I-undo</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d pamagat ang hindi kailanman aalisin.</item>
+        <item quantity="other">%d pamagat ang hindi kailanman aalisin.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d pamagat ang maaaring alisin muli.</item>
+        <item quantity="other">%d pamagat ang maaaring alisin muli.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Hindi mabago ang %d pamagat. Pakisubukan muli.</item>
+        <item quantity="other">Hindi mabago ang %d pamagat. Pakisubukan muli.</item>
+    </plurals>
 </resources>

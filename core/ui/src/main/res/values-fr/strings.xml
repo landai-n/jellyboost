@@ -95,4 +95,47 @@
     <string name="stop_and_switch_body_titled">La lecture va s’arrêter. La position de %1$s dans %2$s est enregistrée sur %3$s.</string>
     <string name="stop_and_switch_body">La lecture va s’arrêter. La position de %1$s est enregistrée sur %2$s.</string>
     <string name="stop_and_switch_confirm">Arrêter et changer</string>
+    <string name="selection_more_actions">Plus d’actions</string>
+    <string name="prune_row_title">Bientôt retirés de Jellyboost</string>
+    <string name="prune_leaves_today">Part aujourd’hui</string>
+    <string name="prune_leaves_tomorrow">Part demain</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Part dans %d jour</item>
+        <item quantity="other">Part dans %d jours</item>
+    </plurals>
+    <string name="prune_season">Saison %1$d</string>
+    <string name="prune_specials">Épisodes spéciaux</string>
+    <string name="prune_keep_it">Le garder</string>
+    <string name="prune_keeping">Un instant…</string>
+    <string name="prune_keep_forever">Garder pour toujours</string>
+    <string name="prune_stop_keeping_forever">Ne plus garder pour toujours</string>
+    <string name="prune_kept_forever">Gardé pour toujours</string>
+    <string name="prune_not_kept_forever">Pas gardé pour toujours</string>
+    <string name="prune_kept_forever_with_series">Gardée pour toujours avec sa série</string>
+    <string name="prune_help_keepable">Il reste peu de place : les titres que personne ne regarde sont retirés pour en faire. Si vous le gardez, il reste et un autre titre part à sa place. Vous pourrez aussi le redemander plus tard.</string>
+    <string name="prune_help">Il reste peu de place : les titres que personne ne regarde sont retirés pour en faire. Vous pourrez le redemander à tout moment.</string>
+    <string name="prune_kept">%1$s reste.</string>
+    <string name="prune_kept_forever_done">%1$s ne sera jamais retiré.</string>
+    <string name="prune_no_longer_leaving">Le titre ne part plus.</string>
+    <string name="prune_keep_failed">Impossible de garder ce titre. Veuillez réessayer.</string>
+    <string name="prune_keep_forever_failed">Impossible de garder ce titre pour toujours. Veuillez réessayer.</string>
+    <string name="prune_release_failed">Impossible de lever la protection de ce titre. Veuillez réessayer.</string>
+    <string name="prune_keep_refused">Vous ne pouvez pas garder de titres sur ce serveur.</string>
+    <string name="prune_undo_failed">Impossible d’annuler. Veuillez réessayer.</string>
+    <string name="prune_undo_too_late">Il est trop tard pour annuler : le titre reste.</string>
+    <string name="prune_offline_keep">Connectez-vous pour garder ce titre.</string>
+    <string name="prune_offline_keep_forever">Connectez-vous pour garder des titres pour toujours.</string>
+    <string name="prune_action_undo">Annuler</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d titre ne sera jamais retiré.</item>
+        <item quantity="other">%d titres ne seront jamais retirés.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d titre peut de nouveau être retiré.</item>
+        <item quantity="other">%d titres peuvent de nouveau être retirés.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Impossible de modifier %d titre. Veuillez réessayer.</item>
+        <item quantity="other">Impossible de modifier %d titres. Veuillez réessayer.</item>
+    </plurals>
 </resources>

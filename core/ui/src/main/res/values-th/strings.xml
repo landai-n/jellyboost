@@ -86,4 +86,43 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">การดำเนินการเพิ่มเติม</string>
+    <string name="prune_row_title">กำลังจะออกจาก Jellyboost</string>
+    <string name="prune_leaves_today">ออกวันนี้</string>
+    <string name="prune_leaves_tomorrow">ออกพรุ่งนี้</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="other">จะออกใน %d วัน</item>
+    </plurals>
+    <string name="prune_season">ซีซัน %1$d</string>
+    <string name="prune_specials">ตอนพิเศษ</string>
+    <string name="prune_keep_it">เก็บไว้</string>
+    <string name="prune_keeping">กำลังเก็บ…</string>
+    <string name="prune_keep_forever">เก็บไว้ตลอดไป</string>
+    <string name="prune_stop_keeping_forever">เลิกเก็บไว้ตลอดไป</string>
+    <string name="prune_kept_forever">เก็บไว้ตลอดไปแล้ว</string>
+    <string name="prune_not_kept_forever">ไม่ได้เก็บไว้ตลอดไป</string>
+    <string name="prune_kept_forever_with_series">เก็บไว้ตลอดไปพร้อมซีรีส์</string>
+    <string name="prune_help_keepable">พื้นที่จัดเก็บเหลือน้อย รายการที่ไม่มีใครดูจึงถูกลบเพื่อเว้นที่ หากคุณเก็บไว้ รายการนี้จะอยู่ต่อและรายการอื่นจะถูกลบแทน คุณขอรายการนี้อีกครั้งภายหลังได้เช่นกัน</string>
+    <string name="prune_help">พื้นที่จัดเก็บเหลือน้อย รายการที่ไม่มีใครดูจึงถูกลบเพื่อเว้นที่ คุณขอรายการนี้อีกครั้งได้ทุกเมื่อ</string>
+    <string name="prune_kept">%1$s จะอยู่ต่อ</string>
+    <string name="prune_kept_forever_done">%1$s จะไม่ถูกลบเลย</string>
+    <string name="prune_no_longer_leaving">รายการนี้จะไม่ถูกลบอีกต่อไป</string>
+    <string name="prune_keep_failed">เก็บรายการนี้ไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="prune_keep_forever_failed">เก็บรายการนี้ไว้ตลอดไปไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="prune_release_failed">ปล่อยรายการนี้ไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="prune_keep_refused">คุณเก็บรายการบนเซิร์ฟเวอร์นี้ไม่ได้</string>
+    <string name="prune_undo_failed">เลิกทำไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="prune_undo_too_late">สายเกินไปที่จะเลิกทำ: รายการนี้จะอยู่ต่อ</string>
+    <string name="prune_offline_keep">เชื่อมต่อเพื่อเก็บรายการนี้</string>
+    <string name="prune_offline_keep_forever">เชื่อมต่อเพื่อเก็บรายการไว้ตลอดไป</string>
+    <string name="prune_action_undo">เลิกทำ</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="other">%d รายการจะไม่ถูกลบเลย</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="other">%d รายการสามารถถูกลบได้อีกครั้ง</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="other">เปลี่ยน %d รายการไม่ได้ โปรดลองอีกครั้ง</item>
+    </plurals>
 </resources>

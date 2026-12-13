@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">مزید کارروائیاں</string>
+    <string name="prune_row_title">جلد ہی Jellyboost سے ہٹا دیا جائے گا</string>
+    <string name="prune_leaves_today">آج ہٹایا جائے گا</string>
+    <string name="prune_leaves_tomorrow">کل ہٹایا جائے گا</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">%d دن میں ہٹایا جائے گا</item>
+        <item quantity="other">%d دنوں میں ہٹایا جائے گا</item>
+    </plurals>
+    <string name="prune_season">سیزن %1$d</string>
+    <string name="prune_specials">خصوصی</string>
+    <string name="prune_keep_it">رکھیں</string>
+    <string name="prune_keeping">رکھا جا رہا ہے…</string>
+    <string name="prune_keep_forever">ہمیشہ کے لیے رکھیں</string>
+    <string name="prune_stop_keeping_forever">ہمیشہ کے لیے رکھنا بند کریں</string>
+    <string name="prune_kept_forever">ہمیشہ کے لیے رکھا گیا</string>
+    <string name="prune_not_kept_forever">ہمیشہ کے لیے نہیں رکھا گیا</string>
+    <string name="prune_kept_forever_with_series">اپنی سیریز کے ساتھ ہمیشہ کے لیے رکھا گیا</string>
+    <string name="prune_help_keepable">اسٹوریج کم ہو رہی ہے، اس لیے جگہ بنانے کے لیے وہ عنوانات ہٹائے جاتے ہیں جنہیں کوئی نہیں دیکھ رہا۔ اگر آپ اسے رکھتے ہیں تو یہ رہے گا اور اس کی جگہ کوئی اور عنوان جائے گا۔ آپ بعد میں اسے دوبارہ بھی مانگ سکتے ہیں۔</string>
+    <string name="prune_help">اسٹوریج کم ہو رہی ہے، اس لیے جگہ بنانے کے لیے وہ عنوانات ہٹائے جاتے ہیں جنہیں کوئی نہیں دیکھ رہا۔ آپ اسے کسی بھی وقت دوبارہ مانگ سکتے ہیں۔</string>
+    <string name="prune_kept">%1$s رہے گا۔</string>
+    <string name="prune_kept_forever_done">%1$s کو کبھی نہیں ہٹایا جائے گا۔</string>
+    <string name="prune_no_longer_leaving">یہ عنوان اب نہیں ہٹ رہا۔</string>
+    <string name="prune_keep_failed">یہ عنوان رکھا نہیں جا سکا۔ براہِ کرم دوبارہ کوشش کریں۔</string>
+    <string name="prune_keep_forever_failed">یہ عنوان ہمیشہ کے لیے رکھا نہیں جا سکا۔ براہِ کرم دوبارہ کوشش کریں۔</string>
+    <string name="prune_release_failed">یہ عنوان چھوڑا نہیں جا سکا۔ براہِ کرم دوبارہ کوشش کریں۔</string>
+    <string name="prune_keep_refused">آپ اس سرور پر عنوانات نہیں رکھ سکتے۔</string>
+    <string name="prune_undo_failed">کالعدم نہیں کیا جا سکا۔ براہِ کرم دوبارہ کوشش کریں۔</string>
+    <string name="prune_undo_too_late">کالعدم کرنے میں بہت دیر ہو چکی ہے: عنوان رہے گا۔</string>
+    <string name="prune_offline_keep">اس عنوان کو رکھنے کے لیے کنیکٹ کریں۔</string>
+    <string name="prune_offline_keep_forever">عنوانات ہمیشہ کے لیے رکھنے کے لیے کنیکٹ کریں۔</string>
+    <string name="prune_action_undo">کالعدم کریں</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d عنوان کو کبھی نہیں ہٹایا جائے گا۔</item>
+        <item quantity="other">%d عنوانات کو کبھی نہیں ہٹایا جائے گا۔</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d عنوان کو دوبارہ ہٹایا جا سکتا ہے۔</item>
+        <item quantity="other">%d عنوانات کو دوبارہ ہٹایا جا سکتا ہے۔</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d عنوان تبدیل نہیں کیا جا سکا۔ براہِ کرم دوبارہ کوشش کریں۔</item>
+        <item quantity="other">%d عنوانات تبدیل نہیں کیے جا سکے۔ براہِ کرم دوبارہ کوشش کریں۔</item>
+    </plurals>
 </resources>

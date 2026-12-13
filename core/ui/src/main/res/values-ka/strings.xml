@@ -95,4 +95,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">მეტი მოქმედება</string>
+    <string name="prune_row_title">მალე წაიშლება Jellyboost-დან</string>
+    <string name="prune_leaves_today">იშლება დღეს</string>
+    <string name="prune_leaves_tomorrow">იშლება ხვალ</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">იშლება %d დღეში</item>
+        <item quantity="other">იშლება %d დღეში</item>
+    </plurals>
+    <string name="prune_season">სეზონი %1$d</string>
+    <string name="prune_specials">სპეციალური ეპიზოდები</string>
+    <string name="prune_keep_it">დატოვება</string>
+    <string name="prune_keeping">ინახება…</string>
+    <string name="prune_keep_forever">სამუდამოდ დატოვება</string>
+    <string name="prune_stop_keeping_forever">სამუდამოდ დატოვების შეწყვეტა</string>
+    <string name="prune_kept_forever">სამუდამოდ დატოვებულია</string>
+    <string name="prune_not_kept_forever">სამუდამოდ დატოვებული არ არის</string>
+    <string name="prune_kept_forever_with_series">სამუდამოდ დატოვებულია სერიალთან ერთად</string>
+    <string name="prune_help_keepable">საცავი ივსება, ამიტომ სათაურები, რომლებსაც არავინ უყურებს, იშლება ადგილის გასათავისუფლებლად. თუ დატოვებთ, ის დარჩება და მის მაგივრად სხვა სათაური წაიშლება. მოგვიანებით კვლავ მოთხოვნაც შეგიძლიათ.</string>
+    <string name="prune_help">საცავი ივსება, ამიტომ სათაურები, რომლებსაც არავინ უყურებს, იშლება ადგილის გასათავისუფლებლად. კვლავ მოთხოვნა ნებისმიერ დროს შეგიძლიათ.</string>
+    <string name="prune_kept">%1$s დარჩება.</string>
+    <string name="prune_kept_forever_done">%1$s არასდროს წაიშლება.</string>
+    <string name="prune_no_longer_leaving">სათაური აღარ იშლება.</string>
+    <string name="prune_keep_failed">ამ სათაურის დატოვება ვერ მოხერხდა. სცადეთ ხელახლა.</string>
+    <string name="prune_keep_forever_failed">ამ სათაურის სამუდამოდ დატოვება ვერ მოხერხდა. სცადეთ ხელახლა.</string>
+    <string name="prune_release_failed">ამ სათაურის გათავისუფლება ვერ მოხერხდა. სცადეთ ხელახლა.</string>
+    <string name="prune_keep_refused">ამ სერვერზე სათაურების დატოვება არ შეგიძლიათ.</string>
+    <string name="prune_undo_failed">გაუქმება ვერ მოხერხდა. სცადეთ ხელახლა.</string>
+    <string name="prune_undo_too_late">გაუქმებისთვის უკვე გვიანია: სათაური რჩება.</string>
+    <string name="prune_offline_keep">დაუკავშირდით, რომ ეს სათაური დატოვოთ.</string>
+    <string name="prune_offline_keep_forever">დაუკავშირდით, რომ სათაურები სამუდამოდ დატოვოთ.</string>
+    <string name="prune_action_undo">გაუქმება</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d სათაური არასდროს წაიშლება.</item>
+        <item quantity="other">%d სათაური არასდროს წაიშლება.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d სათაურის კვლავ წაშლა შესაძლებელია.</item>
+        <item quantity="other">%d სათაურის კვლავ წაშლა შესაძლებელია.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d სათაურის შეცვლა ვერ მოხერხდა. სცადეთ ხელახლა.</item>
+        <item quantity="other">%d სათაურის შეცვლა ვერ მოხერხდა. სცადეთ ხელახლა.</item>
+    </plurals>
 </resources>

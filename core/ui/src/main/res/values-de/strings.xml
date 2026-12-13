@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Die Wiedergabe wird beendet. Die Position von %1$s in %2$s wird auf %3$s gespeichert.</string>
     <string name="stop_and_switch_body">Die Wiedergabe wird beendet. Die Position von %1$s wird auf %2$s gespeichert.</string>
     <string name="stop_and_switch_confirm">Beenden &amp; wechseln</string>
+    <string name="selection_more_actions">Weitere Aktionen</string>
+    <string name="prune_row_title">Verlässt bald Jellyboost</string>
+    <string name="prune_leaves_today">Läuft heute ab</string>
+    <string name="prune_leaves_tomorrow">Läuft morgen ab</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Läuft in %d Tag ab</item>
+        <item quantity="other">Läuft in %d Tagen ab</item>
+    </plurals>
+    <string name="prune_season">Staffel %1$d</string>
+    <string name="prune_specials">Specials</string>
+    <string name="prune_keep_it">Behalten</string>
+    <string name="prune_keeping">Wird behalten…</string>
+    <string name="prune_keep_forever">Für immer behalten</string>
+    <string name="prune_stop_keeping_forever">Nicht mehr für immer behalten</string>
+    <string name="prune_kept_forever">Für immer behalten</string>
+    <string name="prune_not_kept_forever">Nicht für immer behalten</string>
+    <string name="prune_kept_forever_with_series">Für immer behalten, samt Serie</string>
+    <string name="prune_help_keepable">Der Speicherplatz wird knapp, deshalb werden Titel, die niemand schaut, entfernt, um Platz zu schaffen. Wenn du ihn behältst, bleibt er und stattdessen verschwindet ein anderer Titel. Du kannst ihn auch später wieder anfordern.</string>
+    <string name="prune_help">Der Speicherplatz wird knapp, deshalb werden Titel, die niemand schaut, entfernt, um Platz zu schaffen. Du kannst ihn jederzeit wieder anfordern.</string>
+    <string name="prune_kept">%1$s bleibt.</string>
+    <string name="prune_kept_forever_done">%1$s wird nie entfernt.</string>
+    <string name="prune_no_longer_leaving">Der Titel wird nicht mehr entfernt.</string>
+    <string name="prune_keep_failed">Dieser Titel konnte nicht behalten werden. Bitte versuche es erneut.</string>
+    <string name="prune_keep_forever_failed">Dieser Titel konnte nicht für immer behalten werden. Bitte versuche es erneut.</string>
+    <string name="prune_release_failed">Dieser Titel konnte nicht freigegeben werden. Bitte versuche es erneut.</string>
+    <string name="prune_keep_refused">Auf diesem Server kannst du keine Titel behalten.</string>
+    <string name="prune_undo_failed">Rückgängig machen fehlgeschlagen. Bitte versuche es erneut.</string>
+    <string name="prune_undo_too_late">Zu spät zum Rückgängigmachen: Der Titel bleibt.</string>
+    <string name="prune_offline_keep">Verbinde dich, um diesen Titel zu behalten.</string>
+    <string name="prune_offline_keep_forever">Verbinde dich, um Titel für immer zu behalten.</string>
+    <string name="prune_action_undo">Rückgängig</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d Titel wird nie entfernt.</item>
+        <item quantity="other">%d Titel werden nie entfernt.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d Titel kann wieder entfernt werden.</item>
+        <item quantity="other">%d Titel können wieder entfernt werden.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d Titel konnte nicht geändert werden. Bitte versuche es erneut.</item>
+        <item quantity="other">%d Titel konnten nicht geändert werden. Bitte versuche es erneut.</item>
+    </plurals>
 </resources>

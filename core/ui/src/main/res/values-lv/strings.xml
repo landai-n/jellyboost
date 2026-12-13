@@ -110,4 +110,51 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Citas darbības</string>
+    <string name="prune_row_title">Drīz pamet Jellyboost</string>
+    <string name="prune_leaves_today">Pazūd šodien</string>
+    <string name="prune_leaves_tomorrow">Pazūd rīt</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="zero">Pazūd pēc %d dienām</item>
+        <item quantity="one">Pazūd pēc %d dienas</item>
+        <item quantity="other">Pazūd pēc %d dienām</item>
+    </plurals>
+    <string name="prune_season">%1$d. sezona</string>
+    <string name="prune_specials">Īpašie</string>
+    <string name="prune_keep_it">Paturēt</string>
+    <string name="prune_keeping">Notiek paturēšana…</string>
+    <string name="prune_keep_forever">Paturēt uz visiem laikiem</string>
+    <string name="prune_stop_keeping_forever">Beigt paturēt uz visiem laikiem</string>
+    <string name="prune_kept_forever">Paturēts uz visiem laikiem</string>
+    <string name="prune_not_kept_forever">Nav paturēts uz visiem laikiem</string>
+    <string name="prune_kept_forever_with_series">Paturēts uz visiem laikiem kopā ar savu seriālu</string>
+    <string name="prune_help_keepable">Krātuves vieta tuvojas beigām, tāpēc nosaukumi, ko neviens neskatās, tiek noņemti, lai atbrīvotu vietu. Ja to paturēsiet, tas paliks, bet tā vietā pazudīs cits nosaukums. Vēlāk to varēsiet arī pieprasīt vēlreiz.</string>
+    <string name="prune_help">Krātuves vieta tuvojas beigām, tāpēc nosaukumi, ko neviens neskatās, tiek noņemti, lai atbrīvotu vietu. To varat pieprasīt vēlreiz jebkurā laikā.</string>
+    <string name="prune_kept">%1$s paliks.</string>
+    <string name="prune_kept_forever_done">%1$s nekad netiks noņemts.</string>
+    <string name="prune_no_longer_leaving">Nosaukums vairs nepazūd.</string>
+    <string name="prune_keep_failed">Neizdevās paturēt šo nosaukumu. Lūdzu, mēģiniet vēlreiz.</string>
+    <string name="prune_keep_forever_failed">Neizdevās paturēt šo nosaukumu uz visiem laikiem. Lūdzu, mēģiniet vēlreiz.</string>
+    <string name="prune_release_failed">Neizdevās atlaist šo nosaukumu. Lūdzu, mēģiniet vēlreiz.</string>
+    <string name="prune_keep_refused">Šajā serverī nosaukumus paturēt nevar.</string>
+    <string name="prune_undo_failed">Neizdevās atsaukt. Lūdzu, mēģiniet vēlreiz.</string>
+    <string name="prune_undo_too_late">Atsaukt jau par vēlu: nosaukums paliek.</string>
+    <string name="prune_offline_keep">Izveidojiet savienojumu, lai paturētu šo nosaukumu.</string>
+    <string name="prune_offline_keep_forever">Izveidojiet savienojumu, lai paturētu nosaukumus uz visiem laikiem.</string>
+    <string name="prune_action_undo">Atsaukt</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="zero">%d nosaukumu nekad nenoņems.</item>
+        <item quantity="one">%d nosaukumu nekad nenoņems.</item>
+        <item quantity="other">%d nosaukumus nekad nenoņems.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="zero">%d nosaukumus var atkal noņemt.</item>
+        <item quantity="one">%d nosaukumu var atkal noņemt.</item>
+        <item quantity="other">%d nosaukumus var atkal noņemt.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="zero">Neizdevās mainīt %d nosaukumus. Lūdzu, mēģiniet vēlreiz.</item>
+        <item quantity="one">Neizdevās mainīt %d nosaukumu. Lūdzu, mēģiniet vēlreiz.</item>
+        <item quantity="other">Neizdevās mainīt %d nosaukumus. Lūdzu, mēģiniet vēlreiz.</item>
+    </plurals>
 </resources>

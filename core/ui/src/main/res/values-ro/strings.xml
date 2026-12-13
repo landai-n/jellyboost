@@ -104,4 +104,51 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Mai multe acțiuni</string>
+    <string name="prune_row_title">În curând părăsește Jellyboost</string>
+    <string name="prune_leaves_today">Pleacă azi</string>
+    <string name="prune_leaves_tomorrow">Pleacă mâine</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Pleacă în %d zi</item>
+        <item quantity="few">Pleacă în %d zile</item>
+        <item quantity="other">Pleacă în %d de zile</item>
+    </plurals>
+    <string name="prune_season">Sezonul %1$d</string>
+    <string name="prune_specials">Speciale</string>
+    <string name="prune_keep_it">Păstrează</string>
+    <string name="prune_keeping">Se păstrează…</string>
+    <string name="prune_keep_forever">Păstrează pentru totdeauna</string>
+    <string name="prune_stop_keeping_forever">Nu mai păstra pentru totdeauna</string>
+    <string name="prune_kept_forever">Păstrat pentru totdeauna</string>
+    <string name="prune_not_kept_forever">Nepăstrat pentru totdeauna</string>
+    <string name="prune_kept_forever_with_series">Păstrat pentru totdeauna împreună cu serialul</string>
+    <string name="prune_help_keepable">Spațiul de stocare se termină, așa că titlurile pe care nu le urmărește nimeni sunt eliminate pentru a face loc. Dacă îl păstrezi, rămâne, iar în locul lui pleacă alt titlu. Îl poți cere din nou și mai târziu.</string>
+    <string name="prune_help">Spațiul de stocare se termină, așa că titlurile pe care nu le urmărește nimeni sunt eliminate pentru a face loc. Îl poți cere din nou oricând.</string>
+    <string name="prune_kept">%1$s rămâne.</string>
+    <string name="prune_kept_forever_done">%1$s nu va fi eliminat niciodată.</string>
+    <string name="prune_no_longer_leaving">Titlul nu mai pleacă.</string>
+    <string name="prune_keep_failed">Nu s-a putut păstra acest titlu. Încearcă din nou.</string>
+    <string name="prune_keep_forever_failed">Nu s-a putut păstra acest titlu pentru totdeauna. Încearcă din nou.</string>
+    <string name="prune_release_failed">Nu s-a putut elibera acest titlu. Încearcă din nou.</string>
+    <string name="prune_keep_refused">Nu poți păstra titluri pe acest server.</string>
+    <string name="prune_undo_failed">Nu s-a putut anula. Încearcă din nou.</string>
+    <string name="prune_undo_too_late">Este prea târziu pentru anulare: titlul rămâne.</string>
+    <string name="prune_offline_keep">Conectează-te pentru a păstra acest titlu.</string>
+    <string name="prune_offline_keep_forever">Conectează-te pentru a păstra titluri pentru totdeauna.</string>
+    <string name="prune_action_undo">Anulează</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d titlu nu va fi eliminat niciodată.</item>
+        <item quantity="few">%d titluri nu vor fi eliminate niciodată.</item>
+        <item quantity="other">%d de titluri nu vor fi eliminate niciodată.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d titlu poate fi eliminat din nou.</item>
+        <item quantity="few">%d titluri pot fi eliminate din nou.</item>
+        <item quantity="other">%d de titluri pot fi eliminate din nou.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Nu s-a putut modifica %d titlu. Încearcă din nou.</item>
+        <item quantity="few">Nu s-au putut modifica %d titluri. Încearcă din nou.</item>
+        <item quantity="other">Nu s-au putut modifica %d de titluri. Încearcă din nou.</item>
+    </plurals>
 </resources>

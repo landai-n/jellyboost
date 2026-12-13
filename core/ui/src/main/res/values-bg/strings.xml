@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Още действия</string>
+    <string name="prune_row_title">Скоро напуска Jellyboost</string>
+    <string name="prune_leaves_today">Напуска днес</string>
+    <string name="prune_leaves_tomorrow">Напуска утре</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Напуска след %d ден</item>
+        <item quantity="other">Напуска след %d дни</item>
+    </plurals>
+    <string name="prune_season">Сезон %1$d</string>
+    <string name="prune_specials">Специални епизоди</string>
+    <string name="prune_keep_it">Запази</string>
+    <string name="prune_keeping">Запазване…</string>
+    <string name="prune_keep_forever">Запази завинаги</string>
+    <string name="prune_stop_keeping_forever">Спри запазването завинаги</string>
+    <string name="prune_kept_forever">Запазено завинаги</string>
+    <string name="prune_not_kept_forever">Не е запазено завинаги</string>
+    <string name="prune_kept_forever_with_series">Запазено завинаги заедно със сериала</string>
+    <string name="prune_help_keepable">Мястото за съхранение свършва, затова заглавията, които никой не гледа, се премахват, за да се освободи място. Ако го запазите, то остава, а друго заглавие си отива вместо него. Можете да го заявите отново и по-късно.</string>
+    <string name="prune_help">Мястото за съхранение свършва, затова заглавията, които никой не гледа, се премахват, за да се освободи място. Можете да го заявите отново по всяко време.</string>
+    <string name="prune_kept">%1$s остава.</string>
+    <string name="prune_kept_forever_done">%1$s никога няма да бъде премахнато.</string>
+    <string name="prune_no_longer_leaving">Заглавието вече не напуска.</string>
+    <string name="prune_keep_failed">Заглавието не можа да бъде запазено. Опитайте отново.</string>
+    <string name="prune_keep_forever_failed">Заглавието не можа да бъде запазено завинаги. Опитайте отново.</string>
+    <string name="prune_release_failed">Заглавието не можа да бъде освободено. Опитайте отново.</string>
+    <string name="prune_keep_refused">Не можете да запазвате заглавия на този сървър.</string>
+    <string name="prune_undo_failed">Не можа да се отмени. Опитайте отново.</string>
+    <string name="prune_undo_too_late">Твърде късно е за отмяна: заглавието остава.</string>
+    <string name="prune_offline_keep">Свържете се, за да запазите това заглавие.</string>
+    <string name="prune_offline_keep_forever">Свържете се, за да запазвате заглавия завинаги.</string>
+    <string name="prune_action_undo">Отмяна</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d заглавие никога няма да бъде премахнато.</item>
+        <item quantity="other">%d заглавия никога няма да бъдат премахнати.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d заглавие отново може да бъде премахнато.</item>
+        <item quantity="other">%d заглавия отново могат да бъдат премахнати.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d заглавие не можа да бъде променено. Опитайте отново.</item>
+        <item quantity="other">%d заглавия не можаха да бъдат променени. Опитайте отново.</item>
+    </plurals>
 </resources>

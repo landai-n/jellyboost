@@ -119,4 +119,55 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Další akce</string>
+    <string name="prune_row_title">Brzy opustí Jellyboost</string>
+    <string name="prune_leaves_today">Odchází dnes</string>
+    <string name="prune_leaves_tomorrow">Odchází zítra</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Odchází za %d den</item>
+        <item quantity="few">Odchází za %d dny</item>
+        <item quantity="many">Odchází za %d dne</item>
+        <item quantity="other">Odchází za %d dní</item>
+    </plurals>
+    <string name="prune_season">%1$d. řada</string>
+    <string name="prune_specials">Speciály</string>
+    <string name="prune_keep_it">Ponechat</string>
+    <string name="prune_keeping">Ponechávám…</string>
+    <string name="prune_keep_forever">Ponechat navždy</string>
+    <string name="prune_stop_keeping_forever">Přestat ponechávat navždy</string>
+    <string name="prune_kept_forever">Ponecháno navždy</string>
+    <string name="prune_not_kept_forever">Neponecháno navždy</string>
+    <string name="prune_kept_forever_with_series">Ponecháno navždy i se seriálem</string>
+    <string name="prune_help_keepable">Dochází úložiště, proto se tituly, na které nikdo nekouká, odstraňují, aby se uvolnilo místo. Pokud titul ponecháte, zůstane a místo něj odejde jiný. Později si ho také můžete znovu vyžádat.</string>
+    <string name="prune_help">Dochází úložiště, proto se tituly, na které nikdo nekouká, odstraňují, aby se uvolnilo místo. Můžete si ho kdykoli znovu vyžádat.</string>
+    <string name="prune_kept">%1$s zůstane.</string>
+    <string name="prune_kept_forever_done">%1$s nebude nikdy odstraněn.</string>
+    <string name="prune_no_longer_leaving">Titul už neodchází.</string>
+    <string name="prune_keep_failed">Tento titul se nepodařilo ponechat. Zkuste to prosím znovu.</string>
+    <string name="prune_keep_forever_failed">Tento titul se nepodařilo ponechat navždy. Zkuste to prosím znovu.</string>
+    <string name="prune_release_failed">Tento titul se nepodařilo uvolnit. Zkuste to prosím znovu.</string>
+    <string name="prune_keep_refused">Na tomto serveru nemůžete ponechávat tituly.</string>
+    <string name="prune_undo_failed">Nepodařilo se vrátit zpět. Zkuste to prosím znovu.</string>
+    <string name="prune_undo_too_late">Na vrácení je pozdě: titul zůstává.</string>
+    <string name="prune_offline_keep">Připojte se, abyste mohli tento titul ponechat.</string>
+    <string name="prune_offline_keep_forever">Připojte se, abyste mohli tituly ponechat navždy.</string>
+    <string name="prune_action_undo">Zpět</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d titul nebude nikdy odstraněn.</item>
+        <item quantity="few">%d tituly nebudou nikdy odstraněny.</item>
+        <item quantity="many">%d titulu nebude nikdy odstraněno.</item>
+        <item quantity="other">%d titulů nebude nikdy odstraněno.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d titul lze znovu odstranit.</item>
+        <item quantity="few">%d tituly lze znovu odstranit.</item>
+        <item quantity="many">%d titulu lze znovu odstranit.</item>
+        <item quantity="other">%d titulů lze znovu odstranit.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Nepodařilo se změnit %d titul. Zkuste to prosím znovu.</item>
+        <item quantity="few">Nepodařilo se změnit %d tituly. Zkuste to prosím znovu.</item>
+        <item quantity="many">Nepodařilo se změnit %d titulu. Zkuste to prosím znovu.</item>
+        <item quantity="other">Nepodařilo se změnit %d titulů. Zkuste to prosím znovu.</item>
+    </plurals>
 </resources>

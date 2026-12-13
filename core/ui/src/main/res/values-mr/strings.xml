@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">आणखी क्रिया</string>
+    <string name="prune_row_title">लवकरच Jellyboost मधून काढले जाईल</string>
+    <string name="prune_leaves_today">आज काढले जाईल</string>
+    <string name="prune_leaves_tomorrow">उद्या काढले जाईल</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">%d दिवसात काढले जाईल</item>
+        <item quantity="other">%d दिवसांत काढले जाईल</item>
+    </plurals>
+    <string name="prune_season">सीझन %1$d</string>
+    <string name="prune_specials">स्पेशल</string>
+    <string name="prune_keep_it">ठेवा</string>
+    <string name="prune_keeping">ठेवत आहे…</string>
+    <string name="prune_keep_forever">कायम ठेवा</string>
+    <string name="prune_stop_keeping_forever">कायम ठेवणे थांबवा</string>
+    <string name="prune_kept_forever">कायम ठेवले</string>
+    <string name="prune_not_kept_forever">कायम ठेवलेले नाही</string>
+    <string name="prune_kept_forever_with_series">मालिकेसह कायम ठेवले</string>
+    <string name="prune_help_keepable">स्टोरेज कमी होत आहे, म्हणून जागा करण्यासाठी कोणीही न पाहिलेले शीर्षक काढले जातात. तुम्ही ते ठेवले तर ते राहील आणि त्याऐवजी दुसरे शीर्षक जाईल. तुम्ही नंतर ते पुन्हा मागूही शकता.</string>
+    <string name="prune_help">स्टोरेज कमी होत आहे, म्हणून जागा करण्यासाठी कोणीही न पाहिलेले शीर्षक काढले जातात. तुम्ही ते केव्हाही पुन्हा मागू शकता.</string>
+    <string name="prune_kept">%1$s राहील.</string>
+    <string name="prune_kept_forever_done">%1$s कधीही काढले जाणार नाही.</string>
+    <string name="prune_no_longer_leaving">हे शीर्षक आता काढले जात नाही.</string>
+    <string name="prune_keep_failed">हे शीर्षक ठेवता आले नाही. कृपया पुन्हा प्रयत्न करा.</string>
+    <string name="prune_keep_forever_failed">हे शीर्षक कायम ठेवता आले नाही. कृपया पुन्हा प्रयत्न करा.</string>
+    <string name="prune_release_failed">हे शीर्षक सोडता आले नाही. कृपया पुन्हा प्रयत्न करा.</string>
+    <string name="prune_keep_refused">या सर्व्हरवर तुम्ही शीर्षके ठेवू शकत नाही.</string>
+    <string name="prune_undo_failed">पूर्ववत करता आले नाही. कृपया पुन्हा प्रयत्न करा.</string>
+    <string name="prune_undo_too_late">पूर्ववत करण्यास खूप उशीर झाला आहे: शीर्षक राहील.</string>
+    <string name="prune_offline_keep">हे शीर्षक ठेवण्यासाठी कनेक्ट करा.</string>
+    <string name="prune_offline_keep_forever">शीर्षके कायम ठेवण्यासाठी कनेक्ट करा.</string>
+    <string name="prune_action_undo">पूर्ववत करा</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d शीर्षक कधीही काढले जाणार नाही.</item>
+        <item quantity="other">%d शीर्षके कधीही काढली जाणार नाहीत.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d शीर्षक पुन्हा काढता येईल.</item>
+        <item quantity="other">%d शीर्षके पुन्हा काढता येतील.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d शीर्षक बदलता आले नाही. कृपया पुन्हा प्रयत्न करा.</item>
+        <item quantity="other">%d शीर्षके बदलता आली नाहीत. कृपया पुन्हा प्रयत्न करा.</item>
+    </plurals>
 </resources>

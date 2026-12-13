@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">மேலும் செயல்கள்</string>
+    <string name="prune_row_title">விரைவில் Jellyboost இலிருந்து நீக்கப்படும்</string>
+    <string name="prune_leaves_today">இன்று நீக்கப்படும்</string>
+    <string name="prune_leaves_tomorrow">நாளை நீக்கப்படும்</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">%d நாளில் நீக்கப்படும்</item>
+        <item quantity="other">%d நாட்களில் நீக்கப்படும்</item>
+    </plurals>
+    <string name="prune_season">சீசன் %1$d</string>
+    <string name="prune_specials">சிறப்பு எபிசோடுகள்</string>
+    <string name="prune_keep_it">வைத்திரு</string>
+    <string name="prune_keeping">வைக்கப்படுகிறது…</string>
+    <string name="prune_keep_forever">எப்போதும் வைத்திரு</string>
+    <string name="prune_stop_keeping_forever">எப்போதும் வைத்திருப்பதை நிறுத்து</string>
+    <string name="prune_kept_forever">எப்போதும் வைக்கப்பட்டுள்ளது</string>
+    <string name="prune_not_kept_forever">எப்போதும் வைக்கப்படவில்லை</string>
+    <string name="prune_kept_forever_with_series">அதன் தொடருடன் எப்போதும் வைக்கப்பட்டுள்ளது</string>
+    <string name="prune_help_keepable">சேமிப்பிடம் குறைந்து வருவதால், இடம் உருவாக்க யாரும் பார்க்காத தலைப்புகள் நீக்கப்படுகின்றன. நீங்கள் இதை வைத்திருந்தால் இது இருக்கும், அதற்குப் பதிலாக வேறொரு தலைப்பு நீக்கப்படும். பின்னர் இதை மீண்டும் கோரவும் முடியும்.</string>
+    <string name="prune_help">சேமிப்பிடம் குறைந்து வருவதால், இடம் உருவாக்க யாரும் பார்க்காத தலைப்புகள் நீக்கப்படுகின்றன. எப்போது வேண்டுமானாலும் இதை மீண்டும் கோரலாம்.</string>
+    <string name="prune_kept">%1$s இருக்கும்.</string>
+    <string name="prune_kept_forever_done">%1$s ஒருபோதும் நீக்கப்படாது.</string>
+    <string name="prune_no_longer_leaving">இந்தத் தலைப்பு இனி நீக்கப்படாது.</string>
+    <string name="prune_keep_failed">இந்தத் தலைப்பை வைத்திருக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="prune_keep_forever_failed">இந்தத் தலைப்பை எப்போதும் வைத்திருக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="prune_release_failed">இந்தத் தலைப்பை விட்டுவிட முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="prune_keep_refused">இந்தச் சேவையகத்தில் தலைப்புகளை வைத்திருக்க முடியாது.</string>
+    <string name="prune_undo_failed">செயல்தவிர்க்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="prune_undo_too_late">செயல்தவிர்க்க மிகவும் தாமதமாகிவிட்டது: தலைப்பு இருக்கும்.</string>
+    <string name="prune_offline_keep">இந்தத் தலைப்பை வைத்திருக்க இணைக்கவும்.</string>
+    <string name="prune_offline_keep_forever">தலைப்புகளை எப்போதும் வைத்திருக்க இணைக்கவும்.</string>
+    <string name="prune_action_undo">செயல்தவிர்</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d தலைப்பு ஒருபோதும் நீக்கப்படாது.</item>
+        <item quantity="other">%d தலைப்புகள் ஒருபோதும் நீக்கப்படாது.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d தலைப்பை மீண்டும் நீக்கலாம்.</item>
+        <item quantity="other">%d தலைப்புகளை மீண்டும் நீக்கலாம்.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d தலைப்பை மாற்ற முடியவில்லை. மீண்டும் முயலவும்.</item>
+        <item quantity="other">%d தலைப்புகளை மாற்ற முடியவில்லை. மீண்டும் முயலவும்.</item>
+    </plurals>
 </resources>

@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">További műveletek</string>
+    <string name="prune_row_title">Hamarosan távozik a Jellyboostról</string>
+    <string name="prune_leaves_today">Ma távozik</string>
+    <string name="prune_leaves_tomorrow">Holnap távozik</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">%d nap múlva távozik</item>
+        <item quantity="other">%d nap múlva távozik</item>
+    </plurals>
+    <string name="prune_season">%1$d. évad</string>
+    <string name="prune_specials">Különleges epizódok</string>
+    <string name="prune_keep_it">Megtartom</string>
+    <string name="prune_keeping">Megtartás…</string>
+    <string name="prune_keep_forever">Megtartás örökre</string>
+    <string name="prune_stop_keeping_forever">Örök megtartás megszüntetése</string>
+    <string name="prune_kept_forever">Örökre megtartva</string>
+    <string name="prune_not_kept_forever">Nincs örökre megtartva</string>
+    <string name="prune_kept_forever_with_series">Örökre megtartva a sorozatával együtt</string>
+    <string name="prune_help_keepable">Fogy a tárhely, ezért a senki által nem nézett címeket eltávolítjuk, hogy legyen hely. Ha megtartod, marad, és helyette egy másik cím távozik. Később újra is kérheted.</string>
+    <string name="prune_help">Fogy a tárhely, ezért a senki által nem nézett címeket eltávolítjuk, hogy legyen hely. Bármikor újra kérheted.</string>
+    <string name="prune_kept">%1$s marad.</string>
+    <string name="prune_kept_forever_done">%1$s soha nem lesz eltávolítva.</string>
+    <string name="prune_no_longer_leaving">A cím már nem távozik.</string>
+    <string name="prune_keep_failed">Nem sikerült megtartani ezt a címet. Próbáld újra.</string>
+    <string name="prune_keep_forever_failed">Nem sikerült örökre megtartani ezt a címet. Próbáld újra.</string>
+    <string name="prune_release_failed">Nem sikerült elengedni ezt a címet. Próbáld újra.</string>
+    <string name="prune_keep_refused">Ezen a szerveren nem tarthatsz meg címeket.</string>
+    <string name="prune_undo_failed">Nem sikerült visszavonni. Próbáld újra.</string>
+    <string name="prune_undo_too_late">Már késő visszavonni: a cím marad.</string>
+    <string name="prune_offline_keep">Csatlakozz, hogy megtartsd ezt a címet.</string>
+    <string name="prune_offline_keep_forever">Csatlakozz, hogy örökre megtarthass címeket.</string>
+    <string name="prune_action_undo">Visszavonás</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d cím soha nem lesz eltávolítva.</item>
+        <item quantity="other">%d cím soha nem lesz eltávolítva.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d cím újra eltávolítható.</item>
+        <item quantity="other">%d cím újra eltávolítható.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Nem sikerült módosítani %d címet. Próbáld újra.</item>
+        <item quantity="other">Nem sikerült módosítani %d címet. Próbáld újra.</item>
+    </plurals>
 </resources>

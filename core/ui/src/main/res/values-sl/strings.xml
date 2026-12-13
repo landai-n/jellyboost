@@ -119,4 +119,55 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Več dejanj</string>
+    <string name="prune_row_title">Kmalu zapusti Jellyboost</string>
+    <string name="prune_leaves_today">Odide danes</string>
+    <string name="prune_leaves_tomorrow">Odide jutri</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Odide čez %d dan</item>
+        <item quantity="two">Odide čez %d dneva</item>
+        <item quantity="few">Odide čez %d dni</item>
+        <item quantity="other">Odide čez %d dni</item>
+    </plurals>
+    <string name="prune_season">%1$d. sezona</string>
+    <string name="prune_specials">Posebne epizode</string>
+    <string name="prune_keep_it">Obdrži</string>
+    <string name="prune_keeping">Obdržim…</string>
+    <string name="prune_keep_forever">Obdrži za vedno</string>
+    <string name="prune_stop_keeping_forever">Ne obdrži več za vedno</string>
+    <string name="prune_kept_forever">Obdržano za vedno</string>
+    <string name="prune_not_kept_forever">Ni obdržano za vedno</string>
+    <string name="prune_kept_forever_with_series">Obdržano za vedno skupaj z nadaljevanko</string>
+    <string name="prune_help_keepable">Prostora za shranjevanje zmanjkuje, zato se naslovi, ki jih nihče ne gleda, odstranijo, da se sprosti prostor. Če ga obdržite, ostane, namesto njega pa odide drug naslov. Pozneje ga lahko tudi znova zahtevate.</string>
+    <string name="prune_help">Prostora za shranjevanje zmanjkuje, zato se naslovi, ki jih nihče ne gleda, odstranijo, da se sprosti prostor. Znova ga lahko zahtevate kadar koli.</string>
+    <string name="prune_kept">%1$s ostane.</string>
+    <string name="prune_kept_forever_done">%1$s ne bo nikoli odstranjen.</string>
+    <string name="prune_no_longer_leaving">Naslov ne odide več.</string>
+    <string name="prune_keep_failed">Tega naslova ni bilo mogoče obdržati. Poskusite znova.</string>
+    <string name="prune_keep_forever_failed">Tega naslova ni bilo mogoče obdržati za vedno. Poskusite znova.</string>
+    <string name="prune_release_failed">Tega naslova ni bilo mogoče spustiti. Poskusite znova.</string>
+    <string name="prune_keep_refused">Na tem strežniku ne morete obdržati naslovov.</string>
+    <string name="prune_undo_failed">Razveljavitev ni uspela. Poskusite znova.</string>
+    <string name="prune_undo_too_late">Za razveljavitev je prepozno: naslov ostane.</string>
+    <string name="prune_offline_keep">Povežite se, da obdržite ta naslov.</string>
+    <string name="prune_offline_keep_forever">Povežite se, da obdržite naslove za vedno.</string>
+    <string name="prune_action_undo">Razveljavi</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d naslov ne bo nikoli odstranjen.</item>
+        <item quantity="two">%d naslova ne bosta nikoli odstranjena.</item>
+        <item quantity="few">%d naslovi ne bodo nikoli odstranjeni.</item>
+        <item quantity="other">%d naslovov ne bo nikoli odstranjenih.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d naslov je spet mogoče odstraniti.</item>
+        <item quantity="two">%d naslova je spet mogoče odstraniti.</item>
+        <item quantity="few">%d naslove je spet mogoče odstraniti.</item>
+        <item quantity="other">%d naslovov je spet mogoče odstraniti.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d naslova ni bilo mogoče spremeniti. Poskusite znova.</item>
+        <item quantity="two">%d naslovov ni bilo mogoče spremeniti. Poskusite znova.</item>
+        <item quantity="few">%d naslovov ni bilo mogoče spremeniti. Poskusite znova.</item>
+        <item quantity="other">%d naslovov ni bilo mogoče spremeniti. Poskusite znova.</item>
+    </plurals>
 </resources>

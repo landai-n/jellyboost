@@ -92,4 +92,43 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">その他の操作</string>
+    <string name="prune_row_title">まもなく Jellyboost から削除</string>
+    <string name="prune_leaves_today">本日削除</string>
+    <string name="prune_leaves_tomorrow">明日削除</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="other">あと %d 日で削除</item>
+    </plurals>
+    <string name="prune_season">シーズン %1$d</string>
+    <string name="prune_specials">スペシャル</string>
+    <string name="prune_keep_it">残す</string>
+    <string name="prune_keeping">保存中…</string>
+    <string name="prune_keep_forever">ずっと残す</string>
+    <string name="prune_stop_keeping_forever">ずっと残すのをやめる</string>
+    <string name="prune_kept_forever">ずっと残す設定済み</string>
+    <string name="prune_not_kept_forever">ずっと残す設定なし</string>
+    <string name="prune_kept_forever_with_series">シリーズと一緒にずっと残す設定済み</string>
+    <string name="prune_help_keepable">ストレージの空きが少なくなっているため、誰も視聴していないタイトルは容量を確保するために削除されます。残すを選ぶとこのタイトルは残り、代わりに別のタイトルが削除されます。後からもう一度リクエストすることもできます。</string>
+    <string name="prune_help">ストレージの空きが少なくなっているため、誰も視聴していないタイトルは容量を確保するために削除されます。いつでももう一度リクエストできます。</string>
+    <string name="prune_kept">%1$s は残ります。</string>
+    <string name="prune_kept_forever_done">%1$s は削除されません。</string>
+    <string name="prune_no_longer_leaving">このタイトルは削除されなくなりました。</string>
+    <string name="prune_keep_failed">このタイトルを残せませんでした。もう一度お試しください。</string>
+    <string name="prune_keep_forever_failed">このタイトルをずっと残せませんでした。もう一度お試しください。</string>
+    <string name="prune_release_failed">このタイトルを手放せませんでした。もう一度お試しください。</string>
+    <string name="prune_keep_refused">このサーバーではタイトルを残せません。</string>
+    <string name="prune_undo_failed">元に戻せませんでした。もう一度お試しください。</string>
+    <string name="prune_undo_too_late">元に戻すには遅すぎます。タイトルは残ります。</string>
+    <string name="prune_offline_keep">このタイトルを残すには接続してください。</string>
+    <string name="prune_offline_keep_forever">タイトルをずっと残すには接続してください。</string>
+    <string name="prune_action_undo">元に戻す</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="other">%d 件のタイトルは削除されません。</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="other">%d 件のタイトルを再び削除できます。</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="other">%d 件のタイトルを変更できませんでした。もう一度お試しください。</item>
+    </plurals>
 </resources>

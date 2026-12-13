@@ -95,4 +95,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Daha fazla işlem</string>
+    <string name="prune_row_title">Yakında Jellyboost\'tan kalkacak</string>
+    <string name="prune_leaves_today">Bugün kalkıyor</string>
+    <string name="prune_leaves_tomorrow">Yarın kalkıyor</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">%d gün sonra kalkıyor</item>
+        <item quantity="other">%d gün sonra kalkıyor</item>
+    </plurals>
+    <string name="prune_season">%1$d. sezon</string>
+    <string name="prune_specials">Özel bölümler</string>
+    <string name="prune_keep_it">Sakla</string>
+    <string name="prune_keeping">Saklanıyor…</string>
+    <string name="prune_keep_forever">Sonsuza kadar sakla</string>
+    <string name="prune_stop_keeping_forever">Sonsuza kadar saklamayı bırak</string>
+    <string name="prune_kept_forever">Sonsuza kadar saklandı</string>
+    <string name="prune_not_kept_forever">Sonsuza kadar saklanmıyor</string>
+    <string name="prune_kept_forever_with_series">Dizisiyle birlikte sonsuza kadar saklandı</string>
+    <string name="prune_help_keepable">Depolama alanı azalıyor, bu yüzden yer açmak için kimsenin izlemediği yapımlar kaldırılıyor. Saklarsanız yapım kalır, onun yerine başka bir yapım kalkar. Daha sonra yeniden de isteyebilirsiniz.</string>
+    <string name="prune_help">Depolama alanı azalıyor, bu yüzden yer açmak için kimsenin izlemediği yapımlar kaldırılıyor. İstediğiniz zaman yeniden isteyebilirsiniz.</string>
+    <string name="prune_kept">%1$s kalacak.</string>
+    <string name="prune_kept_forever_done">%1$s asla kaldırılmayacak.</string>
+    <string name="prune_no_longer_leaving">Yapım artık kalkmıyor.</string>
+    <string name="prune_keep_failed">Bu yapım saklanamadı. Lütfen tekrar deneyin.</string>
+    <string name="prune_keep_forever_failed">Bu yapım sonsuza kadar saklanamadı. Lütfen tekrar deneyin.</string>
+    <string name="prune_release_failed">Bu yapım bırakılamadı. Lütfen tekrar deneyin.</string>
+    <string name="prune_keep_refused">Bu sunucuda yapım saklayamazsınız.</string>
+    <string name="prune_undo_failed">Geri alınamadı. Lütfen tekrar deneyin.</string>
+    <string name="prune_undo_too_late">Geri almak için çok geç: yapım kalıyor.</string>
+    <string name="prune_offline_keep">Bu yapımı saklamak için bağlanın.</string>
+    <string name="prune_offline_keep_forever">Yapımları sonsuza kadar saklamak için bağlanın.</string>
+    <string name="prune_action_undo">Geri al</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d yapım asla kaldırılmayacak.</item>
+        <item quantity="other">%d yapım asla kaldırılmayacak.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d yapım yeniden kaldırılabilir.</item>
+        <item quantity="other">%d yapım yeniden kaldırılabilir.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d yapım değiştirilemedi. Lütfen tekrar deneyin.</item>
+        <item quantity="other">%d yapım değiştirilemedi. Lütfen tekrar deneyin.</item>
+    </plurals>
 </resources>

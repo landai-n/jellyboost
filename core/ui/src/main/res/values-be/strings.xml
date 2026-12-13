@@ -119,4 +119,55 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Іншыя дзеянні</string>
+    <string name="prune_row_title">Хутка знікне з Jellyboost</string>
+    <string name="prune_leaves_today">Знікне сёння</string>
+    <string name="prune_leaves_tomorrow">Знікне заўтра</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Знікне праз %d дзень</item>
+        <item quantity="few">Знікне праз %d дні</item>
+        <item quantity="many">Знікне праз %d дзён</item>
+        <item quantity="other">Знікне праз %d дня</item>
+    </plurals>
+    <string name="prune_season">Сезон %1$d</string>
+    <string name="prune_specials">Спецвыпускі</string>
+    <string name="prune_keep_it">Пакінуць</string>
+    <string name="prune_keeping">Захоўваецца…</string>
+    <string name="prune_keep_forever">Пакінуць назаўсёды</string>
+    <string name="prune_stop_keeping_forever">Не пакідаць назаўсёды</string>
+    <string name="prune_kept_forever">Пакінута назаўсёды</string>
+    <string name="prune_not_kept_forever">Не пакінута назаўсёды</string>
+    <string name="prune_kept_forever_with_series">Пакінута назаўсёды разам з серыялам</string>
+    <string name="prune_help_keepable">Месца для захоўвання заканчваецца, таму назвы, якія ніхто не глядзіць, выдаляюцца, каб вызваліць месца. Калі вы пакінеце гэтую назву, яна застанецца, а замест яе знікне іншая. Вы таксама зможаце запытаць яе зноў пазней.</string>
+    <string name="prune_help">Месца для захоўвання заканчваецца, таму назвы, якія ніхто не глядзіць, выдаляюцца, каб вызваліць месца. Вы можаце запытаць яе зноў у любы час.</string>
+    <string name="prune_kept">%1$s застанецца.</string>
+    <string name="prune_kept_forever_done">%1$s ніколі не будзе выдалена.</string>
+    <string name="prune_no_longer_leaving">Гэтая назва больш не знікне.</string>
+    <string name="prune_keep_failed">Не ўдалося пакінуць гэтую назву. Паспрабуйце яшчэ раз.</string>
+    <string name="prune_keep_forever_failed">Не ўдалося пакінуць гэтую назву назаўсёды. Паспрабуйце яшчэ раз.</string>
+    <string name="prune_release_failed">Не ўдалося адпусціць гэтую назву. Паспрабуйце яшчэ раз.</string>
+    <string name="prune_keep_refused">На гэтым серверы нельга пакідаць назвы.</string>
+    <string name="prune_undo_failed">Не ўдалося адрабіць. Паспрабуйце яшчэ раз.</string>
+    <string name="prune_undo_too_late">Занадта позна адрабляць: назва застаецца.</string>
+    <string name="prune_offline_keep">Падключыцеся, каб пакінуць гэтую назву.</string>
+    <string name="prune_offline_keep_forever">Падключыцеся, каб пакідаць назвы назаўсёды.</string>
+    <string name="prune_action_undo">Адрабіць</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d назва ніколі не будзе выдалена.</item>
+        <item quantity="few">%d назвы ніколі не будуць выдалены.</item>
+        <item quantity="many">%d назваў ніколі не будуць выдалены.</item>
+        <item quantity="other">%d назвы ніколі не будуць выдалены.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d назву можна зноў выдаліць.</item>
+        <item quantity="few">%d назвы можна зноў выдаліць.</item>
+        <item quantity="many">%d назваў можна зноў выдаліць.</item>
+        <item quantity="other">%d назвы можна зноў выдаліць.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Не ўдалося змяніць %d назву. Паспрабуйце яшчэ раз.</item>
+        <item quantity="few">Не ўдалося змяніць %d назвы. Паспрабуйце яшчэ раз.</item>
+        <item quantity="many">Не ўдалося змяніць %d назваў. Паспрабуйце яшчэ раз.</item>
+        <item quantity="other">Не ўдалося змяніць %d назвы. Паспрабуйце яшчэ раз.</item>
+    </plurals>
 </resources>

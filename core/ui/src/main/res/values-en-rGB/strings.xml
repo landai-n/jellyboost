@@ -95,4 +95,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">More actions</string>
+    <string name="prune_row_title">Leaving Jellyboost soon</string>
+    <string name="prune_leaves_today">Leaves today</string>
+    <string name="prune_leaves_tomorrow">Leaves tomorrow</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Leaves in %d day</item>
+        <item quantity="other">Leaves in %d days</item>
+    </plurals>
+    <string name="prune_season">Season %1$d</string>
+    <string name="prune_specials">Specials</string>
+    <string name="prune_keep_it">Keep it</string>
+    <string name="prune_keeping">Keeping…</string>
+    <string name="prune_keep_forever">Keep forever</string>
+    <string name="prune_stop_keeping_forever">Stop keeping forever</string>
+    <string name="prune_kept_forever">Kept forever</string>
+    <string name="prune_not_kept_forever">Not kept forever</string>
+    <string name="prune_kept_forever_with_series">Kept forever with its series</string>
+    <string name="prune_help_keepable">Storage is running low, so titles nobody is watching are removed to make room. If you keep it, it stays and another title goes instead. You can also request it again later.</string>
+    <string name="prune_help">Storage is running low, so titles nobody is watching are removed to make room. You can request it again at any time.</string>
+    <string name="prune_kept">%1$s will stay.</string>
+    <string name="prune_kept_forever_done">%1$s will never be removed.</string>
+    <string name="prune_no_longer_leaving">The title is no longer leaving.</string>
+    <string name="prune_keep_failed">Could not keep this title. Please try again.</string>
+    <string name="prune_keep_forever_failed">Could not keep this title forever. Please try again.</string>
+    <string name="prune_release_failed">Could not let this title go. Please try again.</string>
+    <string name="prune_keep_refused">You cannot keep titles on this server.</string>
+    <string name="prune_undo_failed">Could not undo. Please try again.</string>
+    <string name="prune_undo_too_late">It is too late to undo: the title stays.</string>
+    <string name="prune_offline_keep">Connect to keep this title.</string>
+    <string name="prune_offline_keep_forever">Connect to keep titles forever.</string>
+    <string name="prune_action_undo">Undo</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d title will never be removed.</item>
+        <item quantity="other">%d titles will never be removed.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d title can be removed again.</item>
+        <item quantity="other">%d titles can be removed again.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Could not change %d title. Please try again.</item>
+        <item quantity="other">Could not change %d titles. Please try again.</item>
+    </plurals>
 </resources>

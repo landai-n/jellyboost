@@ -92,4 +92,43 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">更多操作</string>
+    <string name="prune_row_title">即将从 Jellyboost 移除</string>
+    <string name="prune_leaves_today">今天移除</string>
+    <string name="prune_leaves_tomorrow">明天移除</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="other">%d天后移除</item>
+    </plurals>
+    <string name="prune_season">第 %1$d 季</string>
+    <string name="prune_specials">特别篇</string>
+    <string name="prune_keep_it">保留</string>
+    <string name="prune_keeping">正在保留…</string>
+    <string name="prune_keep_forever">永久保留</string>
+    <string name="prune_stop_keeping_forever">取消永久保留</string>
+    <string name="prune_kept_forever">已永久保留</string>
+    <string name="prune_not_kept_forever">未永久保留</string>
+    <string name="prune_kept_forever_with_series">已连同所属剧集永久保留</string>
+    <string name="prune_help_keepable">存储空间不足，因此无人观看的影片会被移除以腾出空间。如果你保留它，它会留下，另一部影片会被移除。你之后也可以再次申请。</string>
+    <string name="prune_help">存储空间不足，因此无人观看的影片会被移除以腾出空间。你可以随时再次申请。</string>
+    <string name="prune_kept">%1$s将会保留。</string>
+    <string name="prune_kept_forever_done">%1$s永远不会被移除。</string>
+    <string name="prune_no_longer_leaving">该影片不再被移除。</string>
+    <string name="prune_keep_failed">无法保留此影片。请重试。</string>
+    <string name="prune_keep_forever_failed">无法永久保留此影片。请重试。</string>
+    <string name="prune_release_failed">无法放弃此影片。请重试。</string>
+    <string name="prune_keep_refused">你无法在此服务器上保留影片。</string>
+    <string name="prune_undo_failed">无法撤销。请重试。</string>
+    <string name="prune_undo_too_late">已来不及撤销：该影片会保留。</string>
+    <string name="prune_offline_keep">联网后才能保留此影片。</string>
+    <string name="prune_offline_keep_forever">联网后才能永久保留影片。</string>
+    <string name="prune_action_undo">撤销</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="other">%d部影片永远不会被移除。</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="other">%d部影片可再次被移除。</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="other">无法更改%d部影片。请重试。</item>
+    </plurals>
 </resources>

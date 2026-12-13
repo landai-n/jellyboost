@@ -95,4 +95,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Més accions</string>
+    <string name="prune_row_title">Aviat sortirà de Jellyboost</string>
+    <string name="prune_leaves_today">Surt avui</string>
+    <string name="prune_leaves_tomorrow">Surt demà</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Surt d\'aquí a %d dia</item>
+        <item quantity="other">Surt d\'aquí a %d dies</item>
+    </plurals>
+    <string name="prune_season">Temporada %1$d</string>
+    <string name="prune_specials">Especials</string>
+    <string name="prune_keep_it">Conserva-ho</string>
+    <string name="prune_keeping">Conservant…</string>
+    <string name="prune_keep_forever">Conserva per sempre</string>
+    <string name="prune_stop_keeping_forever">Deixa de conservar per sempre</string>
+    <string name="prune_kept_forever">Conservat per sempre</string>
+    <string name="prune_not_kept_forever">No conservat per sempre</string>
+    <string name="prune_kept_forever_with_series">Conservat per sempre amb la seva sèrie</string>
+    <string name="prune_help_keepable">Queda poc espai, així que se suprimeixen els títols que ningú no mira per fer lloc. Si ho conserves, es queda i se suprimeix un altre títol en el seu lloc. També pots tornar-ho a demanar més tard.</string>
+    <string name="prune_help">Queda poc espai, així que se suprimeixen els títols que ningú no mira per fer lloc. Pots tornar-ho a demanar en qualsevol moment.</string>
+    <string name="prune_kept">%1$s es queda.</string>
+    <string name="prune_kept_forever_done">%1$s no se suprimirà mai.</string>
+    <string name="prune_no_longer_leaving">El títol ja no surt.</string>
+    <string name="prune_keep_failed">No s\'ha pogut conservar aquest títol. Torna-ho a provar.</string>
+    <string name="prune_keep_forever_failed">No s\'ha pogut conservar aquest títol per sempre. Torna-ho a provar.</string>
+    <string name="prune_release_failed">No s\'ha pogut deixar anar aquest títol. Torna-ho a provar.</string>
+    <string name="prune_keep_refused">No pots conservar títols en aquest servidor.</string>
+    <string name="prune_undo_failed">No s\'ha pogut desfer. Torna-ho a provar.</string>
+    <string name="prune_undo_too_late">És massa tard per desfer: el títol es queda.</string>
+    <string name="prune_offline_keep">Connecta\'t per conservar aquest títol.</string>
+    <string name="prune_offline_keep_forever">Connecta\'t per conservar títols per sempre.</string>
+    <string name="prune_action_undo">Desfés</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d títol no se suprimirà mai.</item>
+        <item quantity="other">%d títols no se suprimiran mai.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d títol es pot tornar a suprimir.</item>
+        <item quantity="other">%d títols es poden tornar a suprimir.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">No s\'ha pogut canviar %d títol. Torna-ho a provar.</item>
+        <item quantity="other">No s\'han pogut canviar %d títols. Torna-ho a provar.</item>
+    </plurals>
 </resources>

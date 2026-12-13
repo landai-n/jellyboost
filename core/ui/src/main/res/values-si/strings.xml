@@ -95,4 +95,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">තවත් ක්‍රියා</string>
+    <string name="prune_row_title">ඉක්මනින් Jellyboost වෙතින් ඉවත් වේ</string>
+    <string name="prune_leaves_today">අද ඉවත් වේ</string>
+    <string name="prune_leaves_tomorrow">හෙට ඉවත් වේ</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">දින %d කින් ඉවත් වේ</item>
+        <item quantity="other">දින %d කින් ඉවත් වේ</item>
+    </plurals>
+    <string name="prune_season">කාලපරිච්ඡේදය %1$d</string>
+    <string name="prune_specials">විශේෂ</string>
+    <string name="prune_keep_it">තබාගන්න</string>
+    <string name="prune_keeping">තබාගනිමින්…</string>
+    <string name="prune_keep_forever">සදහටම තබාගන්න</string>
+    <string name="prune_stop_keeping_forever">සදහටම තබාගැනීම නවත්වන්න</string>
+    <string name="prune_kept_forever">සදහටම තබාගෙන ඇත</string>
+    <string name="prune_not_kept_forever">සදහටම තබාගෙන නැත</string>
+    <string name="prune_kept_forever_with_series">එහි ශ්‍රේණිය සමඟ සදහටම තබාගෙන ඇත</string>
+    <string name="prune_help_keepable">ගබඩා ඉඩ අඩු වෙමින් පවතින බැවින්, ඉඩ සෑදීමට කිසිවෙක් නොබලන මාතෘකා ඉවත් කරනු ලැබේ. ඔබ මෙය තබාගත්තොත් එය පවතින අතර ඒ වෙනුවට වෙනත් මාතෘකාවක් ඉවත් වේ. පසුව නැවත ඉල්ලීමද කළ හැක.</string>
+    <string name="prune_help">ගබඩා ඉඩ අඩු වෙමින් පවතින බැවින්, ඉඩ සෑදීමට කිසිවෙක් නොබලන මාතෘකා ඉවත් කරනු ලැබේ. ඔබට ඕනෑම වේලාවක නැවත ඉල්ලිය හැක.</string>
+    <string name="prune_kept">%1$s පවතිනු ඇත.</string>
+    <string name="prune_kept_forever_done">%1$s කිසිදා ඉවත් නොකෙරේ.</string>
+    <string name="prune_no_longer_leaving">මෙම මාතෘකාව තවදුරටත් ඉවත් නොවේ.</string>
+    <string name="prune_keep_failed">මෙම මාතෘකාව තබාගත නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+    <string name="prune_keep_forever_failed">මෙම මාතෘකාව සදහටම තබාගත නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+    <string name="prune_release_failed">මෙම මාතෘකාව අත්හැරිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+    <string name="prune_keep_refused">මෙම සේවාදායකයේ ඔබට මාතෘකා තබාගත නොහැක.</string>
+    <string name="prune_undo_failed">පසුගමනය කළ නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+    <string name="prune_undo_too_late">පසුගමනය කිරීමට ඉතා ප්‍රමාද වැඩි: මාතෘකාව පවතී.</string>
+    <string name="prune_offline_keep">මෙම මාතෘකාව තබාගැනීමට සම්බන්ධ වන්න.</string>
+    <string name="prune_offline_keep_forever">මාතෘකා සදහටම තබාගැනීමට සම්බන්ධ වන්න.</string>
+    <string name="prune_action_undo">පසුගමනය</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">මාතෘකා %d ක් කිසිදා ඉවත් නොකෙරේ.</item>
+        <item quantity="other">මාතෘකා %d ක් කිසිදා ඉවත් නොකෙරේ.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">මාතෘකා %d ක් නැවත ඉවත් කළ හැක.</item>
+        <item quantity="other">මාතෘකා %d ක් නැවත ඉවත් කළ හැක.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">මාතෘකා %d ක් වෙනස් කළ නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</item>
+        <item quantity="other">මාතෘකා %d ක් වෙනස් කළ නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</item>
+    </plurals>
 </resources>

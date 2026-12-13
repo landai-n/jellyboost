@@ -95,4 +95,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Pliaj agoj</string>
+    <string name="prune_row_title">Baldaŭ foriras el Jellyboost</string>
+    <string name="prune_leaves_today">Foriras hodiaŭ</string>
+    <string name="prune_leaves_tomorrow">Foriras morgaŭ</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Foriras post %d tago</item>
+        <item quantity="other">Foriras post %d tagoj</item>
+    </plurals>
+    <string name="prune_season">Sezono %1$d</string>
+    <string name="prune_specials">Specialaĵoj</string>
+    <string name="prune_keep_it">Konservi</string>
+    <string name="prune_keeping">Konservado…</string>
+    <string name="prune_keep_forever">Konservi por ĉiam</string>
+    <string name="prune_stop_keeping_forever">Ne plu konservi por ĉiam</string>
+    <string name="prune_kept_forever">Konservita por ĉiam</string>
+    <string name="prune_not_kept_forever">Ne konservita por ĉiam</string>
+    <string name="prune_kept_forever_with_series">Konservita por ĉiam kun sia serio</string>
+    <string name="prune_help_keepable">La stokspaco finiĝas, do titoloj, kiujn neniu spektas, estas forigitaj por fari lokon. Se vi konservas ĝin, ĝi restas kaj alia titolo foriras anstataŭe. Vi ankaŭ povas repeti ĝin poste.</string>
+    <string name="prune_help">La stokspaco finiĝas, do titoloj, kiujn neniu spektas, estas forigitaj por fari lokon. Vi povas repeti ĝin iam ajn.</string>
+    <string name="prune_kept">%1$s restos.</string>
+    <string name="prune_kept_forever_done">%1$s neniam estos forigita.</string>
+    <string name="prune_no_longer_leaving">La titolo ne plu foriras.</string>
+    <string name="prune_keep_failed">Ne eblis konservi ĉi tiun titolon. Bonvolu reprovi.</string>
+    <string name="prune_keep_forever_failed">Ne eblis konservi ĉi tiun titolon por ĉiam. Bonvolu reprovi.</string>
+    <string name="prune_release_failed">Ne eblis forlasi ĉi tiun titolon. Bonvolu reprovi.</string>
+    <string name="prune_keep_refused">Vi ne povas konservi titolojn en ĉi tiu servilo.</string>
+    <string name="prune_undo_failed">Ne eblis malfari. Bonvolu reprovi.</string>
+    <string name="prune_undo_too_late">Estas tro malfrue por malfari: la titolo restas.</string>
+    <string name="prune_offline_keep">Konektiĝu por konservi ĉi tiun titolon.</string>
+    <string name="prune_offline_keep_forever">Konektiĝu por konservi titolojn por ĉiam.</string>
+    <string name="prune_action_undo">Malfari</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d titolo neniam estos forigita.</item>
+        <item quantity="other">%d titoloj neniam estos forigitaj.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d titolo povas esti forigita denove.</item>
+        <item quantity="other">%d titoloj povas esti forigitaj denove.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Ne eblis ŝanĝi %d titolon. Bonvolu reprovi.</item>
+        <item quantity="other">Ne eblis ŝanĝi %d titolojn. Bonvolu reprovi.</item>
+    </plurals>
 </resources>

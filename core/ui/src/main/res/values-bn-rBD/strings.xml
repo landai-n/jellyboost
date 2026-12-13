@@ -95,4 +95,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">আরও কাজ</string>
+    <string name="prune_row_title">শীঘ্রই Jellyboost থেকে সরে যাচ্ছে</string>
+    <string name="prune_leaves_today">আজ সরে যাচ্ছে</string>
+    <string name="prune_leaves_tomorrow">কাল সরে যাচ্ছে</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">%dদিনের মধ্যে সরে যাবে</item>
+        <item quantity="other">%dদিনের মধ্যে সরে যাবে</item>
+    </plurals>
+    <string name="prune_season">সিজন %1$d</string>
+    <string name="prune_specials">বিশেষ পর্ব</string>
+    <string name="prune_keep_it">রেখে দিন</string>
+    <string name="prune_keeping">রাখা হচ্ছে…</string>
+    <string name="prune_keep_forever">সবসময়ের জন্য রাখুন</string>
+    <string name="prune_stop_keeping_forever">সবসময়ের জন্য রাখা বন্ধ করুন</string>
+    <string name="prune_kept_forever">সবসময়ের জন্য রাখা হয়েছে</string>
+    <string name="prune_not_kept_forever">সবসময়ের জন্য রাখা হয়নি</string>
+    <string name="prune_kept_forever_with_series">সিরিজসহ সবসময়ের জন্য রাখা হয়েছে</string>
+    <string name="prune_help_keepable">স্টোরেজ কমে আসছে, তাই যে টাইটেল কেউ দেখছে না সেগুলো জায়গা করার জন্য সরানো হয়। আপনি এটি রাখলে এটি থেকে যাবে এবং পরিবর্তে অন্য একটি টাইটেল চলে যাবে। পরে আবার অনুরোধও করতে পারবেন।</string>
+    <string name="prune_help">স্টোরেজ কমে আসছে, তাই যে টাইটেল কেউ দেখছে না সেগুলো জায়গা করার জন্য সরানো হয়। আপনি যেকোনো সময় এটি আবার অনুরোধ করতে পারবেন।</string>
+    <string name="prune_kept">%1$s থেকে যাবে।</string>
+    <string name="prune_kept_forever_done">%1$s কখনো সরানো হবে না।</string>
+    <string name="prune_no_longer_leaving">টাইটেলটি আর সরে যাচ্ছে না।</string>
+    <string name="prune_keep_failed">এই টাইটেল রাখা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="prune_keep_forever_failed">এই টাইটেল সবসময়ের জন্য রাখা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="prune_release_failed">এই টাইটেল ছাড়া যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="prune_keep_refused">এই সার্ভারে আপনি টাইটেল রাখতে পারবেন না।</string>
+    <string name="prune_undo_failed">আগের অবস্থায় ফেরানো যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="prune_undo_too_late">আগের অবস্থায় ফেরানোর সময় পেরিয়ে গেছে: টাইটেলটি থেকে যাবে।</string>
+    <string name="prune_offline_keep">এই টাইটেল রাখতে সংযোগ করুন।</string>
+    <string name="prune_offline_keep_forever">টাইটেল সবসময়ের জন্য রাখতে সংযোগ করুন।</string>
+    <string name="prune_action_undo">আগের অবস্থায় ফেরান</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%dটি টাইটেল কখনো সরানো হবে না।</item>
+        <item quantity="other">%dটি টাইটেল কখনো সরানো হবে না।</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%dটি টাইটেল আবার সরানো যাবে।</item>
+        <item quantity="other">%dটি টাইটেল আবার সরানো যাবে।</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%dটি টাইটেল পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।</item>
+        <item quantity="other">%dটি টাইটেল পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।</item>
+    </plurals>
 </resources>

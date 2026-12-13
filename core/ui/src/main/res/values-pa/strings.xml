@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">ਹੋਰ ਕਾਰਵਾਈਆਂ</string>
+    <string name="prune_row_title">ਜਲਦੀ ਹੀ Jellyboost ਤੋਂ ਹਟਾਇਆ ਜਾਵੇਗਾ</string>
+    <string name="prune_leaves_today">ਅੱਜ ਹਟਾਇਆ ਜਾਵੇਗਾ</string>
+    <string name="prune_leaves_tomorrow">ਕੱਲ੍ਹ ਹਟਾਇਆ ਜਾਵੇਗਾ</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">%d ਦਿਨ ਵਿੱਚ ਹਟਾਇਆ ਜਾਵੇਗਾ</item>
+        <item quantity="other">%d ਦਿਨਾਂ ਵਿੱਚ ਹਟਾਇਆ ਜਾਵੇਗਾ</item>
+    </plurals>
+    <string name="prune_season">ਸੀਜ਼ਨ %1$d</string>
+    <string name="prune_specials">ਸਪੈਸ਼ਲ</string>
+    <string name="prune_keep_it">ਰੱਖੋ</string>
+    <string name="prune_keeping">ਰੱਖਿਆ ਜਾ ਰਿਹਾ ਹੈ…</string>
+    <string name="prune_keep_forever">ਹਮੇਸ਼ਾ ਲਈ ਰੱਖੋ</string>
+    <string name="prune_stop_keeping_forever">ਹਮੇਸ਼ਾ ਲਈ ਰੱਖਣਾ ਬੰਦ ਕਰੋ</string>
+    <string name="prune_kept_forever">ਹਮੇਸ਼ਾ ਲਈ ਰੱਖਿਆ ਗਿਆ</string>
+    <string name="prune_not_kept_forever">ਹਮੇਸ਼ਾ ਲਈ ਨਹੀਂ ਰੱਖਿਆ ਗਿਆ</string>
+    <string name="prune_kept_forever_with_series">ਆਪਣੀ ਸੀਰੀਜ਼ ਸਮੇਤ ਹਮੇਸ਼ਾ ਲਈ ਰੱਖਿਆ ਗਿਆ</string>
+    <string name="prune_help_keepable">ਸਟੋਰੇਜ ਘੱਟ ਰਹੀ ਹੈ, ਇਸ ਲਈ ਜਗ੍ਹਾ ਬਣਾਉਣ ਲਈ ਉਹ ਟਾਈਟਲ ਹਟਾਏ ਜਾਂਦੇ ਹਨ ਜੋ ਕੋਈ ਨਹੀਂ ਦੇਖ ਰਿਹਾ। ਜੇ ਤੁਸੀਂ ਇਸਨੂੰ ਰੱਖੋਗੇ ਤਾਂ ਇਹ ਰਹੇਗਾ ਅਤੇ ਇਸ ਦੀ ਥਾਂ ਕੋਈ ਹੋਰ ਟਾਈਟਲ ਜਾਵੇਗਾ। ਤੁਸੀਂ ਬਾਅਦ ਵਿੱਚ ਇਸਨੂੰ ਦੁਬਾਰਾ ਵੀ ਮੰਗ ਸਕਦੇ ਹੋ।</string>
+    <string name="prune_help">ਸਟੋਰੇਜ ਘੱਟ ਰਹੀ ਹੈ, ਇਸ ਲਈ ਜਗ੍ਹਾ ਬਣਾਉਣ ਲਈ ਉਹ ਟਾਈਟਲ ਹਟਾਏ ਜਾਂਦੇ ਹਨ ਜੋ ਕੋਈ ਨਹੀਂ ਦੇਖ ਰਿਹਾ। ਤੁਸੀਂ ਇਸਨੂੰ ਕਦੇ ਵੀ ਦੁਬਾਰਾ ਮੰਗ ਸਕਦੇ ਹੋ।</string>
+    <string name="prune_kept">%1$s ਰਹੇਗਾ।</string>
+    <string name="prune_kept_forever_done">%1$s ਨੂੰ ਕਦੇ ਨਹੀਂ ਹਟਾਇਆ ਜਾਵੇਗਾ।</string>
+    <string name="prune_no_longer_leaving">ਇਹ ਟਾਈਟਲ ਹੁਣ ਨਹੀਂ ਹਟ ਰਿਹਾ।</string>
+    <string name="prune_keep_failed">ਇਹ ਟਾਈਟਲ ਰੱਖਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="prune_keep_forever_failed">ਇਹ ਟਾਈਟਲ ਹਮੇਸ਼ਾ ਲਈ ਰੱਖਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="prune_release_failed">ਇਹ ਟਾਈਟਲ ਛੱਡਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="prune_keep_refused">ਤੁਸੀਂ ਇਸ ਸਰਵਰ ਉੱਤੇ ਟਾਈਟਲ ਨਹੀਂ ਰੱਖ ਸਕਦੇ।</string>
+    <string name="prune_undo_failed">ਅਣਕੀਤਾ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="prune_undo_too_late">ਅਣਕੀਤਾ ਕਰਨ ਲਈ ਬਹੁਤ ਦੇਰ ਹੋ ਗਈ ਹੈ: ਟਾਈਟਲ ਰਹੇਗਾ।</string>
+    <string name="prune_offline_keep">ਇਹ ਟਾਈਟਲ ਰੱਖਣ ਲਈ ਕਨੈਕਟ ਕਰੋ।</string>
+    <string name="prune_offline_keep_forever">ਟਾਈਟਲ ਹਮੇਸ਼ਾ ਲਈ ਰੱਖਣ ਲਈ ਕਨੈਕਟ ਕਰੋ।</string>
+    <string name="prune_action_undo">ਅਣਕੀਤਾ ਕਰੋ</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d ਟਾਈਟਲ ਕਦੇ ਨਹੀਂ ਹਟਾਇਆ ਜਾਵੇਗਾ।</item>
+        <item quantity="other">%d ਟਾਈਟਲ ਕਦੇ ਨਹੀਂ ਹਟਾਏ ਜਾਣਗੇ।</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d ਟਾਈਟਲ ਦੁਬਾਰਾ ਹਟਾਇਆ ਜਾ ਸਕਦਾ ਹੈ।</item>
+        <item quantity="other">%d ਟਾਈਟਲ ਦੁਬਾਰਾ ਹਟਾਏ ਜਾ ਸਕਦੇ ਹਨ।</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d ਟਾਈਟਲ ਬਦਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</item>
+        <item quantity="other">%d ਟਾਈਟਲ ਬਦਲੇ ਨਹੀਂ ਜਾ ਸਕੇ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</item>
+    </plurals>
 </resources>

@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Басқа әрекеттер</string>
+    <string name="prune_row_title">Жақында Jellyboost-тан жойылады</string>
+    <string name="prune_leaves_today">Бүгін жойылады</string>
+    <string name="prune_leaves_tomorrow">Ертең жойылады</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">%d күннен кейін жойылады</item>
+        <item quantity="other">%d күннен кейін жойылады</item>
+    </plurals>
+    <string name="prune_season">%1$d-маусым</string>
+    <string name="prune_specials">Арнайы эпизодтар</string>
+    <string name="prune_keep_it">Қалдыру</string>
+    <string name="prune_keeping">Сақталуда…</string>
+    <string name="prune_keep_forever">Мәңгі қалдыру</string>
+    <string name="prune_stop_keeping_forever">Мәңгі қалдыруды тоқтату</string>
+    <string name="prune_kept_forever">Мәңгі қалдырылған</string>
+    <string name="prune_not_kept_forever">Мәңгі қалдырылмаған</string>
+    <string name="prune_kept_forever_with_series">Сериалымен бірге мәңгі қалдырылған</string>
+    <string name="prune_help_keepable">Жад орны азайып барады, сондықтан орын босату үшін ешкім көрмейтін атаулар жойылады. Қалдырсаңыз, ол қалады, ал оның орнына басқа атау жойылады. Кейінірек оны қайта сұрауға да болады.</string>
+    <string name="prune_help">Жад орны азайып барады, сондықтан орын босату үшін ешкім көрмейтін атаулар жойылады. Оны кез келген уақытта қайта сұрауға болады.</string>
+    <string name="prune_kept">%1$s қалады.</string>
+    <string name="prune_kept_forever_done">%1$s ешқашан жойылмайды.</string>
+    <string name="prune_no_longer_leaving">Атау енді жойылмайды.</string>
+    <string name="prune_keep_failed">Бұл атауды қалдыру мүмкін болмады. Қайталап көріңіз.</string>
+    <string name="prune_keep_forever_failed">Бұл атауды мәңгі қалдыру мүмкін болмады. Қайталап көріңіз.</string>
+    <string name="prune_release_failed">Бұл атауды жібере алмадық. Қайталап көріңіз.</string>
+    <string name="prune_keep_refused">Бұл серверде атауларды қалдыруға болмайды.</string>
+    <string name="prune_undo_failed">Қайтару мүмкін болмады. Қайталап көріңіз.</string>
+    <string name="prune_undo_too_late">Қайтару үшін тым кеш: атау қалады.</string>
+    <string name="prune_offline_keep">Бұл атауды қалдыру үшін қосылыңыз.</string>
+    <string name="prune_offline_keep_forever">Атауларды мәңгі қалдыру үшін қосылыңыз.</string>
+    <string name="prune_action_undo">Болдырмау</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d атау ешқашан жойылмайды.</item>
+        <item quantity="other">%d атау ешқашан жойылмайды.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d атауды қайта жоюға болады.</item>
+        <item quantity="other">%d атауды қайта жоюға болады.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d атауды өзгерту мүмкін болмады. Қайталап көріңіз.</item>
+        <item quantity="other">%d атауды өзгерту мүмкін болмады. Қайталап көріңіз.</item>
+    </plurals>
 </resources>

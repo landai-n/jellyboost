@@ -101,4 +101,47 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Veel toiminguid</string>
+    <string name="prune_row_title">Lahkub peagi Jellyboostist</string>
+    <string name="prune_leaves_today">Lahkub täna</string>
+    <string name="prune_leaves_tomorrow">Lahkub homme</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Lahkub %d päeva pärast</item>
+        <item quantity="other">Lahkub %d päeva pärast</item>
+    </plurals>
+    <string name="prune_season">%1$d. hooaeg</string>
+    <string name="prune_specials">Eriepisoodid</string>
+    <string name="prune_keep_it">Jäta alles</string>
+    <string name="prune_keeping">Alleshoidmine…</string>
+    <string name="prune_keep_forever">Jäta igaveseks alles</string>
+    <string name="prune_stop_keeping_forever">Lõpeta igavene alleshoidmine</string>
+    <string name="prune_kept_forever">Igaveseks alles jäetud</string>
+    <string name="prune_not_kept_forever">Pole igaveseks alles jäetud</string>
+    <string name="prune_kept_forever_with_series">Igaveseks alles jäetud koos sarjaga</string>
+    <string name="prune_help_keepable">Salvestusruumi on vähe, mistõttu eemaldatakse pealkirjad, mida keegi ei vaata, et ruumi teha. Kui jätad selle alles, siis see jääb ja selle asemel läheb mõni teine pealkiri. Hiljem saad seda ka uuesti taotleda.</string>
+    <string name="prune_help">Salvestusruumi on vähe, mistõttu eemaldatakse pealkirjad, mida keegi ei vaata, et ruumi teha. Saad seda igal ajal uuesti taotleda.</string>
+    <string name="prune_kept">%1$s jääb alles.</string>
+    <string name="prune_kept_forever_done">%1$s ei eemaldata kunagi.</string>
+    <string name="prune_no_longer_leaving">Pealkiri enam ei lahku.</string>
+    <string name="prune_keep_failed">Seda pealkirja ei õnnestunud alles jätta. Proovi uuesti.</string>
+    <string name="prune_keep_forever_failed">Seda pealkirja ei õnnestunud igaveseks alles jätta. Proovi uuesti.</string>
+    <string name="prune_release_failed">Seda pealkirja ei õnnestunud lahti lasta. Proovi uuesti.</string>
+    <string name="prune_keep_refused">Sellel serveril ei saa pealkirju alles jätta.</string>
+    <string name="prune_undo_failed">Tagasivõtmine ei õnnestunud. Proovi uuesti.</string>
+    <string name="prune_undo_too_late">Tagasivõtmiseks on liiga hilja: pealkiri jääb.</string>
+    <string name="prune_offline_keep">Ühenda, et see pealkiri alles jätta.</string>
+    <string name="prune_offline_keep_forever">Ühenda, et pealkirju igaveseks alles jätta.</string>
+    <string name="prune_action_undo">Võta tagasi</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d pealkirja ei eemaldata kunagi.</item>
+        <item quantity="other">%d pealkirja ei eemaldata kunagi.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d pealkirja saab jälle eemaldada.</item>
+        <item quantity="other">%d pealkirja saab jälle eemaldada.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">%d pealkirja muutmine ei õnnestunud. Proovi uuesti.</item>
+        <item quantity="other">%d pealkirja muutmine ei õnnestunud. Proovi uuesti.</item>
+    </plurals>
 </resources>

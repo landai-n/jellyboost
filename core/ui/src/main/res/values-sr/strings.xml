@@ -110,4 +110,51 @@
     <string name="stop_and_switch_body_titled">Playback will stop. %1$s’s spot in %2$s is saved on %3$s.</string>
     <string name="stop_and_switch_body">Playback will stop. %1$s’s spot is saved on %2$s.</string>
     <string name="stop_and_switch_confirm">Stop &amp; switch</string>
+    <string name="selection_more_actions">Још радњи</string>
+    <string name="prune_row_title">Ускоро напушта Jellyboost</string>
+    <string name="prune_leaves_today">Одлази данас</string>
+    <string name="prune_leaves_tomorrow">Одлази сутра</string>
+    <plurals name="prune_leaves_in_days">
+        <item quantity="one">Одлази за %d дан</item>
+        <item quantity="few">Одлази за %d дана</item>
+        <item quantity="other">Одлази за %d дана</item>
+    </plurals>
+    <string name="prune_season">%1$d. сезона</string>
+    <string name="prune_specials">Специјалне епизоде</string>
+    <string name="prune_keep_it">Задржи</string>
+    <string name="prune_keeping">Задржавање…</string>
+    <string name="prune_keep_forever">Задржи заувек</string>
+    <string name="prune_stop_keeping_forever">Престани да задржаваш заувек</string>
+    <string name="prune_kept_forever">Задржано заувек</string>
+    <string name="prune_not_kept_forever">Није задржано заувек</string>
+    <string name="prune_kept_forever_with_series">Задржано заувек са својом серијом</string>
+    <string name="prune_help_keepable">Понестаје простора за складиштење па се наслови које нико не гледа уклањају да би се направило места. Ако га задржите, остаје, а уместо њега одлази неки други наслов. Касније га можете и поново затражити.</string>
+    <string name="prune_help">Понестаје простора за складиштење па се наслови које нико не гледа уклањају да би се направило места. Можете га поново затражити у било ком тренутку.</string>
+    <string name="prune_kept">%1$s остаје.</string>
+    <string name="prune_kept_forever_done">%1$s неће никада бити уклоњен.</string>
+    <string name="prune_no_longer_leaving">Наслов више не одлази.</string>
+    <string name="prune_keep_failed">Није могуће задржати овај наслов. Покушајте поново.</string>
+    <string name="prune_keep_forever_failed">Није могуће задржати овај наслов заувек. Покушајте поново.</string>
+    <string name="prune_release_failed">Није могуће отпустити овај наслов. Покушајте поново.</string>
+    <string name="prune_keep_refused">На овом серверу не можете задржавати наслове.</string>
+    <string name="prune_undo_failed">Поништавање није успело. Покушајте поново.</string>
+    <string name="prune_undo_too_late">Прекасно је за поништавање: наслов остаје.</string>
+    <string name="prune_offline_keep">Повежите се да бисте задржали овај наслов.</string>
+    <string name="prune_offline_keep_forever">Повежите се да бисте заувек задржали наслове.</string>
+    <string name="prune_action_undo">Поништи</string>
+    <plurals name="prune_batch_kept_forever">
+        <item quantity="one">%d наслов неће никада бити уклоњен.</item>
+        <item quantity="few">%d наслова неће никада бити уклоњена.</item>
+        <item quantity="other">%d наслова неће никада бити уклоњено.</item>
+    </plurals>
+    <plurals name="prune_batch_released">
+        <item quantity="one">%d наслов поново може да се уклони.</item>
+        <item quantity="few">%d наслова поново могу да се уклоне.</item>
+        <item quantity="other">%d наслова поново може да се уклони.</item>
+    </plurals>
+    <plurals name="prune_batch_failed">
+        <item quantity="one">Није могуће променити %d наслов. Покушајте поново.</item>
+        <item quantity="few">Није могуће променити %d наслова. Покушајте поново.</item>
+        <item quantity="other">Није могуће променити %d наслова. Покушајте поново.</item>
+    </plurals>
 </resources>

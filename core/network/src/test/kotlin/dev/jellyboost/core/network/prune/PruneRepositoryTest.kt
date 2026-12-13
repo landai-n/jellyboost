@@ -6,6 +6,7 @@ import dev.jellyboost.core.common.prune.KeepForeverFlag
 import dev.jellyboost.core.common.prune.KeepForeverState
 import dev.jellyboost.core.common.prune.LeavingKind
 import dev.jellyboost.core.common.prune.LeavingState
+import dev.jellyboost.core.common.prune.PruneChange
 import dev.jellyboost.core.network.ConnectionState
 import dev.jellyboost.core.network.jellyboost.JellyboostServerFake
 import dev.jellyboost.core.network.jellyboost.TestSession.Companion.USER_SAM
@@ -116,7 +117,7 @@ class PruneRepositoryTest {
         }
 
     @Test
-    fun `a transient failure is retried with backoff and a refusal is given up for the session`() =
+    fun `a transient failure is retried with backoff, a refusal is not retried on its own and keeps the notices`() =
         runTest {
             val repository = with(rig) { repository() }
             rig.session.signIn()
@@ -137,6 +138,85 @@ class PruneRepositoryTest {
             runCurrent()
             prunePaths() shouldHaveSize 3
             repository.available().notices shouldHaveSize 2
+
+            repository.refreshNotices()
+            runCurrent()
+            prunePaths() shouldHaveSize 4
+        }
+
+    @Test
+    fun `the backoff doubles up to five minutes and no further`() =
+        runTest {
+            server.routes["GET" to "$PRUNE/Notices"] = { 503 to "" }
+            val repository = ready()
+
+            prunePaths() shouldHaveSize 1
+            // 2 + 4 + 8 + 16 + 32 + 64 + 128 + 256 s, then the 300 s cap.
+            advanceTimeBy(511.seconds)
+            runCurrent()
+            prunePaths() shouldHaveSize 9
+            advanceTimeBy(298.seconds)
+            runCurrent()
+            prunePaths() shouldHaveSize 9
+            advanceTimeBy(2.seconds)
+            runCurrent()
+            prunePaths() shouldHaveSize 10
+            advanceTimeBy(300.seconds)
+            runCurrent()
+            prunePaths() shouldHaveSize 11
+        }
+
+    @Test
+    fun `a refresh cuts a retry wait short`() =
+        runTest {
+            server.routes["GET" to "$PRUNE/Notices"] = { 503 to "" }
+            val repository = ready()
+            advanceTimeBy(511.seconds)
+            runCurrent()
+            val before = prunePaths().size
+
+            server.routes["GET" to "$PRUNE/Notices"] = { 200 to noticesBody }
+            repository.refreshNotices()
+            runCurrent()
+
+            prunePaths().size shouldBe before + 1
+            repository.available().notices shouldHaveSize 2
+        }
+
+    @Test
+    fun `a stale refresh reads again only once the last read is five minutes old`() =
+        runTest {
+            val repository = ready()
+
+            repository.refreshNoticesIfStale()
+            runCurrent()
+            prunePaths() shouldHaveSize 1
+
+            advanceTimeBy(301.seconds)
+            repository.refreshNoticesIfStale()
+            runCurrent()
+            prunePaths() shouldHaveSize 2
+        }
+
+    @Test
+    fun `after signing out and in again a fresh observer reads Unknown first, never the old account's notices`() =
+        runTest {
+            val repository = with(rig) { repository() }
+            rig.session.signIn()
+            val home = observe(repository)
+            runCurrent()
+            repository.available().notices shouldHaveSize 2
+            home.cancel()
+            rig.session.signOut()
+            advanceTimeBy(10.seconds)
+            runCurrent()
+
+            rig.session.signIn(userId = USER_SAM)
+            val seen = mutableListOf<LeavingState>()
+            backgroundScope.launch { repository.leaving.collect { seen += it } }
+            runCurrent()
+
+            seen.first() shouldBe LeavingState.Unknown
         }
 
     @Test
@@ -167,22 +247,54 @@ class PruneRepositoryTest {
     // ---- keep ----------------------------------------------------------------------------------------
 
     @Test
-    fun `keep removes the notice and adds the pending replacements`() =
+    fun `keep removes the notice at once, ignores the answer's replacements and reads the filtered notices`() =
         runTest {
             server.routes["POST" to "$PRUNE/Notices/${PruneIds.NOTICE_MOVIE}/Keep"] = {
+                // The server does not filter replacements for the caller: one this account may not see.
                 200 to
                     """
-                    {"kept":${noticeJson(state = "kept")},
+                    {"kept":${noticeJson(state = "kept", resolvedAt = Instant.now().toString())},
                     "replacements":[${noticeJson(id = PruneIds.NOTICE_REPLACEMENT, itemId = PruneIds.OTHER_MOVIE)}]}
                     """.trimIndent()
             }
             val repository = ready()
+            server.routes["GET" to "$PRUNE/Notices"] = { 503 to "" }
 
-            repository.keep(PruneIds.NOTICE_MOVIE) shouldBe AppResult.Success(Unit)
+            repository.keep(PruneIds.NOTICE_MOVIE).shouldBeInstanceOf<AppResult.Success<*>>()
             runCurrent()
 
-            repository.available().notices.map { it.id } shouldContainExactly
-                listOf(PruneIds.NOTICE_SEASON, PruneIds.NOTICE_REPLACEMENT)
+            repository.available().notices.map { it.id } shouldContainExactly listOf(PruneIds.NOTICE_SEASON)
+            runCurrent()
+            server.routes["GET" to "$PRUNE/Notices"] = {
+                200 to noticesJson(noticeJson(id = PruneIds.NOTICE_SEASON, itemId = PruneIds.SEASON))
+            }
+            advanceTimeBy(3.seconds)
+            runCurrent()
+            repository.available().notices.map { it.id } shouldContainExactly listOf(PruneIds.NOTICE_SEASON)
+            prunePaths().count { it == "GET $PRUNE/Notices" } shouldBe 3
+        }
+
+    @Test
+    fun `a keep is this call's only when the server stamps it now, and for this account`() =
+        runTest {
+            var kept = noticeJson(state = "kept", resolvedAt = Instant.now().toString())
+            server.routes["POST" to "$PRUNE/Notices/${PruneIds.NOTICE_MOVIE}/Keep"] = {
+                200 to """{"kept":$kept,"replacements":[]}"""
+            }
+            val repository = ready()
+
+            fun byThisCall(result: AppResult<PruneChange<Unit>>) =
+                result.shouldBeInstanceOf<AppResult.Success<PruneChange<Unit>>>().value.byThisCall
+
+            byThisCall(repository.keep(PruneIds.NOTICE_MOVIE)) shouldBe true
+            kept = noticeJson(state = "kept", resolvedAt = "2020-01-01T00:00:00Z")
+            byThisCall(repository.keep(PruneIds.NOTICE_MOVIE)) shouldBe false
+            kept = noticeJson(state = "kept", resolvedAt = Instant.now().toString(), resolvedByName = "sam")
+            byThisCall(repository.keep(PruneIds.NOTICE_MOVIE)) shouldBe false
+            kept = noticeJson(state = "kept", resolvedAt = Instant.now().toString(), resolvedByName = "alex")
+            byThisCall(repository.keep(PruneIds.NOTICE_MOVIE)) shouldBe true
+            kept = noticeJson(state = "kept")
+            byThisCall(repository.keep(PruneIds.NOTICE_MOVIE)) shouldBe false
         }
 
     @Test
@@ -203,9 +315,24 @@ class PruneRepositoryTest {
         }
 
     @Test
+    fun `a 404 on keep (a notice this account may not see) reads the notices again too`() =
+        runTest {
+            server.routes["POST" to "$PRUNE/Notices/${PruneIds.NOTICE_MOVIE}/Keep"] = { 404 to "" }
+            val repository = ready()
+
+            repository.keep(PruneIds.NOTICE_MOVIE).shouldBeInstanceOf<AppResult.Failure>()
+            runCurrent()
+
+            prunePaths() shouldContainExactly
+                listOf("GET $PRUNE/Notices", "POST $PRUNE/Notices/${PruneIds.NOTICE_MOVIE}/Keep", "GET $PRUNE/Notices")
+            repository.leaving.value.shouldBeInstanceOf<LeavingState.Available>()
+        }
+
+    @Test
     fun `a keep whose caller went away still lands`() =
         runTest {
             server.routes["POST" to "$PRUNE/Notices/${PruneIds.NOTICE_MOVIE}/Keep"] = {
+                noticesBody = noticesJson(noticeJson(id = PruneIds.NOTICE_SEASON, itemId = PruneIds.SEASON))
                 200 to """{"kept":${noticeJson(state = "kept")},"replacements":[]}"""
             }
             val repository = ready()
@@ -223,11 +350,16 @@ class PruneRepositoryTest {
         runTest {
             server.routes["POST" to "$PRUNE/Notices/${PruneIds.NOTICE_MOVIE}/Keep"] = {
                 rig.session.signIn(userId = USER_SAM)
+                noticesBody = noticesJson(noticeJson(id = PruneIds.NOTICE_REPLACEMENT, itemId = PruneIds.OTHER_MOVIE))
                 200 to """{"kept":${noticeJson(state = "kept")},"replacements":[]}"""
             }
             val repository = ready()
 
             repository.keep(PruneIds.NOTICE_MOVIE).shouldBeInstanceOf<AppResult.Failure>()
+            runCurrent()
+
+            // The new account's row holds only what was read for it: nothing of the first account's.
+            repository.available().notices.map { it.id } shouldContainExactly listOf(PruneIds.NOTICE_REPLACEMENT)
         }
 
     @Test
@@ -247,6 +379,23 @@ class PruneRepositoryTest {
             repository.available().notices.map { it.id } shouldContainExactly
                 listOf(PruneIds.NOTICE_SEASON, PruneIds.NOTICE_MOVIE)
             prunePaths().last() shouldBe "GET $PRUNE/Notices"
+        }
+
+    @Test
+    fun `a failed undo reads the notices again too`() =
+        runTest {
+            server.routes["DELETE" to "$PRUNE/Notices/${PruneIds.NOTICE_MOVIE}/Keep"] = { 409 to "" }
+            val repository = ready()
+
+            repository.undoKeep(PruneIds.NOTICE_MOVIE).shouldBeInstanceOf<AppResult.Failure>()
+            runCurrent()
+
+            prunePaths() shouldContainExactly
+                listOf(
+                    "GET $PRUNE/Notices",
+                    "DELETE $PRUNE/Notices/${PruneIds.NOTICE_MOVIE}/Keep",
+                    "GET $PRUNE/Notices",
+                )
         }
 
     @Test
@@ -300,6 +449,50 @@ class PruneRepositoryTest {
                     "DELETE $PRUNE/KeepForever/${PruneIds.MOVIE}",
                     "GET $PRUNE/Notices",
                 )
+        }
+
+    @Test
+    fun `keeping a series forever drops its seasons' notices at once and announces the change`() =
+        runTest {
+            server.routes["POST" to "$PRUNE/KeepForever/${PruneIds.SERIES}"] = {
+                200 to keepForeverJson(PruneIds.SERIES, kept = true, kind = "series", keptAt = Instant.now().toString())
+            }
+            val repository = ready()
+            val changes = mutableListOf<KeepForeverState>()
+            backgroundScope.launch { repository.keepForeverChanges.collect { changes += it } }
+            runCurrent()
+            server.routes["GET" to "$PRUNE/Notices"] = { 503 to "" }
+
+            val change = repository.setKeepForever(PruneIds.SERIES, keep = true)
+            runCurrent()
+
+            change.shouldBeInstanceOf<AppResult.Success<PruneChange<KeepForeverState>>>().value.byThisCall shouldBe true
+            repository.available().notices.map { it.id } shouldContainExactly listOf(PruneIds.NOTICE_MOVIE)
+            runCurrent()
+            changes.map { it.itemId to it.kept } shouldContainExactly listOf(PruneIds.SERIES to true)
+        }
+
+    @Test
+    fun `a keep forever already made, inherited, or made by someone else is not this call's`() =
+        runTest {
+            var answer = keepForeverJson(PruneIds.MOVIE, kept = true, keptAt = "2020-01-01T00:00:00Z")
+            server.routes["POST" to "$PRUNE/KeepForever/${PruneIds.MOVIE}"] = { 200 to answer }
+            val repository = ready()
+
+            suspend fun byThisCall() =
+                repository
+                    .setKeepForever(PruneIds.MOVIE, keep = true)
+                    .shouldBeInstanceOf<AppResult.Success<PruneChange<KeepForeverState>>>()
+                    .value.byThisCall
+
+            byThisCall() shouldBe false
+            answer = keepForeverJson(PruneIds.MOVIE, kept = true, inherited = true, keptAt = Instant.now().toString())
+            byThisCall() shouldBe false
+            answer = keepForeverJson(PruneIds.MOVIE, kept = true, keptAt = Instant.now().toString(), keptByName = "sam")
+            byThisCall() shouldBe false
+            answer =
+                keepForeverJson(PruneIds.MOVIE, kept = true, keptAt = Instant.now().toString(), keptByName = "alex")
+            byThisCall() shouldBe true
         }
 
     @Test

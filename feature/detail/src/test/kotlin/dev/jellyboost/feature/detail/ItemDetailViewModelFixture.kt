@@ -5,6 +5,7 @@ import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.DownloadState
 import dev.jellyboost.core.common.model.ItemType
 import dev.jellyboost.core.common.model.JellyfinItem
+import dev.jellyboost.core.common.prune.KeepForeverState
 import dev.jellyboost.core.common.prune.LeavingState
 import dev.jellyboost.core.common.prune.PruneRepository
 import dev.jellyboost.core.common.syncplay.SyncPlayGroupHandle
@@ -66,9 +67,12 @@ internal abstract class ItemDetailViewModelFixture {
 
     /** Unknown everywhere but the leaving tests: no panel, no toggle, nothing sent. */
     protected val leaving = MutableStateFlow<LeavingState>(LeavingState.Unknown)
+    protected val keepForeverChanges = MutableSharedFlow<KeepForeverState>(extraBufferCapacity = 8)
     protected val prune =
         mockk<PruneRepository>(relaxed = true) {
             every { leaving } returns this@ItemDetailViewModelFixture.leaving
+            every { keepForeverChanges } returns this@ItemDetailViewModelFixture.keepForeverChanges
+            coEvery { keepForeverState(any()) } returns AppResult.Success(null)
         }
 
     protected val movie =

@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.jellyboost.core.common.model.JellyfinItem
 import dev.jellyboost.core.common.model.Person
@@ -65,6 +66,7 @@ import dev.jellyboost.core.ui.component.ThumbCard
 import dev.jellyboost.core.ui.component.batchOutcomeText
 import dev.jellyboost.core.ui.component.rememberActionSnackbar
 import dev.jellyboost.core.ui.prune.PruneMessage
+import dev.jellyboost.core.ui.prune.isExpired
 import dev.jellyboost.core.ui.prune.pruneMessageButton
 import dev.jellyboost.core.ui.prune.pruneMessageText
 import dev.jellyboost.core.ui.text.resolve
@@ -99,6 +101,11 @@ fun ItemDetailScreen(
     val leaving by viewModel.leavingUi.collectAsStateWithLifecycle()
     val leavingMessage by viewModel.leavingMessage.collectAsStateWithLifecycle()
     val snackbarHostState = rememberDetailSnackbar(state.userMessage, leavingMessage, viewModel)
+    // Back from another screen or the background: keep-forever and the notices may have changed meanwhile.
+    LifecycleStartEffect(viewModel) {
+        viewModel.leaving.onStart()
+        onStopOrDispose {}
+    }
 
     val currentOnPlay by rememberUpdatedState(onPlay)
     LaunchedEffect(viewModel) {
@@ -199,8 +206,12 @@ private fun rememberDetailSnackbar(
                 pruneMessageButton(
                     it.message,
                     viewModel.leaving.actions::onAction,
+                    viewModel.leaving.actions.now(),
                 )
             }
+        },
+        isStale = { shown ->
+            shown is DetailMessage.Leaving && shown.message.isExpired(viewModel.leaving.actions.now())
         },
     ) { shown ->
         when (shown) {

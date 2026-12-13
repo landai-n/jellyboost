@@ -4,15 +4,19 @@ import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.ItemType
 import dev.jellyboost.core.common.model.JellyfinItem
+import dev.jellyboost.core.common.prune.KeepForeverState
 import dev.jellyboost.core.common.prune.LeavingKind
 import dev.jellyboost.core.common.prune.LeavingNotice
 import dev.jellyboost.core.common.prune.LeavingState
+import dev.jellyboost.core.common.prune.PruneChange
 import dev.jellyboost.core.common.prune.PruneRepository
 import dev.jellyboost.core.ui.prune.PruneMessage
 import dev.jellyboost.data.JellyfinRepository
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -165,7 +169,7 @@ class HomeLeavingTest {
     @Test
     fun `a keep marks the card busy until the server answers`() =
         runTest {
-            val gate = CompletableDeferred<AppResult<Unit>>()
+            val gate = CompletableDeferred<AppResult<PruneChange<Unit>>>()
             coEvery { prune.keep("n-movie") } coAnswers { gate.await() }
             val home = home()
             leaving.value = available(movie)
@@ -179,6 +183,9 @@ class HomeLeavingTest {
             home.row.value.cards
                 .single()
                 .keeping shouldBe true
+            home.row.value.cards
+                .single()
+                .busy shouldBe true
 
             gate.complete(AppResult.Failure(AppError.Server(statusCode = 409)))
             runCurrent()
@@ -192,10 +199,7 @@ class HomeLeavingTest {
     fun `keep forever from a card announces with Undo`() =
         runTest {
             coEvery { prune.setKeepForever(MOVIE_ID, true) } returns
-                AppResult.Success(
-                    dev.jellyboost.core.common.prune
-                        .KeepForeverState(MOVIE_ID, true, false, true, true),
-                )
+                AppResult.Success(PruneChange(KeepForeverState(MOVIE_ID, true, false, true, true), byThisCall = true))
             val home = home()
             leaving.value = available(movie)
             runCurrent()
@@ -206,7 +210,77 @@ class HomeLeavingTest {
             )
             runCurrent()
 
-            home.actions.message.value shouldBe PruneMessage.KeptForever("Paper Harbour", MOVIE_ID)
+            val message =
+                home.actions.message.value
+                    .shouldBeInstanceOf<PruneMessage.KeptForever>()
+            message.itemId shouldBe MOVIE_ID
+            message.undoUntilMillis.shouldNotBeNull()
+        }
+
+    @Test
+    fun `while a card's keep forever is in flight its Keep it waits too`() =
+        runTest {
+            val gate = CompletableDeferred<AppResult<PruneChange<KeepForeverState>>>()
+            coEvery { prune.setKeepForever(MOVIE_ID, true) } coAnswers { gate.await() }
+            val home = home()
+            leaving.value = available(movie)
+            runCurrent()
+            val card =
+                home.row.value.cards
+                    .single()
+
+            home.keepForever(card)
+            runCurrent()
+            home.row.value.cards
+                .single()
+                .busy shouldBe true
+            home.keep(card)
+            runCurrent()
+
+            coVerify(exactly = 0) { prune.keep(any()) }
+            gate.complete(AppResult.Failure(AppError.Network()))
+            runCurrent()
+            home.row.value.cards
+                .single()
+                .busy shouldBe false
+        }
+
+    @Test
+    fun `artwork that failed, or came back as the offline placeholder, is read again on refresh`() =
+        runTest {
+            coEvery { repository.getItem(MOVIE_ID) } returns AppResult.Failure(AppError.Network())
+            coEvery { repository.getItem(SEASON_ID) } returns
+                AppResult.Success(
+                    JellyfinItem(id = SEASON_ID, name = "Specials", type = ItemType.SEASON, available = false),
+                )
+            val home = home()
+            leaving.value = available(movie, season)
+            runCurrent()
+            home.row.value.cards
+                .map { it.imageUrl } shouldBe listOf(null, null)
+
+            coEvery { repository.getItem(MOVIE_ID) } returns
+                AppResult.Success(
+                    JellyfinItem(id = MOVIE_ID, name = "Paper Harbour", type = ItemType.MOVIE, primaryImageUrl = "art"),
+                )
+            home.refresh()
+            runCurrent()
+
+            home.row.value.cards
+                .first { it.itemId == MOVIE_ID }
+                .imageUrl shouldBe "art"
+            coVerify(exactly = 2) { repository.getItem(SEASON_ID) }
+            coVerify { prune.refreshNotices() }
+        }
+
+    @Test
+    fun `coming back to Home reads the notices again if they are old`() =
+        runTest {
+            val home = home()
+
+            home.onStart()
+
+            coVerify { prune.refreshNoticesIfStale() }
         }
 
     @Test

@@ -63,12 +63,15 @@ internal fun noticeJson(
     state: String = "pending",
     canKeep: Boolean = true,
     canKeepForever: Boolean = true,
+    resolvedAt: String? = null,
+    resolvedByName: String? = null,
 ): String =
     """
     {"id":"$id","kind":"$kind","itemId":"$itemId","seriesId":${seriesId.json()},"title":"$title",
     "seriesName":${seriesName.json()},"seasonNumber":${seasonNumber ?: "null"},"bytes":1073741824,
     "announcedAt":"2026-12-11T03:00:00.0000000Z","pruneAt":"$pruneAt","daysLeft":5,"state":"$state",
-    "canKeep":$canKeep,"resolvedAt":null,"replacesNoticeId":null,"resolvedByName":null,"reason":null,
+    "canKeep":$canKeep,"resolvedAt":${resolvedAt.json()},"replacesNoticeId":null,
+    "resolvedByName":${resolvedByName.json()},"reason":null,
     "note":null,"freedBytes":0,"keptForever":false,"canKeepForever":$canKeepForever}
     """.trimIndent()
 
@@ -85,10 +88,12 @@ internal fun keepForeverJson(
     canChange: Boolean = true,
     enabled: Boolean = true,
     kind: String = "movie",
+    keptAt: String? = null,
+    keptByName: String? = null,
 ): String =
     """
     {"itemId":"$itemId","kind":"$kind","enabled":$enabled,"kept":$kept,"inherited":$inherited,
-    "canChange":$canChange,"keptByName":null,"keptAt":null,"replacements":[]}
+    "canChange":$canChange,"keptByName":${keptByName.json()},"keptAt":${keptAt.json()},"replacements":[]}
     """.trimIndent()
 
 private fun String?.json(): String = this?.let { "\"$it\"" } ?: "null"

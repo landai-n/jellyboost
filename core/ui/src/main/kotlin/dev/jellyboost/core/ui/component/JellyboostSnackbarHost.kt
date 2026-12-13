@@ -119,22 +119,30 @@ const val ACTION_SNACKBAR_MILLIS = 10_000L
 /**
  * [rememberOneShotSnackbar] for messages that may carry a button: [action] returns `null` for a plain message,
  * shown for the usual short time. [SnackbarButton.onAction] runs once, after the message has been consumed.
+ * A message still unconsumed when the screen comes back (its snackbar was cut short) is shown again, unless
+ * [isStale] says its time has passed: then it is consumed without being shown.
  */
 @Composable
 fun <T : Any> rememberActionSnackbar(
     message: T?,
     onShown: () -> Unit,
     action: @Composable (T) -> SnackbarButton?,
+    isStale: (T) -> Boolean = { false },
     text: @Composable (T) -> String,
 ): SnackbarHostState {
     val hostState = remember { SnackbarHostState() }
     val resolved = message?.let { text(it) }
     val resolvedAction = message?.let { action(it) }
     val currentOnShown by rememberUpdatedState(onShown)
+    val currentIsStale by rememberUpdatedState(isStale)
     val accessibility = LocalAccessibilityManager.current
 
     LaunchedEffect(oneShotSnackbarKey(message)) {
-        if (resolved == null) return@LaunchedEffect
+        if (resolved == null || message == null) return@LaunchedEffect
+        if (currentIsStale(message)) {
+            currentOnShown()
+            return@LaunchedEffect
+        }
         if (resolvedAction == null) {
             hostState.showSnackbar(resolved)
             currentOnShown()

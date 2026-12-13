@@ -15,9 +15,11 @@ import dev.jellyboost.data.JellyfinRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -38,7 +40,7 @@ internal class HomeLeaving(
 
     private val items = MutableStateFlow<Map<String, JellyfinItem>>(emptyMap())
 
-    private val requested = mutableSetOf<String>()
+    private val artworkRetries = MutableStateFlow(0)
 
     val row: StateFlow<HomeLeavingRow> =
         combine(prune.leaving, items, actions.busy) { leaving, known, busy -> rowOf(leaving, known, busy) }
@@ -47,19 +49,34 @@ internal class HomeLeaving(
 
     fun start() {
         scope.launch {
-            prune.leaving
-                .map { (it as? LeavingState.Available)?.notices.orEmpty().map(LeavingNotice::itemId) }
-                .distinctUntilChanged()
-                .collect(::fetchMissing)
+            val itemIds =
+                prune.leaving
+                    .map { (it as? LeavingState.Available)?.notices.orEmpty().map(LeavingNotice::itemId) }
+                    .distinctUntilChanged()
+            combine(itemIds, artworkRetries) { ids, _ -> ids }.collectLatest(::fetchMissing)
         }
     }
 
-    fun refresh() = prune.refreshNotices()
+    /** Pull-to-refresh and reconnection: the notices, and any card whose title could not be read. */
+    fun refresh() {
+        prune.refreshNotices()
+        artworkRetries.update { it + 1 }
+    }
 
-    fun keep(card: LeavingCardModel) = actions.keep(card.noticeId, card.title, online = card.online)
+    /** Home coming back to the screen: the notices, if the last read is old. */
+    fun onStart() = prune.refreshNoticesIfStale()
+
+    fun keep(card: LeavingCardModel) = actions.keep(card.noticeId, card.itemId, card.title, online = card.online)
 
     fun keepForever(card: LeavingCardModel) =
-        actions.setKeepForever(card.itemId, card.title, keep = true, online = card.online, announce = true)
+        actions.setKeepForever(
+            card.itemId,
+            card.title,
+            keep = true,
+            online = card.online,
+            announce = true,
+            noticeId = card.noticeId,
+        )
 
     /** The title the card opens: the one read for it, or enough of it to route to its page. */
     fun itemFor(card: LeavingCardModel): JellyfinItem =
@@ -70,16 +87,21 @@ internal class HomeLeaving(
                 type = if (card.isSeason) ItemType.SEASON else ItemType.MOVIE,
             )
 
-    /** A failed read is asked again only when the title leaves the row and comes back. */
+    /**
+     * Reads the titles not read yet. A failure, or the offline placeholder a slow server falls back to, is not kept:
+     * the title is asked again when the notices change or on [refresh].
+     */
     private suspend fun fetchMissing(itemIds: List<String>) {
-        requested.retainAll(itemIds.toSet())
-        val missing = itemIds.filter { requested.add(it) }
+        val missing = itemIds.filterNot(items.value::containsKey)
         if (missing.isEmpty()) return
         val fetched =
-            missing
-                .map { id -> scope.async { id to repository.getItem(id) } }
-                .awaitAll()
-                .mapNotNull { (id, result) -> (result as? AppResult.Success)?.value?.let { id to it } }
+            coroutineScope {
+                missing
+                    .map { id -> async { id to repository.getItem(id) } }
+                    .awaitAll()
+            }.mapNotNull { (id, result) ->
+                (result as? AppResult.Success)?.value?.takeIf { it.available }?.let { id to it }
+            }
         if (fetched.isNotEmpty()) items.update { it + fetched }
     }
 
@@ -106,6 +128,7 @@ internal class HomeLeaving(
                         showKeepForever = PruneRules.canKeepForever(notice, available.canKeep),
                         keeping = busy.isKeeping(notice.id),
                         keepingForever = busy.isChangingForever(notice.itemId),
+                        busy = busy.isBusy(notice.id, notice.itemId),
                         online = available.online,
                     )
                 },

@@ -7,14 +7,18 @@ import dev.jellyboost.core.common.prune.KeepForeverView
 import dev.jellyboost.core.common.prune.LeavingKind
 import dev.jellyboost.core.common.prune.LeavingNotice
 import dev.jellyboost.core.common.prune.LeavingState
+import dev.jellyboost.core.common.prune.PruneChange
 import dev.jellyboost.core.ui.prune.PruneMessage
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -157,7 +161,11 @@ internal class ItemDetailLeavingTest : ItemDetailViewModelFixture() {
         runTest(dispatcher) {
             coEvery { repository.getItem(ITEM_ID) } returns AppResult.Success(movie)
             coEvery { prune.keepForeverState(ITEM_ID) } returns AppResult.Success(forever(kept = false))
-            coEvery { prune.setKeepForever(ITEM_ID, true) } returns AppResult.Success(forever(kept = true))
+            // As the repository does: the answer is also published on keepForeverChanges.
+            coEvery { prune.setKeepForever(ITEM_ID, true) } coAnswers {
+                keepForeverChanges.emit(forever(kept = true))
+                AppResult.Success(PruneChange(forever(kept = true), byThisCall = true))
+            }
             leaving.value = available()
             val model = viewModel()
             advanceUntilIdle()
@@ -166,7 +174,115 @@ internal class ItemDetailLeavingTest : ItemDetailViewModelFixture() {
             advanceUntilIdle()
 
             model.leavingUi.value.kept shouldBe true
+            model.leavingUi.value.title shouldBe "Arrival"
             model.leavingMessage.value shouldBe null
+        }
+
+    @Test
+    fun `a tap on a toggle drawn before a change elsewhere shows that change and undoes nothing`() =
+        runTest(dispatcher) {
+            coEvery { repository.getItem(ITEM_ID) } returns AppResult.Success(movie)
+            coEvery { prune.keepForeverState(ITEM_ID) } returns AppResult.Success(forever(kept = false))
+            leaving.value = available()
+            val model = viewModel()
+            advanceUntilIdle()
+            model.leavingUi.value.kept shouldBe false
+
+            coEvery { prune.keepForeverState(ITEM_ID) } returns AppResult.Success(forever(kept = true))
+            model.leaving.toggleForever()
+            advanceUntilIdle()
+
+            model.leavingUi.value.kept shouldBe true
+            coVerify(exactly = 0) { prune.setKeepForever(any(), any()) }
+        }
+
+    @Test
+    fun `a toggle tap whose read fails changes nothing and says so`() =
+        runTest(dispatcher) {
+            coEvery { repository.getItem(ITEM_ID) } returns AppResult.Success(movie)
+            coEvery { prune.keepForeverState(ITEM_ID) } returns AppResult.Success(forever(kept = false))
+            leaving.value = available()
+            val model = viewModel()
+            advanceUntilIdle()
+
+            coEvery { prune.keepForeverState(ITEM_ID) } returns AppResult.Failure(AppError.Server(statusCode = 400))
+            model.leaving.toggleForever()
+            advanceUntilIdle()
+
+            model.leavingMessage.value shouldBe PruneMessage.KeepForeverFailed("Arrival", ITEM_ID, true, false)
+            coVerify(exactly = 0) { prune.setKeepForever(any(), any()) }
+        }
+
+    @Test
+    fun `a transient failure reading the toggle is retried`() =
+        runTest(dispatcher) {
+            coEvery { repository.getItem(ITEM_ID) } returns AppResult.Success(movie)
+            coEvery { prune.keepForeverState(ITEM_ID) } returnsMany
+                listOf(AppResult.Failure(AppError.Network()), AppResult.Success(forever(kept = true)))
+            leaving.value = available()
+            val model = viewModel()
+            runCurrent()
+            model.leavingUi.value.foreverView shouldBe KeepForeverView.HIDDEN
+
+            advanceTimeBy(3_000L)
+            runCurrent()
+
+            model.leavingUi.value.foreverView shouldBe KeepForeverView.TOGGLE
+            model.leavingUi.value.kept shouldBe true
+        }
+
+    @Test
+    fun `the toggle is read again when the page comes back, and after a change made elsewhere`() =
+        runTest(dispatcher) {
+            coEvery { repository.getItem(ITEM_ID) } returns AppResult.Success(season)
+            coEvery { prune.keepForeverState(ITEM_ID) } returns AppResult.Success(forever(kept = false))
+            leaving.value = available()
+            val model = viewModel()
+            advanceUntilIdle()
+            model.leaving.onStart()
+            advanceUntilIdle()
+            coVerify(exactly = 1) { prune.keepForeverState(ITEM_ID) }
+            model.leavingUi.value.title shouldBe "Season 1"
+
+            coEvery { prune.keepForeverState(ITEM_ID) } returns AppResult.Success(forever(kept = true))
+            model.leaving.onStart()
+            advanceUntilIdle()
+            model.leavingUi.value.kept shouldBe true
+            coVerify { prune.refreshNoticesIfStale() }
+
+            coEvery { prune.keepForeverState(ITEM_ID) } returns
+                AppResult.Success(forever(kept = true, inherited = true))
+            keepForeverChanges.emit(
+                KeepForeverState(SERIES_ID, kept = true, inherited = false, canChange = true, enabled = true),
+            )
+            advanceUntilIdle()
+            model.leavingUi.value.inherited shouldBe true
+        }
+
+    @Test
+    fun `while a line's keep is in flight its keep forever waits too`() =
+        runTest(dispatcher) {
+            val gate = CompletableDeferred<AppResult<PruneChange<Unit>>>()
+            coEvery { repository.getItem(ITEM_ID) } returns AppResult.Success(series)
+            coEvery { prune.keep("n-s1") } coAnswers { gate.await() }
+            leaving.value = available(seasonNotice("n-s1", "season-1", number = 1, at = 1_000L))
+            val model = viewModel()
+            advanceUntilIdle()
+
+            model.leaving.keep("n-s1")
+            runCurrent()
+            model.leavingUi.value.lines
+                .single()
+                .busy shouldBe true
+            model.leaving.keepNoticeForever("n-s1")
+            runCurrent()
+
+            coVerify(exactly = 0) { prune.setKeepForever(any(), any()) }
+            gate.complete(AppResult.Success(PruneChange(Unit, byThisCall = true)))
+            advanceUntilIdle()
+            model.leavingUi.value.lines
+                .single()
+                .busy shouldBe false
         }
 
     @Test

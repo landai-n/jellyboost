@@ -57,6 +57,8 @@ internal data class JellyboostPruneNoticeDto(
     val state: String,
     val canKeep: Boolean = false,
     val canKeepForever: Boolean = false,
+    val resolvedAt: String? = null,
+    val resolvedByName: String? = null,
 )
 
 @Serializable
@@ -79,6 +81,8 @@ internal data class JellyboostPruneKeepForeverStateDto(
     val kept: Boolean = false,
     val inherited: Boolean = false,
     val canChange: Boolean = false,
+    val keptAt: String? = null,
+    val keptByName: String? = null,
 )
 
 @Serializable

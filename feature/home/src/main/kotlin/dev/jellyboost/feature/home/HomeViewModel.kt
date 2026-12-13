@@ -12,7 +12,6 @@ import dev.jellyboost.core.common.model.JellyfinItem
 import dev.jellyboost.core.common.model.LibraryView
 import dev.jellyboost.core.common.model.UserData
 import dev.jellyboost.core.common.prune.PruneRepository
-import dev.jellyboost.core.ui.component.LeavingCardModel
 import dev.jellyboost.core.ui.error.AppErrorCopy
 import dev.jellyboost.core.ui.error.toUiText
 import dev.jellyboost.core.ui.prune.PruneMessage
@@ -58,7 +57,8 @@ class HomeViewModel
 
         val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
-        private val leaving = HomeLeaving(prune, repository, viewModelScope)
+        /** The leaving row's state and taps; the screen calls it directly. */
+        internal val leaving = HomeLeaving(prune, repository, viewModelScope)
 
         /** Kept out of [uiState]: the row changes on its own clock (keeps, countdowns), not on a load. */
         val leavingRow: StateFlow<HomeLeavingRow> = leaving.row
@@ -86,16 +86,6 @@ class HomeViewModel
             observeConnectivityChanges()
             leaving.start()
         }
-
-        fun keep(card: LeavingCardModel) = leaving.keep(card)
-
-        fun keepForever(card: LeavingCardModel) = leaving.keepForever(card)
-
-        fun leavingItem(card: LeavingCardModel): JellyfinItem = leaving.itemFor(card)
-
-        fun onLeavingAction(message: PruneMessage) = leaving.actions.onAction(message)
-
-        fun consumeLeavingMessage() = leaving.actions.consumeMessage()
 
         private fun observeConnectivityChanges() {
             connectivityRefresher.reloadOnChange(viewModelScope) { refresh() }

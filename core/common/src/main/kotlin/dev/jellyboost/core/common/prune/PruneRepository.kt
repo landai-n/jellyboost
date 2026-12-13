@@ -1,6 +1,7 @@
 package dev.jellyboost.core.common.prune
 
 import dev.jellyboost.core.common.AppResult
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -14,14 +15,24 @@ import kotlinx.coroutines.flow.StateFlow
 interface PruneRepository {
     val leaving: StateFlow<LeavingState>
 
-    /** Reads the notices again. Ignored while nothing observes [leaving]. */
+    /**
+     * Every keep-forever state a change answered with, whichever screen made it, so a page showing that title (or
+     * a season of that series) can read it again.
+     */
+    val keepForeverChanges: SharedFlow<KeepForeverState>
+
+    /** Reads the notices again, cutting short any retry wait. Ignored while nothing observes [leaving]. */
     fun refreshNotices()
+
+    /** [refreshNotices], only when the last read is older than five minutes (a screen coming back). */
+    fun refreshNoticesIfStale()
 
     /**
      * "Keep it": the title stays and the next candidate takes its place. On success the notice leaves [leaving] and
-     * its replacements join; on a 409 or 404 the notices are read again.
+     * the notices are read again (the candidates the server names in its answer are not filtered for this account,
+     * so only the read shows them); after any failure they are read again too.
      */
-    suspend fun keep(noticeId: String): AppResult<Unit>
+    suspend fun keep(noticeId: String): AppResult<PruneChange<Unit>>
 
     /** Undoes a recent keep; the notices are read again either way. */
     suspend fun undoKeep(noticeId: String): AppResult<Unit>
@@ -29,11 +40,14 @@ interface PruneRepository {
     /** `null` when there is nothing to show: not a Jellyboost server, or not a title the account can see. */
     suspend fun keepForeverState(itemId: String): AppResult<KeepForeverState?>
 
-    /** Keeps [itemId] forever ([keep]) or lets it go; the notices are read again after a success. */
+    /**
+     * Keeps [itemId] forever ([keep]) or lets it go. After a success the notices it covers (the title, or a series'
+     * seasons) leave [leaving] at once, the notices are read again, and the state is sent on [keepForeverChanges].
+     */
     suspend fun setKeepForever(
         itemId: String,
         keep: Boolean,
-    ): AppResult<KeepForeverState>
+    ): AppResult<PruneChange<KeepForeverState>>
 
     /**
      * Many titles at once, sent in requests of at most [PruneRules.MAX_BATCH] ids. `null` when not a Jellyboost

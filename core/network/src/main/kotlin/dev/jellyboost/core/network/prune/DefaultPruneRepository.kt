@@ -14,6 +14,7 @@ import dev.jellyboost.core.common.prune.KeepForeverStates
 import dev.jellyboost.core.common.prune.LeavingKind
 import dev.jellyboost.core.common.prune.LeavingNotice
 import dev.jellyboost.core.common.prune.LeavingState
+import dev.jellyboost.core.common.prune.PruneChange
 import dev.jellyboost.core.common.prune.PruneRepository
 import dev.jellyboost.core.common.prune.PruneRules
 import dev.jellyboost.core.common.runCatchingUnlessCancelled
@@ -25,6 +26,7 @@ import dev.jellyboost.core.network.jellyboost.JellyboostApi
 import dev.jellyboost.core.network.jellyboost.JellyboostPruneKeepForeverStateDto
 import dev.jellyboost.core.network.jellyboost.JellyboostPruneNoticeDto
 import dev.jellyboost.core.network.model.SessionIdentity
+import dev.jellyboost.core.network.model.SessionState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -34,15 +36,19 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -60,13 +66,14 @@ import javax.inject.Singleton
  * [PruneRepository] over the seam, gated by [ServerCapabilitiesRepository].
  *
  * The notices are read once each time the account is seen online on a Jellyboost server, and again on
- * [refreshNotices]. A network failure, 5xx, 408 or 429 is retried with capped backoff while observed; another 4xx
- * leaves the row empty for the session; a 404 from the notices means the routes are gone, and [leaving] reads
+ * [refreshNotices] (which cuts short a retry wait) or [refreshNoticesIfStale]. A network failure, 5xx, 408 or 429
+ * is retried with backoff doubling from 2 s up to 5 minutes while observed; any other 4xx is not retried on its
+ * own, and the notices read before it stay; a 404 from the notices means the routes are gone, and [leaving] reads
  * [LeavingState.Absent] for the rest of the session. Offline, the notices read earlier in the session stay (in
  * memory only), with [LeavingState.Available.online] `false`.
  *
- * One-off reads and changes send nothing unless the gate says Jellyboost for the signed-in session; every answer
- * is recorded only for the session that asked.
+ * One-off reads and changes send nothing unless the gate says Jellyboost for the signed-in session. An answer
+ * that arrives after the session changed is dropped by [JellyboostApi] itself; [record] checks again.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
@@ -85,6 +92,15 @@ internal class DefaultPruneRepository
 
         private val reloadRequests =
             MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+        /** True for [STALE_AFTER_MS] after a finished read; cleared when the reading stops. */
+        @Volatile
+        private var fresh = false
+
+        private val mutableKeepForeverChanges =
+            MutableSharedFlow<KeepForeverState>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+        override val keepForeverChanges: SharedFlow<KeepForeverState> = mutableKeepForeverChanges.asSharedFlow()
 
         /**
          * Starts from [LeavingState.Unknown] for every new subscriber: an earlier session's answer is never
@@ -113,19 +129,26 @@ internal class DefaultPruneRepository
             reloadRequests.tryEmit(Unit)
         }
 
-        override suspend fun keep(noticeId: String): AppResult<Unit> =
+        override fun refreshNoticesIfStale() {
+            if (!fresh) refreshNotices()
+        }
+
+        override suspend fun keep(noticeId: String): AppResult<PruneChange<Unit>> =
             detached {
                 val identity = gatedIdentity() ?: return@detached absent()
+                val sentAt = System.currentTimeMillis()
                 when (val result = api.keepPruneNotice(identity, noticeId)) {
                     is AppResult.Success -> {
-                        val replacements = result.value.replacements.mapNotNull { it.toPendingNotice() }
                         record(identity) { current ->
                             val kept = result.value.kept.id
-                            val remaining = current.notices.orEmpty().filterNot { it.id == kept || it.id == noticeId }
-                            val merged = remaining + replacements.filterNot { r -> remaining.any { it.id == r.id } }
-                            current.copy(notices = PruneRules.sortedBySoonest(merged))
+                            current.copy(notices = current.notices?.filterNot { it.id == kept || it.id == noticeId })
                         }
-                        AppResult.Success(Unit)
+                        // The answer's replacements are not filtered for what this account may see; the read is.
+                        refreshNotices()
+                        val kept = result.value.kept
+                        val resolvedAt = kept.resolvedAt?.let(::parseServerInstant)?.toEpochMilli()
+                        val byThisCall = madeByThisCall(resolvedAt, kept.resolvedByName, currentUserName(), sentAt)
+                        AppResult.Success(PruneChange(Unit, byThisCall))
                     }
 
                     is AppResult.Failure -> {
@@ -168,14 +191,33 @@ internal class DefaultPruneRepository
         override suspend fun setKeepForever(
             itemId: String,
             keep: Boolean,
-        ): AppResult<KeepForeverState> =
+        ): AppResult<PruneChange<KeepForeverState>> =
             detached {
                 val identity = gatedIdentity() ?: return@detached absent()
+                val sentAt = System.currentTimeMillis()
                 when (val result = api.setKeepForever(identity, itemId, keep)) {
                     is AppResult.Success -> {
+                        val state = result.value.toModel()
+                        if (state.kept) {
+                            val id = PruneRules.normalizeId(state.itemId)
+                            record(identity) { current ->
+                                current.copy(notices = current.notices?.filterNot { it.isCoveredBy(id) })
+                            }
+                        }
                         // Notices are withdrawn for a title kept forever and others announced in their place.
                         refreshNotices()
-                        AppResult.Success(result.value.toModel())
+                        mutableKeepForeverChanges.tryEmit(state)
+                        val keptAt =
+                            result.value.keptAt
+                                ?.let(::parseServerInstant)
+                                ?.toEpochMilli()
+                        val byThisCall =
+                            !keep ||
+                                (
+                                    !state.inherited &&
+                                        madeByThisCall(keptAt, result.value.keptByName, currentUserName(), sentAt)
+                                )
+                        AppResult.Success(PruneChange(state, byThisCall))
                     }
 
                     is AppResult.Failure -> result
@@ -216,6 +258,8 @@ internal class DefaultPruneRepository
          */
         private suspend fun <T> detached(block: suspend () -> T): T = scope.async(ioDispatcher) { block() }.await()
 
+        private fun currentUserName(): String? = (sessionStateHolder.state.value as? SessionState.LoggedIn)?.userName
+
         /** The signed-in session, only while the gate says Jellyboost for it and the routes were not found gone. */
         private fun gatedIdentity(): SessionIdentity? {
             val identity = sessionStateHolder.identity ?: return null
@@ -229,10 +273,16 @@ internal class DefaultPruneRepository
             online: Boolean,
         ): Flow<LeavingState> =
             channelFlow {
+                fresh = false
                 if (online) {
                     launch {
-                        load(identity)
-                        reloadRequests.collect { load(identity) }
+                        merge(flowOf(Unit), reloadRequests).collectLatest {
+                            fresh = false
+                            load(identity)
+                            fresh = true
+                            delay(STALE_AFTER_MS)
+                            fresh = false
+                        }
                     }
                 }
                 held
@@ -266,7 +316,7 @@ internal class DefaultPruneRepository
             when {
                 transient -> return ReadOutcome.RETRY
                 error is AppError.NotFound -> record(identity) { it.copy(gone = true) }
-                else -> Timber.w("Leaving notices refused for this session: %s", error::class.simpleName)
+                else -> Timber.w("Leaving notices refused, not retried until asked: %s", error::class.simpleName)
             }
             return ReadOutcome.DONE
         }
@@ -291,7 +341,10 @@ internal class DefaultPruneRepository
 
         private fun heldFor(identity: SessionIdentity): Held? = held.value?.takeIf { it.identity == identity }
 
-        /** Dropped when [identity] is no longer the session: the answer belongs to nobody on screen. */
+        /**
+         * Dropped when [identity] is no longer the session: the answer belongs to nobody on screen. A second guard
+         * behind [JellyboostApi]'s own, for the instant between its check and this write.
+         */
         private fun record(
             identity: SessionIdentity,
             transform: (Held) -> Held,
@@ -325,6 +378,7 @@ internal class DefaultPruneRepository
             const val STOP_TIMEOUT_MS = 5_000L
             const val INITIAL_BACKOFF_MS = 2_000L
             const val MAX_BACKOFF_MS = 300_000L
+            const val STALE_AFTER_MS = 300_000L
             const val HTTP_TOO_MANY_REQUESTS = 429
         }
     }
@@ -360,6 +414,29 @@ internal fun parseServerInstant(text: String): Instant? =
     runCatchingUnlessCancelled { OffsetDateTime.parse(text).toInstant() }
         .recoverCatching { LocalDateTime.parse(text).toInstant(ZoneOffset.UTC) }
         .getOrNull()
+
+/** How far this device's clock may run ahead of the server's before a change of ours reads as an earlier one. */
+internal const val CLOCK_SLACK_MS = 30_000L
+
+/**
+ * Whether the server's answer shows the change as this call's: recorded at or after the call was sent (by the
+ * server's timestamp, within [CLOCK_SLACK_MS]) and, when the server names who made it, by this account. No
+ * timestamp, or another name, means it was already done: no Undo, which would revert someone else's change.
+ */
+internal fun madeByThisCall(
+    changedAtEpochMillis: Long?,
+    changedByName: String?,
+    currentUserName: String?,
+    sentAtEpochMillis: Long,
+): Boolean =
+    changedAtEpochMillis != null &&
+        changedAtEpochMillis >= sentAtEpochMillis - CLOCK_SLACK_MS &&
+        (changedByName == null || changedByName.equals(currentUserName, ignoreCase = true))
+
+/** A notice the keep-forever flag on [normalizedItemId] withdraws: the title itself, or a season of that series. */
+private fun LeavingNotice.isCoveredBy(normalizedItemId: String): Boolean =
+    PruneRules.normalizeId(itemId) == normalizedItemId ||
+        seriesId?.let(PruneRules::normalizeId) == normalizedItemId
 
 private fun JellyboostPruneKeepForeverStateDto.toModel() =
     KeepForeverState(itemId = itemId, kept = kept, inherited = inherited, canChange = canChange, enabled = enabled)

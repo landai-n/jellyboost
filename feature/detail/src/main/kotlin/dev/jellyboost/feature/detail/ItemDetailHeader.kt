@@ -307,6 +307,7 @@ private fun DetailForeverToggle(
 ) {
     if (leaving.foreverView != KeepForeverView.TOGGLE) return
     KeepForeverToggle(
+        target = leaving.title,
         kept = leaving.kept,
         busy = leaving.foreverBusy,
         online = leaving.online,
@@ -329,14 +330,17 @@ private fun DetailLeavingBlock(
     val now by rememberWallClockMillis()
     val lines =
         leaving.lines.map { line ->
+            val season = seasonLabel(line.seasonNumber)
             LeavingPanelLine(
                 noticeId = line.noticeId,
-                seasonLabel = seasonLabel(line.seasonNumber),
+                seasonLabel = season,
+                target = season ?: leaving.title,
                 pruneAtEpochMillis = line.pruneAtEpochMillis,
                 showKeep = line.showKeep,
                 showKeepForever = line.showKeepForever,
                 keeping = line.keeping,
                 keepingForever = line.keepingForever,
+                busy = line.busy,
             )
         }
     LeavingPanel(

@@ -24,17 +24,23 @@ fun pruneMessageText(message: PruneMessage): String =
         is PruneMessage.BatchDone -> batchText(message)
     }
 
-/** Undo after a keep, Retry only where retrying can help, nothing otherwise. */
+/** Undo after a keep (only for what is left of its window), Retry only where retrying can help, nothing otherwise. */
 @Composable
 fun pruneMessageButton(
     message: PruneMessage,
     onAction: (PruneMessage) -> Unit,
+    nowMillis: Long,
 ): SnackbarButton? {
+    val undoLeft = message.undoRemainingMillis(nowMillis)
+    if (undoLeft != null) {
+        return SnackbarButton(
+            label = stringResource(R.string.prune_action_undo),
+            onAction = { onAction(message) },
+            durationMillis = undoLeft,
+        )
+    }
     val label =
         when {
-            message is PruneMessage.Kept || message is PruneMessage.KeptForever ->
-                stringResource(R.string.prune_action_undo)
-
             message is PruneMessage.KeepFailed && message.retry -> stringResource(R.string.state_retry)
             message is PruneMessage.KeepForeverFailed && message.retry -> stringResource(R.string.state_retry)
             message is PruneMessage.UndoFailed && message.retry -> stringResource(R.string.state_retry)

@@ -1,11 +1,13 @@
 package dev.jellyboost.feature.library
 
+import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.prune.KeepForeverFlag
 import dev.jellyboost.core.common.prune.KeepForeverOptions
 import dev.jellyboost.core.common.prune.KeepForeverState
 import dev.jellyboost.core.common.prune.KeepForeverStates
 import dev.jellyboost.core.common.prune.LeavingState
+import dev.jellyboost.core.common.prune.PruneChange
 import dev.jellyboost.core.common.prune.PruneRepository
 import dev.jellyboost.core.common.selection.ItemSelection
 import dev.jellyboost.core.ui.prune.PruneMessage
@@ -117,7 +119,7 @@ class LibraryKeepForeverTest {
         runTest {
             coEvery { prune.keepForeverStates(any()) } returns AppResult.Success(states)
             coEvery { prune.setKeepForever(any(), any()) } answers {
-                AppResult.Success(KeepForeverState(firstArg(), secondArg(), false, true, true))
+                AppResult.Success(PruneChange(KeepForeverState(firstArg(), secondArg(), false, true, true), true))
             }
             val subject = subject()
 
@@ -128,5 +130,21 @@ class LibraryKeepForeverTest {
             coVerify(exactly = 0) { prune.setKeepForever("a", any()) }
             coVerify(exactly = 0) { prune.setKeepForever("c", any()) }
             subject.actions.message.value shouldBe PruneMessage.BatchDone(keep = false, changed = 1, failed = 0)
+        }
+
+    @Test
+    fun `a batch refused by the server stops and says the account may not`() =
+        runTest {
+            val open = KeepForeverFlag(kept = false, inherited = false)
+            coEvery { prune.keepForeverStates(any()) } returns
+                AppResult.Success(states.copy(flags = mapOf("a" to open, "b" to open, "c" to open)))
+            coEvery { prune.setKeepForever(any(), any()) } returns AppResult.Failure(AppError.Unauthorized())
+            val subject = subject()
+
+            subject.run(listOf("a", "b", "c"), keep = true)
+            settle()
+
+            coVerify(exactly = 1) { prune.setKeepForever(any(), any()) }
+            subject.actions.message.value shouldBe PruneMessage.KeepRefused
         }
 }

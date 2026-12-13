@@ -66,7 +66,8 @@ import kotlinx.coroutines.delay
  *
  * @property seasonNumber set for a season notice only; 0 reads "Specials".
  * @property year a movie's production year, when known.
- * @property online offline the buttons stay drawn but dimmed, and a tap only explains why nothing happens.
+ * @property online offline the buttons stay drawn but dimmed, say why as their state, and a tap only explains it.
+ * @property busy a keep or keep-forever of this title is in flight: both buttons wait.
  */
 @Immutable
 data class LeavingCardModel(
@@ -82,6 +83,7 @@ data class LeavingCardModel(
     val showKeepForever: Boolean,
     val keeping: Boolean = false,
     val keepingForever: Boolean = false,
+    val busy: Boolean = keeping || keepingForever,
     val online: Boolean = true,
 )
 
@@ -90,16 +92,20 @@ data class LeavingCardModel(
  *
  * @property seasonLabel the season's name on a series page; `null` on a movie, season or episode page, whose
  *   line names no title.
+ * @property target what the buttons name to assistive technology ("Keep Season 2 forever"): the season, or the
+ *   page's title.
  */
 @Immutable
 data class LeavingPanelLine(
     val noticeId: String,
     val seasonLabel: String?,
+    val target: String,
     val pruneAtEpochMillis: Long,
     val showKeep: Boolean,
     val showKeepForever: Boolean,
     val keeping: Boolean = false,
     val keepingForever: Boolean = false,
+    val busy: Boolean = keeping || keepingForever,
 )
 
 /** The wall clock, read again every minute while composed: countdowns cross midnight on screen. */
@@ -183,18 +189,43 @@ fun LeavingCard(
             }
             CardLines(title = model.title, secondLine = secondLine)
         }
-        if (model.showKeep || model.showKeepForever) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraSmall, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (model.showKeep) {
-                    KeepItButton(keeping = model.keeping, online = model.online, onClick = onKeep)
-                }
-                if (model.showKeepForever) {
-                    KeepForeverIconButton(busy = model.keepingForever, online = model.online, onClick = onKeepForever)
-                }
-            }
+        CardButtons(model = model, onKeep = onKeep, onKeepForever = onKeepForever)
+    }
+}
+
+/**
+ * The ∞ is measured first (the pill is weighted), so it keeps its 48dp at any text size and in any language; the
+ * pill ellipsizes in what is left.
+ */
+@Composable
+private fun CardButtons(
+    model: LeavingCardModel,
+    onKeep: () -> Unit,
+    onKeepForever: () -> Unit,
+) {
+    if (!model.showKeep && !model.showKeepForever) return
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraSmall, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (model.showKeep) {
+            KeepItButton(
+                target = model.title,
+                keeping = model.keeping,
+                enabled = !model.busy,
+                online = model.online,
+                onClick = onKeep,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+        }
+        if (model.showKeepForever) {
+            KeepForeverIconButton(
+                target = model.title,
+                busy = model.keepingForever,
+                enabled = !model.busy,
+                online = model.online,
+                onClick = onKeepForever,
+            )
         }
     }
 }
@@ -250,40 +281,51 @@ fun LeavingCountdownPill(
 /** Offline it stays tappable, dimmed: the tap says why nothing can happen. */
 @Composable
 fun KeepItButton(
+    target: String,
     keeping: Boolean,
     online: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = !keeping,
 ) {
+    val label = stringResource(R.string.prune_keep_named, target)
     GhostPillButton(
         text = stringResource(if (keeping) R.string.prune_keeping else R.string.prune_keep_it),
         onClick = onClick,
-        modifier = modifier.alpha(if (online) 1f else OFFLINE_ALPHA),
-        enabled = !keeping,
+        modifier = modifier.alpha(if (online) 1f else OFFLINE_ALPHA).semantics { contentDescription = label },
+        enabled = enabled,
         small = true,
         loading = keeping,
+        stateDescription = if (online) null else stringResource(R.string.prune_offline_keep),
     )
 }
 
 /** The bare ∞ of a card or a panel line: keeps that one title forever. */
 @Composable
 fun KeepForeverIconButton(
+    target: String,
     busy: Boolean,
     online: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = !busy,
 ) {
-    val label = stringResource(R.string.prune_keep_forever)
-    val busyState = stringResource(R.string.state_busy)
+    val label = stringResource(R.string.prune_keep_forever_named, target)
+    val state =
+        when {
+            busy -> stringResource(R.string.state_busy)
+            !online -> stringResource(R.string.prune_offline_keep_forever)
+            else -> null
+        }
     Box(
         modifier =
             modifier
                 .size(Dimens.MinTouchTarget)
                 .clip(CircleShape)
-                .clickable(enabled = !busy, role = Role.Button, onClick = onClick)
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
                 .semantics {
                     contentDescription = label
-                    if (busy) stateDescription = busyState
+                    if (state != null) stateDescription = state
                 },
         contentAlignment = Alignment.Center,
     ) {
@@ -306,6 +348,7 @@ fun KeepForeverIconButton(
  */
 @Composable
 fun KeepForeverToggle(
+    target: String,
     kept: Boolean,
     busy: Boolean,
     online: Boolean,
@@ -313,8 +356,8 @@ fun KeepForeverToggle(
     modifier: Modifier = Modifier,
     size: Dp = Dimens.PillHeight,
 ) {
-    val label = stringResource(R.string.prune_keep_forever)
-    val state =
+    val label = stringResource(R.string.prune_keep_forever_named, target)
+    val current =
         stringResource(
             when {
                 busy -> R.string.state_busy
@@ -322,6 +365,7 @@ fun KeepForeverToggle(
                 else -> R.string.prune_not_kept_forever
             },
         )
+    val state = if (online) current else describeParts(current, stringResource(R.string.prune_offline_keep_forever))
     Box(modifier = modifier.size(Dimens.MinTouchTarget), contentAlignment = Alignment.Center) {
         Box(
             modifier =
@@ -453,10 +497,22 @@ private fun LeavingPanelRow(
             PanelLineText(label = line.seasonLabel, countdown = countdown, modifier = Modifier.weight(1f))
         }
         if (line.showKeep) {
-            KeepItButton(keeping = line.keeping, online = online, onClick = onKeep)
+            KeepItButton(
+                target = line.target,
+                keeping = line.keeping,
+                enabled = !line.busy,
+                online = online,
+                onClick = onKeep,
+            )
         }
         if (line.showKeepForever) {
-            KeepForeverIconButton(busy = line.keepingForever, online = online, onClick = onKeepForever)
+            KeepForeverIconButton(
+                target = line.target,
+                busy = line.keepingForever,
+                enabled = !line.busy,
+                online = online,
+                onClick = onKeepForever,
+            )
         }
     }
 }
@@ -510,6 +566,8 @@ private val SpinnerStroke = 2.dp
 
 private val PanelMaxWidth = 640.dp
 
+private const val DAY_MILLIS = 86_400_000L
+
 private val PreviewCard =
     LeavingCardModel(
         noticeId = "n1",
@@ -539,8 +597,15 @@ private fun LeavingPanelPreview() {
         LeavingPanel(
             lines =
                 listOf(
-                    LeavingPanelLine("n1", "Season 2", 86_400_000L, showKeep = true, showKeepForever = true),
-                    LeavingPanelLine("n2", "Specials", 6 * 86_400_000L, showKeep = true, showKeepForever = true),
+                    LeavingPanelLine("n1", "Season 2", "Season 2", DAY_MILLIS, showKeep = true, showKeepForever = true),
+                    LeavingPanelLine(
+                        noticeId = "n2",
+                        seasonLabel = "Specials",
+                        target = "Specials",
+                        pruneAtEpochMillis = 6 * DAY_MILLIS,
+                        showKeep = true,
+                        showKeepForever = true,
+                    ),
                 ),
             online = true,
             nowEpochMillis = 0L,

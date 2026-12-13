@@ -66,6 +66,15 @@ data class KeepForeverState(
     val enabled: Boolean,
 )
 
+/**
+ * A change's answer. [byThisCall] is `false` when the server found the change already made — by someone else, or
+ * earlier — so an Undo would revert what this call did not do.
+ */
+data class PruneChange<out T>(
+    val value: T,
+    val byThisCall: Boolean,
+)
+
 data class KeepForeverFlag(
     val kept: Boolean,
     val inherited: Boolean,

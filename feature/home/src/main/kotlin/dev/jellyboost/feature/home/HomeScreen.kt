@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
@@ -79,6 +80,7 @@ import dev.jellyboost.core.ui.component.ThumbCard
 import dev.jellyboost.core.ui.component.libraryIcon
 import dev.jellyboost.core.ui.component.rememberActionSnackbar
 import dev.jellyboost.core.ui.component.rememberWallClockMillis
+import dev.jellyboost.core.ui.prune.isExpired
 import dev.jellyboost.core.ui.prune.pruneMessageButton
 import dev.jellyboost.core.ui.prune.pruneMessageText
 import dev.jellyboost.core.ui.text.episodeNumberLabel
@@ -101,20 +103,27 @@ fun HomeScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val leavingRow by viewModel.leavingRow.collectAsStateWithLifecycle()
     val leavingMessage by viewModel.leavingMessage.collectAsStateWithLifecycle()
+    val leaving = viewModel.leaving
     val snackbarHostState =
         rememberActionSnackbar(
             message = leavingMessage,
-            onShown = viewModel::consumeLeavingMessage,
-            action = { pruneMessageButton(it, viewModel::onLeavingAction) },
+            onShown = leaving.actions::consumeMessage,
+            action = { pruneMessageButton(it, leaving.actions::onAction, leaving.actions.now()) },
+            isStale = { it.isExpired(leaving.actions.now()) },
         ) { pruneMessageText(it) }
     val leavingActions =
         remember(viewModel, actions) {
             LeavingRowActions(
-                onOpen = { card -> actions.onItemClick(viewModel.leavingItem(card)) },
-                onKeep = viewModel::keep,
-                onKeepForever = viewModel::keepForever,
+                onOpen = { card -> actions.onItemClick(leaving.itemFor(card)) },
+                onKeep = leaving::keep,
+                onKeepForever = leaving::keepForever,
             )
         }
+    // Coming back to Home (from another screen or the background) reads the notices again if they are old.
+    LifecycleStartEffect(leaving) {
+        leaving.onStart()
+        onStopOrDispose {}
+    }
     Box(modifier = modifier.fillMaxSize()) {
         HomeContent(
             state = state,

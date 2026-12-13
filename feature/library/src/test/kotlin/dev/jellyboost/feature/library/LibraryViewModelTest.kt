@@ -13,6 +13,8 @@ import dev.jellyboost.core.common.model.JellyfinItem
 import dev.jellyboost.core.common.model.SortBy
 import dev.jellyboost.core.common.model.SortOrder
 import dev.jellyboost.core.common.model.UserData
+import dev.jellyboost.core.common.prune.LeavingState
+import dev.jellyboost.core.common.prune.PruneRepository
 import dev.jellyboost.core.common.selection.BatchOutcome
 import dev.jellyboost.core.common.selection.BatchReport
 import dev.jellyboost.core.common.selection.SelectionAction
@@ -72,6 +74,12 @@ class LibraryViewModelTest {
         }
 
     private val queries = mutableListOf<ItemQuery>()
+
+    /** The keep-forever entries have their own tests; here the server is not known yet. */
+    private val prune =
+        mockk<PruneRepository>(relaxed = true) {
+            every { leaving } returns MutableStateFlow(LeavingState.Unknown)
+        }
 
     /** Captured so a test can play the paging source and report a total as a real first page does. */
     private val totalCountSinks = mutableListOf<(Int) -> Unit>()
@@ -732,6 +740,7 @@ class LibraryViewModelTest {
                 SavedStateHandle(
                     mapOf("libraryId" to LIBRARY_ID, "libraryName" to "Movies"),
                 ),
+            prune = prune,
         )
 
     /**

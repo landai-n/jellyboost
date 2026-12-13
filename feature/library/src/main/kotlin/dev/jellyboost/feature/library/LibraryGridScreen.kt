@@ -63,6 +63,7 @@ import dev.jellyboost.core.common.model.FilterOptions
 import dev.jellyboost.core.common.model.JellyfinItem
 import dev.jellyboost.core.common.model.SortBy
 import dev.jellyboost.core.common.model.SortOrder
+import dev.jellyboost.core.common.selection.BatchReport
 import dev.jellyboost.core.common.selection.ItemSelection
 import dev.jellyboost.core.common.selection.SelectionIntent
 import dev.jellyboost.core.ui.component.ActionPillChip
@@ -77,8 +78,11 @@ import dev.jellyboost.core.ui.component.PosterCard
 import dev.jellyboost.core.ui.component.ScreenHeader
 import dev.jellyboost.core.ui.component.ScreenHeaderTitle
 import dev.jellyboost.core.ui.component.SelectionAppBar
+import dev.jellyboost.core.ui.component.SelectionMenuEntry
 import dev.jellyboost.core.ui.component.batchOutcomeText
-import dev.jellyboost.core.ui.component.rememberOneShotSnackbar
+import dev.jellyboost.core.ui.component.rememberActionSnackbar
+import dev.jellyboost.core.ui.prune.PruneMessage
+import dev.jellyboost.core.ui.prune.pruneMessageText
 import dev.jellyboost.core.ui.theme.Dimens
 import dev.jellyboost.core.ui.theme.JellyfinTheme
 import dev.jellyboost.core.ui.theme.JellyfinTypeExtras
@@ -110,11 +114,40 @@ fun LibraryGridScreen(
     val isSelecting by remember(selectionState) { derivedStateOf { selectionState.value.isActive } }
     val items = viewModel.items.collectAsLazyPagingItems()
     var sortMenuExpanded by remember { mutableStateOf(false) }
+    val keepForeverOptions by viewModel.keepForeverOptions.collectAsStateWithLifecycle()
+    val keepForeverMessage by viewModel.keepForeverMessage.collectAsStateWithLifecycle()
+    // One host for both batches, so their reports queue rather than stack.
+    val message = state.userMessage?.let(LibraryMessage::Batch) ?: keepForeverMessage?.let(LibraryMessage::KeepForever)
     val snackbarHostState =
-        rememberOneShotSnackbar(
-            message = state.userMessage,
-            onShown = viewModel::consumeMessage,
-        ) { batchOutcomeText(it.action, it.outcome) }
+        rememberActionSnackbar(
+            message = message,
+            onShown = {
+                when (message) {
+                    is LibraryMessage.Batch -> viewModel.consumeMessage()
+                    is LibraryMessage.KeepForever -> viewModel.keepForever.actions.consumeMessage()
+                    null -> Unit
+                }
+            },
+            action = { null },
+        ) { shown ->
+            when (shown) {
+                is LibraryMessage.Batch -> batchOutcomeText(shown.report.action, shown.report.outcome)
+                is LibraryMessage.KeepForever -> pruneMessageText(shown.message)
+            }
+        }
+    val keepLabel = stringResource(CoreUiR.string.prune_keep_forever)
+    val releaseLabel = stringResource(CoreUiR.string.prune_stop_keeping_forever)
+    val selectionMenu =
+        remember(keepForeverOptions, keepLabel, releaseLabel, viewModel) {
+            buildList {
+                if (keepForeverOptions.keep) {
+                    add(SelectionMenuEntry(keepLabel) { viewModel.keepSelectionForever(keep = true) })
+                }
+                if (keepForeverOptions.release) {
+                    add(SelectionMenuEntry(releaseLabel) { viewModel.keepSelectionForever(keep = false) })
+                }
+            }
+        }
 
     // Only intercepts while the mode is on, so Back and the system gesture pop as usual otherwise.
     BackHandler(enabled = isSelecting) { viewModel.onSelection(SelectionIntent.Clear) }
@@ -136,7 +169,11 @@ fun LibraryGridScreen(
                 // The contextual bar *replaces* the header and chip row rather than stacking over them: sort
                 // and filters re-query the grid, which must not happen with a selection open.
                 if (isSelecting) {
-                    SelectionOverlay(selection = selectionState, onIntent = viewModel::onSelection)
+                    SelectionOverlay(
+                        selection = selectionState,
+                        onIntent = viewModel::onSelection,
+                        menu = selectionMenu,
+                    )
                 } else {
                     LibraryHeader(
                         title = state.libraryName,
@@ -384,8 +421,20 @@ private fun SortLabelAction(
 private fun SelectionOverlay(
     selection: State<ItemSelection>,
     onIntent: (SelectionIntent) -> Unit,
+    menu: List<SelectionMenuEntry>,
 ) {
-    SelectionAppBar(count = selection.value.count, onIntent = onIntent)
+    SelectionAppBar(count = selection.value.count, onIntent = onIntent, menu = menu)
+}
+
+/** What the grid's one snackbar host is showing. */
+private sealed interface LibraryMessage {
+    data class Batch(
+        val report: BatchReport,
+    ) : LibraryMessage
+
+    data class KeepForever(
+        val message: PruneMessage,
+    ) : LibraryMessage
 }
 
 /**

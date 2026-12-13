@@ -15,11 +15,14 @@ import dev.jellyboost.core.common.model.JellyfinItem
 import dev.jellyboost.core.common.model.SortBy
 import dev.jellyboost.core.common.model.SortOrder
 import dev.jellyboost.core.common.model.UserData
+import dev.jellyboost.core.common.prune.KeepForeverOptions
+import dev.jellyboost.core.common.prune.PruneRepository
 import dev.jellyboost.core.common.selection.BatchReport
 import dev.jellyboost.core.common.selection.ItemSelection
 import dev.jellyboost.core.common.selection.SelectionAction
 import dev.jellyboost.core.common.selection.SelectionIntent
 import dev.jellyboost.core.common.selection.runSelectionBatch
+import dev.jellyboost.core.ui.prune.PruneMessage
 import dev.jellyboost.data.ConnectivityRefresher
 import dev.jellyboost.data.JellyfinRepository
 import dev.jellyboost.data.downloads.DownloadRepository
@@ -59,6 +62,7 @@ class LibraryViewModel
         private val userDataRepository: UserDataRepository,
         private val connectivityRefresher: ConnectivityRefresher,
         savedStateHandle: SavedStateHandle,
+        prune: PruneRepository,
     ) : ViewModel() {
         private val libraryId: String = savedStateHandle.get<String>(KEY_LIBRARY_ID).orEmpty()
 
@@ -76,6 +80,22 @@ class LibraryViewModel
          * visible cell to the sort key, the filters and the facets as well.
          */
         val selection: StateFlow<ItemSelection> = _selection.asStateFlow()
+
+        /** The selection menu's keep-forever entries; the screen reads its messages directly. */
+        internal val keepForever = LibraryKeepForever(prune, _selection, viewModelScope)
+
+        /** Which keep-forever entries the selection bar's menu offers for what is selected. */
+        val keepForeverOptions: StateFlow<KeepForeverOptions> = keepForever.options
+
+        val keepForeverMessage: StateFlow<PruneMessage?> = keepForever.actions.message
+
+        /** Like the bar's other actions, the selection ends before the work starts. */
+        fun keepSelectionForever(keep: Boolean) {
+            val ids = _selection.value.ids.toList()
+            if (ids.isEmpty()) return
+            dropSelection()
+            keepForever.run(ids, keep)
+        }
 
         /**
          * Collected once and shared with the batch *Download* action: `observeStates()` is a Room

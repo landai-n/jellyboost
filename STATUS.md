@@ -215,8 +215,8 @@ lives in `:core:network` (gate and seam stay internal). See
   buttons, not the canvas's pill buttons (minor; left as is).
 - **Next:** the instrumented run above.
 
-**Wave 3 — Leaving soon / Keep it / Keep forever (2026-12-13; on branch, gate green; not walked on a
-device; not yet adversarially reviewed).** Built from the approved Claude Design canvas. Home gains a
+**Wave 3 — Leaving soon / Keep it / Keep forever (2026-12-13; on branch, gate green; adversarially
+reviewed, all 20 confirmed findings fixed; not walked on a device).** Built from the approved Claude Design canvas. Home gains a
 "Leaving Jellyboost soon" row (first row under the hero) on Jellyboost servers with pending notices:
 countdown pills, *Keep it* with Undo, ∞ *Keep forever* with Undo. Movie, series and season pages gain the
 ∞ toggle (beside Watched) or a read-only "Kept forever" mark, and a leaving panel under the action row
@@ -224,14 +224,18 @@ countdown pills, *Keep it* with Undo, ∞ *Keep forever* with Undo. Movie, serie
 *Keep forever* / *Stop keeping forever*. Absent on stock servers; offline the countdowns stay and the
 buttons only say why nothing happens. The contract lives in `:core:common` (`PruneRepository`), the
 implementation in `:core:network`. See [`docs/features/pruning.md`](docs/features/pruning.md);
-DECISIONS.md 2026-12-13, *M15 wave 3*.
+DECISIONS.md 2026-12-13, *M15 wave 3* and *M15 wave 3 review fixes* (which also records the
+server-side roots: unfiltered `replacements`, "already kept" answered like "kept", Undo not checking who kept).
 - **Known gaps:** not walked on the test tablet; `LeavingA11yTest` compiled, not run. No item
   long-press menu exists, so the keep-forever entries are in the batch selection menu only. The Undo
   snackbar's accessibility-timeout stretch is not pinned by a unit test (Compose-only). Translations of
   the 31 new strings for dv, fo, lb, eo, si, mn, kn, te, pa, ka, ta, mr, bn, yue, kk, mk, sq, tl and eu
   are lower-confidence; plural forms of cs, sk, lt, ar, iw, lv, pl, sl and eu deserve a native check;
-  "title" is translated loosely in th, vi, ko, ja, tr and zh-CN.
-- **Next:** `/adversarial-review` of the wave, then the device walk (row, Keep/Undo, ∞ toggle, panel on a
+  "title" is translated loosely in th, vi, ko, ja, tr and zh-CN. The two review-fix strings ("Keep %1$s",
+  "Keep %1$s forever") are lower-confidence in ka, dv, si, mn, kn, te, pa, mr, ta, fa, ar, hu, tr and yue.
+  For a non-administrator, "this keep is mine" is decided by the server's timestamp alone (the server names
+  who kept only to administrators), so a keep made by someone else within 30 s before the tap still offers Undo.
+- **Next:** the device walk (row, Keep/Undo, ∞ toggle, panel on a
   series, batch menu, offline, a stock server).
 
 ## Milestone: M14 — Breadth & theming (paused 2026-12-12: tracks 1, 4 and 6 landed; tracks 2, 3, 5 and track 6's owed checks deferred to after M15; `m14` not yet tagged)

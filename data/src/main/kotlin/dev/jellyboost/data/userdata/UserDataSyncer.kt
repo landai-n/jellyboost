@@ -25,7 +25,7 @@ import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.exception.InvalidStatusException
 import org.jellyfin.sdk.api.client.extensions.userApi
-import org.jellyfin.sdk.api.client.extensions.userLibraryApi
+import org.jellyfin.sdk.api.client.extensions.libraryApi
 import timber.log.Timber
 import java.net.HttpURLConnection
 import java.time.Clock
@@ -354,7 +354,7 @@ internal class UserDataSyncer
             val fetched =
                 requestAs(identity) {
                     runCatchingApi {
-                        apiClient.userLibraryApi
+                        apiClient.libraryApi
                             .getItem(itemId = row.itemId, userId = row.userId)
                             .content.userData
                             ?.toServerUserData()

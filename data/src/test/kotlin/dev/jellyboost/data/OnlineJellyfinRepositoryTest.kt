@@ -33,18 +33,14 @@ import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.Response
 import org.jellyfin.sdk.api.client.exception.InvalidStatusException
 import org.jellyfin.sdk.api.client.exception.TimeoutException
-import org.jellyfin.sdk.api.client.extensions.itemsApi
 import org.jellyfin.sdk.api.client.extensions.libraryApi
-import org.jellyfin.sdk.api.client.extensions.playlistsApi
-import org.jellyfin.sdk.api.client.extensions.tvShowsApi
-import org.jellyfin.sdk.api.client.extensions.userLibraryApi
-import org.jellyfin.sdk.api.client.extensions.userViewsApi
-import org.jellyfin.sdk.api.operations.ItemsApi
+import org.jellyfin.sdk.api.client.extensions.playlistApi
+import org.jellyfin.sdk.api.client.extensions.showApi
+import org.jellyfin.sdk.api.client.extensions.userViewApi
 import org.jellyfin.sdk.api.operations.LibraryApi
-import org.jellyfin.sdk.api.operations.PlaylistsApi
-import org.jellyfin.sdk.api.operations.TvShowsApi
-import org.jellyfin.sdk.api.operations.UserLibraryApi
-import org.jellyfin.sdk.api.operations.UserViewsApi
+import org.jellyfin.sdk.api.operations.PlaylistApi
+import org.jellyfin.sdk.api.operations.ShowApi
+import org.jellyfin.sdk.api.operations.UserViewApi
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemDtoQueryResult
 import org.jellyfin.sdk.model.api.BaseItemKind
@@ -78,12 +74,10 @@ import java.util.UUID
 @OptIn(ExperimentalCoroutinesApi::class)
 class OnlineJellyfinRepositoryTest {
     private val apiClient = mockk<ApiClient>()
-    private val userViewsApi = mockk<UserViewsApi>()
-    private val itemsApi = mockk<ItemsApi>()
-    private val tvShowsApi = mockk<TvShowsApi>()
-    private val userLibraryApi = mockk<UserLibraryApi>()
+    private val playlistApi = mockk<PlaylistApi>()
+    private val showApi = mockk<ShowApi>()
+    private val userViewApi = mockk<UserViewApi>()
     private val libraryApi = mockk<LibraryApi>()
-    private val playlistsApi = mockk<PlaylistsApi>()
     private val browseCache = mockk<BrowseCacheWriter>(relaxed = true)
     private val musicApi = mockk<MusicApi>()
     private val sessionGate = mockk<SessionGate>()
@@ -103,12 +97,10 @@ class OnlineJellyfinRepositoryTest {
     @BeforeEach
     fun setUp() {
         mockkStatic("org.jellyfin.sdk.api.client.extensions.ApiClientExtensionsKt")
-        every { apiClient.userViewsApi } returns userViewsApi
-        every { apiClient.itemsApi } returns itemsApi
-        every { apiClient.tvShowsApi } returns tvShowsApi
-        every { apiClient.userLibraryApi } returns userLibraryApi
+        every { apiClient.playlistApi } returns playlistApi
+        every { apiClient.showApi } returns showApi
+        every { apiClient.userViewApi } returns userViewApi
         every { apiClient.libraryApi } returns libraryApi
-        every { apiClient.playlistsApi } returns playlistsApi
         every { sessionGate.currentIdentity() } returns IDENTITY_A
     }
 
@@ -122,7 +114,7 @@ class OnlineJellyfinRepositoryTest {
     @Test
     fun `getUserViews returns movie, tv and music libraries as domain models`() =
         runTest {
-            coEvery { userViewsApi.getUserViews(any(), any(), any(), any()) } returns
+            coEvery { userViewApi.getUserViews(any(), any(), any(), any()) } returns
                 queryResponse(
                     listOf(
                         libraryDto(moviesLibraryId, "Movies", CollectionType.MOVIES),
@@ -132,7 +124,7 @@ class OnlineJellyfinRepositoryTest {
                         libraryDto(UUID.randomUUID(), "Photos", CollectionType.PHOTOS),
                     ),
                 )
-            coEvery { itemsApi.getItems(any<GetItemsRequest>()) } returns countResponse(0)
+            coEvery { libraryApi.getItems(any<GetItemsRequest>()) } returns countResponse(0)
 
             val result = repository.getUserViews()
 
@@ -147,7 +139,7 @@ class OnlineJellyfinRepositoryTest {
     fun `getUserViews counts each library's titles instead of trusting ChildCount`() =
         runTest {
             val showsLibraryId = UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")
-            coEvery { userViewsApi.getUserViews(any(), any(), any(), any()) } returns
+            coEvery { userViewApi.getUserViews(any(), any(), any(), any()) } returns
                 queryResponse(
                     listOf(
                         // Measured: 3 media folders for 177 movies, 6 for 20 series. `ChildCount`
@@ -157,7 +149,7 @@ class OnlineJellyfinRepositoryTest {
                     ),
                 )
             val requests = mutableListOf<GetItemsRequest>()
-            coEvery { itemsApi.getItems(capture(requests)) } answers
+            coEvery { libraryApi.getItems(capture(requests)) } answers
                 {
                     countResponse(if (firstArg<GetItemsRequest>().parentId == moviesLibraryId) 177 else 20)
                 }
@@ -179,9 +171,9 @@ class OnlineJellyfinRepositoryTest {
     @Test
     fun `getUserViews leaves the count unset when a library's count request fails`() =
         runTest {
-            coEvery { userViewsApi.getUserViews(any(), any(), any(), any()) } returns
+            coEvery { userViewApi.getUserViews(any(), any(), any(), any()) } returns
                 queryResponse(listOf(libraryDto(moviesLibraryId, "Movies", CollectionType.MOVIES, childCount = 3)))
-            coEvery { itemsApi.getItems(any<GetItemsRequest>()) } throws IOException("reset")
+            coEvery { libraryApi.getItems(any<GetItemsRequest>()) } throws IOException("reset")
 
             val result = repository.getUserViews()
 
@@ -194,18 +186,18 @@ class OnlineJellyfinRepositoryTest {
     @Test
     fun `getUserViews asks for no counts when there are no supported libraries`() =
         runTest {
-            coEvery { userViewsApi.getUserViews(any(), any(), any(), any()) } returns
+            coEvery { userViewApi.getUserViews(any(), any(), any(), any()) } returns
                 queryResponse(listOf(libraryDto(UUID.randomUUID(), "Photos", CollectionType.PHOTOS)))
 
             (repository.getUserViews() as AppResult.Success).value.shouldBeEmpty()
 
-            coVerify(exactly = 0) { itemsApi.getItems(any<GetItemsRequest>()) }
+            coVerify(exactly = 0) { libraryApi.getItems(any<GetItemsRequest>()) }
         }
 
     @Test
     fun `getUserViews maps a 401 onto Unauthorized`() =
         runTest {
-            coEvery { userViewsApi.getUserViews(any(), any(), any(), any()) } throws
+            coEvery { userViewApi.getUserViews(any(), any(), any(), any()) } throws
                 InvalidStatusException(status = 401)
 
             val result = repository.getUserViews()
@@ -216,7 +208,7 @@ class OnlineJellyfinRepositoryTest {
     @Test
     fun `getUserViews maps a transport failure onto Network`() =
         runTest {
-            coEvery { userViewsApi.getUserViews(any(), any(), any(), any()) } throws
+            coEvery { userViewApi.getUserViews(any(), any(), any(), any()) } throws
                 TimeoutException("timed out")
 
             val result = repository.getUserViews()
@@ -227,7 +219,7 @@ class OnlineJellyfinRepositoryTest {
     @Test
     fun `getUserViews maps a 500 onto Server with the status code`() =
         runTest {
-            coEvery { userViewsApi.getUserViews(any(), any(), any(), any()) } throws
+            coEvery { userViewApi.getUserViews(any(), any(), any(), any()) } throws
                 InvalidStatusException(status = 500)
 
             val result = repository.getUserViews()
@@ -243,7 +235,7 @@ class OnlineJellyfinRepositoryTest {
     fun `getResumeItems asks the server for the requested number of lean cards`() =
         runTest {
             val request = slot<GetResumeItemsRequest>()
-            coEvery { itemsApi.getResumeItems(capture(request)) } returns
+            coEvery { libraryApi.getResumeItems(capture(request)) } returns
                 queryResponse(listOf(itemDto(BaseItemKind.EPISODE, "Trompe L'Oeil")))
 
             val result = repository.getResumeItems(limit = 20)
@@ -266,7 +258,7 @@ class OnlineJellyfinRepositoryTest {
     fun `getResumeItems drops audio the server returned anyway, and caches only what it keeps`() =
         runTest {
             val cached = slot<List<BaseItemDto>>()
-            coEvery { itemsApi.getResumeItems(any<GetResumeItemsRequest>()) } returns
+            coEvery { libraryApi.getResumeItems(any<GetResumeItemsRequest>()) } returns
                 queryResponse(
                     listOf(
                         itemDto(BaseItemKind.AUDIO, "Fake Plastic Trees"),
@@ -289,7 +281,7 @@ class OnlineJellyfinRepositoryTest {
     @Test
     fun `getResumeItems maps an IO failure onto Network`() =
         runTest {
-            coEvery { itemsApi.getResumeItems(any<GetResumeItemsRequest>()) } throws IOException("socket closed")
+            coEvery { libraryApi.getResumeItems(any<GetResumeItemsRequest>()) } throws IOException("socket closed")
 
             val result = repository.getResumeItems()
 
@@ -302,7 +294,7 @@ class OnlineJellyfinRepositoryTest {
     fun `getNextUp forwards the limit and returns domain items`() =
         runTest {
             val request = slot<GetNextUpRequest>()
-            coEvery { tvShowsApi.getNextUp(capture(request)) } returns
+            coEvery { showApi.getNextUp(capture(request)) } returns
                 queryResponse(listOf(itemDto(BaseItemKind.EPISODE, "Chestnut")))
 
             val result = repository.getNextUp(limit = 7)
@@ -316,7 +308,7 @@ class OnlineJellyfinRepositoryTest {
     fun `getNextUp mirrors the jellyfin-web home filters`() =
         runTest {
             val request = slot<GetNextUpRequest>()
-            coEvery { tvShowsApi.getNextUp(capture(request)) } returns
+            coEvery { showApi.getNextUp(capture(request)) } returns
                 queryResponse(listOf(itemDto(BaseItemKind.EPISODE, "Chestnut")))
 
             repository.getNextUp()
@@ -336,7 +328,7 @@ class OnlineJellyfinRepositoryTest {
     fun `getLatestMedia scopes the request to the requested library`() =
         runTest {
             val request = slot<GetLatestMediaRequest>()
-            coEvery { userLibraryApi.getLatestMedia(capture(request)) } returns
+            coEvery { libraryApi.getLatestMedia(capture(request)) } returns
                 Response(
                     content = listOf(itemDto(BaseItemKind.MOVIE, "Dune")),
                     status = 200,
@@ -363,7 +355,7 @@ class OnlineJellyfinRepositoryTest {
     @Test
     fun `getItem re-fetches the single item and maps it`() =
         runTest {
-            coEvery { userLibraryApi.getItem(any(), any()) } returns
+            coEvery { libraryApi.getItem(any(), any()) } returns
                 Response(
                     content = itemDto(BaseItemKind.MOVIE, "Arrival"),
                     status = 200,
@@ -373,13 +365,13 @@ class OnlineJellyfinRepositoryTest {
             val result = repository.getItem(moviesLibraryId.toString())
 
             (result as AppResult.Success).value.name shouldBe "Arrival"
-            coVerify(exactly = 1) { userLibraryApi.getItem(moviesLibraryId, any()) }
+            coVerify(exactly = 1) { libraryApi.getItem(moviesLibraryId, any()) }
         }
 
     @Test
     fun `getItem caches its response as a full write, so a downloaded item's blob is replaced`() =
         runTest {
-            coEvery { userLibraryApi.getItem(any(), any()) } returns
+            coEvery { libraryApi.getItem(any(), any()) } returns
                 Response(
                     content = itemDto(BaseItemKind.MOVIE, "Arrival"),
                     status = 200,
@@ -398,7 +390,7 @@ class OnlineJellyfinRepositoryTest {
         runTest {
             var signedInAs: SessionIdentity? = IDENTITY_A
             every { sessionGate.currentIdentity() } answers { signedInAs }
-            coEvery { userLibraryApi.getItem(any(), any()) } coAnswers {
+            coEvery { libraryApi.getItem(any(), any()) } coAnswers {
                 // The switch lands while the request is in flight.
                 signedInAs = IDENTITY_B
                 Response(content = itemDto(BaseItemKind.MOVIE, "Arrival"), status = 200, headers = emptyMap())
@@ -416,7 +408,7 @@ class OnlineJellyfinRepositoryTest {
     fun `a response fetched without a usable session is handed over with no identity`() =
         runTest {
             every { sessionGate.currentIdentity() } returns null
-            coEvery { itemsApi.getItems(any<GetItemsRequest>()) } returns
+            coEvery { libraryApi.getItems(any<GetItemsRequest>()) } returns
                 queryResponse(listOf(itemDto(BaseItemKind.MOVIE, "Arrival")))
 
             repository.getItems(ItemQuery(parentId = moviesLibraryId.toString()))
@@ -427,9 +419,9 @@ class OnlineJellyfinRepositoryTest {
     @Test
     fun `the library list is cached under the identity that fetched it`() =
         runTest {
-            coEvery { userViewsApi.getUserViews(any(), any(), any(), any()) } returns
+            coEvery { userViewApi.getUserViews(any(), any(), any(), any()) } returns
                 queryResponse(listOf(libraryDto(moviesLibraryId, "Movies", CollectionType.MOVIES)))
-            coEvery { itemsApi.getItems(any<GetItemsRequest>()) } returns countResponse(0)
+            coEvery { libraryApi.getItems(any<GetItemsRequest>()) } returns countResponse(0)
 
             repository.getUserViews()
 
@@ -439,7 +431,7 @@ class OnlineJellyfinRepositoryTest {
     @Test
     fun `a list read caches its response as a lean write, so a downloaded item keeps its blob`() =
         runTest {
-            coEvery { itemsApi.getItems(any<GetItemsRequest>()) } returns
+            coEvery { libraryApi.getItems(any<GetItemsRequest>()) } returns
                 queryResponse(listOf(itemDto(BaseItemKind.MOVIE, "Arrival")))
 
             repository.getItems(ItemQuery(parentId = moviesLibraryId.toString()))
@@ -461,7 +453,7 @@ class OnlineJellyfinRepositoryTest {
     fun `getSeasons scopes the request to the series and drops missing seasons`() =
         runTest {
             val request = slot<GetSeasonsRequest>()
-            coEvery { tvShowsApi.getSeasons(capture(request)) } returns
+            coEvery { showApi.getSeasons(capture(request)) } returns
                 queryResponse(listOf(itemDto(BaseItemKind.SEASON, "Season 1")))
 
             val result = repository.getSeasons(moviesLibraryId.toString())
@@ -477,7 +469,7 @@ class OnlineJellyfinRepositoryTest {
         runTest {
             val seasonId = UUID.randomUUID()
             val request = slot<GetEpisodesRequest>()
-            coEvery { tvShowsApi.getEpisodes(capture(request)) } returns
+            coEvery { showApi.getEpisodes(capture(request)) } returns
                 queryResponse(listOf(itemDto(BaseItemKind.EPISODE, "The Original")))
 
             val result = repository.getEpisodes(moviesLibraryId.toString(), seasonId.toString())
@@ -494,7 +486,7 @@ class OnlineJellyfinRepositoryTest {
     fun `getNextUpForSeries asks for a single episode of that series`() =
         runTest {
             val request = slot<GetNextUpRequest>()
-            coEvery { tvShowsApi.getNextUp(capture(request)) } returns
+            coEvery { showApi.getNextUp(capture(request)) } returns
                 queryResponse(listOf(itemDto(BaseItemKind.EPISODE, "Chestnut")))
 
             val result = repository.getNextUpForSeries(moviesLibraryId.toString())
@@ -507,7 +499,7 @@ class OnlineJellyfinRepositoryTest {
     @Test
     fun `getNextUpForSeries returns null for a fully watched series`() =
         runTest {
-            coEvery { tvShowsApi.getNextUp(any<GetNextUpRequest>()) } returns queryResponse(emptyList())
+            coEvery { showApi.getNextUp(any<GetNextUpRequest>()) } returns queryResponse(emptyList())
 
             val result = repository.getNextUpForSeries(moviesLibraryId.toString())
 
@@ -544,7 +536,7 @@ class OnlineJellyfinRepositoryTest {
     fun `a music library's count asks only for albums, unlike a movie or TV library`() =
         runTest {
             val musicLibraryId = UUID.fromString("cccccccc-cccc-cccc-cccc-cccccccccccc")
-            coEvery { userViewsApi.getUserViews(any(), any(), any(), any()) } returns
+            coEvery { userViewApi.getUserViews(any(), any(), any(), any()) } returns
                 queryResponse(
                     listOf(
                         libraryDto(moviesLibraryId, "Movies", CollectionType.MOVIES),
@@ -552,7 +544,7 @@ class OnlineJellyfinRepositoryTest {
                     ),
                 )
             val requests = mutableListOf<GetItemsRequest>()
-            coEvery { itemsApi.getItems(capture(requests)) } returns countResponse(0)
+            coEvery { libraryApi.getItems(capture(requests)) } returns countResponse(0)
 
             val libraries = (repository.getUserViews() as AppResult.Success).value
 
@@ -567,7 +559,7 @@ class OnlineJellyfinRepositoryTest {
         runTest {
             val albumId = UUID.randomUUID()
             val request = slot<GetItemsRequest>()
-            coEvery { itemsApi.getItems(capture(request)) } returns
+            coEvery { libraryApi.getItems(capture(request)) } returns
                 queryResponse(listOf(itemDto(BaseItemKind.AUDIO, "Fake Plastic Trees")))
 
             val result = repository.getAlbumTracks(albumId.toString())
@@ -585,7 +577,7 @@ class OnlineJellyfinRepositoryTest {
         runTest {
             val artistId = UUID.randomUUID()
             val request = slot<GetItemsRequest>()
-            coEvery { itemsApi.getItems(capture(request)) } returns
+            coEvery { libraryApi.getItems(capture(request)) } returns
                 queryResponse(listOf(itemDto(BaseItemKind.MUSIC_ALBUM, "The Bends")))
 
             val result = repository.getArtistAlbums(artistId.toString())
@@ -605,7 +597,7 @@ class OnlineJellyfinRepositoryTest {
         runTest {
             val artistId = UUID.randomUUID()
             val request = slot<GetItemsRequest>()
-            coEvery { itemsApi.getItems(capture(request)) } returns
+            coEvery { libraryApi.getItems(capture(request)) } returns
                 queryResponse(listOf(itemDto(BaseItemKind.AUDIO, "Creep")))
 
             val result = repository.getArtistTopTracks(artistId.toString(), limit = 10)
@@ -623,7 +615,7 @@ class OnlineJellyfinRepositoryTest {
         runTest {
             val playlistId = UUID.randomUUID()
             val request = slot<GetPlaylistItemsRequest>()
-            coEvery { playlistsApi.getPlaylistItems(capture(request)) } returns
+            coEvery { playlistApi.getPlaylistItems(capture(request)) } returns
                 queryResponse(listOf(itemDto(BaseItemKind.AUDIO, "Track 2"), itemDto(BaseItemKind.AUDIO, "Track 1")))
 
             val result = repository.getPlaylistItems(playlistId.toString())
@@ -638,7 +630,7 @@ class OnlineJellyfinRepositoryTest {
         runTest {
             // A playlist may legally mix in episodes and films, and the audio-only resolver would
             // build /Audio universal URLs for them.
-            coEvery { playlistsApi.getPlaylistItems(any<GetPlaylistItemsRequest>()) } returns
+            coEvery { playlistApi.getPlaylistItems(any<GetPlaylistItemsRequest>()) } returns
                 queryResponse(
                     listOf(
                         itemDto(BaseItemKind.AUDIO, "Track 1"),
@@ -657,7 +649,7 @@ class OnlineJellyfinRepositoryTest {
     @Test
     fun `getAlbumTracks maps a transport failure onto Network`() =
         runTest {
-            coEvery { itemsApi.getItems(any<GetItemsRequest>()) } throws IOException("reset")
+            coEvery { libraryApi.getItems(any<GetItemsRequest>()) } throws IOException("reset")
 
             val result = repository.getAlbumTracks(UUID.randomUUID().toString())
 
@@ -670,7 +662,7 @@ class OnlineJellyfinRepositoryTest {
     fun `getResumeAudioItems mirrors getResumeItems but narrows mediaTypes to audio`() =
         runTest {
             val request = slot<GetResumeItemsRequest>()
-            coEvery { itemsApi.getResumeItems(capture(request)) } returns
+            coEvery { libraryApi.getResumeItems(capture(request)) } returns
                 queryResponse(listOf(itemDto(BaseItemKind.AUDIO, "Fake Plastic Trees")))
 
             val result = repository.getResumeAudioItems(limit = 8)
@@ -687,7 +679,7 @@ class OnlineJellyfinRepositoryTest {
     fun `getResumeAudioItems drops video the server returned anyway, and caches only what it keeps`() =
         runTest {
             val cached = slot<List<BaseItemDto>>()
-            coEvery { itemsApi.getResumeItems(any<GetResumeItemsRequest>()) } returns
+            coEvery { libraryApi.getResumeItems(any<GetResumeItemsRequest>()) } returns
                 queryResponse(
                     listOf(
                         itemDto(BaseItemKind.MOVIE, "Arrival"),
@@ -708,7 +700,7 @@ class OnlineJellyfinRepositoryTest {
     @Test
     fun `getResumeAudioItems maps an IO failure onto Network`() =
         runTest {
-            coEvery { itemsApi.getResumeItems(any<GetResumeItemsRequest>()) } throws IOException("socket closed")
+            coEvery { libraryApi.getResumeItems(any<GetResumeItemsRequest>()) } throws IOException("socket closed")
 
             val result = repository.getResumeAudioItems()
 

@@ -30,14 +30,14 @@ internal class UserDataSyncerFieldsTest : UserDataSyncerFixture() {
             pending(stale.copy(dirtyFields = UserDataEntity.POSITION))
             serverUserData(lastPlayedDate = now.minusSeconds(3_600), played = true, isFavorite = true)
             val pushed = slot<UpdateUserItemDataDto>()
-            coEvery { itemsApi.updateItemUserData(itemUuid, userId, capture(pushed)) } returns userDataResponse()
+            coEvery { userDataApi.updateItemUserData(itemUuid, userId, capture(pushed)) } returns userDataResponse()
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
-            coVerify(exactly = 0) { playStateApi.markUnplayedItem(any(), any()) }
-            coVerify(exactly = 0) { userLibraryApi.markFavoriteItem(any(), any()) }
-            coVerify(exactly = 0) { userLibraryApi.unmarkFavoriteItem(any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markUnplayedItem(any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markFavoriteItem(any(), any()) }
+            coVerify(exactly = 0) { userDataApi.unmarkFavoriteItem(any(), any()) }
             pushed.captured.playbackPositionTicks shouldBe 30_000_000_000L
             pushed.captured.played shouldBe true
             pushed.captured.isFavorite shouldBe true
@@ -73,9 +73,9 @@ internal class UserDataSyncerFieldsTest : UserDataSyncerFixture() {
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(itemUuid, userId) }
-            coVerify(exactly = 0) { playStateApi.markUnplayedItem(any(), any()) }
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(itemUuid, userId) }
+            coVerify(exactly = 0) { userDataApi.markUnplayedItem(any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markPlayedItem(any(), any(), any()) }
         }
 
     @Test
@@ -86,8 +86,8 @@ internal class UserDataSyncerFieldsTest : UserDataSyncerFixture() {
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 1) { playStateApi.markUnplayedItem(itemUuid, userId) }
-            coVerify(exactly = 1) { userLibraryApi.unmarkFavoriteItem(itemUuid, userId) }
+            coVerify(exactly = 1) { userDataApi.markUnplayedItem(itemUuid, userId) }
+            coVerify(exactly = 1) { userDataApi.unmarkFavoriteItem(itemUuid, userId) }
             coVerify(exactly = 0) {
                 userDataDao.settleSent(
                     any(),
@@ -164,13 +164,13 @@ internal class UserDataSyncerFieldsTest : UserDataSyncerFixture() {
             )
             serverUserData(lastPlayedDate = now, played = true)
             val pushed = slot<UpdateUserItemDataDto>()
-            coEvery { itemsApi.updateItemUserData(itemUuid, userId, capture(pushed)) } returns userDataResponse()
+            coEvery { userDataApi.updateItemUserData(itemUuid, userId, capture(pushed)) } returns userDataResponse()
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(itemUuid, userId) }
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
-            coVerify(exactly = 0) { playStateApi.markUnplayedItem(any(), any()) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(itemUuid, userId) }
+            coVerify(exactly = 0) { userDataApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markUnplayedItem(any(), any()) }
             coVerify(exactly = 0) { userDataDao.upsert(any()) }
             pushed.captured.isFavorite shouldBe true
             pushed.captured.played shouldBe true
@@ -209,13 +209,13 @@ internal class UserDataSyncerFieldsTest : UserDataSyncerFixture() {
             )
             serverUserData(lastPlayedDate = now, playbackPositionTicks = 42L)
             val pushed = slot<UpdateUserItemDataDto>()
-            coEvery { itemsApi.updateItemUserData(itemUuid, userId, capture(pushed)) } returns userDataResponse()
+            coEvery { userDataApi.updateItemUserData(itemUuid, userId, capture(pushed)) } returns userDataResponse()
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(itemUuid, userId) }
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
-            coVerify(exactly = 0) { playStateApi.markUnplayedItem(any(), any()) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(itemUuid, userId) }
+            coVerify(exactly = 0) { userDataApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markUnplayedItem(any(), any()) }
             pushed.captured.played shouldBe false
             pushed.captured.playbackPositionTicks shouldBe 42L
         }
@@ -234,11 +234,11 @@ internal class UserDataSyncerFieldsTest : UserDataSyncerFixture() {
             )
             serverUserData(lastPlayedDate = watchedOnTheWeb, playbackPositionTicks = 54_000_000_000L)
             val pushed = slot<UpdateUserItemDataDto>()
-            coEvery { itemsApi.updateItemUserData(itemUuid, userId, capture(pushed)) } returns userDataResponse()
+            coEvery { userDataApi.updateItemUserData(itemUuid, userId, capture(pushed)) } returns userDataResponse()
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(itemUuid, userId) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(itemUuid, userId) }
             pushed.captured.playbackPositionTicks shouldBe 54_000_000_000L
             pushed.captured.isFavorite shouldBe true
         }
@@ -256,11 +256,11 @@ internal class UserDataSyncerFieldsTest : UserDataSyncerFixture() {
             )
             serverUserData(lastPlayedDate = earlier, playbackPositionTicks = 42L)
             val pushed = slot<UpdateUserItemDataDto>()
-            coEvery { itemsApi.updateItemUserData(itemUuid, userId, capture(pushed)) } returns userDataResponse()
+            coEvery { userDataApi.updateItemUserData(itemUuid, userId, capture(pushed)) } returns userDataResponse()
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(itemUuid, userId) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(itemUuid, userId) }
             pushed.captured.playbackPositionTicks shouldBe 42L
         }
 
@@ -274,7 +274,7 @@ internal class UserDataSyncerFieldsTest : UserDataSyncerFixture() {
             )
             serverUserData(lastPlayedDate = now.minusSeconds(3_600), playbackPositionTicks = 42L)
             val pushed = slot<UpdateUserItemDataDto>()
-            coEvery { itemsApi.updateItemUserData(itemUuid, userId, capture(pushed)) } returns userDataResponse()
+            coEvery { userDataApi.updateItemUserData(itemUuid, userId, capture(pushed)) } returns userDataResponse()
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
@@ -290,8 +290,8 @@ internal class UserDataSyncerFieldsTest : UserDataSyncerFixture() {
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 0) { userLibraryApi.getItem(any(), any()) }
-            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = 0) { libraryApi.getItem(any(), any()) }
+            coVerify(exactly = 0) { userDataApi.updateItemUserData(any(), any(), any()) }
         }
 
     @Test
@@ -305,11 +305,11 @@ internal class UserDataSyncerFieldsTest : UserDataSyncerFixture() {
             serverUserData(lastPlayedDate = null)
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
-            coVerify(exactly = 0) { userLibraryApi.markFavoriteItem(otherItemUuid, userId) }
+            coVerify(exactly = 0) { userDataApi.markFavoriteItem(otherItemUuid, userId) }
             // What the late row's write does once it has stored the row.
             syncer.requestSync()
 
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(otherItemUuid, userId) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(otherItemUuid, userId) }
             coVerify(exactly = 1) {
                 userDataDao.settleSent(
                     otherItemUuid,
@@ -361,9 +361,9 @@ internal class UserDataSyncerFieldsTest : UserDataSyncerFixture() {
             adopted.playbackPositionTicks shouldBe 42L
             adopted.lastPlayedDate shouldBe now
             adopted.toBeSynced shouldBe false
-            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), any(), any()) }
-            coVerify(exactly = 0) { userLibraryApi.markFavoriteItem(any(), any()) }
-            coVerify(exactly = 0) { userLibraryApi.unmarkFavoriteItem(any(), any()) }
+            coVerify(exactly = 0) { userDataApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markFavoriteItem(any(), any()) }
+            coVerify(exactly = 0) { userDataApi.unmarkFavoriteItem(any(), any()) }
         }
 
     @Test

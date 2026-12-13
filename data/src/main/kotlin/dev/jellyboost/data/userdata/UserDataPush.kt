@@ -3,9 +3,7 @@ package dev.jellyboost.data.userdata
 import dev.jellyboost.core.database.entities.UserDataEntity
 import dev.jellyboost.core.network.toSdkDateTime
 import org.jellyfin.sdk.api.client.ApiClient
-import org.jellyfin.sdk.api.client.extensions.itemsApi
-import org.jellyfin.sdk.api.client.extensions.playStateApi
-import org.jellyfin.sdk.api.client.extensions.userLibraryApi
+import org.jellyfin.sdk.api.client.extensions.userDataApi
 import org.jellyfin.sdk.model.api.UpdateUserItemDataDto
 
 /**
@@ -39,27 +37,27 @@ private fun UserDataEntity.positionStillOwed(fields: Int): Boolean =
 /** The dedicated endpoints — the ones that also move the play count. */
 private suspend fun ApiClient.pushPlayedState(row: UserDataEntity) {
     if (row.played) {
-        playStateApi.markPlayedItem(
+        userDataApi.markPlayedItem(
             itemId = row.itemId,
             userId = row.userId,
             datePlayed = row.lastPlayedDate?.toSdkDateTime(),
         )
     } else {
-        playStateApi.markUnplayedItem(itemId = row.itemId, userId = row.userId)
+        userDataApi.markUnplayedItem(itemId = row.itemId, userId = row.userId)
     }
 }
 
 private suspend fun ApiClient.pushFavoriteState(row: UserDataEntity) {
     if (row.isFavorite) {
-        userLibraryApi.markFavoriteItem(itemId = row.itemId, userId = row.userId)
+        userDataApi.markFavoriteItem(itemId = row.itemId, userId = row.userId)
     } else {
-        userLibraryApi.unmarkFavoriteItem(itemId = row.itemId, userId = row.userId)
+        userDataApi.unmarkFavoriteItem(itemId = row.itemId, userId = row.userId)
     }
 }
 
 /** Every field: only ever built from a state merged over the server's, fetched in the same run. */
 private suspend fun ApiClient.pushFullState(row: UserDataEntity) {
-    itemsApi.updateItemUserData(
+    userDataApi.updateItemUserData(
         itemId = row.itemId,
         userId = row.userId,
         data =
@@ -78,7 +76,7 @@ private suspend fun ApiClient.pushFullState(row: UserDataEntity) {
  * `HasValue`, stock since 10.9), and the SDK's serializer leaves null fields out of the body.
  */
 private suspend fun ApiClient.pushPosition(row: UserDataEntity) {
-    itemsApi.updateItemUserData(
+    userDataApi.updateItemUserData(
         itemId = row.itemId,
         userId = row.userId,
         data =

@@ -29,12 +29,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.Response
-import org.jellyfin.sdk.api.client.extensions.itemsApi
-import org.jellyfin.sdk.api.client.extensions.playStateApi
-import org.jellyfin.sdk.api.client.extensions.userLibraryApi
-import org.jellyfin.sdk.api.operations.ItemsApi
-import org.jellyfin.sdk.api.operations.PlayStateApi
-import org.jellyfin.sdk.api.operations.UserLibraryApi
+import org.jellyfin.sdk.api.client.extensions.libraryApi
+import org.jellyfin.sdk.api.client.extensions.userDataApi
+import org.jellyfin.sdk.api.operations.LibraryApi
+import org.jellyfin.sdk.api.operations.UserDataApi
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.UpdateUserItemDataDto
@@ -60,9 +58,8 @@ internal abstract class UserDataSenderHarness {
     protected val downloadDao = mockk<DownloadDao>()
     protected val itemDao = mockk<ItemDao>()
     protected val apiClient = mockk<ApiClient>()
-    protected val playStateApi = mockk<PlayStateApi>()
-    protected val userLibraryApi = mockk<UserLibraryApi>()
-    protected val itemsApi = mockk<ItemsApi>()
+    protected val libraryApi = mockk<LibraryApi>()
+    protected val userDataApi = mockk<UserDataApi>()
     protected val syncScheduler = mockk<UserDataSyncScheduler>(relaxUnitFun = true)
     protected val eventBus = UserDataEventBus()
     protected val clock = MutableClock(NOW)
@@ -115,28 +112,27 @@ internal abstract class UserDataSenderHarness {
     @BeforeEach
     fun stubEndpoints() {
         mockkStatic("org.jellyfin.sdk.api.client.extensions.ApiClientExtensionsKt")
-        every { apiClient.playStateApi } returns playStateApi
-        every { apiClient.userLibraryApi } returns userLibraryApi
-        every { apiClient.itemsApi } returns itemsApi
+        every { apiClient.libraryApi } returns libraryApi
+        every { apiClient.userDataApi } returns userDataApi
         coEvery { downloadDao.get(any(), any()) } returns null
         coEvery { itemDao.getItem(any(), any()) } returns null
-        coEvery { userLibraryApi.getItem(any(), any()) } answers {
+        coEvery { libraryApi.getItem(any(), any()) } answers {
             item(stateOf(arg(1), arg(0)), arg(0))
         }
-        coEvery { playStateApi.markPlayedItem(any(), any(), any()) } answers {
+        coEvery { userDataApi.markPlayedItem(any(), any(), any()) } answers {
             val datePlayed = arg<LocalDateTime?>(2) ?: clock.now.toSdkDateTime()
             onServer(arg(1), arg(0)) { it.copy(played = true, playbackPositionTicks = 0L, lastPlayedDate = datePlayed) }
         }
-        coEvery { playStateApi.markUnplayedItem(any(), any()) } answers {
+        coEvery { userDataApi.markUnplayedItem(any(), any()) } answers {
             onServer(arg(1), arg(0)) { it.copy(played = false) }
         }
-        coEvery { userLibraryApi.markFavoriteItem(any(), any()) } answers {
+        coEvery { userDataApi.markFavoriteItem(any(), any()) } answers {
             onServer(arg(1), arg(0)) { it.copy(isFavorite = true) }
         }
-        coEvery { userLibraryApi.unmarkFavoriteItem(any(), any()) } answers {
+        coEvery { userDataApi.unmarkFavoriteItem(any(), any()) } answers {
             onServer(arg(1), arg(0)) { it.copy(isFavorite = false) }
         }
-        coEvery { itemsApi.updateItemUserData(any(), any(), any()) } answers {
+        coEvery { userDataApi.updateItemUserData(any(), any(), any()) } answers {
             val sent = arg<UpdateUserItemDataDto>(2)
             onServer(arg(1), arg(0)) {
                 it.copy(

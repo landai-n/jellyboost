@@ -4,11 +4,11 @@ import dev.jellyboost.core.common.di.IoDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.api.client.ApiClient
-import org.jellyfin.sdk.api.client.extensions.hlsSegmentApi
+import org.jellyfin.sdk.api.client.extensions.delete
+import org.jellyfin.sdk.api.client.extensions.libraryApi
 import org.jellyfin.sdk.api.client.extensions.mediaInfoApi
-import org.jellyfin.sdk.api.client.extensions.mediaSegmentsApi
-import org.jellyfin.sdk.api.client.extensions.playStateApi
-import org.jellyfin.sdk.api.client.extensions.userLibraryApi
+import org.jellyfin.sdk.api.client.extensions.mediaSegmentApi
+import org.jellyfin.sdk.api.client.extensions.sessionApi
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.MediaSegmentDto
 import org.jellyfin.sdk.model.api.MediaSegmentType
@@ -44,35 +44,43 @@ internal class SdkPlayerApi
             }
 
         override suspend fun reportPlaybackStart(info: PlaybackStartInfo) {
-            withContext(ioDispatcher) { apiClient.playStateApi.reportPlaybackStart(info) }
+            withContext(ioDispatcher) { apiClient.sessionApi.reportPlaybackStart(info) }
         }
 
         override suspend fun reportPlaybackProgress(info: PlaybackProgressInfo) {
-            withContext(ioDispatcher) { apiClient.playStateApi.reportPlaybackProgress(info) }
+            withContext(ioDispatcher) { apiClient.sessionApi.reportPlaybackProgress(info) }
         }
 
         override suspend fun reportPlaybackStopped(info: PlaybackStopInfo) {
-            withContext(ioDispatcher) { apiClient.playStateApi.reportPlaybackStopped(info) }
+            withContext(ioDispatcher) { apiClient.sessionApi.reportPlaybackStopped(info) }
         }
 
+        /**
+         * `DELETE /Videos/ActiveEncodings`, sent by hand: Jellyfin 12 hides `HlsSegmentController` from
+         * its OpenAPI document, so SDK 1.9 generates no `hlsSegmentApi`, but the route is still served,
+         * with the same two required query parameters.
+         */
         override suspend fun stopEncodingProcess(
             deviceId: String,
             playSessionId: String,
         ) {
             withContext(ioDispatcher) {
-                apiClient.hlsSegmentApi.stopEncodingProcess(
-                    deviceId = deviceId,
-                    playSessionId = playSessionId,
+                apiClient.delete<Unit>(
+                    pathTemplate = ACTIVE_ENCODINGS_PATH,
+                    queryParameters = mapOf("deviceId" to deviceId, "playSessionId" to playSessionId),
                 )
             }
         }
 
+        /** SDK 1.9 types the per-source map as nullable; a source without one has no trickplay. */
         override suspend fun getTrickplayInfo(itemId: UUID): Map<String, Map<String, TrickplayInfoDto>> =
             withContext(ioDispatcher) {
-                apiClient.userLibraryApi
+                apiClient.libraryApi
                     .getItem(itemId = itemId)
                     .content.trickplay
                     .orEmpty()
+                    .mapNotNull { (sourceId, byWidth) -> byWidth?.let { sourceId to it } }
+                    .toMap()
             }
 
         override suspend fun getMediaSegments(
@@ -80,14 +88,14 @@ internal class SdkPlayerApi
             types: Collection<MediaSegmentType>,
         ): List<MediaSegmentDto> =
             withContext(ioDispatcher) {
-                apiClient.mediaSegmentsApi
+                apiClient.mediaSegmentApi
                     .getItemSegments(itemId = itemId, includeSegmentTypes = types)
                     .content.items
             }
 
         override suspend fun getIntros(itemId: UUID): List<BaseItemDto> =
             withContext(ioDispatcher) {
-                apiClient.userLibraryApi
+                apiClient.libraryApi
                     .getIntros(itemId = itemId)
                     .content.items
             }
@@ -96,4 +104,8 @@ internal class SdkPlayerApi
             withContext(ioDispatcher) {
                 apiClient.mediaInfoApi.getBitrateTestBytes(size).content
             }
+
+        private companion object {
+            const val ACTIVE_ENCODINGS_PATH = "/Videos/ActiveEncodings"
+        }
     }

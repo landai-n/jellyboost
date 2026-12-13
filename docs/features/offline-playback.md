@@ -312,10 +312,10 @@ backoff; the rows already sent are clear and do not come back, the rest wait for
 
 Up to three calls, in this order (`pushUserData`, the only push there is):
 
-1. `playStateApi.markPlayedItem(datePlayed = lastPlayedDate)` or `markUnplayedItem` — only if the row
+1. `userDataApi.markPlayedItem(datePlayed = lastPlayedDate)` or `markUnplayedItem` — only if the row
    changed the played state
-2. `userLibraryApi.markFavoriteItem` or `unmarkFavoriteItem` — only if it changed the favourite
-3. `itemsApi.updateItemUserData` with the full state: the row's changed fields, the server's
+2. `userDataApi.markFavoriteItem` or `unmarkFavoriteItem` — only if it changed the favourite
+3. `userDataApi.updateItemUserData` with the full state: the row's changed fields, the server's
    just-fetched values for the rest
 
 Order matters: `markPlayedItem` clears the server's resume position, so the position has to be

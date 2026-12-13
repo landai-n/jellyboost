@@ -25,4 +25,7 @@ dependencies {
     // provider: the ServiceLoader lookup still succeeds, while search terms, userId and server address go nowhere.
     debugRuntimeOnly(libs.slf4j.android)
     releaseRuntimeOnly(libs.slf4j.nop)
+    // Local unit tests lose slf4j-api with the excluded Android binding (root build file); the no-op
+    // provider puts it back, so a test can run the SDK's own server scoring (`RecommendedServerScoringTest`).
+    testRuntimeOnly(libs.slf4j.nop)
 }

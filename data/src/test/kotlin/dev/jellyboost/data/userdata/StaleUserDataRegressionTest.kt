@@ -28,12 +28,10 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.Response
-import org.jellyfin.sdk.api.client.extensions.itemsApi
-import org.jellyfin.sdk.api.client.extensions.playStateApi
-import org.jellyfin.sdk.api.client.extensions.userLibraryApi
-import org.jellyfin.sdk.api.operations.ItemsApi
-import org.jellyfin.sdk.api.operations.PlayStateApi
-import org.jellyfin.sdk.api.operations.UserLibraryApi
+import org.jellyfin.sdk.api.client.extensions.libraryApi
+import org.jellyfin.sdk.api.client.extensions.userDataApi
+import org.jellyfin.sdk.api.operations.LibraryApi
+import org.jellyfin.sdk.api.operations.UserDataApi
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.UpdateUserItemDataDto
@@ -62,9 +60,8 @@ class StaleUserDataRegressionTest {
     private val sessionRepository = mockk<SessionRepository>()
     private val sessionGate = mockk<SessionGate>()
     private val apiClient = mockk<ApiClient>()
-    private val itemsApi = mockk<ItemsApi>()
-    private val userLibraryApi = mockk<UserLibraryApi>()
-    private val playStateApi = mockk<PlayStateApi>()
+    private val userDataApi = mockk<UserDataApi>()
+    private val libraryApi = mockk<LibraryApi>()
     private val syncScheduler = mockk<UserDataSyncScheduler>(relaxUnitFun = true)
     private val connectionState = mockk<ConnectionStateProvider>()
     private val clock = Clock.fixed(NOW, ZoneOffset.UTC)
@@ -77,14 +74,13 @@ class StaleUserDataRegressionTest {
     @BeforeEach
     fun setUp() {
         mockkStatic("org.jellyfin.sdk.api.client.extensions.ApiClientExtensionsKt")
-        every { apiClient.itemsApi } returns itemsApi
-        every { apiClient.userLibraryApi } returns userLibraryApi
-        every { apiClient.playStateApi } returns playStateApi
-        coEvery { itemsApi.updateItemUserData(any(), any(), capture(pushed)) } returns userDataResponse()
-        coEvery { userLibraryApi.markFavoriteItem(any(), any()) } returns userDataResponse()
-        coEvery { playStateApi.markUnplayedItem(any(), any()) } returns userDataResponse()
+        every { apiClient.userDataApi } returns userDataApi
+        every { apiClient.libraryApi } returns libraryApi
+        coEvery { userDataApi.updateItemUserData(any(), any(), capture(pushed)) } returns userDataResponse()
+        coEvery { userDataApi.markFavoriteItem(any(), any()) } returns userDataResponse()
+        coEvery { userDataApi.markUnplayedItem(any(), any()) } returns userDataResponse()
         // What the server says when the sender asks: unplayed, no favourite, never played.
-        coEvery { userLibraryApi.getItem(ITEM_ID, USER_ID) } returns
+        coEvery { libraryApi.getItem(ITEM_ID, USER_ID) } returns
             Response(content = movieWithUserData(played = false), status = 200, headers = emptyMap())
 
         every { sessionRepository.sessionState } returns

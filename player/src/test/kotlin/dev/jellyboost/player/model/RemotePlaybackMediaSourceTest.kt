@@ -28,12 +28,12 @@ class RemotePlaybackMediaSourceTest {
         val printed =
             PlayerFixtures
                 .remoteSource(
-                    path = "http://server/media/movie.mkv?api_key=$TOKEN",
+                    path = "http://server/media/movie.mkv?ApiKey=$TOKEN",
                     externalSubtitles =
                         listOf(
                             ExternalSubtitle(
                                 index = 3,
-                                url = "/videos/1/Subtitles/3/0/Stream.vtt?api_key=$TOKEN",
+                                url = "/videos/1/Subtitles/3/0/Stream.vtt?ApiKey=$TOKEN",
                                 mimeType = "text/vtt",
                                 label = "English",
                                 language = "eng",

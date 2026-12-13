@@ -191,7 +191,7 @@ class DownloadedMediaProvider
         private fun BaseItemDto.trickplayInfo(width: Int): TrickplayInfoDto? =
             trickplay
                 ?.values
-                ?.flatMap { byWidth -> byWidth.values }
+                ?.flatMap { byWidth -> byWidth?.values.orEmpty() }
                 ?.firstOrNull { it.width == width }
 
         /**

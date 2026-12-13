@@ -47,7 +47,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
             repository.setFavorite(ITEM.toString(), favorite = true)
 
             coVerify(exactly = 0) {
-                itemsApi.updateItemUserData(
+                userDataApi.updateItemUserData(
                     ITEM,
                     IDENTITY_A.userId,
                     match { it.playbackPositionTicks == THIRTY_MINUTES },
@@ -73,7 +73,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
 
             syncer.sync(IDENTITY_A) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
             serverNow().playbackPositionTicks shouldBe NINETY_MINUTES
             serverNow().isFavorite shouldBe true
             val settled = rows.row(ITEM, IDENTITY_A).shouldNotBeNull()
@@ -91,7 +91,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
 
             syncer.sync(IDENTITY_A) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataApi.updateItemUserData(any(), any(), any()) }
             val settled = rows.row(ITEM, IDENTITY_A).shouldNotBeNull()
             settled.playbackPositionTicks shouldBe NINETY_MINUTES
             settled.toBeSynced shouldBe false
@@ -105,23 +105,23 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
             connection.value = ConnectionState.OFFLINE_NO_NETWORK
             repository.setPlayed(ITEM.toString(), played = true)
             connection.value = ConnectionState.ONLINE
-            coEvery { userLibraryApi.getItem(ITEM, IDENTITY_A.userId) } throws IOException("unreachable")
+            coEvery { libraryApi.getItem(ITEM, IDENTITY_A.userId) } throws IOException("unreachable")
             clock.now = NOW.plusSeconds(60)
 
             repository.setFavorite(ITEM.toString(), favorite = true)
 
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
-            coVerify(exactly = 0) { userLibraryApi.markFavoriteItem(any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markFavoriteItem(any(), any()) }
             val owed = rows.row(ITEM, IDENTITY_A).shouldNotBeNull()
             owed.toBeSynced shouldBe true
             owed.dirtyFields shouldBe UserDataEntity.ALL_FIELDS
             verify(exactly = 1) { syncScheduler.enqueue() }
 
-            coEvery { userLibraryApi.getItem(ITEM, IDENTITY_A.userId) } returns item(serverNow())
+            coEvery { libraryApi.getItem(ITEM, IDENTITY_A.userId) } returns item(serverNow())
             syncer.sync(IDENTITY_A) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 1) { playStateApi.markPlayedItem(ITEM, IDENTITY_A.userId, any()) }
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
+            coVerify(exactly = 1) { userDataApi.markPlayedItem(ITEM, IDENTITY_A.userId, any()) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
             val settled = rows.row(ITEM, IDENTITY_A).shouldNotBeNull()
             settled.toBeSynced shouldBe false
             settled.played shouldBe true
@@ -135,7 +135,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
             repository.setPosition(ITEM.toString(), THIRTY_MINUTES)
             connection.value = ConnectionState.ONLINE
             val fetched = CompletableDeferred<Unit>()
-            coEvery { userLibraryApi.getItem(ITEM, IDENTITY_A.userId) } coAnswers {
+            coEvery { libraryApi.getItem(ITEM, IDENTITY_A.userId) } coAnswers {
                 fetched.await()
                 item(serverNow())
             }
@@ -163,7 +163,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
     fun `watched and a heart tapped while it is out send watched once`() =
         runTest {
             val watchedSent = CompletableDeferred<Unit>()
-            coEvery { playStateApi.markPlayedItem(ITEM, IDENTITY_A.userId, any()) } coAnswers {
+            coEvery { userDataApi.markPlayedItem(ITEM, IDENTITY_A.userId, any()) } coAnswers {
                 watchedSent.await()
                 userDataResponse()
             }
@@ -178,8 +178,8 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
 
             rows.row(ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false
             syncer.sync(IDENTITY_A) shouldBe SyncOutcome.NOTHING_PENDING
-            coVerify(exactly = 1) { playStateApi.markPlayedItem(any(), any(), any()) }
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(any(), any()) }
+            coVerify(exactly = 1) { userDataApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(any(), any()) }
         }
 
     // ---- a field written again while its push is out: A -> B -> A ------------------------------------
@@ -303,7 +303,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
             connection.value = ConnectionState.ONLINE
             serverHolds(serverData(lastPlayed = NOW.plusSeconds(3_600), position = NINETY_MINUTES))
             val fetched = CompletableDeferred<Unit>()
-            coEvery { userLibraryApi.getItem(ITEM, IDENTITY_A.userId) } coAnswers {
+            coEvery { libraryApi.getItem(ITEM, IDENTITY_A.userId) } coAnswers {
                 fetched.await()
                 item(serverNow())
             }
@@ -330,7 +330,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
     fun `a position tick landing while watched is out is sent after it, not marked sent by it`() =
         runTest {
             val watchedOut = CompletableDeferred<Unit>()
-            coEvery { playStateApi.markPlayedItem(ITEM, IDENTITY_A.userId, any()) } coAnswers {
+            coEvery { userDataApi.markPlayedItem(ITEM, IDENTITY_A.userId, any()) } coAnswers {
                 watchedOut.await()
                 userDataResponse()
             }
@@ -342,9 +342,9 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
             watchedOut.complete(Unit)
             advanceUntilIdle()
 
-            coVerify(exactly = 1) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 1) { userDataApi.markPlayedItem(any(), any(), any()) }
             coVerify(exactly = 1) {
-                itemsApi.updateItemUserData(ITEM, IDENTITY_A.userId, match { it.playbackPositionTicks == POSITION })
+                userDataApi.updateItemUserData(ITEM, IDENTITY_A.userId, match { it.playbackPositionTicks == POSITION })
             }
             serverNow().playbackPositionTicks shouldBe POSITION
             val settled = rows.row(ITEM, IDENTITY_A).shouldNotBeNull()
@@ -362,7 +362,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
             repository.setFavorite(ITEM.toString(), favorite = true)
             connection.value = ConnectionState.ONLINE
             val otherFetched = CompletableDeferred<Unit>()
-            coEvery { userLibraryApi.getItem(OTHER_ITEM, IDENTITY_A.userId) } coAnswers {
+            coEvery { libraryApi.getItem(OTHER_ITEM, IDENTITY_A.userId) } coAnswers {
                 otherFetched.await()
                 item(serverNow(itemId = OTHER_ITEM), OTHER_ITEM)
             }
@@ -376,9 +376,9 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
             advanceUntilIdle()
 
             drain.await() shouldBe SyncOutcome.DRAINED
-            coVerify(exactly = 1) { userLibraryApi.getItem(ITEM, IDENTITY_A.userId) }
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
-            coVerify(exactly = 1) { itemsApi.updateItemUserData(ITEM, IDENTITY_A.userId, any()) }
+            coVerify(exactly = 1) { libraryApi.getItem(ITEM, IDENTITY_A.userId) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
+            coVerify(exactly = 1) { userDataApi.updateItemUserData(ITEM, IDENTITY_A.userId, any()) }
             serverNow().playbackPositionTicks shouldBe THIRTY_MINUTES
             rows.row(ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false
         }
@@ -393,10 +393,10 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
                 repository.setPosition(ITEM.toString(), POSITION + tick)
             }
 
-            coVerify(exactly = 1) { userLibraryApi.getItem(any(), any()) }
-            coVerify(exactly = TICKS) { itemsApi.updateItemUserData(ITEM, IDENTITY_A.userId, any()) }
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
-            coVerify(exactly = 0) { userLibraryApi.markFavoriteItem(any(), any()) }
+            coVerify(exactly = 1) { libraryApi.getItem(any(), any()) }
+            coVerify(exactly = TICKS) { userDataApi.updateItemUserData(ITEM, IDENTITY_A.userId, any()) }
+            coVerify(exactly = 0) { userDataApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markFavoriteItem(any(), any()) }
             serverNow().playbackPositionTicks shouldBe POSITION + TICKS - 1
             rows.row(ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false
         }
@@ -414,9 +414,9 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
 
             syncer.sync(IDENTITY_A) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 2) { userLibraryApi.getItem(any(), any()) }
+            coVerify(exactly = 2) { libraryApi.getItem(any(), any()) }
             coVerify(exactly = 0) {
-                itemsApi.updateItemUserData(
+                userDataApi.updateItemUserData(
                     ITEM,
                     IDENTITY_A.userId,
                     match { it.playbackPositionTicks == THIRTY_MINUTES },
@@ -431,15 +431,15 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
         runTest {
             repository.setPosition(ITEM.toString(), POSITION)
             clock.now = NOW.plusSeconds(TICK_SECONDS)
-            coEvery { itemsApi.updateItemUserData(any(), any(), any()) } throws IOException("unreachable")
+            coEvery { userDataApi.updateItemUserData(any(), any(), any()) } throws IOException("unreachable")
             repository.setPosition(ITEM.toString(), THIRTY_MINUTES)
-            coEvery { itemsApi.updateItemUserData(any(), any(), any()) } returns userDataResponse()
+            coEvery { userDataApi.updateItemUserData(any(), any(), any()) } returns userDataResponse()
             serverHolds(serverData(lastPlayed = NOW.plusSeconds(TICK_SECONDS + 1), position = NINETY_MINUTES))
             clock.now = NOW.plusSeconds(TICK_SECONDS * 2)
 
             syncer.sync(IDENTITY_A) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 2) { userLibraryApi.getItem(any(), any()) }
+            coVerify(exactly = 2) { libraryApi.getItem(any(), any()) }
             rows.row(ITEM, IDENTITY_A).shouldNotBeNull().playbackPositionTicks shouldBe NINETY_MINUTES
         }
 
@@ -451,10 +451,10 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
             clock.now = NOW.plusSeconds(2)
             repository.setPlayed(OTHER_ITEM.toString(), played = true)
 
-            coVerify(exactly = 0) { userLibraryApi.getItem(any(), any()) }
-            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), any(), any()) }
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
-            coVerify(exactly = 1) { playStateApi.markPlayedItem(OTHER_ITEM, IDENTITY_A.userId, any()) }
+            coVerify(exactly = 0) { libraryApi.getItem(any(), any()) }
+            coVerify(exactly = 0) { userDataApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
+            coVerify(exactly = 1) { userDataApi.markPlayedItem(OTHER_ITEM, IDENTITY_A.userId, any()) }
             rows.row(ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false
             rows.row(OTHER_ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false
         }
@@ -474,9 +474,9 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
                 announced shouldBe items.map { it.toString() }.toSet()
                 cancelAndIgnoreRemainingEvents()
             }
-            coVerify(exactly = BATCH) { playStateApi.markPlayedItem(any(), any(), any()) }
-            coVerify(exactly = 0) { userLibraryApi.getItem(any(), any()) }
-            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = BATCH) { userDataApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { libraryApi.getItem(any(), any()) }
+            coVerify(exactly = 0) { userDataApi.updateItemUserData(any(), any(), any()) }
         }
 
     @Test
@@ -517,8 +517,8 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
 
             repository.setPosition(ITEM.toString(), POSITION + 1)
 
-            coVerify(exactly = 2) { userLibraryApi.getItem(any(), any()) }
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
+            coVerify(exactly = 2) { libraryApi.getItem(any(), any()) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
             rows.row(ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false
         }
 
@@ -527,7 +527,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
     /** Records the full-state and heart calls, keeping the server's state. */
     private fun recordSends(): List<String> {
         val sent = mutableListOf<String>()
-        coEvery { itemsApi.updateItemUserData(ITEM, IDENTITY_A.userId, any()) } coAnswers {
+        coEvery { userDataApi.updateItemUserData(ITEM, IDENTITY_A.userId, any()) } coAnswers {
             val state = thirdArg<UpdateUserItemDataDto>()
             sent += "full state, favourite=${state.isFavorite}"
             serverHolds(
@@ -538,7 +538,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
             )
             userDataResponse()
         }
-        coEvery { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_A.userId) } coAnswers {
+        coEvery { userDataApi.markFavoriteItem(ITEM, IDENTITY_A.userId) } coAnswers {
             sent += "heart"
             serverHolds(serverNow().copy(isFavorite = true))
             userDataResponse()
@@ -556,7 +556,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
         secondOut: CompletableDeferred<Unit>? = null,
     ): List<String> {
         val sent = mutableListOf<String>()
-        coEvery { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_A.userId) } coAnswers {
+        coEvery { userDataApi.markFavoriteItem(ITEM, IDENTITY_A.userId) } coAnswers {
             sent += "heart"
             val nth = sent.size
             if (nth == 1) firstOut.await()
@@ -565,7 +565,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
             serverHolds(serverNow().copy(isFavorite = true))
             userDataResponse()
         }
-        coEvery { userLibraryApi.unmarkFavoriteItem(ITEM, IDENTITY_A.userId) } coAnswers {
+        coEvery { userDataApi.unmarkFavoriteItem(ITEM, IDENTITY_A.userId) } coAnswers {
             sent += "unheart"
             serverHolds(serverNow().copy(isFavorite = false))
             userDataResponse()
@@ -580,7 +580,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
         secondOut: CompletableDeferred<Unit>? = null,
     ): List<String> {
         val sent = mutableListOf<String>()
-        coEvery { playStateApi.markPlayedItem(ITEM, IDENTITY_A.userId, any()) } coAnswers {
+        coEvery { userDataApi.markPlayedItem(ITEM, IDENTITY_A.userId, any()) } coAnswers {
             sent += "watched"
             val nth = sent.size
             if (nth == 1) firstOut.await()
@@ -589,7 +589,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
             serverHolds(serverNow().copy(played = true, playbackPositionTicks = 0L, lastPlayedDate = thirdArg()))
             userDataResponse()
         }
-        coEvery { playStateApi.markUnplayedItem(ITEM, IDENTITY_A.userId) } coAnswers {
+        coEvery { userDataApi.markUnplayedItem(ITEM, IDENTITY_A.userId) } coAnswers {
             sent += "unwatched"
             serverHolds(serverNow().copy(played = false))
             userDataResponse()

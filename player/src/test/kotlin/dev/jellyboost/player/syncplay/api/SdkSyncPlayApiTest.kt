@@ -18,8 +18,8 @@ import kotlinx.coroutines.test.runTest
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.Response
 import org.jellyfin.sdk.api.client.extensions.syncPlayApi
-import org.jellyfin.sdk.api.client.extensions.timeSyncApi
-import org.jellyfin.sdk.api.operations.TimeSyncApi
+import org.jellyfin.sdk.api.client.extensions.systemApi
+import org.jellyfin.sdk.api.operations.SystemApi
 import org.jellyfin.sdk.model.api.GroupInfoDto
 import org.jellyfin.sdk.model.api.GroupQueueMode
 import org.jellyfin.sdk.model.api.GroupRepeatMode
@@ -50,7 +50,7 @@ import org.jellyfin.sdk.api.operations.SyncPlayApi as SdkSyncPlayOperations
 class SdkSyncPlayApiTest {
     private val apiClient = mockk<ApiClient>()
     private val syncPlayOperations = mockk<SdkSyncPlayOperations>()
-    private val timeSyncOperations = mockk<TimeSyncApi>()
+    private val timeSyncOperations = mockk<SystemApi>()
     private val clock = mockk<Clock>()
 
     private val api =
@@ -69,7 +69,7 @@ class SdkSyncPlayApiTest {
         TimeZone.setDefault(TimeZone.getTimeZone(TEST_ZONE))
         mockkStatic("org.jellyfin.sdk.api.client.extensions.ApiClientExtensionsKt")
         every { apiClient.syncPlayApi } returns syncPlayOperations
-        every { apiClient.timeSyncApi } returns timeSyncOperations
+        every { apiClient.systemApi } returns timeSyncOperations
     }
 
     @AfterEach

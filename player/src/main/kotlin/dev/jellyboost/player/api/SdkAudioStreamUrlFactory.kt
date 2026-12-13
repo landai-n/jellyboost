@@ -3,7 +3,7 @@ package dev.jellyboost.player.api
 import dev.jellyboost.core.network.SessionStateHolder
 import dev.jellyboost.core.network.model.SessionState
 import org.jellyfin.sdk.api.client.ApiClient
-import org.jellyfin.sdk.api.client.extensions.universalAudioApi
+import org.jellyfin.sdk.api.client.extensions.audioApi
 import org.jellyfin.sdk.model.api.MediaStreamProtocol
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -25,7 +25,7 @@ internal class SdkAudioStreamUrlFactory
     ) : AudioStreamUrlFactory {
         override fun audioUniversalUrl(request: AudioStreamRequest): String {
             val url =
-                apiClient.universalAudioApi.getUniversalAudioStreamUrl(
+                apiClient.audioApi.getUniversalAudioStreamUrl(
                     itemId = request.itemId,
                     container = request.containers,
                     mediaSourceId = request.mediaSourceId,

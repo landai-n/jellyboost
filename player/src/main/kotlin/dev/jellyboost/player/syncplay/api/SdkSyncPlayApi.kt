@@ -14,7 +14,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.extensions.syncPlayApi
-import org.jellyfin.sdk.api.client.extensions.timeSyncApi
+import org.jellyfin.sdk.api.client.extensions.systemApi
 import org.jellyfin.sdk.model.api.BufferRequestDto
 import org.jellyfin.sdk.model.api.IgnoreWaitRequestDto
 import org.jellyfin.sdk.model.api.JoinGroupRequestDto
@@ -228,7 +228,7 @@ internal class SdkSyncPlayApi
         override suspend fun sampleServerTime(): TimeSyncSample =
             withContext(ioDispatcher) {
                 val requestSent = clock.instant()
-                val response = apiClient.timeSyncApi.getUtcTime().content
+                val response = apiClient.systemApi.getUtcTime().content
                 response.toSample(requestSent = requestSent, responseReceived = clock.instant())
             }
     }

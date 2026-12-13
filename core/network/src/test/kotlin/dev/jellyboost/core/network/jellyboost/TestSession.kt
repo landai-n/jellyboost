@@ -64,7 +64,7 @@ internal class TestSession {
                 userId = userId,
                 userName = "alex",
                 serverName = "test-server",
-                serverVersion = "10.11.11",
+                serverVersion = "12.4.0",
                 generation = identity.generation,
             ),
         )

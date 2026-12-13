@@ -15,7 +15,12 @@ import dev.jellyboost.data.mapper.ImageUrlFactory
 import dev.jellyboost.data.mapper.ItemMapper
 import dev.jellyboost.data.mapper.toItemType
 import dev.jellyboost.data.userdata.toDomain
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.ImageType
 import timber.log.Timber
@@ -153,12 +158,32 @@ class ItemEntityMapper
          */
         fun toDtoOrNull(entity: ItemEntity): BaseItemDto? =
             try {
-                json.decodeFromString(BaseItemDto.serializer(), entity.dto)
+                decodeBlob(entity.dto)
             } catch (
                 @Suppress("TooGenericExceptionCaught") error: Exception,
             ) {
                 Timber.w(error, "Unreadable cached item %s; treating it as not cached", entity.id)
                 null
+            }
+
+        /**
+         * A blob written before SDK 1.9 has no `IsOriginal` on its media streams, a field 1.9 requires,
+         * so it fails the strict decode; [withLegacyStreamDefaults] adds the server's own default and
+         * the decode is retried once. Without it every download cached under the old SDK would read as
+         * not cached and vanish offline.
+         */
+        private fun decodeBlob(blob: String): BaseItemDto =
+            try {
+                json.decodeFromString(BaseItemDto.serializer(), blob)
+            } catch (strict: SerializationException) {
+                val upgraded =
+                    try {
+                        withLegacyStreamDefaults(json.parseToJsonElement(blob))
+                    } catch (notJson: SerializationException) {
+                        notJson.addSuppressed(strict)
+                        throw notJson
+                    }
+                json.decodeFromJsonElement(BaseItemDto.serializer(), upgraded)
             }
 
         /**
@@ -323,5 +348,36 @@ class ItemEntityMapper
              */
             fun creditedArtistIds(dto: BaseItemDto): List<UUID> =
                 (dto.albumArtists.orEmpty() + dto.artistItems.orEmpty()).map { it.id }.distinct()
+
+            /** `MediaStreams` sits on the item and on each of its `MediaSources`; both get the default. */
+            private const val MEDIA_STREAMS = "MediaStreams"
+            private const val IS_ORIGINAL = "IsOriginal"
+
+            /**
+             * Every stream object under a `MediaStreams` array that lacks `IsOriginal` gets `false`,
+             * the value Jellyfin itself defaults it to; everything else is left as it was.
+             */
+            private fun withLegacyStreamDefaults(element: JsonElement): JsonElement =
+                when (element) {
+                    is JsonObject ->
+                        JsonObject(
+                            element.mapValues { (key, value) ->
+                                if (key == MEDIA_STREAMS && value is JsonArray) {
+                                    JsonArray(value.map(::withOriginalFlag))
+                                } else {
+                                    withLegacyStreamDefaults(value)
+                                }
+                            },
+                        )
+                    is JsonArray -> JsonArray(element.map(::withLegacyStreamDefaults))
+                    else -> element
+                }
+
+            private fun withOriginalFlag(stream: JsonElement): JsonElement =
+                if (stream is JsonObject && IS_ORIGINAL !in stream) {
+                    JsonObject(stream + (IS_ORIGINAL to JsonPrimitive(false)))
+                } else {
+                    stream
+                }
         }
     }

@@ -23,7 +23,7 @@ done is a >500-item library that scrolls cleanly with **one network request per 
 
 | Call | Parameters |
 |---|---|
-| `itemsApi.getItems` | `parentId`, `includeItemTypes=[MOVIE, SERIES]`, `recursive=true`, `sortBy`, `sortOrder`, `genres`, `years`, `officialRatings`, `isPlayed`, `isFavorite`, `startIndex`, `limit=50`, `fields=[PRIMARY_IMAGE_ASPECT_RATIO]`, `enableImageTypes=[PRIMARY, BACKDROP, THUMB]`, `imageTypeLimit=1`, `enableUserData=true`, `enableTotalRecordCount` = **`true` on the grid's first page only**, `false` everywhere else |
+| `libraryApi.getItems` | `parentId`, `includeItemTypes=[MOVIE, SERIES]`, `recursive=true`, `sortBy`, `sortOrder`, `genres`, `years`, `officialRatings`, `isPlayed`, `isFavorite`, `startIndex`, `limit=50`, `fields=[PRIMARY_IMAGE_ASPECT_RATIO]`, `enableImageTypes=[PRIMARY, BACKDROP, THUMB]`, `imageTypeLimit=1`, `enableUserData=true`, `enableTotalRecordCount` = **`true` on the grid's first page only**, `false` everywhere else |
 | `filterApi.getQueryFiltersLegacy` | `parentId`, `includeItemTypes` → genres, years, official ratings (see DECISIONS.md 2026-07-28) |
 
 ## Paging

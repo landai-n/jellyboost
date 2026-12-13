@@ -26,11 +26,11 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
         runTest {
             pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
             serverUserData(lastPlayedDate = null)
-            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 500)
+            coEvery { libraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 500)
 
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
-            coVerify(exactly = 1) { userLibraryApi.getItem(otherItemUuid, userId) }
+            coVerify(exactly = 1) { libraryApi.getItem(otherItemUuid, userId) }
             stored.getValue(otherItemUuid to userId).toBeSynced shouldBe false
             val kept = stored.getValue(itemUuid to userId)
             kept.toBeSynced shouldBe true
@@ -47,7 +47,7 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
                 stored.values.filter { it.toBeSynced }.sortedBy { it.updatedAt }
             }
             serverUserData(lastPlayedDate = null)
-            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 500)
+            coEvery { libraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 500)
 
             repeat(3) { run ->
                 clock.now = now.plus(Duration.ofMinutes(20L * run))
@@ -57,8 +57,8 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
             }
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 3) { userLibraryApi.getItem(itemUuid, userId) }
-            coVerify(exactly = 4) { userLibraryApi.getItem(otherItemUuid, userId) }
+            coVerify(exactly = 3) { libraryApi.getItem(itemUuid, userId) }
+            coVerify(exactly = 4) { libraryApi.getItem(otherItemUuid, userId) }
             val resting = stored.getValue(itemUuid to userId)
             resting.toBeSynced shouldBe true
             resting.syncFailures shouldBe 3
@@ -70,14 +70,14 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
     fun `refusals crowded into a few seconds never rest the row, however many`() =
         runTest {
             pending(row(lastPlayedDate = now))
-            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 500)
+            coEvery { libraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 500)
 
             repeat(12) { run ->
                 clock.now = now.plusSeconds(5L * run)
                 syncer.sync(identity) shouldBe SyncOutcome.RETRY
             }
 
-            coVerify(exactly = 12) { userLibraryApi.getItem(itemUuid, userId) }
+            coVerify(exactly = 12) { libraryApi.getItem(itemUuid, userId) }
             val kept = stored.getValue(itemUuid to userId)
             kept.syncFailures shouldBe 12
             kept.syncRetryAfter shouldBe null
@@ -89,11 +89,11 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
         status: Int,
     ) = runTest {
         pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
-        coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = status)
+        coEvery { libraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = status)
 
         syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
-        coVerify(exactly = 0) { userLibraryApi.getItem(otherItemUuid, any()) }
+        coVerify(exactly = 0) { libraryApi.getItem(otherItemUuid, any()) }
         stored.getValue(itemUuid to userId).syncFailures shouldBe 0
     }
 
@@ -105,7 +105,7 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 1) { userLibraryApi.getItem(itemUuid, userId) }
+            coVerify(exactly = 1) { libraryApi.getItem(itemUuid, userId) }
             val settled = stored.getValue(itemUuid to userId)
             settled.toBeSynced shouldBe false
             settled.syncFailures shouldBe 0
@@ -117,11 +117,11 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
         runTest {
             pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
             serverUserData(lastPlayedDate = null)
-            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
+            coEvery { libraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
 
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
-            coVerify(exactly = 1) { userLibraryApi.getItem(otherItemUuid, userId) }
+            coVerify(exactly = 1) { libraryApi.getItem(otherItemUuid, userId) }
             stored.getValue(itemUuid to userId).syncFailures shouldBe 1
         }
 
@@ -138,13 +138,13 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
                 stored.values.filter { it.toBeSynced }.sortedBy { it.updatedAt }
             }
             serverUserData(lastPlayedDate = null)
-            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
-            coEvery { userLibraryApi.getItem(otherItemUuid, userId) } throws InvalidStatusException(status = 403)
+            coEvery { libraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
+            coEvery { libraryApi.getItem(otherItemUuid, userId) } throws InvalidStatusException(status = 403)
             coEvery { userApi.getCurrentUser() } throws InvalidStatusException(status = 403)
 
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
-            coVerify(exactly = 0) { userLibraryApi.getItem(third, any()) }
+            coVerify(exactly = 0) { libraryApi.getItem(third, any()) }
             coVerify(exactly = 1) { userApi.getCurrentUser() }
             stored.getValue(itemUuid to userId).syncFailures shouldBe 0
             stored.getValue(otherItemUuid to userId).syncFailures shouldBe 0
@@ -152,9 +152,9 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
             coVerifyOrder {
-                userLibraryApi.getItem(third, userId)
-                userLibraryApi.getItem(itemUuid, userId)
-                userLibraryApi.getItem(otherItemUuid, userId)
+                libraryApi.getItem(third, userId)
+                libraryApi.getItem(itemUuid, userId)
+                libraryApi.getItem(otherItemUuid, userId)
             }
             stored.getValue(third to userId).toBeSynced shouldBe false
             stored.getValue(itemUuid to userId).syncFailures shouldBe 1
@@ -165,7 +165,7 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
     fun `two 403s before any row goes through, the session still allowed, count against their rows`() =
         runTest {
             pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
-            coEvery { userLibraryApi.getItem(any(), userId) } throws InvalidStatusException(status = 403)
+            coEvery { libraryApi.getItem(any(), userId) } throws InvalidStatusException(status = 403)
 
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
@@ -181,7 +181,7 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
             coEvery { userDataDao.getPendingSync(serverId, userId) } answers {
                 stored.values.filter { it.toBeSynced }.sortedBy { it.updatedAt }
             }
-            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
+            coEvery { libraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
 
             repeat(3) { run ->
                 clock.now = now.plus(Duration.ofMinutes(20L * run))
@@ -189,7 +189,7 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
             }
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 3) { userLibraryApi.getItem(itemUuid, userId) }
+            coVerify(exactly = 3) { libraryApi.getItem(itemUuid, userId) }
             val resting = stored.getValue(itemUuid to userId)
             resting.toBeSynced shouldBe true
             resting.syncFailures shouldBe 3
@@ -200,7 +200,7 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
     fun `a lone 403 whose session check is refused counts nothing and stops the run`() =
         runTest {
             pending(row(lastPlayedDate = now))
-            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
+            coEvery { libraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
             coEvery { userApi.getCurrentUser() } throws InvalidStatusException(status = 401)
 
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
@@ -214,7 +214,7 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
         runTest {
             pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
             serverUserData(lastPlayedDate = null)
-            coEvery { userLibraryApi.getItem(otherItemUuid, userId) } throws InvalidStatusException(status = 403)
+            coEvery { libraryApi.getItem(otherItemUuid, userId) } throws InvalidStatusException(status = 403)
 
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
@@ -226,11 +226,11 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
     fun `a 401 stops the run, since the session itself was refused, and counts against no row`() =
         runTest {
             pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
-            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 401)
+            coEvery { libraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 401)
 
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
-            coVerify(exactly = 0) { userLibraryApi.getItem(otherItemUuid, any()) }
+            coVerify(exactly = 0) { libraryApi.getItem(otherItemUuid, any()) }
             stored.getValue(itemUuid to userId).syncFailures shouldBe 0
         }
 
@@ -238,7 +238,7 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
     fun `a transport failure counts against no row`() =
         runTest {
             pending(row(lastPlayedDate = now))
-            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws IOException("offline")
+            coEvery { libraryApi.getItem(itemUuid, userId) } throws IOException("offline")
 
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
@@ -250,11 +250,11 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
         runTest {
             pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
             serverUserData(lastPlayedDate = null)
-            coEvery { itemsApi.updateItemUserData(itemUuid, userId, any()) } throws InvalidStatusException(status = 400)
+            coEvery { userDataApi.updateItemUserData(itemUuid, userId, any()) } throws InvalidStatusException(status = 400)
 
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
-            coVerify(exactly = 1) { itemsApi.updateItemUserData(otherItemUuid, userId, any()) }
+            coVerify(exactly = 1) { userDataApi.updateItemUserData(otherItemUuid, userId, any()) }
             stored.getValue(itemUuid to userId).syncFailures shouldBe 1
             stored.getValue(otherItemUuid to userId).toBeSynced shouldBe false
         }

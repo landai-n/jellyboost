@@ -92,8 +92,8 @@ one-time upgrade past this change requires signing in again.
 
 `jellyfin.discovery.discoverLocalServers` (UDP 7359), `jellyfin.discovery.getAddressCandidates`
 + `getRecommendedServers`, `userApi.getPublicUsers`, `brandingApi.getBrandingOptions`,
-`quickConnectApi.getQuickConnectEnabled` / `initiateQuickConnect` / `getQuickConnectState`,
-`userApi.authenticateUserByName` / `authenticateWithQuickConnect`,
+`authenticationApi.getQuickConnectEnabled` / `initiateQuickConnect` / `getQuickConnectState`,
+`authenticationApi.authenticateUserByName` / `authenticateWithQuickConnect`,
 `sessionApi.reportSessionEnded` (sign-out, best-effort). No `getCurrentUser` after
 authentication — `AuthenticationResult.user` already carries the full DTO (DECISIONS.md).
 

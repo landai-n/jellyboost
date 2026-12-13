@@ -6,9 +6,9 @@ import dev.jellyboost.core.network.runCatchingApi
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.api.client.ApiClient
-import org.jellyfin.sdk.api.client.extensions.itemsApi
-import org.jellyfin.sdk.api.client.extensions.playlistsApi
-import org.jellyfin.sdk.api.client.extensions.tvShowsApi
+import org.jellyfin.sdk.api.client.extensions.libraryApi
+import org.jellyfin.sdk.api.client.extensions.playlistApi
+import org.jellyfin.sdk.api.client.extensions.showApi
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.ItemFields
 import org.jellyfin.sdk.model.api.ItemSortBy
@@ -55,7 +55,7 @@ internal interface DownloadApi {
     suspend fun getPlaylistTrackIds(playlistId: UUID): AppResult<List<UUID>>
 }
 
-/** [DownloadApi] on `itemsApi.getItems(ids = …)`: an episode and its parents in one request. */
+/** [DownloadApi] on `libraryApi.getItems(ids = …)`: an episode and its parents in one request. */
 @Singleton
 internal class SdkDownloadApi
     @Inject
@@ -66,7 +66,7 @@ internal class SdkDownloadApi
         override suspend fun getFullItems(ids: List<UUID>): AppResult<List<org.jellyfin.sdk.model.api.BaseItemDto>> =
             withContext(ioDispatcher) {
                 runCatchingApi {
-                    apiClient.itemsApi
+                    apiClient.libraryApi
                         .getItems(
                             GetItemsRequest(
                                 ids = ids,
@@ -89,7 +89,7 @@ internal class SdkDownloadApi
         ): AppResult<List<UUID>> =
             withContext(ioDispatcher) {
                 runCatchingApi {
-                    apiClient.tvShowsApi
+                    apiClient.showApi
                         .getEpisodes(
                             GetEpisodesRequest(
                                 seriesId = seriesId,
@@ -107,7 +107,7 @@ internal class SdkDownloadApi
         override suspend fun getAlbumTrackIds(albumId: UUID): AppResult<List<UUID>> =
             withContext(ioDispatcher) {
                 runCatchingApi {
-                    apiClient.itemsApi
+                    apiClient.libraryApi
                         .getItems(
                             GetItemsRequest(
                                 parentId = albumId,
@@ -128,7 +128,7 @@ internal class SdkDownloadApi
         override suspend fun getArtistTrackIds(artistId: UUID): AppResult<List<UUID>> =
             withContext(ioDispatcher) {
                 runCatchingApi {
-                    apiClient.itemsApi
+                    apiClient.libraryApi
                         .getItems(
                             GetItemsRequest(
                                 // `albumArtistIds`, not `artistIds`: a whole-artist download means
@@ -152,7 +152,7 @@ internal class SdkDownloadApi
         override suspend fun getPlaylistTrackIds(playlistId: UUID): AppResult<List<UUID>> =
             withContext(ioDispatcher) {
                 runCatchingApi {
-                    apiClient.playlistsApi
+                    apiClient.playlistApi
                         .getPlaylistItems(
                             GetPlaylistItemsRequest(
                                 playlistId = playlistId,

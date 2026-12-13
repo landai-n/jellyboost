@@ -361,6 +361,7 @@ object DownloadFixtures {
             isDefault = true,
             isForced = false,
             isHearingImpaired = false,
+            isOriginal = false,
             isTextSubtitleStream = false,
             supportsExternalStream = false,
         )
@@ -388,6 +389,7 @@ object DownloadFixtures {
             isDefault = false,
             isForced = false,
             isHearingImpaired = false,
+            isOriginal = false,
             isTextSubtitleStream = true,
             supportsExternalStream = supportsExternalStream,
         )
@@ -408,6 +410,7 @@ object DownloadFixtures {
             isDefault = false,
             isForced = false,
             isHearingImpaired = false,
+            isOriginal = false,
             isTextSubtitleStream = false,
             supportsExternalStream = false,
         )

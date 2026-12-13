@@ -223,13 +223,13 @@ reasoning and its tests are documented separately in
 | File | Call |
 |---|---|
 | media | `libraryApi.getDownloadUrl(itemId)` |
-| media (fallback) | `videosApi.getVideoStreamUrl(itemId, static = true, mediaSourceId)` |
-| media (transcoded, non-`ORIGINAL` quality) | `videosApi.getVideoStreamByContainerUrl(...)` — see [`docs/features/download-quality.md`](download-quality.md) |
+| media (fallback) | `videoApi.getVideoStreamUrl(itemId, static = true, mediaSourceId)` |
+| media (transcoded, non-`ORIGINAL` quality) | `videoApi.getVideoStreamByContainerUrl(...)` — see [`docs/features/download-quality.md`](download-quality.md) |
 | images | `imageApi.getItemImageUrl(itemId, type, tag, format = WEBP, fillWidth)` |
 | subtitles | `subtitleApi.getSubtitleUrl(itemId, mediaSourceId, streamIndex, format)` |
-| trickplay | `trickplayApi.getTrickplayTileImageUrl(itemId, width, tileIndex)` |
-| enqueue re-fetch | `itemsApi.getItems(ids, fields = [MEDIA_SOURCES, MEDIA_STREAMS, PATH, OVERVIEW, GENRES, CHAPTERS, TRICKPLAY, PEOPLE, STUDIOS, TAGLINES, PRIMARY_IMAGE_ASPECT_RATIO])` |
-| container expansion | `tvShowsApi.getEpisodes(seriesId, seasonId?, fields = [], enableImages = false, enableUserData = false, isMissing = false)` — ids only; the re-fetch above then fetches the real DTOs |
+| trickplay | `trickPlayApi.getTrickplayTileImageUrl(itemId, width, tileIndex)` |
+| enqueue re-fetch | `libraryApi.getItems(ids, fields = [MEDIA_SOURCES, MEDIA_STREAMS, PATH, OVERVIEW, GENRES, CHAPTERS, TRICKPLAY, PEOPLE, STUDIOS, TAGLINES, PRIMARY_IMAGE_ASPECT_RATIO])` |
+| container expansion | `showApi.getEpisodes(seriesId, seasonId?, fields = [], enableImages = false, enableUserData = false, isMissing = false)` — ids only; the re-fetch above then fetches the real DTOs |
 
 The download-policy fallback is applied **on a 403**, not from a policy flag: the server refusing
 `/Items/{id}/Download` is the authoritative answer, and the same bytes are reachable as a static

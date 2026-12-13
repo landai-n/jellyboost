@@ -17,14 +17,27 @@ import dev.jellyboost.data.cache.CacheFixtures.userData
 import dev.jellyboost.data.cache.CacheFixtures.uuid
 import dev.jellyboost.data.mapper.FakeImageUrlFactory
 import dev.jellyboost.data.mapper.ItemMapper
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.ImageType
+import org.jellyfin.sdk.model.api.MediaProtocol
+import org.jellyfin.sdk.model.api.MediaSourceInfo
+import org.jellyfin.sdk.model.api.MediaSourceType
+import org.jellyfin.sdk.model.api.MediaStream
+import org.jellyfin.sdk.model.api.MediaStreamProtocol
+import org.jellyfin.sdk.model.api.MediaStreamType
 import org.jellyfin.sdk.model.api.NameGuidPair
 import org.junit.jupiter.api.Test
 import java.time.Instant
@@ -329,6 +342,38 @@ class ItemEntityMapperTest {
         mapper.toDomain(listOf(good, bad)).map { it.id } shouldContainExactly listOf(uuid(10).toString())
     }
 
+    // ---- blobs from an older SDK ---------------------------------------------------------------
+
+    @Test
+    fun `a blob cached before SDK 1_9 still reads, its streams taking the server's IsOriginal default`() {
+        val stream = audioStream(isOriginal = true)
+        val dto =
+            movieDto(movieId, "Arrival").copy(
+                mediaStreams = listOf(stream),
+                mediaSources = listOf(mediaSource(listOf(stream))),
+            )
+        // SDK 1.8 had no `IsOriginal`, so a blob it wrote lacks the key 1.9 requires.
+        val legacy = entity(dto).let { it.copy(dto = withoutKey(it.dto, "IsOriginal")) }
+        legacy.dto shouldNotContain "IsOriginal"
+        shouldThrow<SerializationException> { strictJson.decodeFromString(BaseItemDto.serializer(), legacy.dto) }
+
+        val restored = mapper.toDtoOrNull(legacy).shouldNotBeNull()
+
+        restored.mediaStreams.orEmpty().map { it.isOriginal } shouldContainExactly listOf(false)
+        val sourceStreams = restored.mediaSources.orEmpty().flatMap { it.mediaStreams.orEmpty() }
+        sourceStreams.map { it.isOriginal } shouldContainExactly listOf(false)
+        restored.mediaStreams?.single()?.language shouldBe "eng"
+    }
+
+    @Test
+    fun `a current blob keeps the IsOriginal the server sent`() {
+        val dto = movieDto(movieId, "Arrival").copy(mediaStreams = listOf(audioStream(isOriginal = true)))
+
+        val restored = mapper.toDtoOrNull(entity(dto)).shouldNotBeNull()
+
+        restored.mediaStreams?.single()?.isOriginal shouldBe true
+    }
+
     // ---- library views ------------------------------------------------------------------------
 
     @Test
@@ -399,4 +444,57 @@ class ItemEntityMapperTest {
 
         mapper.toEntity(dto, serverId = SERVER_A, userId = USER_A, sortIndex = 0, cachedAt = NOW).shouldBeNull()
     }
+
+    private val strictJson = Json { ignoreUnknownKeys = true }
+
+    private fun withoutKey(
+        blob: String,
+        key: String,
+    ): String {
+        fun strip(element: JsonElement): JsonElement =
+            when (element) {
+                is JsonObject -> JsonObject(element.filterKeys { it != key }.mapValues { (_, value) -> strip(value) })
+                is JsonArray -> JsonArray(element.map(::strip))
+                else -> element
+            }
+        return strip(Json.parseToJsonElement(blob)).toString()
+    }
+
+    private fun audioStream(isOriginal: Boolean) =
+        MediaStream(
+            type = MediaStreamType.AUDIO,
+            index = 1,
+            language = "eng",
+            isInterlaced = false,
+            isDefault = true,
+            isForced = false,
+            isHearingImpaired = false,
+            isOriginal = isOriginal,
+            isExternal = false,
+            isTextSubtitleStream = false,
+            supportsExternalStream = false,
+        )
+
+    private fun mediaSource(streams: List<MediaStream>) =
+        MediaSourceInfo(
+            id = movieId.toString(),
+            protocol = MediaProtocol.FILE,
+            type = MediaSourceType.DEFAULT,
+            isRemote = false,
+            readAtNativeFramerate = false,
+            ignoreDts = false,
+            ignoreIndex = false,
+            genPtsInput = false,
+            supportsTranscoding = true,
+            supportsDirectStream = true,
+            supportsDirectPlay = true,
+            isInfiniteStream = false,
+            requiresOpening = false,
+            requiresClosing = false,
+            requiresLooping = false,
+            supportsProbing = true,
+            transcodingSubProtocol = MediaStreamProtocol.HTTP,
+            hasSegments = false,
+            mediaStreams = streams,
+        )
 }

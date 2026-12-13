@@ -5,6 +5,8 @@ import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.DownloadState
 import dev.jellyboost.core.common.model.ItemType
 import dev.jellyboost.core.common.model.JellyfinItem
+import dev.jellyboost.core.common.prune.LeavingState
+import dev.jellyboost.core.common.prune.PruneRepository
 import dev.jellyboost.core.common.syncplay.SyncPlayGroupHandle
 import dev.jellyboost.core.common.syncplay.SyncPlaySession
 import dev.jellyboost.data.ConnectivityRefresher
@@ -62,6 +64,13 @@ internal abstract class ItemDetailViewModelFixture {
             coEvery { playForGroup(any(), any()) } returns true
         }
 
+    /** Unknown everywhere but the leaving tests: no panel, no toggle, nothing sent. */
+    protected val leaving = MutableStateFlow<LeavingState>(LeavingState.Unknown)
+    protected val prune =
+        mockk<PruneRepository>(relaxed = true) {
+            every { leaving } returns this@ItemDetailViewModelFixture.leaving
+        }
+
     protected val movie =
         JellyfinItem(id = ITEM_ID, name = "Arrival", type = ItemType.MOVIE, productionYear = 2016)
     protected val series = JellyfinItem(id = ITEM_ID, name = "Westworld", type = ItemType.SERIES)
@@ -95,6 +104,7 @@ internal abstract class ItemDetailViewModelFixture {
             connectivityRefresher = connectivityRefresher,
             syncPlaySession = syncPlaySession,
             savedStateHandle = SavedStateHandle(mapOf(ItemDetailViewModel.ARG_ITEM_ID to ITEM_ID)),
+            prune = prune,
         )
 
     protected fun givenSeasonWithEpisodes() {

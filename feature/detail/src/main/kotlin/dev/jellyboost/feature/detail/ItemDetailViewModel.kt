@@ -9,6 +9,7 @@ import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.getOrNull
 import dev.jellyboost.core.common.model.ItemType
 import dev.jellyboost.core.common.model.JellyfinItem
+import dev.jellyboost.core.common.prune.PruneRepository
 import dev.jellyboost.core.common.selection.BatchReport
 import dev.jellyboost.core.common.selection.ItemSelection
 import dev.jellyboost.core.common.selection.SelectionIntent
@@ -17,6 +18,7 @@ import dev.jellyboost.core.common.syncplay.SyncPlayGroupHandle
 import dev.jellyboost.core.common.syncplay.SyncPlaySession
 import dev.jellyboost.core.ui.error.AppErrorCopy
 import dev.jellyboost.core.ui.error.toUiText
+import dev.jellyboost.core.ui.prune.PruneMessage
 import dev.jellyboost.core.ui.text.UiText
 import dev.jellyboost.data.ConnectivityRefresher
 import dev.jellyboost.data.JellyfinRepository
@@ -30,6 +32,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -42,6 +45,7 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class ItemDetailViewModel
+    @Suppress("LongParameterList")
     @Inject
     constructor(
         private val repository: JellyfinRepository,
@@ -50,6 +54,7 @@ class ItemDetailViewModel
         private val connectivityRefresher: ConnectivityRefresher,
         private val syncPlaySession: SyncPlaySession,
         savedStateHandle: SavedStateHandle,
+        prune: PruneRepository,
     ) : ViewModel() {
         /** Navigation stores a type-safe route's arguments under its property names. */
         private val itemId: String =
@@ -72,6 +77,14 @@ class ItemDetailViewModel
         private val playLauncher = VideoPlayLauncher(repository, syncPlaySession)
 
         val uiState: StateFlow<ItemDetailUiState> = _uiState.asStateFlow()
+
+        /** The leaving panel and keep-forever toggle; the screen calls it directly. */
+        internal val leaving = DetailLeaving(prune, _uiState.map { it.item }, viewModelScope)
+
+        /** Its own flow: a countdown or a keep must not recompose the page with the download progress. */
+        val leavingUi: StateFlow<DetailLeavingUi> = leaving.ui
+
+        val leavingMessage: StateFlow<PruneMessage?> = leaving.actions.message
 
         private val _selection = MutableStateFlow(ItemSelection())
 
@@ -101,6 +114,7 @@ class ItemDetailViewModel
             observeUserDataChanges()
             downloadsDelegate.start()
             observeConnectivityChanges()
+            leaving.start()
         }
 
         /**
@@ -113,6 +127,7 @@ class ItemDetailViewModel
 
         fun refresh() {
             load(isRefresh = true)
+            leaving.refresh()
         }
 
         fun toggleWatched() {

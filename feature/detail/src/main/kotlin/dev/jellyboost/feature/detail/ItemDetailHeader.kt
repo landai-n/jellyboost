@@ -69,6 +69,7 @@ import dev.jellyboost.core.common.model.DownloadState
 import dev.jellyboost.core.common.model.ItemType
 import dev.jellyboost.core.common.model.JellyfinItem
 import dev.jellyboost.core.common.model.PersonKind
+import dev.jellyboost.core.common.prune.KeepForeverView
 import dev.jellyboost.core.ui.component.ActionPillChip
 import dev.jellyboost.core.ui.component.BackdropHeader
 import dev.jellyboost.core.ui.component.GhostPillButton
@@ -76,10 +77,16 @@ import dev.jellyboost.core.ui.component.GlassIconButton
 import dev.jellyboost.core.ui.component.GlassIconTint
 import dev.jellyboost.core.ui.component.InfoPillChip
 import dev.jellyboost.core.ui.component.JellyfinAsyncImage
+import dev.jellyboost.core.ui.component.KeepForeverMark
+import dev.jellyboost.core.ui.component.KeepForeverToggle
+import dev.jellyboost.core.ui.component.LeavingPanel
+import dev.jellyboost.core.ui.component.LeavingPanelLine
 import dev.jellyboost.core.ui.component.MPillBadge
 import dev.jellyboost.core.ui.component.PrimaryPillButton
 import dev.jellyboost.core.ui.component.describeParts
 import dev.jellyboost.core.ui.component.formatRatingBadge
+import dev.jellyboost.core.ui.component.rememberWallClockMillis
+import dev.jellyboost.core.ui.component.seasonLabel
 import dev.jellyboost.core.ui.text.episodeNumberLabel
 import dev.jellyboost.core.ui.text.subtitleLine
 import dev.jellyboost.core.ui.theme.Dimens
@@ -110,6 +117,7 @@ internal fun DetailHero(
     onNavigateToItemId: (String) -> Unit,
     modifier: Modifier = Modifier,
     downloadedBytes: Long? = null,
+    leaving: DetailLeavingUi = DetailLeavingUi(),
 ) {
     if (layout == DetailLayout.WIDE) {
         WideStage(
@@ -120,6 +128,7 @@ internal fun DetailHero(
             actions = actions,
             onNavigateToItemId = onNavigateToItemId,
             downloadedBytes = downloadedBytes,
+            leaving = leaving,
             modifier = modifier,
         )
     } else {
@@ -155,7 +164,9 @@ internal fun DetailHero(
                     downloadState = downloadState,
                     actions = actions,
                     isWide = false,
+                    leaving = leaving,
                 )
+                DetailLeavingBlock(leaving = leaving, actions = actions)
                 DetailBody(item = item, clampOverview = layout.clampsOverview)
             }
         }
@@ -179,6 +190,7 @@ private fun WideStage(
     onNavigateToItemId: (String) -> Unit,
     modifier: Modifier = Modifier,
     downloadedBytes: Long? = null,
+    leaving: DetailLeavingUi = DetailLeavingUi(),
 ) {
     Box(modifier = modifier.fillMaxWidth()) {
         Box(modifier = Modifier.fillMaxWidth().height(backdropHeight)) {
@@ -220,7 +232,9 @@ private fun WideStage(
                     downloadState = downloadState,
                     actions = actions,
                     isWide = true,
+                    leaving = leaving,
                 )
+                DetailLeavingBlock(leaving = leaving, actions = actions)
                 DetailBody(item = item, clampOverview = DetailLayout.WIDE.clampsOverview)
             }
         }
@@ -270,7 +284,69 @@ data class DetailActionHandlers(
     val onToggleFavorite: () -> Unit,
     /** Non-null changes what [onPlay] *means*: in a group a play is the group's play. */
     val group: DetailGroupActions? = null,
+    val leaving: DetailLeavingHandlers = DetailLeavingHandlers.None,
 )
+
+/** The leaving panel's and the keep-forever toggle's taps; inert on a stock server, where neither is drawn. */
+data class DetailLeavingHandlers(
+    val onKeep: (noticeId: String) -> Unit,
+    val onKeepForever: (noticeId: String) -> Unit,
+    val onToggleKeepForever: () -> Unit,
+) {
+    companion object {
+        val None = DetailLeavingHandlers(onKeep = {}, onKeepForever = {}, onToggleKeepForever = {})
+    }
+}
+
+/** Only for someone who may change it; everybody else gets [KeepForeverMark] under the row, when kept. */
+@Composable
+private fun DetailForeverToggle(
+    leaving: DetailLeavingUi,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (leaving.foreverView != KeepForeverView.TOGGLE) return
+    KeepForeverToggle(
+        kept = leaving.kept,
+        busy = leaving.foreverBusy,
+        online = leaving.online,
+        onToggle = onToggle,
+        modifier = modifier,
+    )
+}
+
+/**
+ * Under the action row in both layouts: the read-only "Kept forever" mark, then the leaving panel (the canvas
+ * puts the panel here, not at the foot of the page as the web does, so the countdown sits by the buttons).
+ */
+@Composable
+private fun DetailLeavingBlock(
+    leaving: DetailLeavingUi,
+    actions: DetailActionHandlers,
+) {
+    if (leaving.foreverView == KeepForeverView.LABEL) KeepForeverMark(inherited = leaving.inherited)
+    if (leaving.lines.isEmpty()) return
+    val now by rememberWallClockMillis()
+    val lines =
+        leaving.lines.map { line ->
+            LeavingPanelLine(
+                noticeId = line.noticeId,
+                seasonLabel = seasonLabel(line.seasonNumber),
+                pruneAtEpochMillis = line.pruneAtEpochMillis,
+                showKeep = line.showKeep,
+                showKeepForever = line.showKeepForever,
+                keeping = line.keeping,
+                keepingForever = line.keepingForever,
+            )
+        }
+    LeavingPanel(
+        lines = lines,
+        online = leaving.online,
+        nowEpochMillis = now,
+        onKeep = actions.leaving.onKeep,
+        onKeepForever = actions.leaving.onKeepForever,
+    )
+}
 
 /** [groupName] is carried because the buttons name the group they act on ("Play for Film night"). */
 data class DetailGroupActions(
@@ -616,6 +692,7 @@ private fun DetailActions(
     actions: DetailActionHandlers,
     isWide: Boolean,
     modifier: Modifier = Modifier,
+    leaving: DetailLeavingUi = DetailLeavingUi(),
 ) {
     val watched = item.userData.played
     val label = playLabel(item = item, playTarget = playTarget, group = actions.group)
@@ -642,6 +719,11 @@ private fun DetailActions(
                     onClick = actions.onToggleWatched,
                     modifier = Modifier.align(Alignment.CenterVertically),
                 )
+                DetailForeverToggle(
+                    leaving = leaving,
+                    onToggle = actions.leaving.onToggleKeepForever,
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                )
             }
         } else {
             // A plain Row, not a FlowRow: a weighted child in a wrapping row makes the circles wrap
@@ -658,6 +740,7 @@ private fun DetailActions(
                 )
                 DownloadButton(state = downloadState, onClick = actions.onDownload)
                 WatchedButton(watched = watched, onClick = actions.onToggleWatched)
+                DetailForeverToggle(leaving = leaving, onToggle = actions.leaving.onToggleKeepForever)
             }
         }
 

@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,7 +63,10 @@ import dev.jellyboost.core.ui.component.PosterCard
 import dev.jellyboost.core.ui.component.SelectionAppBar
 import dev.jellyboost.core.ui.component.ThumbCard
 import dev.jellyboost.core.ui.component.batchOutcomeText
-import dev.jellyboost.core.ui.component.rememberOneShotSnackbar
+import dev.jellyboost.core.ui.component.rememberActionSnackbar
+import dev.jellyboost.core.ui.prune.PruneMessage
+import dev.jellyboost.core.ui.prune.pruneMessageButton
+import dev.jellyboost.core.ui.prune.pruneMessageText
 import dev.jellyboost.core.ui.text.resolve
 import dev.jellyboost.core.ui.theme.Dimens
 import dev.jellyboost.core.ui.theme.GlassDefaults
@@ -92,11 +96,9 @@ fun ItemDetailScreen(
     // Only *whether* the mode is on may be read in this scope. Reading the set here would recompose
     // the page — and re-create the episode list's content lambda — on every toggle.
     val isSelecting by remember(selectionState) { derivedStateOf { selectionState.value.isActive } }
-    val snackbarHostState =
-        rememberOneShotSnackbar(
-            message = state.userMessage,
-            onShown = viewModel::consumeMessage,
-        ) { userMessageText(it) }
+    val leaving by viewModel.leavingUi.collectAsStateWithLifecycle()
+    val leavingMessage by viewModel.leavingMessage.collectAsStateWithLifecycle()
+    val snackbarHostState = rememberDetailSnackbar(state.userMessage, leavingMessage, viewModel)
 
     val currentOnPlay by rememberUpdatedState(onPlay)
     LaunchedEffect(viewModel) {
@@ -117,6 +119,7 @@ fun ItemDetailScreen(
             onItemClick = onItemClick,
             onPlay = viewModel::onPlay,
             actions = detailActions(state = state, activeGroup = activeGroup, viewModel = viewModel),
+            leaving = leaving,
             selection = selectionState,
             onSelection = viewModel::onSelection,
             onNavigateToItemId = onNavigateToItemId,
@@ -166,7 +169,57 @@ private fun detailActions(
             activeGroup
                 ?.takeIf { state.groupTarget != null }
                 ?.let { DetailGroupActions(it.name, viewModel::onGroupAction) },
+        leaving =
+            DetailLeavingHandlers(
+                onKeep = viewModel.leaving::keep,
+                onKeepForever = viewModel.leaving::keepNoticeForever,
+                onToggleKeepForever = viewModel.leaving::toggleForever,
+            ),
     )
+
+/** One host for both kinds of message, so they queue rather than stack; the page's own go first. */
+@Composable
+private fun rememberDetailSnackbar(
+    pageMessage: UserMessage?,
+    leavingMessage: PruneMessage?,
+    viewModel: ItemDetailViewModel,
+): SnackbarHostState {
+    val message = pageMessage?.let(DetailMessage::Page) ?: leavingMessage?.let(DetailMessage::Leaving)
+    return rememberActionSnackbar(
+        message = message,
+        onShown = {
+            when (message) {
+                is DetailMessage.Page -> viewModel.consumeMessage()
+                is DetailMessage.Leaving -> viewModel.leaving.actions.consumeMessage()
+                null -> Unit
+            }
+        },
+        action = { shown ->
+            (shown as? DetailMessage.Leaving)?.let {
+                pruneMessageButton(
+                    it.message,
+                    viewModel.leaving.actions::onAction,
+                )
+            }
+        },
+    ) { shown ->
+        when (shown) {
+            is DetailMessage.Page -> userMessageText(shown.message)
+            is DetailMessage.Leaving -> pruneMessageText(shown.message)
+        }
+    }
+}
+
+/** What the page's one snackbar host is showing. */
+private sealed interface DetailMessage {
+    data class Page(
+        val message: UserMessage,
+    ) : DetailMessage
+
+    data class Leaving(
+        val message: PruneMessage,
+    ) : DetailMessage
+}
 
 /**
  * A pushed destination gets no inset from `AppScaffold`, and the status-bar inset must live on this
@@ -298,6 +351,7 @@ fun ItemDetailContent(
     onPlay: (JellyfinItem) -> Unit,
     actions: DetailActionHandlers,
     modifier: Modifier = Modifier,
+    leaving: DetailLeavingUi = DetailLeavingUi(),
     selection: State<ItemSelection> = remember { mutableStateOf(ItemSelection()) },
     onSelection: (SelectionIntent) -> Unit = {},
     onNavigateToItemId: (String) -> Unit = {},
@@ -331,6 +385,7 @@ fun ItemDetailContent(
                     onItemClick = onItemClick,
                     onPlay = onPlay,
                     actions = actions,
+                    leaving = leaving,
                     selection = selection,
                     onSelection = onSelection,
                     onNavigateToItemId = onNavigateToItemId,
@@ -348,6 +403,7 @@ private fun DetailSections(
     onItemClick: (JellyfinItem) -> Unit,
     onPlay: (JellyfinItem) -> Unit,
     actions: DetailActionHandlers,
+    leaving: DetailLeavingUi,
     selection: State<ItemSelection>,
     onSelection: (SelectionIntent) -> Unit,
     onNavigateToItemId: (String) -> Unit,
@@ -376,6 +432,7 @@ private fun DetailSections(
                 actions = actions,
                 onNavigateToItemId = onNavigateToItemId,
                 downloadedBytes = state.downloadedBytes,
+                leaving = leaving,
             )
         }
 

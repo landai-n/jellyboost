@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -28,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -63,7 +65,10 @@ import dev.jellyboost.core.common.model.UserData
 import dev.jellyboost.core.ui.component.AlbumCard
 import dev.jellyboost.core.ui.component.EmptyState
 import dev.jellyboost.core.ui.component.ErrorState
+import dev.jellyboost.core.ui.component.JellyboostSnackbarHost
 import dev.jellyboost.core.ui.component.LIBRARY_CARD_CONTENT_TYPE
+import dev.jellyboost.core.ui.component.LeavingCard
+import dev.jellyboost.core.ui.component.LeavingCardModel
 import dev.jellyboost.core.ui.component.LibraryCard
 import dev.jellyboost.core.ui.component.LoadingState
 import dev.jellyboost.core.ui.component.MediaRow
@@ -72,6 +77,10 @@ import dev.jellyboost.core.ui.component.PosterCard
 import dev.jellyboost.core.ui.component.THUMB_CARD_CONTENT_TYPE
 import dev.jellyboost.core.ui.component.ThumbCard
 import dev.jellyboost.core.ui.component.libraryIcon
+import dev.jellyboost.core.ui.component.rememberActionSnackbar
+import dev.jellyboost.core.ui.component.rememberWallClockMillis
+import dev.jellyboost.core.ui.prune.pruneMessageButton
+import dev.jellyboost.core.ui.prune.pruneMessageText
 import dev.jellyboost.core.ui.text.episodeNumberLabel
 import dev.jellyboost.core.ui.text.resolve
 import dev.jellyboost.core.ui.theme.Dimens
@@ -90,13 +99,44 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeContent(
-        state = state,
-        onRetry = viewModel::refresh,
-        actions = actions,
-        modifier = modifier,
-    )
+    val leavingRow by viewModel.leavingRow.collectAsStateWithLifecycle()
+    val leavingMessage by viewModel.leavingMessage.collectAsStateWithLifecycle()
+    val snackbarHostState =
+        rememberActionSnackbar(
+            message = leavingMessage,
+            onShown = viewModel::consumeLeavingMessage,
+            action = { pruneMessageButton(it, viewModel::onLeavingAction) },
+        ) { pruneMessageText(it) }
+    val leavingActions =
+        remember(viewModel, actions) {
+            LeavingRowActions(
+                onOpen = { card -> actions.onItemClick(viewModel.leavingItem(card)) },
+                onKeep = viewModel::keep,
+                onKeepForever = viewModel::keepForever,
+            )
+        }
+    Box(modifier = modifier.fillMaxSize()) {
+        HomeContent(
+            state = state,
+            onRetry = viewModel::refresh,
+            actions = actions,
+            leaving = leavingRow,
+            leavingActions = leavingActions,
+        )
+        JellyboostSnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
+    }
 }
+
+/** The leaving row's taps, built once per screen so the row's cards can skip. */
+@Immutable
+data class LeavingRowActions(
+    val onOpen: (LeavingCardModel) -> Unit,
+    val onKeep: (LeavingCardModel) -> Unit,
+    val onKeepForever: (LeavingCardModel) -> Unit,
+)
 
 /**
  * @param onPlay `:app` dispatches on the item's kind, so this screen cannot ask for a video route on
@@ -117,6 +157,8 @@ fun HomeContent(
     onRetry: () -> Unit,
     actions: HomeActions,
     modifier: Modifier = Modifier,
+    leaving: HomeLeavingRow = HomeLeavingRow(),
+    leavingActions: LeavingRowActions = NoLeavingActions,
 ) {
     when {
         state.isLoading -> LoadingState(modifier = modifier)
@@ -130,7 +172,7 @@ fun HomeContent(
                 announce = LiveRegionMode.Assertive,
             )
 
-        state.isEmpty ->
+        state.isEmpty && leaving.cards.isEmpty() ->
             EmptyState(
                 message = stringResource(R.string.home_empty_message),
                 modifier = modifier,
@@ -139,9 +181,18 @@ fun HomeContent(
                 announce = LiveRegionMode.Polite,
             )
 
-        else -> HomeRows(state = state, actions = actions, modifier = modifier)
+        else ->
+            HomeRows(
+                state = state,
+                actions = actions,
+                leaving = leaving,
+                leavingActions = leavingActions,
+                modifier = modifier,
+            )
     }
 }
+
+private val NoLeavingActions = LeavingRowActions(onOpen = {}, onKeep = {}, onKeepForever = {})
 
 /**
  * Home is the designated exception to `LocalAppChromePadding`: with a hero it consumes only the
@@ -152,6 +203,8 @@ fun HomeContent(
 private fun HomeRows(
     state: HomeUiState,
     actions: HomeActions,
+    leaving: HomeLeavingRow,
+    leavingActions: LeavingRowActions,
     modifier: Modifier = Modifier,
 ) {
     // One `BoxWithConstraints` for the whole screen, not per card: one subcomposition, not hundreds.
@@ -190,6 +243,8 @@ private fun HomeRows(
                 height = heroHeight,
                 actions = actions,
             )
+
+            leavingRow(cards = leaving.cards, actions = leavingActions)
 
             sectionRows(
                 state = state,
@@ -320,6 +375,34 @@ private fun LazyListScope.heroRow(
                     Modifier
                 },
         )
+    }
+}
+
+/**
+ * First of the rows, under the hero: the titles about to be deleted are the one row that cannot wait. Absent when
+ * nothing is leaving, and on a stock server.
+ */
+private fun LazyListScope.leavingRow(
+    cards: List<LeavingCardModel>,
+    actions: LeavingRowActions,
+) {
+    if (cards.isEmpty()) return
+    item(key = SECTION_LEAVING, contentType = ROW_LEAVING) {
+        val now by rememberWallClockMillis()
+        MediaRow(
+            title = stringResource(CoreUiR.string.prune_row_title),
+            items = cards,
+            key = LeavingCardModel::noticeId,
+            contentType = CARD_LEAVING,
+        ) { card ->
+            LeavingCard(
+                model = card,
+                nowEpochMillis = now,
+                onOpen = { actions.onOpen(card) },
+                onKeep = { actions.onKeep(card) },
+                onKeepForever = { actions.onKeepForever(card) },
+            )
+        }
     }
 }
 
@@ -587,6 +670,9 @@ private val QuickAccessChipLabel =
     )
 
 private const val SECTION_HERO = "section-hero"
+private const val SECTION_LEAVING = "section-leaving"
+private const val ROW_LEAVING = "row-leaving"
+private const val CARD_LEAVING = "card-leaving"
 private const val SECTION_MY_MEDIA = "section-my-media"
 private const val SECTION_RESUME = "section-resume"
 private const val SECTION_NEXT_UP = "section-next-up"

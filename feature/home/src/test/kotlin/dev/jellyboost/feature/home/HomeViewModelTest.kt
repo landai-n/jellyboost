@@ -10,6 +10,8 @@ import dev.jellyboost.core.common.model.ItemType
 import dev.jellyboost.core.common.model.JellyfinItem
 import dev.jellyboost.core.common.model.LibraryView
 import dev.jellyboost.core.common.model.UserData
+import dev.jellyboost.core.common.prune.LeavingState
+import dev.jellyboost.core.common.prune.PruneRepository
 import dev.jellyboost.core.ui.text.UiText
 import dev.jellyboost.data.ConnectivityRefresher
 import dev.jellyboost.data.JellyfinRepository
@@ -69,6 +71,12 @@ class HomeViewModelTest {
         }
 
     private var sections: List<HomeSectionType> = DEFAULT_HOME_SECTIONS
+
+    /** Every case here runs against a server whose leaving row is not known: the row has its own tests. */
+    private val prune =
+        mockk<PruneRepository>(relaxed = true) {
+            every { leaving } returns MutableStateFlow(LeavingState.Unknown)
+        }
     private val homeLayout =
         mockk<HomeLayoutRepository> {
             coEvery { getHomeSections() } answers { sections }
@@ -85,7 +93,7 @@ class HomeViewModelTest {
         runTest(dispatcher) {
             stubEverythingEmpty()
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
 
             viewModel.uiState.value.isLoading shouldBe true
         }
@@ -103,7 +111,7 @@ class HomeViewModelTest {
             coEvery { repository.getLatestMedia("lib-movies", any()) } returns AppResult.Success(listOf(movie))
             coEvery { repository.getLatestMedia("lib-shows", any()) } returns AppResult.Success(emptyList())
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             val state = viewModel.uiState.value
@@ -127,7 +135,7 @@ class HomeViewModelTest {
             coEvery { repository.getLatestMedia("lib-shows", any()) } returns
                 AppResult.Failure(AppError.Server(503))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             val state = viewModel.uiState.value
@@ -141,7 +149,7 @@ class HomeViewModelTest {
             stubEverythingEmpty()
             coEvery { repository.getUserViews() } returns AppResult.Success(listOf(movies, shows))
 
-            HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             coVerify(exactly = 1) { repository.getLatestMedia("lib-movies", any()) }
@@ -155,7 +163,7 @@ class HomeViewModelTest {
             val track = track("t1", "Fake Plastic Trees")
             coEvery { repository.getResumeAudioItems(any()) } returns AppResult.Success(listOf(track))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             viewModel.uiState.value.resumeAudio shouldContainExactly listOf(track)
@@ -167,7 +175,7 @@ class HomeViewModelTest {
             sections = listOf(HomeSectionType.RESUME, HomeSectionType.NEXT_UP)
             stubEverythingEmpty()
 
-            HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             coVerify(exactly = 0) { repository.getResumeAudioItems(any()) }
@@ -180,7 +188,7 @@ class HomeViewModelTest {
             val track = track("t1", "Fake Plastic Trees")
             coEvery { repository.getResumeAudioItems(any()) } returns AppResult.Success(listOf(track))
             // Keeping this stub non-empty would hide a bug where the instant patch is the only remover.
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             eventBus.emit(UserDataChange(itemId = "t1", userData = UserData(played = true)))
@@ -196,7 +204,7 @@ class HomeViewModelTest {
             stubEverythingEmpty()
             stubLibrariesWithContent(movies)
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
 
             viewModel.uiState.test {
                 awaitItem().isLoading shouldBe true
@@ -213,7 +221,7 @@ class HomeViewModelTest {
         runTest(dispatcher) {
             coEvery { repository.getUserViews() } returns AppResult.Failure(AppError.Network())
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             val state = viewModel.uiState.value
@@ -227,7 +235,7 @@ class HomeViewModelTest {
         runTest(dispatcher) {
             coEvery { repository.getUserViews() } returns AppResult.Failure(AppError.Unauthorized())
 
-            HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             coVerify(exactly = 0) { repository.getResumeItems(any()) }
@@ -243,7 +251,7 @@ class HomeViewModelTest {
             coEvery { repository.getNextUp(any()) } returns AppResult.Success(listOf(nextUpItem))
             coEvery { repository.getLatestMedia(any(), any()) } returns AppResult.Success(emptyList())
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             val state = viewModel.uiState.value
@@ -257,7 +265,7 @@ class HomeViewModelTest {
         runTest(dispatcher) {
             stubEverythingEmpty()
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             viewModel.uiState.value.isEmpty shouldBe true
@@ -268,7 +276,7 @@ class HomeViewModelTest {
         runTest(dispatcher) {
             coEvery { repository.getUserViews() } returns AppResult.Failure(AppError.Network())
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
             viewModel.uiState.value.errorMessage shouldBe UiText.res(CoreUiR.string.error_network)
 
@@ -289,7 +297,7 @@ class HomeViewModelTest {
     fun `re-fetches the rows when the server becomes reachable again`() =
         runTest(dispatcher) {
             stubEverythingEmpty()
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
             coVerify(exactly = 1) { repository.getUserViews() }
 
@@ -312,7 +320,7 @@ class HomeViewModelTest {
             coEvery { repository.getLatestMedia("lib-movies", any()) } returns
                 AppResult.Success(listOf(streamed))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
             viewModel.uiState.value.resume shouldContainExactly listOf(streamed)
 
@@ -333,7 +341,7 @@ class HomeViewModelTest {
             stubEverythingEmpty()
             stubLibrariesWithContent(movies, shows)
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
             viewModel.uiState.value.libraries shouldContainExactly listOf(movies, shows)
 
@@ -352,7 +360,7 @@ class HomeViewModelTest {
             coEvery { repository.getUserViews() } returns AppResult.Success(listOf(shows))
             coEvery { repository.getResumeItems(any()) } returns AppResult.Success(listOf(resumeItem))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
             viewModel.uiState.value.resume
                 .single()
@@ -377,7 +385,7 @@ class HomeViewModelTest {
             coEvery { repository.getUserViews() } returns AppResult.Success(listOf(shows))
             coEvery { repository.getResumeItems(any()) } returns AppResult.Success(listOf(resumeItem))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             repeat(3) { tick ->
@@ -402,7 +410,7 @@ class HomeViewModelTest {
             coEvery { repository.getNextUp(any()) } returns AppResult.Success(listOf(nextUpItem))
             coEvery { repository.getLatestMedia(any(), any()) } returns AppResult.Success(listOf(movie))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             eventBus.emit(UserDataChange("e2", UserData(isFavorite = true)))
@@ -430,7 +438,7 @@ class HomeViewModelTest {
             coEvery { repository.getUserViews() } returns AppResult.Success(listOf(movies))
             coEvery { repository.getLatestMedia(any(), any()) } returns AppResult.Success(listOf(movie))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
             val before = viewModel.uiState.value
 
@@ -448,7 +456,7 @@ class HomeViewModelTest {
             coEvery { repository.getUserViews() } returns AppResult.Success(listOf(movies))
             coEvery { repository.getResumeItems(any()) } returns AppResult.Success(listOf(movie))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             eventBus.emit(UserDataChange("m1", UserData(played = true)))
@@ -466,7 +474,7 @@ class HomeViewModelTest {
             coEvery { repository.getUserViews() } returns AppResult.Success(listOf(shows))
             coEvery { repository.getNextUp(any()) } returns AppResult.Success(listOf(episode("e1", "The Original")))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             coEvery { repository.getNextUp(any()) } returns AppResult.Success(listOf(episode("e2", "Chestnut")))
@@ -489,7 +497,7 @@ class HomeViewModelTest {
             coEvery { repository.getUserViews() } returns AppResult.Success(listOf(shows))
             coEvery { repository.getNextUp(any()) } returns AppResult.Success(listOf(episode("e1", "The Original")))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             coEvery { repository.getNextUp(any()) } returns AppResult.Success(emptyList())
@@ -507,7 +515,7 @@ class HomeViewModelTest {
             stubEverythingEmpty()
             coEvery { repository.getUserViews() } returns AppResult.Success(listOf(shows))
 
-            HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             repeat(TOGGLE_BURST) { index ->
@@ -529,7 +537,7 @@ class HomeViewModelTest {
             coEvery { repository.getUserViews() } returns AppResult.Success(listOf(movies))
             coEvery { repository.getResumeItems(any()) } returns AppResult.Success(listOf(movie))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             eventBus.emit(UserDataChange("m1", UserData(played = true)))
@@ -549,7 +557,7 @@ class HomeViewModelTest {
             coEvery { repository.getUserViews() } returns AppResult.Success(listOf(movies))
             coEvery { repository.getResumeItems(any()) } returns AppResult.Success(listOf(movie))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             eventBus.emit(UserDataChange("m1", UserData(played = true)))
@@ -568,7 +576,7 @@ class HomeViewModelTest {
             coEvery { repository.getUserViews() } returns AppResult.Success(listOf(movies))
             coEvery { repository.getResumeItems(any()) } returns AppResult.Success(listOf(movie))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
             eventBus.emit(UserDataChange("m1", UserData(played = true)))
             advanceUntilIdle()
@@ -591,7 +599,7 @@ class HomeViewModelTest {
             coEvery { repository.getResumeItems(any()) } returns AppResult.Success(listOf(resumeItem))
             coEvery { repository.getNextUp(any()) } returns AppResult.Success(listOf(nextUpItem))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             coEvery { repository.getResumeItems(any()) } returns AppResult.Failure(AppError.Server(503))
@@ -615,7 +623,7 @@ class HomeViewModelTest {
             coEvery { repository.getResumeItems(any()) } returns AppResult.Success(listOf(movie))
             coEvery { repository.getLatestMedia(any(), any()) } returns AppResult.Success(listOf(movie))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             downloadStates.value = mapOf("m1" to DownloadState.Downloaded)
@@ -640,7 +648,7 @@ class HomeViewModelTest {
             coEvery { repository.getLatestMedia(any(), any()) } returns
                 AppResult.Success(listOf(movie("m1", "Dune")))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
             viewModel.refresh()
             advanceUntilIdle()
@@ -659,7 +667,7 @@ class HomeViewModelTest {
             coEvery { repository.getUserViews() } returns AppResult.Success(listOf(movies))
             coEvery { repository.getResumeItems(any()) } returns AppResult.Success(listOf(movie("m1", "Dune")))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
             downloadStates.value = mapOf("somewhere-else" to DownloadState.Downloaded)
             advanceUntilIdle()
@@ -682,7 +690,7 @@ class HomeViewModelTest {
             stubEverythingEmpty()
             stubLibrariesWithContent(movies)
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             viewModel.uiState.value.sections shouldContainExactly sections
@@ -699,7 +707,7 @@ class HomeViewModelTest {
             coEvery { repository.getNextUp(any()) } returns
                 AppResult.Success(listOf(episode("e1", "The Original")))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             coVerify(exactly = 0) { repository.getNextUp(any()) }
@@ -716,7 +724,7 @@ class HomeViewModelTest {
             stubEverythingEmpty()
             coEvery { repository.getUserViews() } returns AppResult.Success(listOf(movies, shows))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             coVerify(exactly = 0) { repository.getLatestMedia(any(), any()) }
@@ -731,7 +739,7 @@ class HomeViewModelTest {
             coEvery { repository.getResumeItems(any()) } returns
                 AppResult.Success(listOf(movie("m1", "Dune")))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             coVerify(exactly = 0) { repository.getUserViews() }
@@ -747,7 +755,7 @@ class HomeViewModelTest {
             stubEverythingEmpty()
             stubLibrariesWithContent(movies)
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             sections = listOf(HomeSectionType.RESUME)
@@ -766,7 +774,7 @@ class HomeViewModelTest {
             coEvery { repository.getResumeItems(any()) } returns
                 AppResult.Success(listOf(movie("m1", "Dune")))
 
-            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             eventBus.emit(UserDataChange("series-1", UserData(played = true)))
@@ -784,7 +792,7 @@ class HomeViewModelTest {
             stubEverythingEmpty()
             stubLibrariesWithContent(movies)
 
-            HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher)
+            HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
             eventBus.emit(UserDataChange("series-1", UserData(played = true)))

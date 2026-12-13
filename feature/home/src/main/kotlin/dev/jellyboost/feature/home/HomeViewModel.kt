@@ -11,8 +11,11 @@ import dev.jellyboost.core.common.model.HomeSectionType
 import dev.jellyboost.core.common.model.JellyfinItem
 import dev.jellyboost.core.common.model.LibraryView
 import dev.jellyboost.core.common.model.UserData
+import dev.jellyboost.core.common.prune.PruneRepository
+import dev.jellyboost.core.ui.component.LeavingCardModel
 import dev.jellyboost.core.ui.error.AppErrorCopy
 import dev.jellyboost.core.ui.error.toUiText
+import dev.jellyboost.core.ui.prune.PruneMessage
 import dev.jellyboost.core.ui.text.UiText
 import dev.jellyboost.data.ConnectivityRefresher
 import dev.jellyboost.data.JellyfinRepository
@@ -49,10 +52,18 @@ class HomeViewModel
         private val userDataEvents: UserDataEventBus,
         private val downloads: DownloadRepository,
         private val connectivityRefresher: ConnectivityRefresher,
+        prune: PruneRepository,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(HomeUiState())
 
         val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+
+        private val leaving = HomeLeaving(prune, repository, viewModelScope)
+
+        /** Kept out of [uiState]: the row changes on its own clock (keeps, countdowns), not on a load. */
+        val leavingRow: StateFlow<HomeLeavingRow> = leaving.row
+
+        val leavingMessage: StateFlow<PruneMessage?> = leaving.actions.message
 
         /** Last download-state map seen, re-applied whenever a load replaces the rows. */
         private var downloadStates: Map<String, DownloadState> = emptyMap()
@@ -73,7 +84,18 @@ class HomeViewModel
             observeMembershipRefreshRequests()
             observeDownloadStates()
             observeConnectivityChanges()
+            leaving.start()
         }
+
+        fun keep(card: LeavingCardModel) = leaving.keep(card)
+
+        fun keepForever(card: LeavingCardModel) = leaving.keepForever(card)
+
+        fun leavingItem(card: LeavingCardModel): JellyfinItem = leaving.itemFor(card)
+
+        fun onLeavingAction(message: PruneMessage) = leaving.actions.onAction(message)
+
+        fun consumeLeavingMessage() = leaving.actions.consumeMessage()
 
         private fun observeConnectivityChanges() {
             connectivityRefresher.reloadOnChange(viewModelScope) { refresh() }
@@ -173,6 +195,7 @@ class HomeViewModel
 
         fun refresh() {
             load(isRefresh = true)
+            leaving.refresh()
         }
 
         private fun load(isRefresh: Boolean) {

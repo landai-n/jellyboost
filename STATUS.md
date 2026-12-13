@@ -215,8 +215,8 @@ lives in `:core:network` (gate and seam stay internal). See
   buttons, not the canvas's pill buttons (minor; left as is).
 - **Next:** the instrumented run above.
 
-**Wave 3 — Leaving soon / Keep it / Keep forever (2026-12-13; on branch, gate green; adversarially
-reviewed, all 20 confirmed findings fixed; not walked on a device).** Built from the approved Claude Design canvas. Home gains a
+**Wave 3 — Leaving soon / Keep it / Keep forever (2026-12-13; adversarially reviewed, all 20 confirmed
+findings fixed; merged to `main` as `2a95ed6e`; device walk postponed by the owner).** Built from the approved Claude Design canvas. Home gains a
 "Leaving Jellyboost soon" row (first row under the hero) on Jellyboost servers with pending notices:
 countdown pills, *Keep it* with Undo, ∞ *Keep forever* with Undo. Movie, series and season pages gain the
 ∞ toggle (beside Watched) or a read-only "Kept forever" mark, and a leaving panel under the action row
@@ -235,8 +235,10 @@ server-side roots: unfiltered `replacements`, "already kept" answered like "kept
   "Keep %1$s forever") are lower-confidence in ka, dv, si, mn, kn, te, pa, mr, ta, fa, ar, hu, tr and yue.
   For a non-administrator, "this keep is mine" is decided by the server's timestamp alone (the server names
   who kept only to administrators), so a keep made by someone else within 30 s before the tap still offers Undo.
-- **Next:** the device walk (row, Keep/Undo, ∞ toggle, panel on a
-  series, batch menu, offline, a stock server).
+- **Next:** the device walk, postponed by the owner (row, Keep/Undo, ∞ toggle, panel on a series, batch
+  menu, offline, a stock server). The test-server has no pending notice today, so the row, panel and
+  Keep/Undo need one announced by the server's pruning before they can be walked. The server-side roots
+  are to be fixed in the server fork (a separate change, not yet started).
 
 ## Milestone: M14 — Breadth & theming (paused 2026-12-12: tracks 1, 4 and 6 landed; tracks 2, 3, 5 and track 6's owed checks deferred to after M15; `m14` not yet tagged)
 

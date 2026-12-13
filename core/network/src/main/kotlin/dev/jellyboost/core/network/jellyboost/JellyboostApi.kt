@@ -40,7 +40,7 @@ internal class JellyboostApi
         private val apiClientProvider: ApiClientProvider,
     ) {
         suspend fun userLanguages(identity: SessionIdentity): AppResult<JellyboostUserLanguagesDto> =
-            send(identity, languagesPath(identity), body = null, JellyboostUserLanguagesDto.serializer())
+            send(identity, { languagesPath(identity) }, body = null, JellyboostUserLanguagesDto.serializer())
 
         /**
          * Replaces the account's languages and answers them as saved. 400 is a language the server does not know
@@ -56,20 +56,96 @@ internal class JellyboostApi
                     JellyboostUserLanguagesUpdateDto.serializer(),
                     JellyboostUserLanguagesUpdateDto(metadataLanguage, understoodLanguages),
                 )
-            return send(identity, languagesPath(identity), body, JellyboostUserLanguagesDto.serializer())
+            return send(identity, { languagesPath(identity) }, body, JellyboostUserLanguagesDto.serializer())
         }
 
         private fun languagesPath(identity: SessionIdentity) = "/Jellyboost/Languages/Users/${identity.userId}"
 
-        /** A `GET` when [body] is `null`, else a `POST` of that JSON. */
+        /** The titles leaving soon that the account can see, with whether it may keep titles at all. */
+        suspend fun pruneNotices(identity: SessionIdentity): AppResult<JellyboostPruneNoticesDto> =
+            send(identity, { "$PRUNE/Notices" }, body = null, JellyboostPruneNoticesDto.serializer())
+
+        /** 403 may not keep; 404 no such notice; 409 no longer pending (a bare JSON string message). */
+        suspend fun keepPruneNotice(
+            identity: SessionIdentity,
+            noticeId: String,
+        ): AppResult<JellyboostPruneKeepResultDto> =
+            send(
+                identity,
+                { "$PRUNE/Notices/${idSegment(noticeId)}/Keep" },
+                body = EMPTY_BODY,
+                JellyboostPruneKeepResultDto.serializer(),
+            )
+
+        /** 409 when the notice is not kept, or was kept too long ago. */
+        suspend fun undoKeepPruneNotice(
+            identity: SessionIdentity,
+            noticeId: String,
+        ): AppResult<JellyboostPruneNoticeDto> =
+            send(
+                identity,
+                { "$PRUNE/Notices/${idSegment(noticeId)}/Keep" },
+                body = null,
+                JellyboostPruneNoticeDto.serializer(),
+                method = Method.DELETE,
+            )
+
+        /** 404 is a title that is not a movie, series, season or episode the account can see. */
+        suspend fun keepForeverState(
+            identity: SessionIdentity,
+            itemId: String,
+        ): AppResult<JellyboostPruneKeepForeverStateDto> =
+            send(
+                identity,
+                { "$PRUNE/KeepForever/${idSegment(itemId)}" },
+                body = null,
+                JellyboostPruneKeepForeverStateDto.serializer(),
+            )
+
+        /** [keep] `true` is a POST (403 may not keep), `false` a DELETE (409 not kept, or only through its series). */
+        suspend fun setKeepForever(
+            identity: SessionIdentity,
+            itemId: String,
+            keep: Boolean,
+        ): AppResult<JellyboostPruneKeepForeverStateDto> =
+            send(
+                identity,
+                { "$PRUNE/KeepForever/${idSegment(itemId)}" },
+                body = if (keep) EMPTY_BODY else null,
+                JellyboostPruneKeepForeverStateDto.serializer(),
+                method = if (keep) Method.POST else Method.DELETE,
+            )
+
+        /** At most 500 [itemIds] (400 above that); the caller chunks. */
+        suspend fun keepForeverStates(
+            identity: SessionIdentity,
+            itemIds: List<String>,
+        ): AppResult<JellyboostPruneKeepForeverStatesDto> {
+            val body =
+                JellyboostRequestJson.encodeToString(
+                    JellyboostPruneKeepForeverStatesRequestDto.serializer(),
+                    JellyboostPruneKeepForeverStatesRequestDto(itemIds.mapNotNull(::idOrNull)),
+                )
+            return send(
+                identity,
+                { "$PRUNE/KeepForever/States" },
+                body,
+                JellyboostPruneKeepForeverStatesDto.serializer(),
+            )
+        }
+
+        /**
+         * The method defaults to `GET` when [body] is `null`, else `POST` of that JSON; a `DELETE` carries no body.
+         */
         private suspend fun <T> send(
             identity: SessionIdentity,
-            path: String,
+            path: () -> String,
             body: String?,
             deserializer: DeserializationStrategy<T>,
+            method: Method = if (body == null) Method.GET else Method.POST,
         ): AppResult<T> =
             runCatchingApi {
-                val answer = client.newCall(request(identity, path, body)).await()
+                val answer = client.newCall(request(identity, path, body, method)).await()
                 if (apiClientProvider.sessionIdentity != identity) throw SessionChangedException()
                 if (answer.code !in HTTP_SUCCESS) throw parseJellyboostError(answer.code, answer.body)
                 JellyboostJson.decodeFromString(deserializer, answer.body)
@@ -78,11 +154,13 @@ internal class JellyboostApi
         /** The URL comes from the client's base as it stands for [identity]; auth is added per hop, never here. */
         private fun request(
             identity: SessionIdentity,
-            path: String,
+            path: () -> String,
             body: String?,
+            method: Method,
         ): Request {
+            val relative = path()
             if (apiClientProvider.sessionIdentity != identity) throw SessionChangedException()
-            val url = apiClientProvider.apiClient.createUrl(path).toHttpUrl()
+            val url = apiClientProvider.apiClient.createUrl(relative).toHttpUrl()
             if (apiClientProvider.sessionIdentity != identity) throw SessionChangedException()
             val builder =
                 Request
@@ -90,15 +168,29 @@ internal class JellyboostApi
                     .url(url)
                     .header("Accept", CAMEL_CASE_JSON)
                     .tag(SeamCall::class.java, SeamCall(identity, url))
-            if (body != null) builder.post(body.toRequestBody(JSON))
+            when (method) {
+                Method.GET -> Unit
+                Method.POST -> builder.post((body ?: EMPTY_BODY).toRequestBody(JSON))
+                Method.DELETE -> builder.delete()
+            }
             return builder.build()
         }
+
+        private enum class Method { GET, POST, DELETE }
 
         private companion object {
             /** What jellyfin-web sends: the server's `CamelCaseJsonProfileFormatter` keys on the profile. */
             const val CAMEL_CASE_JSON = "application/json; profile=\"CamelCase\""
+            const val PRUNE = "/Jellyboost/Prune"
+            const val EMPTY_BODY = ""
             val JSON = "application/json".toMediaType()
             val HTTP_SUCCESS = 200..299
+            val GUID = Regex("^[0-9a-fA-F]{32}$")
+
+            /** A server-issued id as one path segment: anything but a GUID is refused before it can reshape a URL. */
+            fun idSegment(id: String): String = requireNotNull(idOrNull(id)) { "Not an item or notice id" }
+
+            fun idOrNull(id: String): String? = id.replace("-", "").takeIf(GUID::matches)?.lowercase()
         }
     }
 

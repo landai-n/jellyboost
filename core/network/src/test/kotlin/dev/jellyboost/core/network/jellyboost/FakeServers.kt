@@ -81,6 +81,7 @@ internal class JellyboostServerFake : FakeServer() {
 
     fun enqueueFailure(failure: IOException) = synchronized(queued) { queued.addLast(failure) }
 
+    @Suppress("ReturnCount")
     override fun answer(request: Request): Pair<Int, String> {
         check(isForkRoute(request)) { "JellyboostServerFake only serves the fork's routes: ${request.url.encodedPath}" }
         if (request.header("Authorization") == null) return 401 to ""
@@ -89,12 +90,26 @@ internal class JellyboostServerFake : FakeServer() {
             is Pair<*, *> -> return (next.first as Int) to (next.second as String)
             else -> Unit
         }
-        return if (LANGUAGES.matches(request.url.encodedPath)) {
+        if (LANGUAGES.matches(request.url.encodedPath)) {
             if (request.method == "POST") saveLanguages(request)
-            200 to languagesBody
-        } else {
-            404 to PROBLEM_NOT_FOUND
+            return 200 to languagesBody
         }
+        return routes[request.method to request.url.encodedPath]?.invoke(request) ?: (404 to PROBLEM_NOT_FOUND)
+    }
+
+    /** Further routes this server answers, by method and encoded path; a route not listed answers 404. */
+    val routes: MutableMap<
+        Pair<String, String>,
+        (
+            Request,
+        ) -> Pair<Int, String>,
+    > = Collections.synchronizedMap(mutableMapOf())
+
+    /** The body [request] carried, as sent. */
+    fun bodyOf(request: Request): String {
+        val buffer = okio.Buffer()
+        request.body?.writeTo(buffer)
+        return buffer.readUtf8()
     }
 
     /** Like the fork: the posted lists replace the stored ones; the library languages are the server's own. */

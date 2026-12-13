@@ -39,3 +39,63 @@ internal data class JellyboostUserLanguagesUpdateDto(
 
 /** Request bodies only: unlike [JellyboostJson] it writes nulls. */
 internal val JellyboostRequestJson: Json = Json { explicitNulls = true }
+
+/**
+ * A notice of `GET /Jellyboost/Prune/Notices` and the keep routes. [pruneAt] is the server's UTC timestamp, with or
+ * without its `Z` (a `DateTime` of unspecified kind is written without one).
+ */
+@Serializable
+internal data class JellyboostPruneNoticeDto(
+    val id: String,
+    val kind: String,
+    val itemId: String,
+    val seriesId: String? = null,
+    val title: String,
+    val seriesName: String? = null,
+    val seasonNumber: Int? = null,
+    val pruneAt: String,
+    val state: String,
+    val canKeep: Boolean = false,
+    val canKeepForever: Boolean = false,
+)
+
+@Serializable
+internal data class JellyboostPruneNoticesDto(
+    val canKeep: Boolean = false,
+    val notices: List<JellyboostPruneNoticeDto> = emptyList(),
+)
+
+@Serializable
+internal data class JellyboostPruneKeepResultDto(
+    val kept: JellyboostPruneNoticeDto,
+    val replacements: List<JellyboostPruneNoticeDto> = emptyList(),
+)
+
+/** `…/Prune/KeepForever/{itemId}` (GET, POST, DELETE). */
+@Serializable
+internal data class JellyboostPruneKeepForeverStateDto(
+    val itemId: String,
+    val enabled: Boolean = false,
+    val kept: Boolean = false,
+    val inherited: Boolean = false,
+    val canChange: Boolean = false,
+)
+
+@Serializable
+internal data class JellyboostPruneKeepForeverFlagDto(
+    val kept: Boolean = false,
+    val inherited: Boolean = false,
+)
+
+/** `POST …/Prune/KeepForever/States`: [kept] is keyed by 32 lowercase hex digits. */
+@Serializable
+internal data class JellyboostPruneKeepForeverStatesDto(
+    val canChange: Boolean = false,
+    val enabled: Boolean = false,
+    val kept: Map<String, JellyboostPruneKeepForeverFlagDto> = emptyMap(),
+)
+
+@Serializable
+internal data class JellyboostPruneKeepForeverStatesRequestDto(
+    @SerialName("ItemIds") val itemIds: List<String>,
+)

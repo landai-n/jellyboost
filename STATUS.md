@@ -213,8 +213,26 @@ lives in `:core:network` (gate and seam stay internal). See
   The test account was set back to French with nothing ticked afterwards. Not walked: offline rows,
   the two-pane landscape layout. Deviation from the canvas: the question's buttons are M3 text
   buttons, not the canvas's pill buttons (minor; left as is).
-- **Next:** Wave 3 (Leaving soon / Keep it / Keep forever; Claude Design canvas first), and the
-  instrumented run above.
+- **Next:** the instrumented run above.
+
+**Wave 3 — Leaving soon / Keep it / Keep forever (2026-12-13; on branch, gate green; not walked on a
+device; not yet adversarially reviewed).** Built from the approved Claude Design canvas. Home gains a
+"Leaving Jellyboost soon" row (first row under the hero) on Jellyboost servers with pending notices:
+countdown pills, *Keep it* with Undo, ∞ *Keep forever* with Undo. Movie, series and season pages gain the
+∞ toggle (beside Watched) or a read-only "Kept forever" mark, and a leaving panel under the action row
+(episode pages show their season's line). The library's selection bar gains a "More actions" menu with
+*Keep forever* / *Stop keeping forever*. Absent on stock servers; offline the countdowns stay and the
+buttons only say why nothing happens. The contract lives in `:core:common` (`PruneRepository`), the
+implementation in `:core:network`. See [`docs/features/pruning.md`](docs/features/pruning.md);
+DECISIONS.md 2026-12-13, *M15 wave 3*.
+- **Known gaps:** not walked on the test tablet; `LeavingA11yTest` compiled, not run. No item
+  long-press menu exists, so the keep-forever entries are in the batch selection menu only. The Undo
+  snackbar's accessibility-timeout stretch is not pinned by a unit test (Compose-only). Translations of
+  the 31 new strings for dv, fo, lb, eo, si, mn, kn, te, pa, ka, ta, mr, bn, yue, kk, mk, sq, tl and eu
+  are lower-confidence; plural forms of cs, sk, lt, ar, iw, lv, pl, sl and eu deserve a native check;
+  "title" is translated loosely in th, vi, ko, ja, tr and zh-CN.
+- **Next:** `/adversarial-review` of the wave, then the device walk (row, Keep/Undo, ∞ toggle, panel on a
+  series, batch menu, offline, a stock server).
 
 ## Milestone: M14 — Breadth & theming (paused 2026-12-12: tracks 1, 4 and 6 landed; tracks 2, 3, 5 and track 6's owed checks deferred to after M15; `m14` not yet tagged)
 

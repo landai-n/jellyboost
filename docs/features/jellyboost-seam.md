@@ -19,6 +19,11 @@ repository ([`languages.md`](languages.md)), lives in the same module (`core/net
 and is the public surface: `LanguagesRepository` and its models. `feature/*` and `player` never import
 the seam package; they see capability-gated repositories only.
 
+The second consumer, leaving soon / keep forever ([`pruning.md`](pruning.md), wave 3), is reached by
+`:data`-fed feature modules that may not see `:core:network`: its contract (`PruneRepository`, models,
+`PruneRules`) is public in `:core:common`, and its implementation (`core/network/.../prune/`) stays
+`internal`, bound by Hilt.
+
 ## Key classes
 
 | Class | Path | Role |
@@ -96,6 +101,9 @@ call and reset with the session like `kind`. No feature has one yet.
 - `POST /Jellyboost/Languages/Users/{userId}` (fork only), `JellyboostApi.setUserLanguages`: body
   `{"MetadataLanguage", "UnderstoodLanguages"}`, answers the saved object; 400 for a language the server
   does not know. Only `LanguagesRepository` calls it.
+
+- `/Jellyboost/Prune/*` (fork only): notices, keep and undo, keep-forever states. Only
+  `DefaultPruneRepository` calls them; see [`pruning.md`](pruning.md#server-endpoints-used).
 
 No jellyfin-sdk-kotlin API call is added; the SDK's `ApiClient` is used only for its base URL, token and
 `createUrl`.

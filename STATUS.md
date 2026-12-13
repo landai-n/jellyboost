@@ -216,7 +216,8 @@ lives in `:core:network` (gate and seam stay internal). See
 - **Next:** the instrumented run above.
 
 **Wave 3 — Leaving soon / Keep it / Keep forever (2026-12-13; adversarially reviewed, all 20 confirmed
-findings fixed; merged to `main` as `2a95ed6e`; device walk postponed by the owner).** Built from the approved Claude Design canvas. Home gains a
+findings fixed; merged to `main` as `2a95ed6e`; partly walked on the test tablet — the leaving row and
+panel need a pending notice, which the test-server has none of).** Built from the approved Claude Design canvas. Home gains a
 "Leaving Jellyboost soon" row (first row under the hero) on Jellyboost servers with pending notices:
 countdown pills, *Keep it* with Undo, ∞ *Keep forever* with Undo. Movie, series and season pages gain the
 ∞ toggle (beside Watched) or a read-only "Kept forever" mark, and a leaving panel under the action row
@@ -235,10 +236,25 @@ server-side roots: unfiltered `replacements`, "already kept" answered like "kept
   "Keep %1$s forever") are lower-confidence in ka, dv, si, mn, kn, te, pa, mr, ta, fa, ar, hu, tr and yue.
   For a non-administrator, "this keep is mine" is decided by the server's timestamp alone (the server names
   who kept only to administrators), so a keep made by someone else within 30 s before the tap still offers Undo.
-- **Next:** the device walk, postponed by the owner (row, Keep/Undo, ∞ toggle, panel on a series, batch
-  menu, offline, a stock server). The test-server has no pending notice today, so the row, panel and
-  Keep/Undo need one announced by the server's pruning before they can be walked. The server-side roots
-  are to be fixed in the server fork (a separate change, not yet started).
+- **Device walk (test tablet, build `2a95ed6e`; the test account on test-server, the demo account on the
+  public Jellyfin demo server):**
+
+  | # | Check | Result |
+  |---|---|---|
+  | K1 | Home with no pending notice: no Leaving row, no error | PASS |
+  | K2 | Movie page, compact: ∞ after Watched, labelled "Keep {title} forever" | PASS |
+  | K3 | ∞ on: lit, `checked`; leave and reopen: still on (server holds it); off again, reopened: off | PASS |
+  | K4 | Series and season pages carry ∞ ("Keep {series} forever", "Keep Saison 1 forever"); episode page has none | PASS |
+  | K5 | Wide (landscape): Play, Download, heart, Watched, ∞ | PASS |
+  | K6 | Library selection: "More actions" offers only *Keep forever* for unkept titles; run → "1 title will never be removed."; then only *Stop keeping forever*; run → "1 title can be removed again." | PASS |
+  | K7 | Stock server: no row, no ∞ on a film page, no "More actions" on the selection bar | PASS |
+
+  Every title changed during the walk was set back (nothing kept forever afterwards). Not walked: the
+  Leaving row, the panel, *Keep it*/Undo and their failure copy (the test-server had no pending notice;
+  covered by unit tests only), and the offline buttons (offline mode only reaches downloaded titles, and
+  none was downloaded).
+- **Next:** walk the row, panel and Keep/Undo once the server announces a notice. The server-side roots
+  are being fixed in the server fork (separate change).
 
 ## Milestone: M14 — Breadth & theming (paused 2026-12-12: tracks 1, 4 and 6 landed; tracks 2, 3, 5 and track 6's owed checks deferred to after M15; `m14` not yet tagged)
 

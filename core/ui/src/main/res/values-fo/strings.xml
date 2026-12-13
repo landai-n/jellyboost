@@ -114,6 +114,8 @@
     <string name="prune_keep_it">Varðveit</string>
     <string name="prune_keeping">Varðveiti…</string>
     <string name="prune_keep_forever">Varðveit altíð</string>
+    <string name="prune_keep_named">Varðveit %1$s</string>
+    <string name="prune_keep_forever_named">Varðveit %1$s altíð</string>
     <string name="prune_stop_keeping_forever">Steðga við at varðveita altíð</string>
     <string name="prune_kept_forever">Varðveitt altíð</string>
     <string name="prune_not_kept_forever">Ikki varðveitt altíð</string>

@@ -98,6 +98,8 @@
     <string name="prune_keep_it">เก็บไว้</string>
     <string name="prune_keeping">กำลังเก็บ…</string>
     <string name="prune_keep_forever">เก็บไว้ตลอดไป</string>
+    <string name="prune_keep_named">เก็บ %1$s ไว้</string>
+    <string name="prune_keep_forever_named">เก็บ %1$s ไว้ตลอดไป</string>
     <string name="prune_stop_keeping_forever">เลิกเก็บไว้ตลอดไป</string>
     <string name="prune_kept_forever">เก็บไว้ตลอดไปแล้ว</string>
     <string name="prune_not_kept_forever">ไม่ได้เก็บไว้ตลอดไป</string>

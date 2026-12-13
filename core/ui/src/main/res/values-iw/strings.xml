@@ -134,6 +134,8 @@
     <string name="prune_keep_it">שמור</string>
     <string name="prune_keeping">שומר…</string>
     <string name="prune_keep_forever">שמור לתמיד</string>
+    <string name="prune_keep_named">שמור את %1$s</string>
+    <string name="prune_keep_forever_named">שמור את %1$s לתמיד</string>
     <string name="prune_stop_keeping_forever">הפסק לשמור לתמיד</string>
     <string name="prune_kept_forever">נשמר לתמיד</string>
     <string name="prune_not_kept_forever">לא נשמר לתמיד</string>

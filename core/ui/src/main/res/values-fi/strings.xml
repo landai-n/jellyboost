@@ -114,6 +114,8 @@
     <string name="prune_keep_it">Säilytä</string>
     <string name="prune_keeping">Säilytetään…</string>
     <string name="prune_keep_forever">Säilytä ikuisesti</string>
+    <string name="prune_keep_named">Säilytä %1$s</string>
+    <string name="prune_keep_forever_named">Säilytä %1$s ikuisesti</string>
     <string name="prune_stop_keeping_forever">Lopeta ikuinen säilytys</string>
     <string name="prune_kept_forever">Säilytetty ikuisesti</string>
     <string name="prune_not_kept_forever">Ei säilytetä ikuisesti</string>

@@ -104,6 +104,8 @@
     <string name="prune_keep_it">残す</string>
     <string name="prune_keeping">保存中…</string>
     <string name="prune_keep_forever">ずっと残す</string>
+    <string name="prune_keep_named">%1$sを残す</string>
+    <string name="prune_keep_forever_named">%1$sをずっと残す</string>
     <string name="prune_stop_keeping_forever">ずっと残すのをやめる</string>
     <string name="prune_kept_forever">ずっと残す設定済み</string>
     <string name="prune_not_kept_forever">ずっと残す設定なし</string>

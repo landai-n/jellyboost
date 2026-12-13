@@ -124,6 +124,8 @@
     <string name="prune_keep_it">Paturēt</string>
     <string name="prune_keeping">Notiek paturēšana…</string>
     <string name="prune_keep_forever">Paturēt uz visiem laikiem</string>
+    <string name="prune_keep_named">Paturēt %1$s</string>
+    <string name="prune_keep_forever_named">Paturēt %1$s uz visiem laikiem</string>
     <string name="prune_stop_keeping_forever">Beigt paturēt uz visiem laikiem</string>
     <string name="prune_kept_forever">Paturēts uz visiem laikiem</string>
     <string name="prune_not_kept_forever">Nav paturēts uz visiem laikiem</string>

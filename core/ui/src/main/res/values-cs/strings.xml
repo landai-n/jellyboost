@@ -134,6 +134,8 @@
     <string name="prune_keep_it">Ponechat</string>
     <string name="prune_keeping">Ponechávám…</string>
     <string name="prune_keep_forever">Ponechat navždy</string>
+    <string name="prune_keep_named">Ponechat %1$s</string>
+    <string name="prune_keep_forever_named">Ponechat %1$s navždy</string>
     <string name="prune_stop_keeping_forever">Přestat ponechávat navždy</string>
     <string name="prune_kept_forever">Ponecháno navždy</string>
     <string name="prune_not_kept_forever">Neponecháno navždy</string>

@@ -108,6 +108,8 @@
     <string name="prune_keep_it">Konservi</string>
     <string name="prune_keeping">Konservado…</string>
     <string name="prune_keep_forever">Konservi por ĉiam</string>
+    <string name="prune_keep_named">Konservi %1$s</string>
+    <string name="prune_keep_forever_named">Konservi %1$s por ĉiam</string>
     <string name="prune_stop_keeping_forever">Ne plu konservi por ĉiam</string>
     <string name="prune_kept_forever">Konservita por ĉiam</string>
     <string name="prune_not_kept_forever">Ne konservita por ĉiam</string>

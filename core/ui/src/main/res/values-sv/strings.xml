@@ -114,6 +114,8 @@
     <string name="prune_keep_it">Behåll</string>
     <string name="prune_keeping">Behåller…</string>
     <string name="prune_keep_forever">Behåll för alltid</string>
+    <string name="prune_keep_named">Behåll %1$s</string>
+    <string name="prune_keep_forever_named">Behåll %1$s för alltid</string>
     <string name="prune_stop_keeping_forever">Sluta behålla för alltid</string>
     <string name="prune_kept_forever">Behållen för alltid</string>
     <string name="prune_not_kept_forever">Inte behållen för alltid</string>

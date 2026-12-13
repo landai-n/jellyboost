@@ -134,6 +134,8 @@
     <string name="prune_keep_it">Пакінуць</string>
     <string name="prune_keeping">Захоўваецца…</string>
     <string name="prune_keep_forever">Пакінуць назаўсёды</string>
+    <string name="prune_keep_named">Пакінуць %1$s</string>
+    <string name="prune_keep_forever_named">Пакінуць %1$s назаўсёды</string>
     <string name="prune_stop_keeping_forever">Не пакідаць назаўсёды</string>
     <string name="prune_kept_forever">Пакінута назаўсёды</string>
     <string name="prune_not_kept_forever">Не пакінута назаўсёды</string>

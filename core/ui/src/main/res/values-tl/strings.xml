@@ -108,6 +108,8 @@
     <string name="prune_keep_it">Itago</string>
     <string name="prune_keeping">Itinatago…</string>
     <string name="prune_keep_forever">Itago habambuhay</string>
+    <string name="prune_keep_named">Itago ang %1$s</string>
+    <string name="prune_keep_forever_named">Itago ang %1$s habambuhay</string>
     <string name="prune_stop_keeping_forever">Itigil ang pagtatago habambuhay</string>
     <string name="prune_kept_forever">Naitago habambuhay</string>
     <string name="prune_not_kept_forever">Hindi naitago habambuhay</string>

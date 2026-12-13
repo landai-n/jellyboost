@@ -114,6 +114,8 @@
     <string name="prune_keep_it">Jäta alles</string>
     <string name="prune_keeping">Alleshoidmine…</string>
     <string name="prune_keep_forever">Jäta igaveseks alles</string>
+    <string name="prune_keep_named">Jäta %1$s alles</string>
+    <string name="prune_keep_forever_named">Jäta %1$s igaveseks alles</string>
     <string name="prune_stop_keeping_forever">Lõpeta igavene alleshoidmine</string>
     <string name="prune_kept_forever">Igaveseks alles jäetud</string>
     <string name="prune_not_kept_forever">Pole igaveseks alles jäetud</string>

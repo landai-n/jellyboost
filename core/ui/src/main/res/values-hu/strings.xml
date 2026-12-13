@@ -114,6 +114,8 @@
     <string name="prune_keep_it">Megtartom</string>
     <string name="prune_keeping">Megtartás…</string>
     <string name="prune_keep_forever">Megtartás örökre</string>
+    <string name="prune_keep_named">%1$s megtartása</string>
+    <string name="prune_keep_forever_named">%1$s megtartása örökre</string>
     <string name="prune_stop_keeping_forever">Örök megtartás megszüntetése</string>
     <string name="prune_kept_forever">Örökre megtartva</string>
     <string name="prune_not_kept_forever">Nincs örökre megtartva</string>

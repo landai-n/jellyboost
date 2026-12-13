@@ -114,6 +114,8 @@
     <string name="prune_keep_it">Запази</string>
     <string name="prune_keeping">Запазване…</string>
     <string name="prune_keep_forever">Запази завинаги</string>
+    <string name="prune_keep_named">Запази %1$s</string>
+    <string name="prune_keep_forever_named">Запази %1$s завинаги</string>
     <string name="prune_stop_keeping_forever">Спри запазването завинаги</string>
     <string name="prune_kept_forever">Запазено завинаги</string>
     <string name="prune_not_kept_forever">Не е запазено завинаги</string>

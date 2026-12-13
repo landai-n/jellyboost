@@ -114,6 +114,8 @@
     <string name="prune_keep_it">Mbaje</string>
     <string name="prune_keeping">Po mbahet…</string>
     <string name="prune_keep_forever">Mbaje përgjithmonë</string>
+    <string name="prune_keep_named">Mbaje %1$s</string>
+    <string name="prune_keep_forever_named">Mbaje %1$s përgjithmonë</string>
     <string name="prune_stop_keeping_forever">Ndalo mbajtjen përgjithmonë</string>
     <string name="prune_kept_forever">Mbajtur përgjithmonë</string>
     <string name="prune_not_kept_forever">Nuk mbahet përgjithmonë</string>

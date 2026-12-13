@@ -104,6 +104,8 @@
     <string name="prune_keep_it">유지</string>
     <string name="prune_keeping">유지하는 중…</string>
     <string name="prune_keep_forever">영구 유지</string>
+    <string name="prune_keep_named">%1$s 유지</string>
+    <string name="prune_keep_forever_named">%1$s 영구 유지</string>
     <string name="prune_stop_keeping_forever">영구 유지 해제</string>
     <string name="prune_kept_forever">영구 유지됨</string>
     <string name="prune_not_kept_forever">영구 유지 안 됨</string>

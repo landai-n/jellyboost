@@ -108,6 +108,8 @@
     <string name="prune_keep_it">დატოვება</string>
     <string name="prune_keeping">ინახება…</string>
     <string name="prune_keep_forever">სამუდამოდ დატოვება</string>
+    <string name="prune_keep_named">დატოვება: %1$s</string>
+    <string name="prune_keep_forever_named">სამუდამოდ დატოვება: %1$s</string>
     <string name="prune_stop_keeping_forever">სამუდამოდ დატოვების შეწყვეტა</string>
     <string name="prune_kept_forever">სამუდამოდ დატოვებულია</string>
     <string name="prune_not_kept_forever">სამუდამოდ დატოვებული არ არის</string>

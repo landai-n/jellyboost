@@ -114,6 +114,8 @@
     <string name="prune_keep_it">Hou dit</string>
     <string name="prune_keeping">Hou tans…</string>
     <string name="prune_keep_forever">Hou vir altyd</string>
+    <string name="prune_keep_named">Hou %1$s</string>
+    <string name="prune_keep_forever_named">Hou %1$s vir altyd</string>
     <string name="prune_stop_keeping_forever">Hou nie meer vir altyd nie</string>
     <string name="prune_kept_forever">Vir altyd gehou</string>
     <string name="prune_not_kept_forever">Nie vir altyd gehou nie</string>

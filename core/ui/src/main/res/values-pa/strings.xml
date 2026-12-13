@@ -114,6 +114,8 @@
     <string name="prune_keep_it">ਰੱਖੋ</string>
     <string name="prune_keeping">ਰੱਖਿਆ ਜਾ ਰਿਹਾ ਹੈ…</string>
     <string name="prune_keep_forever">ਹਮੇਸ਼ਾ ਲਈ ਰੱਖੋ</string>
+    <string name="prune_keep_named">%1$s ਰੱਖੋ</string>
+    <string name="prune_keep_forever_named">%1$s ਹਮੇਸ਼ਾ ਲਈ ਰੱਖੋ</string>
     <string name="prune_stop_keeping_forever">ਹਮੇਸ਼ਾ ਲਈ ਰੱਖਣਾ ਬੰਦ ਕਰੋ</string>
     <string name="prune_kept_forever">ਹਮੇਸ਼ਾ ਲਈ ਰੱਖਿਆ ਗਿਆ</string>
     <string name="prune_not_kept_forever">ਹਮੇਸ਼ਾ ਲਈ ਨਹੀਂ ਰੱਖਿਆ ਗਿਆ</string>

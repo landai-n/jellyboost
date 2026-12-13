@@ -114,6 +114,8 @@
     <string name="prune_keep_it">Задржи</string>
     <string name="prune_keeping">Се задржува…</string>
     <string name="prune_keep_forever">Задржи засекогаш</string>
+    <string name="prune_keep_named">Задржи %1$s</string>
+    <string name="prune_keep_forever_named">Задржи %1$s засекогаш</string>
     <string name="prune_stop_keeping_forever">Престани да задржуваш засекогаш</string>
     <string name="prune_kept_forever">Задржано засекогаш</string>
     <string name="prune_not_kept_forever">Не е задржано засекогаш</string>

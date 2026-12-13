@@ -114,6 +114,8 @@
     <string name="prune_keep_it">Behalten</string>
     <string name="prune_keeping">Wird behalten…</string>
     <string name="prune_keep_forever">Für immer behalten</string>
+    <string name="prune_keep_named">%1$s behalten</string>
+    <string name="prune_keep_forever_named">%1$s für immer behalten</string>
     <string name="prune_stop_keeping_forever">Nicht mehr für immer behalten</string>
     <string name="prune_kept_forever">Für immer behalten</string>
     <string name="prune_not_kept_forever">Nicht für immer behalten</string>

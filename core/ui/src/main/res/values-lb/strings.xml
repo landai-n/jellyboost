@@ -114,6 +114,8 @@
     <string name="prune_keep_it">Behalen</string>
     <string name="prune_keeping">Gëtt behalen…</string>
     <string name="prune_keep_forever">Fir ëmmer behalen</string>
+    <string name="prune_keep_named">%1$s behalen</string>
+    <string name="prune_keep_forever_named">%1$s fir ëmmer behalen</string>
     <string name="prune_stop_keeping_forever">Net méi fir ëmmer behalen</string>
     <string name="prune_kept_forever">Fir ëmmer behal</string>
     <string name="prune_not_kept_forever">Net fir ëmmer behal</string>

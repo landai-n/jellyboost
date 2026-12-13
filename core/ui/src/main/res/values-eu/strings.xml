@@ -108,6 +108,8 @@
     <string name="prune_keep_it">Mantendu</string>
     <string name="prune_keeping">Mantentzen…</string>
     <string name="prune_keep_forever">Mantendu betiko</string>
+    <string name="prune_keep_named">Mantendu %1$s</string>
+    <string name="prune_keep_forever_named">Mantendu %1$s betiko</string>
     <string name="prune_stop_keeping_forever">Utzi betiko mantentzeari</string>
     <string name="prune_kept_forever">Betiko mantenduta</string>
     <string name="prune_not_kept_forever">Ez dago betiko mantenduta</string>

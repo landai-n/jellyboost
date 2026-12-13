@@ -108,6 +108,8 @@
     <string name="prune_keep_it">තබාගන්න</string>
     <string name="prune_keeping">තබාගනිමින්…</string>
     <string name="prune_keep_forever">සදහටම තබාගන්න</string>
+    <string name="prune_keep_named">%1$s තබාගන්න</string>
+    <string name="prune_keep_forever_named">%1$s සදහටම තබාගන්න</string>
     <string name="prune_stop_keeping_forever">සදහටම තබාගැනීම නවත්වන්න</string>
     <string name="prune_kept_forever">සදහටම තබාගෙන ඇත</string>
     <string name="prune_not_kept_forever">සදහටම තබාගෙන නැත</string>

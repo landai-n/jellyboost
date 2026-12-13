@@ -108,6 +108,8 @@
     <string name="prune_keep_it">Le garder</string>
     <string name="prune_keeping">Un instant…</string>
     <string name="prune_keep_forever">Garder pour toujours</string>
+    <string name="prune_keep_named">Garder %1$s</string>
+    <string name="prune_keep_forever_named">Garder %1$s pour toujours</string>
     <string name="prune_stop_keeping_forever">Ne plus garder pour toujours</string>
     <string name="prune_kept_forever">Gardé pour toujours</string>
     <string name="prune_not_kept_forever">Pas gardé pour toujours</string>

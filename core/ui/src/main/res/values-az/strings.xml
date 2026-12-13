@@ -108,6 +108,8 @@
     <string name="prune_keep_it">Saxla</string>
     <string name="prune_keeping">Saxlanılır…</string>
     <string name="prune_keep_forever">Həmişəlik saxla</string>
+    <string name="prune_keep_named">%1$s saxla</string>
+    <string name="prune_keep_forever_named">%1$s həmişəlik saxla</string>
     <string name="prune_stop_keeping_forever">Həmişəlik saxlamağı dayandır</string>
     <string name="prune_kept_forever">Həmişəlik saxlanılıb</string>
     <string name="prune_not_kept_forever">Həmişəlik saxlanılmayıb</string>

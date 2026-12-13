@@ -134,6 +134,8 @@
     <string name="prune_keep_it">Zachowaj</string>
     <string name="prune_keeping">Zachowywanie…</string>
     <string name="prune_keep_forever">Zachowaj na zawsze</string>
+    <string name="prune_keep_named">Zachowaj %1$s</string>
+    <string name="prune_keep_forever_named">Zachowaj %1$s na zawsze</string>
     <string name="prune_stop_keeping_forever">Przestań zachowywać na zawsze</string>
     <string name="prune_kept_forever">Zachowano na zawsze</string>
     <string name="prune_not_kept_forever">Nie zachowano na zawsze</string>

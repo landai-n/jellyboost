@@ -114,6 +114,8 @@
     <string name="prune_keep_it">رکھیں</string>
     <string name="prune_keeping">رکھا جا رہا ہے…</string>
     <string name="prune_keep_forever">ہمیشہ کے لیے رکھیں</string>
+    <string name="prune_keep_named">%1$s رکھیں</string>
+    <string name="prune_keep_forever_named">%1$s ہمیشہ کے لیے رکھیں</string>
     <string name="prune_stop_keeping_forever">ہمیشہ کے لیے رکھنا بند کریں</string>
     <string name="prune_kept_forever">ہمیشہ کے لیے رکھا گیا</string>
     <string name="prune_not_kept_forever">ہمیشہ کے لیے نہیں رکھا گیا</string>

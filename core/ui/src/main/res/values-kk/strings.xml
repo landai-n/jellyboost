@@ -114,6 +114,8 @@
     <string name="prune_keep_it">Қалдыру</string>
     <string name="prune_keeping">Сақталуда…</string>
     <string name="prune_keep_forever">Мәңгі қалдыру</string>
+    <string name="prune_keep_named">%1$s қалдыру</string>
+    <string name="prune_keep_forever_named">%1$s мәңгі қалдыру</string>
     <string name="prune_stop_keeping_forever">Мәңгі қалдыруды тоқтату</string>
     <string name="prune_kept_forever">Мәңгі қалдырылған</string>
     <string name="prune_not_kept_forever">Мәңгі қалдырылмаған</string>

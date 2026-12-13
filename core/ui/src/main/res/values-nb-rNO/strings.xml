@@ -114,6 +114,8 @@
     <string name="prune_keep_it">Behold</string>
     <string name="prune_keeping">Beholder…</string>
     <string name="prune_keep_forever">Behold for alltid</string>
+    <string name="prune_keep_named">Behold %1$s</string>
+    <string name="prune_keep_forever_named">Behold %1$s for alltid</string>
     <string name="prune_stop_keeping_forever">Slutt å beholde for alltid</string>
     <string name="prune_kept_forever">Beholdt for alltid</string>
     <string name="prune_not_kept_forever">Ikke beholdt for alltid</string>

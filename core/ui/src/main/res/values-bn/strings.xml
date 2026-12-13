@@ -108,6 +108,8 @@
     <string name="prune_keep_it">রেখে দিন</string>
     <string name="prune_keeping">রাখা হচ্ছে…</string>
     <string name="prune_keep_forever">সবসময়ের জন্য রাখুন</string>
+    <string name="prune_keep_named">%1$s রেখে দিন</string>
+    <string name="prune_keep_forever_named">%1$s সবসময়ের জন্য রাখুন</string>
     <string name="prune_stop_keeping_forever">সবসময়ের জন্য রাখা বন্ধ করুন</string>
     <string name="prune_kept_forever">সবসময়ের জন্য রাখা হয়েছে</string>
     <string name="prune_not_kept_forever">সবসময়ের জন্য রাখা হয়নি</string>

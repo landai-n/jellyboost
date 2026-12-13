@@ -124,6 +124,8 @@
     <string name="prune_keep_it">Zadrži</string>
     <string name="prune_keeping">Zadržavanje…</string>
     <string name="prune_keep_forever">Zadrži zauvijek</string>
+    <string name="prune_keep_named">Zadrži %1$s</string>
+    <string name="prune_keep_forever_named">Zadrži %1$s zauvijek</string>
     <string name="prune_stop_keeping_forever">Prestani zadržavati zauvijek</string>
     <string name="prune_kept_forever">Zadržano zauvijek</string>
     <string name="prune_not_kept_forever">Nije zadržano zauvijek</string>

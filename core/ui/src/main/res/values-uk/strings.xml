@@ -134,6 +134,8 @@
     <string name="prune_keep_it">Залишити</string>
     <string name="prune_keeping">Зберігається…</string>
     <string name="prune_keep_forever">Залишити назавжди</string>
+    <string name="prune_keep_named">Залишити %1$s</string>
+    <string name="prune_keep_forever_named">Залишити %1$s назавжди</string>
     <string name="prune_stop_keeping_forever">Більше не залишати назавжди</string>
     <string name="prune_kept_forever">Залишено назавжди</string>
     <string name="prune_not_kept_forever">Не залишено назавжди</string>

@@ -114,6 +114,8 @@
     <string name="prune_keep_it">Bewaren</string>
     <string name="prune_keeping">Bewaren…</string>
     <string name="prune_keep_forever">Voor altijd bewaren</string>
+    <string name="prune_keep_named">%1$s bewaren</string>
+    <string name="prune_keep_forever_named">%1$s voor altijd bewaren</string>
     <string name="prune_stop_keeping_forever">Niet meer voor altijd bewaren</string>
     <string name="prune_kept_forever">Voor altijd bewaard</string>
     <string name="prune_not_kept_forever">Niet voor altijd bewaard</string>

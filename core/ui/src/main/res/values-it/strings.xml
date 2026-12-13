@@ -108,6 +108,8 @@
     <string name="prune_keep_it">Tienilo</string>
     <string name="prune_keeping">Salvataggio…</string>
     <string name="prune_keep_forever">Tieni per sempre</string>
+    <string name="prune_keep_named">Tieni %1$s</string>
+    <string name="prune_keep_forever_named">Tieni %1$s per sempre</string>
     <string name="prune_stop_keeping_forever">Smetti di tenere per sempre</string>
     <string name="prune_kept_forever">Tenuto per sempre</string>
     <string name="prune_not_kept_forever">Non tenuto per sempre</string>

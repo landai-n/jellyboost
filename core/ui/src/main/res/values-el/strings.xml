@@ -114,6 +114,8 @@
     <string name="prune_keep_it">Κράτησέ το</string>
     <string name="prune_keeping">Γίνεται διατήρηση…</string>
     <string name="prune_keep_forever">Κράτησέ το για πάντα</string>
+    <string name="prune_keep_named">Κράτησε %1$s</string>
+    <string name="prune_keep_forever_named">Κράτησε %1$s για πάντα</string>
     <string name="prune_stop_keeping_forever">Διακοπή διατήρησης για πάντα</string>
     <string name="prune_kept_forever">Διατηρείται για πάντα</string>
     <string name="prune_not_kept_forever">Δεν διατηρείται για πάντα</string>

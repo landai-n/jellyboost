@@ -98,6 +98,8 @@
     <string name="prune_keep_it">Simpan</string>
     <string name="prune_keeping">Menyimpan…</string>
     <string name="prune_keep_forever">Simpan selamanya</string>
+    <string name="prune_keep_named">Simpan %1$s</string>
+    <string name="prune_keep_forever_named">Simpan %1$s selamanya</string>
     <string name="prune_stop_keeping_forever">Berhenti menyimpan selamanya</string>
     <string name="prune_kept_forever">Disimpan selamanya</string>
     <string name="prune_not_kept_forever">Tidak disimpan selamanya</string>

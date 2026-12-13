@@ -118,6 +118,8 @@
     <string name="prune_keep_it">Păstrează</string>
     <string name="prune_keeping">Se păstrează…</string>
     <string name="prune_keep_forever">Păstrează pentru totdeauna</string>
+    <string name="prune_keep_named">Păstrează %1$s</string>
+    <string name="prune_keep_forever_named">Păstrează %1$s pentru totdeauna</string>
     <string name="prune_stop_keeping_forever">Nu mai păstra pentru totdeauna</string>
     <string name="prune_kept_forever">Păstrat pentru totdeauna</string>
     <string name="prune_not_kept_forever">Nepăstrat pentru totdeauna</string>

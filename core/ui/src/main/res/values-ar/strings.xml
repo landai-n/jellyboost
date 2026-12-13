@@ -154,6 +154,8 @@
     <string name="prune_keep_it">احتفظ به</string>
     <string name="prune_keeping">جارٍ الاحتفاظ…</string>
     <string name="prune_keep_forever">احتفظ به دائمًا</string>
+    <string name="prune_keep_named">احتفظ بـ%1$s</string>
+    <string name="prune_keep_forever_named">احتفظ بـ%1$s دائمًا</string>
     <string name="prune_stop_keeping_forever">إيقاف الاحتفاظ الدائم</string>
     <string name="prune_kept_forever">محفوظ دائمًا</string>
     <string name="prune_not_kept_forever">غير محفوظ دائمًا</string>

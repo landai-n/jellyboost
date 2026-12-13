@@ -98,6 +98,8 @@
     <string name="prune_keep_it">Giữ lại</string>
     <string name="prune_keeping">Đang giữ…</string>
     <string name="prune_keep_forever">Giữ mãi mãi</string>
+    <string name="prune_keep_named">Giữ lại %1$s</string>
+    <string name="prune_keep_forever_named">Giữ %1$s mãi mãi</string>
     <string name="prune_stop_keeping_forever">Ngừng giữ mãi mãi</string>
     <string name="prune_kept_forever">Đã giữ mãi mãi</string>
     <string name="prune_not_kept_forever">Chưa giữ mãi mãi</string>

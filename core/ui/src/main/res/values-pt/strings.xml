@@ -108,6 +108,8 @@
     <string name="prune_keep_it">Manter</string>
     <string name="prune_keeping">A manter…</string>
     <string name="prune_keep_forever">Manter para sempre</string>
+    <string name="prune_keep_named">Manter %1$s</string>
+    <string name="prune_keep_forever_named">Manter %1$s para sempre</string>
     <string name="prune_stop_keeping_forever">Deixar de manter para sempre</string>
     <string name="prune_kept_forever">Mantido para sempre</string>
     <string name="prune_not_kept_forever">Não mantido para sempre</string>

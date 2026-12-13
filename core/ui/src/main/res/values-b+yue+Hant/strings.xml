@@ -104,6 +104,8 @@
     <string name="prune_keep_it">保留</string>
     <string name="prune_keeping">保留緊…</string>
     <string name="prune_keep_forever">永久保留</string>
+    <string name="prune_keep_named">保留%1$s</string>
+    <string name="prune_keep_forever_named">永久保留%1$s</string>
     <string name="prune_stop_keeping_forever">停止永久保留</string>
     <string name="prune_kept_forever">已永久保留</string>
     <string name="prune_not_kept_forever">未永久保留</string>

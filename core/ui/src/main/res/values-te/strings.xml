@@ -114,6 +114,8 @@
     <string name="prune_keep_it">ఉంచండి</string>
     <string name="prune_keeping">ఉంచుతోంది…</string>
     <string name="prune_keep_forever">ఎప్పటికీ ఉంచండి</string>
+    <string name="prune_keep_named">%1$s ఉంచండి</string>
+    <string name="prune_keep_forever_named">%1$s ఎప్పటికీ ఉంచండి</string>
     <string name="prune_stop_keeping_forever">ఎప్పటికీ ఉంచడం ఆపండి</string>
     <string name="prune_kept_forever">ఎప్పటికీ ఉంచబడింది</string>
     <string name="prune_not_kept_forever">ఎప్పటికీ ఉంచబడలేదు</string>

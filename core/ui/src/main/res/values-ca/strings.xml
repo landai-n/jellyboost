@@ -108,6 +108,8 @@
     <string name="prune_keep_it">Conserva-ho</string>
     <string name="prune_keeping">Conservant…</string>
     <string name="prune_keep_forever">Conserva per sempre</string>
+    <string name="prune_keep_named">Conserva %1$s</string>
+    <string name="prune_keep_forever_named">Conserva %1$s per sempre</string>
     <string name="prune_stop_keeping_forever">Deixa de conservar per sempre</string>
     <string name="prune_kept_forever">Conservat per sempre</string>
     <string name="prune_not_kept_forever">No conservat per sempre</string>

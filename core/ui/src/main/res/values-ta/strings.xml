@@ -114,6 +114,8 @@
     <string name="prune_keep_it">வைத்திரு</string>
     <string name="prune_keeping">வைக்கப்படுகிறது…</string>
     <string name="prune_keep_forever">எப்போதும் வைத்திரு</string>
+    <string name="prune_keep_named">%1$s வைத்திரு</string>
+    <string name="prune_keep_forever_named">%1$s எப்போதும் வைத்திரு</string>
     <string name="prune_stop_keeping_forever">எப்போதும் வைத்திருப்பதை நிறுத்து</string>
     <string name="prune_kept_forever">எப்போதும் வைக்கப்பட்டுள்ளது</string>
     <string name="prune_not_kept_forever">எப்போதும் வைக்கப்படவில்லை</string>

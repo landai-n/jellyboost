@@ -1,6 +1,7 @@
 package dev.jellyboost.data.userdata
 
 import android.content.Context
+import androidx.work.BackoffPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
@@ -41,8 +42,9 @@ internal class WorkManagerUserDataSyncSchedulerTest {
             workManager.enqueueUniqueWork("user-data-sync-trigger", ExistingWorkPolicy.REPLACE, capture(request))
         }
         confirmVerified(workManager)
-        request.captured.workSpec.input
-            .getString(UserDataSyncWorker.KEY_DRAIN) shouldBe Drain.TRIGGERED.name
+        // A failed triggered drain retries itself, from 30 s; the next trigger replaces it if it is still waiting.
+        request.captured.workSpec.backoffPolicy shouldBe BackoffPolicy.EXPONENTIAL
+        request.captured.workSpec.backoffDelayDuration shouldBe THIRTY_SECONDS_MS
     }
 
     @Test
@@ -55,7 +57,11 @@ internal class WorkManagerUserDataSyncSchedulerTest {
             workManager.enqueueUniqueWork("user-data-sync", ExistingWorkPolicy.KEEP, capture(request))
         }
         confirmVerified(workManager)
-        request.captured.workSpec.input
-            .getString(UserDataSyncWorker.KEY_DRAIN) shouldBe Drain.BACKOFF.name
+        request.captured.workSpec.backoffPolicy shouldBe BackoffPolicy.EXPONENTIAL
+        request.captured.workSpec.backoffDelayDuration shouldBe THIRTY_SECONDS_MS
+    }
+
+    private companion object {
+        const val THIRTY_SECONDS_MS = 30_000L
     }
 }

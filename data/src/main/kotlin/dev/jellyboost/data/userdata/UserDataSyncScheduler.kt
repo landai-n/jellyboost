@@ -7,7 +7,6 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import androidx.work.workDataOf
 import dagger.hilt.android.qualifiers.ApplicationContext
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
@@ -24,26 +23,26 @@ internal interface UserDataSyncScheduler {
 }
 
 /**
- * The two drains, under two unique names, so that neither can hold the other up. Both run the same `sync()`,
- * whose mutex makes two of them at once safe.
+ * The two drains, under two unique names, so that a backoff one can never hold up a trigger. Both are the same
+ * worker, each retrying with its own exponential backoff from 30 s, and run the same `sync()`, whose mutex makes
+ * two of them at once safe.
  */
 internal enum class Drain(
     val uniqueName: String,
     val policy: ExistingWorkPolicy,
-    val retriesWithBackoff: Boolean,
 ) {
     /**
-     * After a failed run. Exponential backoff from 30 s; `KEEP`, since it drains whatever is pending when it runs
-     * and a burst of failed writes must not push the one scheduled run further out.
+     * After a failed in-app run. `KEEP`, since it drains whatever is pending when it runs and a burst of failed
+     * writes must not push the one scheduled run further out.
      */
-    BACKOFF("user-data-sync", ExistingWorkPolicy.KEEP, retriesWithBackoff = true),
+    BACKOFF("user-data-sync", ExistingWorkPolicy.KEEP),
 
     /**
-     * App start, back online, another account: a moment that may have made rows sendable. Never retries, so it is
-     * never parked in a backoff; `REPLACE`, so one still running for the moment before (the previous account, the
-     * attempt the outage failed) gives way to this one. A failed run hands over to [BACKOFF].
+     * App start, back online, another account: a moment that may have made rows sendable. `REPLACE`, so a triggered
+     * drain still backing off, or running, for the moment before (an earlier outage, the previous account) gives
+     * way to a fresh one with a fresh backoff.
      */
-    TRIGGERED("user-data-sync-trigger", ExistingWorkPolicy.REPLACE, retriesWithBackoff = false),
+    TRIGGERED("user-data-sync-trigger", ExistingWorkPolicy.REPLACE),
 }
 
 @Singleton
@@ -68,8 +67,7 @@ internal class WorkManagerUserDataSyncScheduler
                         BackoffPolicy.EXPONENTIAL,
                         BACKOFF_SECONDS,
                         TimeUnit.SECONDS,
-                    ).setInputData(workDataOf(UserDataSyncWorker.KEY_DRAIN to drain.name))
-                    .build()
+                    ).build()
 
             runCatching {
                 WorkManager

@@ -340,9 +340,9 @@ because a device coming back online with the app backgrounded is the case that m
 
 Scheduling: unique work named `user-data-sync`, `ExistingWorkPolicy.KEEP` for a failed run (the worker
 drains whatever is pending when it runs, so a burst of failed toggles must not push the one scheduled run
-further out), `NetworkType.CONNECTED`, exponential backoff from 30 s. A return to the network replaces a drain
-parked in backoff, and a drain running when it happens hands over to a fresh one rather than retrying with its
-backoff (`docs/features/user-data.md`).
+further out), `NetworkType.CONNECTED`, exponential backoff from 30 s. A return to the network enqueues a separate
+one-shot drain (`user-data-sync-trigger`, `REPLACE`) that a backoff drain parked by an earlier outage cannot
+hold up; if it fails, it hands over to the backoff drain (`docs/features/user-data.md`).
 
 ## 4. The detail screen offline
 

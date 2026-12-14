@@ -218,16 +218,15 @@ failed toggles must not push the one scheduled run further out), and `UserDataDa
 for the identity the worker was handed by `SessionGate.activeIdentity()`. A drain stops, leaving the
 row untouched, the moment the client is no longer signed in as that identity.
 
-`UserDataSyncTrigger`'s drains (app start, back online, account switch while online) go through
-`enqueueReplacingParked()` instead: a drain waiting out a backoff or the network is `REPLACE`d; a running one
-is kept and flagged (`DrainFollowUp`) to hand over when it ends.
+`UserDataSyncTrigger`'s drains (app start, back online, account switch while online) are a second unique work,
+`user-data-sync-trigger` (`Drain.TRIGGERED`, `REPLACE`, network constraint), so a backoff drain parked by an
+earlier outage can never hold them up. Both are the same `UserDataSyncWorker` running the same `sync()`, whose
+mutex makes two at once safe.
 
-The worker itself is a short mapping (`workDecision`): `NOTHING_PENDING`/`DRAINED` → `Result.success()`;
-`RETRY` → `Result.retry()`; `IDENTITY_CHANGED`, or `RETRY` while a follow-up was flagged → `Result.success()`
-plus a fresh drain appended behind it (`APPEND_OR_REPLACE`), so the account now signed in, or the network now
-back, never waits out a backoff the earlier attempt built up (up to five hours). A flagged follow-up after a
-drained run also appends a fresh drain. Any unexpected throwable → `Result.retry()`; never
-`Result.failure()`. The rule lives in **`UserDataSyncer`**, which runs on the JVM and is where
+The worker itself is a short mapping (`Drain.decide`): a drained or empty queue, or a session switch
+(`IDENTITY_CHANGED`: the switch's own trigger drains the account now signed in) → `Result.success()`. A failed
+run (`RETRY`, no session yet, or an unexpected throwable) → `Result.retry()` for the backoff drain; a triggered
+drain never retries, it enqueues the backoff drain (`KEEP`) and succeeds. Never `Result.failure()`. The rule lives in **`UserDataSyncer`**, which runs on the JVM and is where
 most-recent-wins is actually decided.
 
 ### One sender

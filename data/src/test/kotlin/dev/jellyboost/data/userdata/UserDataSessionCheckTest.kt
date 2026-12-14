@@ -51,7 +51,7 @@ internal class UserDataSessionCheckTest : UserDataSyncerFixture() {
         }
 
     @Test
-    fun `a switch during the session check voids it, so another account's answer never counts this one's rows`() =
+    fun `a switch during the session check voids it and ends the run as a switch, counting nothing`() =
         runTest {
             pending(row(lastPlayedDate = now))
             coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
@@ -60,31 +60,49 @@ internal class UserDataSessionCheckTest : UserDataSyncerFixture() {
                 Response(content = mockk<UserDto>(), status = 200, headers = emptyMap())
             }
 
-            syncer.sync(identity) shouldBe SyncOutcome.RETRY
+            // Like a row whose answer lands after a switch: no backoff of this account's is carried over.
+            syncer.sync(identity) shouldBe SyncOutcome.IDENTITY_CHANGED
 
             coVerify(exactly = 1) { userApi.getCurrentUser() }
             stored.getValue(itemUuid to userId).syncFailures shouldBe 0
         }
 
-    @Test
-    fun `a refused session check stops the run before the rows behind the refusals, which stay owed`() =
-        runTest {
-            val third = UUID.fromString("77777777-7777-7777-7777-777777777777")
-            pending(
-                row(lastPlayedDate = now),
-                row(itemId = otherItemUuid, lastPlayedDate = now, updatedAt = now.plusSeconds(1)),
-                row(itemId = third, lastPlayedDate = now, updatedAt = now.plusSeconds(2)),
-            )
-            coEvery { userLibraryApi.getItem(any(), userId) } throws InvalidStatusException(status = 403)
-            coEvery { userApi.getCurrentUser() } throws InvalidStatusException(status = UNAUTHORIZED)
-
-            syncer.sync(identity) shouldBe SyncOutcome.RETRY
-
-            coVerify(exactly = 0) { userLibraryApi.getItem(third, any()) }
-            stored.getValue(third to userId).toBeSynced shouldBe true
-            stored.getValue(itemUuid to userId).syncFailures shouldBe 0
-            stored.getValue(otherItemUuid to userId).syncFailures shouldBe 0
+    @ParameterizedTest
+    @ValueSource(ints = [OK, UNAUTHORIZED])
+    fun `two 403s in a row stop the run before a healthy row behind them, whatever the check, and it goes first next`(
+        check: Int,
+    ) = runTest {
+        val third = UUID.fromString("77777777-7777-7777-7777-777777777777")
+        pending(
+            row(lastPlayedDate = now),
+            row(itemId = otherItemUuid, lastPlayedDate = now, updatedAt = now.plusSeconds(1)),
+            row(itemId = third, lastPlayedDate = now, updatedAt = now.plusSeconds(2)),
+        )
+        coEvery { userDataDao.getPendingSync(serverId, userId) } answers {
+            stored.values.filter { it.toBeSynced }.sortedBy { it.updatedAt }
         }
+        serverUserData(lastPlayedDate = null)
+        coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
+        coEvery { userLibraryApi.getItem(otherItemUuid, userId) } throws InvalidStatusException(status = 403)
+        coEvery { userApi.getCurrentUser() } answers {
+            if (check == OK) {
+                Response(content = mockk<UserDto>(), status = 200, headers = emptyMap())
+            } else {
+                failWith(check)
+            }
+        }
+
+        // The second 403 before any accepted row is what stops it; the check only decides what they count.
+        syncer.sync(identity) shouldBe SyncOutcome.RETRY
+
+        coVerify(exactly = 0) { userLibraryApi.getItem(third, any()) }
+        stored.getValue(third to userId).toBeSynced shouldBe true
+
+        syncer.sync(identity) shouldBe SyncOutcome.RETRY
+
+        coVerify(exactly = 1) { userLibraryApi.getItem(third, userId) }
+        stored.getValue(third to userId).toBeSynced shouldBe false
+    }
 
     /**
      * A first run whose only row is refused with a `403` and whose session check answers [check], at ten seconds
@@ -113,6 +131,7 @@ internal class UserDataSessionCheckTest : UserDataSyncerFixture() {
         if (answer == TRANSPORT) throw IOException("unreachable") else throw InvalidStatusException(status = answer)
 
     private companion object {
+        const val OK = 200
         const val UNAUTHORIZED = 401
         const val BAD_GATEWAY = 502
 

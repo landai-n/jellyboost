@@ -11,6 +11,7 @@ import dev.jellyboost.core.common.releases.ReleasesItem
 import dev.jellyboost.feature.detail.missing.EpisodeEntry
 import dev.jellyboost.feature.detail.missing.MissingBadge
 import dev.jellyboost.feature.detail.missing.episodeList
+import dev.jellyboost.feature.detail.missing.seasonCards
 import dev.jellyboost.feature.detail.releases.TagStyle
 import dev.jellyboost.feature.detail.releases.TrackTag
 import dev.jellyboost.feature.detail.releases.TracksHeading
@@ -243,6 +244,44 @@ internal class ItemDetailTracksStockServerTest : ItemDetailViewModelFixture() {
             advanceUntilIdle()
 
             coVerify(exactly = 2) { repository.getEpisodes(any(), any()) }
+        }
+
+    @Test
+    fun `a season page with missing episodes keeps its real ones, slots the missing in, and has no seasons row`() =
+        runTest(dispatcher) {
+            missingAvailable.value = true
+            // As the fork answers a Season item: its own season only, the episodes it knows included.
+            val partial =
+                MissingInfo(
+                    canRequest = true,
+                    episodesKnown = true,
+                    seasons =
+                        listOf(
+                            MissingInfo.Season(
+                                seasonNumber = 2,
+                                name = "Season 2",
+                                episodeCount = 8,
+                                missingCount = 6,
+                                state = MissingState.PARTIAL,
+                                progress = null,
+                                episodes =
+                                    (1..8).map { number ->
+                                        val state = if (number <= 2) MissingState.AVAILABLE else MissingState.MISSING
+                                        MissingInfo.Episode(2, number, "E$number", null, state, null)
+                                    },
+                            ),
+                        ),
+                )
+            coEvery { missingRepository.missing(ITEM_ID) } returns AppResult.Success(partial)
+            coEvery { repository.getItem(ITEM_ID) } returns AppResult.Success(seasonTwo)
+            val model = viewModel()
+            advanceUntilIdle()
+
+            val entries = model.episodeEntries()
+            entries.map { it.key } shouldContainExactly
+                listOf(EPISODE_1, EPISODE_2) + (3..8).map { "missing-episode-2-$it" }
+            episodeList(model.uiState.value.episodes, model.missingUi.value.episodes).header?.count shouldBe 6
+            seasonCards(model.uiState.value.seasons, model.missingUi.value.seasons) shouldBe emptyList()
         }
 
     private fun ItemDetailViewModel.episodeEntries() =

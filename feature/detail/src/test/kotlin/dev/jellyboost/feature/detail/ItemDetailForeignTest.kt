@@ -1,14 +1,18 @@
 package dev.jellyboost.feature.detail
 
 import app.cash.turbine.test
+import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.DownloadState
 import dev.jellyboost.core.common.model.UserData
 import dev.jellyboost.core.common.selection.SelectionIntent
 import dev.jellyboost.core.common.syncplay.SyncPlayGroupHandle
+import dev.jellyboost.data.downloads.DownloadServers
 import dev.jellyboost.data.downloads.model.DownloadKey
+import dev.jellyboost.data.userdata.UserDataRepository
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -23,7 +27,8 @@ import org.junit.jupiter.api.Test
 
 /**
  * Another server's download page: read from that server's rows on this device, nothing asked of or written to
- * the signed-in server, and Play goes to the foreign player route.
+ * the signed-in server, watched and favourite written for the account that downloaded it, and Play goes to the
+ * foreign player route.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class ItemDetailForeignTest : ItemDetailViewModelFixture() {
@@ -80,15 +85,13 @@ internal class ItemDetailForeignTest : ItemDetailViewModelFixture() {
         }
 
     @Test
-    fun `watched, favourite, selection and group actions do nothing at all`() =
+    fun `selection and group actions do nothing at all`() =
         runTest(dispatcher) {
             coEvery { local.getItem(ITEM_ID) } returns AppResult.Success(movie)
             activeGroup.value = mockkGroup()
 
             val model = viewModel(ownerServerId = OWNER)
             advanceUntilIdle()
-            model.toggleWatched()
-            model.toggleFavorite()
             model.onSelection(SelectionIntent.Toggle(ITEM_ID))
             model.onGroupAction(GroupAction.PLAY_NEXT)
             advanceUntilIdle()
@@ -96,11 +99,113 @@ internal class ItemDetailForeignTest : ItemDetailViewModelFixture() {
             model.selection.value.isActive shouldBe false
             model.uiState.value.userMessage
                 .shouldBeNull()
-            coVerify(exactly = 0) { userDataRepository.setPlayed(any(), any()) }
-            coVerify(exactly = 0) { userDataRepository.setFavorite(any(), any()) }
             verify(exactly = 0) { userDataRepository.changes }
             coVerify(exactly = 0) { syncPlaySession.addToGroupQueue(any(), any()) }
             coVerify(exactly = 0) { syncPlaySession.playForGroup(any(), any()) }
+        }
+
+    @Test
+    fun `watched and favourite are written for the account that downloaded it, and patch the page`() =
+        runTest(dispatcher) {
+            coEvery { local.getItem(ITEM_ID) } returns AppResult.Success(movie)
+            coEvery {
+                userDataRepository.writeForDownloadOwner(OWNER, ITEM_ID, UserDataRepository.Write.Played(true))
+            } returns AppResult.Success(UserData(played = true))
+            coEvery {
+                userDataRepository.writeForDownloadOwner(OWNER, ITEM_ID, UserDataRepository.Write.Favorite(true))
+            } returns AppResult.Success(UserData(played = true, isFavorite = true))
+
+            val model = viewModel(ownerServerId = OWNER)
+            advanceUntilIdle()
+            model.toggleWatched()
+            advanceUntilIdle()
+            model.uiState.value.item
+                ?.userData
+                ?.played shouldBe true
+            model.toggleFavorite()
+            advanceUntilIdle()
+
+            model.uiState.value.item
+                ?.userData
+                ?.isFavorite shouldBe true
+            model.uiState.value.userMessage
+                .shouldBeNull()
+            coVerify(exactly = 0) { userDataRepository.setPlayed(any(), any()) }
+            coVerify(exactly = 0) { userDataRepository.setFavorite(any(), any()) }
+            verify(exactly = 0) { userDataRepository.changes }
+        }
+
+    @Test
+    fun `a write with no owner to file it under says it failed`() =
+        runTest(dispatcher) {
+            coEvery { local.getItem(ITEM_ID) } returns AppResult.Success(movie)
+            coEvery { userDataRepository.writeForDownloadOwner(any(), any(), any()) } returns
+                AppResult.Failure(AppError.NotFound(ITEM_ID))
+
+            val model = viewModel(ownerServerId = OWNER)
+            advanceUntilIdle()
+            model.toggleWatched()
+            advanceUntilIdle()
+
+            model.uiState.value.userMessage shouldBe UserMessage.UserDataWriteFailed
+            model.uiState.value.item
+                ?.userData
+                ?.played shouldBe false
+        }
+
+    @Test
+    fun `a foreign series or season has no row to name an owner, so offers and writes no watch state`() =
+        runTest(dispatcher) {
+            for (container in listOf(series, season)) {
+                coEvery { local.getItem(ITEM_ID) } returns AppResult.Success(container)
+
+                val model = viewModel(ownerServerId = OWNER)
+                advanceUntilIdle()
+                model.toggleWatched()
+                model.toggleFavorite()
+                advanceUntilIdle()
+
+                model.uiState.value.offersWatchState shouldBe false
+            }
+            coVerify(exactly = 0) { userDataRepository.writeForDownloadOwner(any(), any(), any()) }
+        }
+
+    @Test
+    fun `coming back to the page re-reads what the player wrote for the owner`() =
+        runTest(dispatcher) {
+            coEvery { local.getItem(ITEM_ID) } returns AppResult.Success(movie)
+
+            val model = viewModel(ownerServerId = OWNER)
+            advanceUntilIdle()
+            model.onScreenStart()
+            advanceUntilIdle()
+            coVerify(exactly = 1) { local.getItem(ITEM_ID) }
+
+            val resumed = movie.copy(userData = UserData(playbackPositionTicks = RESUME_TICKS))
+            coEvery { local.getItem(ITEM_ID) } returns AppResult.Success(resumed)
+            model.onScreenStart()
+            advanceUntilIdle()
+
+            model.uiState.value.item
+                ?.userData
+                ?.playbackPositionTicks shouldBe RESUME_TICKS
+            model.uiState.value.isLoading shouldBe false
+        }
+
+    @Test
+    fun `the delete dialog can name the server the download belongs to`() =
+        runTest(dispatcher) {
+            coEvery { local.getItem(ITEM_ID) } returns AppResult.Success(movie)
+
+            val model = viewModel(ownerServerId = OWNER)
+            advanceUntilIdle()
+            model.uiState.value.ownerServerName
+                .shouldBeNull()
+
+            downloadServers.value = DownloadServers(names = mapOf(OWNER to "test-server"))
+            advanceUntilIdle()
+
+            model.uiState.value.ownerServerName shouldBe "test-server"
         }
 
     @Test
@@ -161,7 +266,7 @@ internal class ItemDetailForeignTest : ItemDetailViewModelFixture() {
         }
 
     @Test
-    fun `play opens the foreign player route with the owner and the cached position`() =
+    fun `play opens the foreign player route with the owner and the position the page read`() =
         runTest(dispatcher) {
             val resumable = movie.copy(userData = UserData(playbackPositionTicks = RESUME_TICKS))
             coEvery { local.getItem(ITEM_ID) } returns AppResult.Success(resumable)
@@ -176,6 +281,30 @@ internal class ItemDetailForeignTest : ItemDetailViewModelFixture() {
             }
             coVerify(exactly = 0) { syncPlaySession.playForGroup(any(), any()) }
         }
+
+    @Test
+    fun `a foreign film or episode offers watched and the heart where an own page does, a container neither`() {
+        for (item in listOf(movie, episode)) {
+            val actions = foreignActions(ItemDetailUiState(item = item, ownerServerId = OWNER))
+            actions.onToggleWatched.shouldNotBeNull()
+            actions.onToggleFavorite.shouldNotBeNull()
+        }
+        for (item in listOf(series, season)) {
+            val actions = foreignActions(ItemDetailUiState(item = item, ownerServerId = OWNER))
+            actions.onToggleWatched.shouldBeNull()
+            actions.onToggleFavorite.shouldBeNull()
+        }
+    }
+
+    @Test
+    fun `a foreign page's Download button is Remove for a finished download and absent otherwise`() {
+        foreignActions(
+            ItemDetailUiState(item = movie, ownerServerId = OWNER, downloadState = DownloadState.Downloaded),
+        ).onDownload.shouldNotBeNull()
+        foreignActions(
+            ItemDetailUiState(item = movie, ownerServerId = OWNER, downloadState = DownloadState.Queued),
+        ).onDownload.shouldBeNull()
+    }
 
     @Test
     fun `a foreign page offers no batch selection, the signed-in server's does`() {
@@ -196,6 +325,9 @@ internal class ItemDetailForeignTest : ItemDetailViewModelFixture() {
             coVerify(exactly = 0) { local.getItem(any()) }
             verify(exactly = 0) { downloads.observeStatesOf(any()) }
         }
+
+    private fun foreignActions(state: ItemDetailUiState) =
+        foreignActions(state, onPlay = {}, onDownload = {}, onToggleWatched = {}, onToggleFavorite = {})
 
     private fun mockkGroup() = SyncPlayGroupHandle(id = "group-1", name = "Film night", participantCount = 2)
 

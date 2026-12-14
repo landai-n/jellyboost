@@ -175,6 +175,7 @@ class StaleUserDataRegressionTest {
             syncScheduler = syncScheduler,
             connectionState = connectionState,
             transactionRunner = CacheFixtures.directTransactionRunner,
+            downloadOwners = mockk(),
             clock = clock,
             ioDispatcher = UnconfinedTestDispatcher(),
         )

@@ -100,6 +100,7 @@ class UserDataRepositoryImplTest {
             syncScheduler = syncScheduler,
             connectionState = connectionState,
             transactionRunner = runner,
+            downloadOwners = mockk(),
             clock = clock,
             ioDispatcher = UnconfinedTestDispatcher(),
         )

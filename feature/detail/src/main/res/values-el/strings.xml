@@ -71,6 +71,8 @@
     <string name="detail_delete_download_dialog_title">Διαγραφή λήψης;</string>
     <string name="detail_delete_download_dialog_message">Αυτό το αφαιρεί από αυτή τη συσκευή. Μπορείτε να το κατεβάσετε ξανά όποτε θέλετε.</string>
     <string name="detail_delete_download_dialog_confirm">Διαγραφή</string>
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Κάτι πήγε στραβά κατά τη φόρτωση αυτού του στοιχείου.</string>
 </resources>

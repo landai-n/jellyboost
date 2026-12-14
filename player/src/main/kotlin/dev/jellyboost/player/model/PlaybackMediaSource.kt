@@ -130,7 +130,10 @@ internal data class LocalPlaybackMediaSource(
     override val selectedAudioIndex: Int? = null,
     override val selectedSubtitleIndex: Int? = null,
     val trickplay: LocalTrickplay? = null,
-    /** Another server's download: local-only, unreported, undecorated (`PlaybackReporter.isForeignDownload`). */
+    /**
+     * Another server's download: local-only, undecorated, reported to no server, its watch state kept for the
+     * account that downloaded it (`PlaybackReporter.isForeignDownload`).
+     */
     val foreign: Boolean = false,
     /** The cached title, for a [foreign] play, whose item the signed-in server cannot be asked about. */
     val title: String? = null,

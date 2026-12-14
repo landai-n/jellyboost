@@ -71,6 +71,8 @@
     <string name="detail_delete_download_dialog_title">Да се изтрие ли изтеглянето?</string>
     <string name="detail_delete_download_dialog_message">Това го премахва от устройството. Можете да го изтеглите отново по всяко време.</string>
     <string name="detail_delete_download_dialog_confirm">Изтрий</string>
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Нещо се обърка при зареждането на този елемент.</string>
 </resources>

@@ -19,32 +19,44 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Another server's download page: an absent action is no node at all, not a disabled one. */
+/**
+ * Another server's download page, its actions built as the screen builds them: an absent action is no node at
+ * all, not a disabled one.
+ */
 @RunWith(AndroidJUnit4::class)
 class ForeignDetailActionsTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun watchedFavouriteAndDownloadAreAbsentAndRemoveStays() {
-        setContent(onDownload = {})
+    fun watchedAndRemoveStayAndDownloadIsAbsent() {
+        setContent()
 
-        action(R.string.detail_mark_watched).assertDoesNotExist()
-        action(R.string.detail_add_favorite).assertDoesNotExist()
+        action(R.string.detail_mark_watched).assertExists()
         action(R.string.detail_download_remove).assertExists()
-    }
-
-    @Test
-    fun noDownloadButtonWithoutAFinishedDownload() {
-        setContent(onDownload = null)
-
-        action(R.string.detail_download_remove).assertDoesNotExist()
         action(R.string.detail_download).assertDoesNotExist()
     }
 
     @Test
+    fun noDownloadButtonWithoutAFinishedDownload() {
+        setContent(downloadState = DownloadState.Queued)
+
+        action(R.string.detail_download_remove).assertDoesNotExist()
+        action(R.string.detail_download).assertDoesNotExist()
+        action(R.string.detail_mark_watched).assertExists()
+    }
+
+    @Test
+    fun aForeignSeasonOffersNoWatchedOrFavourite() {
+        setContent(item = SEASON, episodes = listOf(EPISODE))
+
+        action(R.string.detail_mark_watched).assertDoesNotExist()
+        action(R.string.detail_add_favorite).assertDoesNotExist()
+    }
+
+    @Test
     fun aForeignSeasonsEpisodesHaveNoLongClickAction() {
-        setContent(onDownload = null, item = SEASON, episodes = listOf(EPISODE))
+        setContent(downloadState = DownloadState.Queued, item = SEASON, episodes = listOf(EPISODE))
 
         val title = EPISODE.name
         rule.onNode(hasScrollAction()).performScrollToNode(hasText(title, substring = true))
@@ -60,30 +72,32 @@ class ForeignDetailActionsTest {
     }
 
     private fun setContent(
-        onDownload: (() -> Unit)?,
+        downloadState: DownloadState = DownloadState.Downloaded,
         item: JellyfinItem = MOVIE,
         episodes: List<JellyfinItem> = emptyList(),
     ) {
+        val state =
+            ItemDetailUiState(
+                isLoading = false,
+                item = item,
+                episodes = episodes,
+                downloadState = downloadState,
+                ownerServerId = OWNER,
+            )
         rule.setContent {
             JellyfinTheme {
                 ItemDetailContent(
-                    state =
-                        ItemDetailUiState(
-                            isLoading = false,
-                            item = item,
-                            episodes = episodes,
-                            downloadState = DownloadState.Downloaded,
-                            ownerServerId = OWNER,
-                        ),
+                    state = state,
                     onRetry = {},
                     onItemClick = {},
                     onPlay = {},
                     actions =
-                        DetailActionHandlers(
+                        foreignActions(
+                            state = state,
                             onPlay = {},
-                            onDownload = onDownload,
-                            onToggleWatched = null,
-                            onToggleFavorite = null,
+                            onDownload = {},
+                            onToggleWatched = {},
+                            onToggleFavorite = {},
                         ),
                 )
             }

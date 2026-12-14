@@ -71,6 +71,8 @@
     <string name="detail_delete_download_dialog_title">डाउनलोड हटवायचा का?</string>
     <string name="detail_delete_download_dialog_message">हे या डिव्हाइसवरून काढून टाकेल. आपण ते कधीही पुन्हा डाउनलोड करू शकता.</string>
     <string name="detail_delete_download_dialog_confirm">हटवा</string>
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">हा आयटम लोड करताना काहीतरी चुकले.</string>
 </resources>

@@ -71,6 +71,8 @@
     <string name="detail_delete_download_dialog_title">డౌన్‌లోడ్‌ను తొలగించాలా?</string>
     <string name="detail_delete_download_dialog_message">ఇది దీన్ని ఈ పరికరం నుండి తీసివేస్తుంది. మీరు దీన్ని ఎప్పుడైనా మళ్లీ డౌన్‌లోడ్ చేసుకోవచ్చు.</string>
     <string name="detail_delete_download_dialog_confirm">తొలగించండి</string>
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">ఈ అంశాన్ని లోడ్ చేయడంలో ఏదో తప్పు జరిగింది.</string>
 </resources>

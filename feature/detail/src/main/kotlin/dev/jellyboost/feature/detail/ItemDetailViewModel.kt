@@ -22,6 +22,7 @@ import dev.jellyboost.core.ui.prune.PruneMessage
 import dev.jellyboost.core.ui.text.UiText
 import dev.jellyboost.data.ConnectivityRefresher
 import dev.jellyboost.data.JellyfinRepository
+import dev.jellyboost.data.downloads.DownloadProvenanceRepository
 import dev.jellyboost.data.downloads.DownloadRepository
 import dev.jellyboost.data.reloadOnChange
 import dev.jellyboost.data.userdata.UserDataRepository
@@ -32,11 +33,14 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 /**
@@ -45,8 +49,9 @@ import javax.inject.Inject
  * state; a related row that fails is simply absent.
  *
  * With an owner server on the route (another server's download) the page is read from that server's
- * rows on this device and nothing else: no request to the signed-in server, no user-data write, no
- * download enqueue, no SyncPlay, no leaving panel. Removing the download is the one action left.
+ * rows on this device and nothing else: no request to the signed-in server, no download enqueue, no
+ * SyncPlay, no leaving panel. Watched and favourite are written locally for the account that downloaded
+ * the item ([UserDataRepository.writeForDownloadOwner]); removing the download is the other action left.
  */
 @HiltViewModel
 class ItemDetailViewModel
@@ -61,6 +66,7 @@ class ItemDetailViewModel
         savedStateHandle: SavedStateHandle,
         prune: PruneRepository,
         localCopies: JellyfinRepository.LocalCopies,
+        private val provenance: DownloadProvenanceRepository,
     ) : ViewModel() {
         /** Navigation stores a type-safe route's arguments under its property names. */
         private val itemId: String =
@@ -129,16 +135,28 @@ class ItemDetailViewModel
         init {
             load(isRefresh = false)
             downloadsDelegate.start()
-            if (!isForeign) {
+            if (isForeign) {
+                observeOwnerServerName()
+            } else {
                 observeUserDataChanges()
                 observeConnectivityChanges()
                 leaving.start()
             }
         }
 
-        /** The page coming back to the screen. */
+        private var startedOnce = false
+
+        /**
+         * The page coming back to the screen. A foreign page re-reads itself: what the player wrote for the
+         * download's owner is not published on [UserDataRepository.changes].
+         */
         fun onScreenStart() {
-            if (!isForeign) leaving.onStart()
+            if (!isForeign) {
+                leaving.onStart()
+            } else if (startedOnce) {
+                load(isRefresh = true)
+            }
+            startedOnce = true
         }
 
         /**
@@ -155,8 +173,8 @@ class ItemDetailViewModel
         }
 
         fun toggleWatched() {
-            if (isForeign) return
             val item = _uiState.value.item ?: return
+            if (isForeign) return writeForOwner(item, UserDataRepository.Write.Played(!item.userData.played))
             viewModelScope.launch {
                 _uiState.report(
                     userDataRepository.setPlayed(item.id, !item.userData.played),
@@ -166,13 +184,41 @@ class ItemDetailViewModel
         }
 
         fun toggleFavorite() {
-            if (isForeign) return
             val item = _uiState.value.item ?: return
+            if (isForeign) return writeForOwner(item, UserDataRepository.Write.Favorite(!item.userData.isFavorite))
             viewModelScope.launch {
                 _uiState.report(
                     userDataRepository.setFavorite(item.id, !item.userData.isFavorite),
                     UserMessage.UserDataWriteFailed,
                 )
+            }
+        }
+
+        /** Patched from the write's own answer, since a foreign page does not follow the change feed. */
+        private fun writeForOwner(
+            item: JellyfinItem,
+            write: UserDataRepository.Write,
+        ) {
+            val owner = ownerServerId ?: return
+            if (!_uiState.value.offersWatchState) return
+            viewModelScope.launch {
+                val result = userDataRepository.writeForDownloadOwner(owner, item.id, write)
+                if (result is AppResult.Success) _uiState.update { it.withUserData(item.id, result.value) }
+                _uiState.report(result, UserMessage.UserDataWriteFailed)
+            }
+        }
+
+        private fun observeOwnerServerName() {
+            val owner = ownerServerId ?: return
+            viewModelScope.launch {
+                provenance
+                    .observe()
+                    .map { servers -> servers.nameOf(owner) }
+                    .distinctUntilChanged()
+                    .catch { error ->
+                        Timber.w(error, "The server-name flow failed; the delete dialog names no server")
+                        emit(null)
+                    }.collect { name -> _uiState.update { it.copy(ownerServerName = name) } }
             }
         }
 

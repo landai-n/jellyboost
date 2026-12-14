@@ -71,6 +71,8 @@
     <string name="detail_delete_download_dialog_title">Download verwijderen?</string>
     <string name="detail_delete_download_dialog_message">Dit verwijdert het van dit apparaat. Je kunt het altijd opnieuw downloaden.</string>
     <string name="detail_delete_download_dialog_confirm">Verwijderen</string>
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Er ging iets mis bij het laden van dit item.</string>
 </resources>

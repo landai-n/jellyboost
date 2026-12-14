@@ -12,6 +12,7 @@ import io.kotest.matchers.shouldBe
 import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -163,19 +164,51 @@ class PlaybackReporterMusicTest {
         }
 
     @Test
-    fun `another server's downloaded track reports nothing and writes nothing`() =
+    fun `another server's downloaded track reports nothing and writes for the account that downloaded it`() =
         runTest {
-            val target = target().copy(foreign = true)
+            coEvery { userDataRepository.writeForDownloadOwner(any(), any(), any()) } returns
+                AppResult.Success(UserData())
+            val target = target(playSessionId = null).copy(ownerServerId = OWNER)
 
             reporter().reportMusicStart(target, 0L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
             reporter().reportMusicProgress(target, 900L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
             reporter().reportMusicStop(target, 900L, hasEnded = true)
 
+            coVerifyOrder {
+                userDataRepository.writeForDownloadOwner(
+                    OWNER.toString(),
+                    ITEM_ID.toString(),
+                    UserDataRepository.Write.Position(900L),
+                )
+                userDataRepository.writeForDownloadOwner(
+                    OWNER.toString(),
+                    ITEM_ID.toString(),
+                    UserDataRepository.Write.Played(played = true),
+                )
+            }
             coVerify(exactly = 0) { api.reportPlaybackStart(any()) }
             coVerify(exactly = 0) { api.reportPlaybackProgress(any()) }
             coVerify(exactly = 0) { api.reportPlaybackStopped(any()) }
+            coVerify(exactly = 0) { api.stopEncodingProcess(any(), any()) }
             coVerify(exactly = 0) { userDataRepository.setPosition(any(), any()) }
             coVerify(exactly = 0) { userDataRepository.setPlayed(any(), any()) }
+        }
+
+    @Test
+    fun `another server's track carrying a session id still reports nothing`() =
+        runTest {
+            coEvery { userDataRepository.writeForDownloadOwner(any(), any(), any()) } returns
+                AppResult.Success(UserData())
+            val target = target(playMethod = PlayMethod.TRANSCODE).copy(ownerServerId = OWNER)
+
+            reporter().reportMusicStart(target, 0L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
+            reporter().reportMusicProgress(target, 900L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
+            reporter().reportMusicStop(target, 900L, hasEnded = false)
+
+            coVerify(exactly = 0) { api.reportPlaybackStart(any()) }
+            coVerify(exactly = 0) { api.reportPlaybackProgress(any()) }
+            coVerify(exactly = 0) { api.reportPlaybackStopped(any()) }
+            coVerify(exactly = 0) { api.stopEncodingProcess(any(), any()) }
         }
 
     @Test
@@ -218,5 +251,6 @@ class PlaybackReporterMusicTest {
         val ITEM_ID: UUID = UUID.fromString("11111111-1111-4111-8111-111111111111")
         const val PLAY_SESSION_ID = "music-session-1"
         const val RUN_TIME_TICKS = 2_400_000_000L
+        val OWNER: UUID = UUID.fromString("22222222-2222-4222-8222-222222222222")
     }
 }

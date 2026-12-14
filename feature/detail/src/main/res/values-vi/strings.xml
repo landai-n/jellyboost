@@ -63,6 +63,8 @@
     <string name="detail_delete_download_dialog_title">Xóa tải xuống?</string>
     <string name="detail_delete_download_dialog_message">Thao tác này sẽ xóa khỏi thiết bị này. Bạn có thể tải xuống lại bất cứ lúc nào.</string>
     <string name="detail_delete_download_dialog_confirm">Xóa</string>
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Đã xảy ra lỗi khi tải mục này.</string>
 </resources>

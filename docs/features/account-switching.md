@@ -206,16 +206,28 @@ a status in `onSurface`, in both the two-tier and one-tier layouts.
 
 A download of a server other than the signed-in one:
 
+- **Belongs to the account that downloaded it.** Its owner identity is `(DownloadEntity.serverId,
+  DownloadEntity.userId)`, read from the download row by `(itemId, serverId)` (`DownloadOwners`), never from the
+  session. Its watch state is that account's `user_data` row, written locally and synced by that account.
 - **Opens its detail page (film, episode).** The Downloaded row's tap (click label "Open details",
   `DownloadItem.opensDetails`) navigates to `Routes.ItemDetail(itemId, serverId = owner)`. `ItemDetailViewModel`
   reads the page through `JellyfinRepository.LocalCopies.of(owner)` (`OfflineJellyfinRepository.ownedBy`): that
-  server's rows on this device, never a request to the signed-in server or the owner, online or offline; the
-  cached blob is the watch state (no account's `user_data` is joined). Absent there: favourite, watched, the
+  server's rows on this device, never a request to the signed-in server or the owner, online or offline. Each
+  item's watch state is its downloader's `user_data` row (`UserDataDao.getDownloadOwnersUserData`, joined
+  through the download row), falling back to the cached blob; resume, played, favourite, a foreign series' or
+  season's episode cards and Play's start position all follow it. **Watched and the favourite heart** stand where
+  an own page puts them (compact: the watched circle in the action row, the heart in the overlay nav; wide: both
+  in the action row) and toggle through `UserDataRepository.writeForDownloadOwner`, local-first and pending for
+  the owner; the page patches itself from the write's answer and re-reads itself when it comes back to the
+  screen (after the player). A foreign **series or season** page has no download row of its own to name the
+  account, so it offers neither (`ItemDetailUiState.offersWatchState`). Absent everywhere on a foreign page: the
   download/retry/cancel button (only "Remove download" for a finished one, deleting that server's rows), batch
-  selection (episode cards have no long-press), SyncPlay group actions, the leaving panel and keep forever, similar items (none offline); the
-  connectivity reload and the user-data change feed are not subscribed. The series/season chips and every card
-  on the page open the same server's page (`itemRoute(item, owner)`); music pages are not reachable from it.
-  Play sends `PlayRequest(ownerServerId = owner)` straight to the foreign player route below, at the blob's
+  selection (episode cards have no long-press), SyncPlay group actions, the leaving panel and keep forever,
+  similar items (none offline); the connectivity reload and the user-data change feed are not subscribed. The
+  Remove confirmation adds "It belongs to <server>, so you can download it again only while signed in there."
+  (or "another server" when the name is gone; `DownloadProvenanceRepository`). The series/season chips and every
+  card on the page open the same server's page (`itemRoute(item, owner)`); music pages are not reachable from it.
+  Play sends `PlayRequest(ownerServerId = owner)` straight to the foreign player route below, at the owner's
   resume position — no SyncPlay check. Own rows still play directly on tap (M10 precedent); a foreign track
   still plays directly (tracks have no detail page here), and so does a foreign row whose cached item is gone.
 - **Draws its stored artwork.** Image URLs are never built against the signed-in server for another server's
@@ -233,9 +245,18 @@ A download of a server other than the signed-in one:
   `PlaybackSourceResolver.isForeign` answers from `LocalPlaybackResolver` or fails `NotFound`. It never
   streams, negotiates or falls back to the signed-in server. A foreign item that is not on disk fails
   rather than streaming from the wrong server.
-- **Reports nothing and writes nothing** (`PlaybackReporter`, `MusicReportTarget.foreign`): no position or
-  played state to the signed-in server, none into `user_data` (keyed to the signed-in account). The watch
-  state stays on the server it belongs to.
+- **Reports to no server, writes for its owner** (`PlaybackReporter`, `MusicReportTarget.ownerServerId`): no
+  start, progress or stop report and no encoder kill — not even inside a SyncPlay group — since the signed-in
+  server does not hold the item. Progress ticks, the stop's position and played-at-end go through
+  `UserDataRepository.writeForDownloadOwner` for the owner identity: `toBeSynced = true`, nothing published on
+  the signed-in account's change feed, nothing pushed. A foreign track writes what an own downloaded track
+  writes. No download row (deleted mid-play), no write: the refusal is logged, and the source naming no owner
+  writes nothing. A play opened before a switch writes nothing after it (`ReportSessionGuard`, opened for
+  foreign plays too); the switch's stop hook writes the final position first.
+- **Synced by its owner:** the pending drain is keyed by the active `(serverId, userId)`, so the owner's rows
+  wait through every other account's drains and 404-abandons, and `UserDataSyncTrigger` drains them on the switch
+  to the owner while online (most-recent-wins). Removing the owner's account, forgetting its server, and deleting
+  its downloads drop synced `user_data` only: a pending row waits for that account to sign in again.
 - The player titles it from cached metadata and does not ask the signed-in server for segments, up-next or
   the item. A foreign music track plays as a one-track queue.
 - **Refused while casting:** `PlaybackSessionController` answers `SessionOpenResult.NotCastable` before
@@ -310,14 +331,15 @@ Each claim and the test that pins it:
 | the probe's guard | `ApiClientProviderTest` (an address change for a session the client no longer carries is refused); `ServerReachabilityProbeTest` |
 | the playback stop (video, parked music, detached cast) | `PlaybackStopSignOutHookTest`, `CastSessionLeaveTest`, `PlaybackSessionControllerTest` (a leave whose stop report is cut short still stops the film), `MusicPlaybackControllerTest` |
 | reports refused once the session changed | `PlaybackReporterTest`, `PlaybackReporterMusicTest` |
-| foreign downloads: disk only, no report, not on disk fails | `PlaybackSourceResolverTest` (three cases), `PlaybackReporterTest` (another server's download reports nothing and writes nothing), `MusicStreamResolverTest` |
+| foreign downloads: disk only, no report, not on disk fails | `PlaybackSourceResolverTest` (three cases), `PlaybackReporterTest`, `PlaybackReporterMusicTest`, `MusicStreamResolverTest` |
+| foreign watch state: written for the downloader, refused with no download row, seeded from the blob, never pushed; survives other accounts' drains and is pushed by its own | `PlaybackReporterTest` and `PlaybackReporterMusicTest` (…writes for the account that downloaded it, SyncPlay, refusal, late tick after a switch), `DownloadOwnerWriteTest`, `DownloadOwnerUserDataSqlTest` (join, drain filter, both synced-row deletes) |
 | foreign download refused while casting | `PlaybackSessionControllerTest` (…asked for while casting is refused before anything is prepared) |
 | confirm-and-stop on every surface; declining switches nothing | `AccountSwitcherViewModelTest`, `SavedAccountsViewModelTest`, `LoginViewModelTest` (`signInOverPlaybackAsksFirst`, `signInOverPlaybackDeclined`, `quickConnectOverPlaybackAsksFirst`) |
 | refused token lands on sign-in with the username prefilled | `AccountSwitcherViewModelTest`, `SavedAccountsViewModelTest`, `LoginViewModelTest` (`prefilledUserNameSeedsTheField`), `SignInAsViewModelTest` |
 | saved servers: ordering, forget rules, downloads kept or deleted | `SavedAccountsRepositoryTest`, `SavedServersViewModelTest`, `SavedServerTest` |
 | Downloads provenance and "Waiting for" | `DownloadsViewModelTest`, `DownloadSpeedTrackerTest`, `DownloadProgressRatchetTest`, `NotificationProgressTest` |
 | foreign row opens its detail page; tracks and own rows play | `DownloadedRowTapTest`, `ItemRouteTest` |
-| foreign detail page: owner's rows only, no server action, foreign Play | `ItemDetailForeignTest`, `OfflineOwnedByTest` |
+| foreign detail page: owner's rows and user data, no server action, watched/favourite for the owner, foreign Play, delete-dialog server name | `ItemDetailForeignTest`, `OfflineOwnedByTest`, instrumented `ForeignDetailActionsTest` |
 | foreign artwork from stored files, never a signed-in server URL | `StoredArtworkTest`, `DownloadedArtworkTest`, `DownloadedArtworkInterceptorTest`, `DownloadRepositoryImplTest` |
 | metadata refresh after a switch | `DownloadedMetadataRefresherTest` |
 | saved tabs dropped on switch | instrumented `SwitchClearsSavedTabsTest` |
@@ -339,6 +361,9 @@ run only where a device accepts them.
 - New strings are translated for fr/de/es/it; other locales carry the English text until the translation
   pass.
 - A foreign download cannot be played locally around a live cast session; it is refused.
+- A foreign series or season page offers no watched or favourite: no download row names an account for it.
+- A foreign download's watch state reaches its server only when the account that downloaded it is the active
+  one and online; until then the owner's server and other clients do not see it.
 - A foreign page shows what the owner's downloads cached: a season poster, a series backdrop, thumbs, logos and
   cast headshots are not stored with a download, so the fallbacks above stand in or the slot is empty. A
   foreign series/season page lists only that server's downloaded seasons and episodes.

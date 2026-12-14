@@ -68,6 +68,8 @@
 
     <string name="downloads_delete_dialog_title">Видалити %1$s?</string>
     <string name="downloads_delete_dialog_message">Завантажені файли буде видалено з цього пристрою. Ви можете завантажити знову пізніше.</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">Видалити</string>
 
     <string name="downloads_progress_of">%1$s із %2$s</string>

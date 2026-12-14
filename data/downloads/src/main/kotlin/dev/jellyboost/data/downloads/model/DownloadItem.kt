@@ -113,8 +113,16 @@ data class DownloadItem(
     /** The heading these rows appear under; `null` for a film, which would only repeat its own title. */
     val groupTitle: String? get() = (seriesName ?: albumName)?.takeIf { it.isNotBlank() }
 
-    /** [kind] is part of it: a show and an album of the same name are two headings, not one. */
-    val groupKey: String? get() = groupId?.toString() ?: groupTitle?.let { "${kind.name}:$it" }
+    /**
+     * [kind] is part of it: a show and an album of the same name are two headings, not one. So is
+     * the owning server for a [foreign] row: two servers' copies of one show are two groups, and a
+     * signed-in server's key stays what it always was.
+     */
+    val groupKey: String?
+        get() {
+            val base = groupId?.toString() ?: groupTitle?.let { "${kind.name}:$it" } ?: return null
+            return if (foreign) "$serverId/$base" else base
+        }
 
     /**
      * How much the size on this row can be trusted, which is what decides how it is worded. Collapsing

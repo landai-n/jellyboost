@@ -60,6 +60,8 @@
 
     <string name="downloads_delete_dialog_title">%1$s ஐ நீக்கவா?</string>
     <string name="downloads_delete_dialog_message">பதிவிறக்கப்பட்ட கோப்புகள் இந்தச் சாதனத்திலிருந்து அகற்றப்படும். பின்னர் மீண்டும் பதிவிறக்கலாம்.</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">நீக்கு</string>
 
     <string name="downloads_progress_of">%2$s இல் %1$s</string>

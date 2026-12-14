@@ -60,6 +60,8 @@
 
     <string name="downloads_delete_dialog_title">Да се изтрие ли %1$s?</string>
     <string name="downloads_delete_dialog_message">Изтеглените файлове се премахват от това устройство. Можете да го изтеглите отново по-късно.</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">Изтрий</string>
 
     <string name="downloads_progress_of">%1$s от %2$s</string>

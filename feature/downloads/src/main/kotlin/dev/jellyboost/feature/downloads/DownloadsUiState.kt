@@ -36,6 +36,8 @@ data class DownloadGroup(
      * is why a series' episode rows keep drawing theirs while an album's tracks do not.
      */
     val artworkUrl: String? = null,
+    /** The server the group's rows came from, where provenance applies; every row of a group shares it. */
+    val serverName: String? = null,
 ) {
     /**
      * A `val`, never a `get()`: [DownloadsUiState.downloadedBytes] sums it across every group, so a
@@ -410,6 +412,7 @@ private fun foldedGroups(
                     subtitle = if (music) items.firstNotNullOfOrNull { it.artistLine } else seasons.line,
                     artworkUrl =
                         if (music) items.firstNotNullOfOrNull { it.item?.primaryImageUrl } else seasons.artworkUrl,
+                    serverName = items.first().serverName,
                 )
             }.sortedBy { it.title.lowercase() }
 

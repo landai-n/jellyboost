@@ -49,6 +49,8 @@
     <string name="downloads_cancel_all_dialog_dismiss">Simpan</string>
     <string name="downloads_delete_dialog_title">Hapus %1$s?</string>
     <string name="downloads_delete_dialog_message">File yang diunduh akan dihapus dari perangkat ini. Anda dapat mengunduhnya lagi nanti.</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">Hapus</string>
     <string name="downloads_progress_of">%1$s dari %2$s</string>
     <string name="downloads_progress_of_approx">%1$s dari ~%2$s</string>

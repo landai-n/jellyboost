@@ -60,6 +60,8 @@
 
     <string name="downloads_delete_dialog_title">%1$s läschen?</string>
     <string name="downloads_delete_dialog_message">D\'erofgeluede Fichieren ginn vun dësem Apparat ewechgeholl. Du kanns se méi spéit nach eng Kéier eroflueden.</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">Läschen</string>
 
     <string name="downloads_progress_of">%1$s vun %2$s</string>

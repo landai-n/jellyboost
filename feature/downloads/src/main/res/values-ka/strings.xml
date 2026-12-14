@@ -53,6 +53,8 @@
     <string name="downloads_cancel_all_dialog_dismiss">შენარჩუნება</string>
     <string name="downloads_delete_dialog_title">წავშალოთ %1$s?</string>
     <string name="downloads_delete_dialog_message">გადმოწერილი ფაილები წაიშლება ამ მოწყობილობიდან. მოგვიანებით ისევ შეგიძლიათ გადმოწერა.</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">წაშლა</string>
     <string name="downloads_progress_of">%1$s / %2$s</string>
     <string name="downloads_progress_of_approx">%1$s / ~%2$s</string>

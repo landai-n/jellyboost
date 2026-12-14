@@ -60,6 +60,8 @@
 
     <string name="downloads_delete_dialog_title">%1$s حذف کریں؟</string>
     <string name="downloads_delete_dialog_message">ڈاؤن لوڈ شدہ فائلیں اس ڈیوائس سے ہٹا دی جائیں گی۔ آپ بعد میں اسے دوبارہ ڈاؤن لوڈ کر سکتے ہیں۔</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">حذف کریں</string>
 
     <string name="downloads_progress_of">%2$s میں سے %1$s</string>

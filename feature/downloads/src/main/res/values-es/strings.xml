@@ -53,6 +53,8 @@
     <string name="downloads_cancel_all_dialog_dismiss">Mantener</string>
     <string name="downloads_delete_dialog_title">¿Eliminar %1$s?</string>
     <string name="downloads_delete_dialog_message">Los archivos descargados se eliminan de este dispositivo. Puedes volver a descargarlo más tarde.</string>
+    <string name="downloads_delete_dialog_foreign_named">Pertenece a %1$s, así que solo podrás volver a descargarlo mientras tengas la sesión iniciada allí.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">Pertenece a otro servidor, así que solo podrás volver a descargarlo mientras tengas la sesión iniciada allí.</string>
     <string name="downloads_delete_dialog_confirm">Eliminar</string>
     <string name="downloads_progress_of">%1$s de %2$s</string>
     <string name="downloads_progress_of_approx">%1$s de ~%2$s</string>

@@ -53,6 +53,8 @@
     <string name="downloads_cancel_all_dialog_dismiss">রাখুন</string>
     <string name="downloads_delete_dialog_title">%1$s মুছবেন?</string>
     <string name="downloads_delete_dialog_message">ডাউনলোড করা ফাইলগুলো এই ডিভাইস থেকে সরানো হবে। আপনি পরে আবার এটি ডাউনলোড করতে পারবেন।</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">মুছুন</string>
     <string name="downloads_progress_of">%2$s এর মধ্যে %1$s</string>
     <string name="downloads_progress_of_approx">~%2$s এর মধ্যে %1$s</string>

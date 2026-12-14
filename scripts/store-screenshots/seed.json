@@ -1,0 +1,57 @@
+{
+  "resume": [
+    {
+      "title": "Sprite Fright",
+      "fraction": 0.42
+    },
+    {
+      "title": "Spring",
+      "fraction": 0.38
+    },
+    {
+      "series": "Hubblecast",
+      "season": 1,
+      "episode": 3,
+      "fraction": 0.55
+    },
+    {
+      "title": "Cosmos Laundromat: First Cycle",
+      "fraction": 0.6
+    },
+    {
+      "title": "Tears of Steel",
+      "fraction": 0.27
+    }
+  ],
+  "played": [
+    {
+      "series": "Caminandes",
+      "season": 1,
+      "episode": 2
+    },
+    {
+      "series": "ESOcast Light",
+      "season": 1,
+      "episode": 1
+    },
+    {
+      "series": "ESOcast Light",
+      "season": 1,
+      "episode": 2
+    }
+  ],
+  "favorites": [
+    {
+      "name": "The Open Goldberg Variations",
+      "type": "MusicAlbum"
+    },
+    {
+      "name": "Resistor Anthems",
+      "type": "MusicAlbum"
+    },
+    {
+      "name": "Sintel",
+      "type": "Movie"
+    }
+  ]
+}

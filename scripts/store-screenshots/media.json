@@ -1,0 +1,2970 @@
+{
+  "movies": [
+    {
+      "title": "Elephants Dream",
+      "year": 2006,
+      "author": "Orange Open Movie Project, dir. Bassam Kurdali",
+      "licence": "CC-BY-2.5",
+      "licence_url": "https://creativecommons.org/licenses/by/2.5/",
+      "source_page": "https://orange.blender.org/",
+      "video_url": "https://download.blender.org/ED/elephantsdream-1024-h264-st-aac.mov",
+      "poster_url": null,
+      "poster_licence_same": true,
+      "subtitles": [],
+      "genres": [
+        "Animation",
+        "Science Fiction",
+        "Short"
+      ],
+      "runtime_min": 11,
+      "overview": "Two men wander through a vast, surreal machine where one guides the other and the other refuses to trust what he is shown. A strange, dreamlike study of belief and perception.",
+      "poster_at": 0.55,
+      "sha256": "a462c56d921fb24bbdde02470b34ee4ca8e866bde938090791e13207db39136c",
+      "poster_from": "frames"
+    },
+    {
+      "title": "Big Buck Bunny",
+      "year": 2008,
+      "author": "Blender Foundation (Project Peach), dir. Sacha Goedegebure",
+      "licence": "CC-BY-3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_page": "https://peach.blender.org/about/",
+      "video_url": "https://archive.org/download/BigBuckBunnyFULLHD60FPS/Big%20Buck%20Bunny%20-%20FULL%20HD%2060FPS.mp4",
+      "poster_url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Big_buck_bunny_poster_big.jpg",
+      "poster_licence_same": true,
+      "subtitles": [],
+      "genres": [
+        "Animation",
+        "Comedy",
+        "Family",
+        "Short"
+      ],
+      "runtime_min": 10,
+      "overview": "A huge, gentle rabbit wakes up to a sunny morning in a meadow until three rodent bullies decide to torment the butterflies and him. His patient mood turns into a series of inventive, slapstick traps.",
+      "sha256": "658cb0019af04f7016b9686a6329e9120f97cb7d0cb67ab5fa0af6dd4f519e40"
+    },
+    {
+      "title": "Sita Sings the Blues",
+      "year": 2008,
+      "author": "Nina Paley",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_page": "https://www.sitasingstheblues.com/",
+      "video_url": "https://archive.org/download/Sita_Sings_the_Blues/Sita_Sings_the_Blues_480p_2150kbps.mp4",
+      "poster_url": null,
+      "poster_licence_same": true,
+      "subtitles": [],
+      "genres": [
+        "Animation",
+        "Musical",
+        "Comedy",
+        "Drama",
+        "Feature"
+      ],
+      "runtime_min": 82,
+      "overview": "The ancient Indian epic of Sita and Rama is retold in several clashing animation styles, interleaved with the heartbreak of a modern woman. Jazz-era songs from the 1920s carry the story.",
+      "sha256": "2a18a317a536d8e2d28e7916a45a007679b7192102a71067de488c9faa6aab45"
+    },
+    {
+      "title": "Sintel",
+      "year": 2010,
+      "author": "Blender Foundation (Project Durian), dir. Colin Levy",
+      "licence": "CC-BY-3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_page": "https://durian.blender.org/sharing/",
+      "video_url": "https://archive.org/download/Sintel/sintel-2048-stereo.mp4",
+      "poster_url": "https://archive.org/download/Sintel/Poster.jpg",
+      "poster_licence_same": true,
+      "subtitles": [
+        {
+          "lang": "en",
+          "url": "https://durian.blender.org/wp-content/content/subtitles/sintel_en.srt"
+        },
+        {
+          "lang": "de",
+          "url": "https://durian.blender.org/wp-content/content/subtitles/sintel_de.srt"
+        },
+        {
+          "lang": "es",
+          "url": "https://durian.blender.org/wp-content/content/subtitles/sintel_es.srt"
+        },
+        {
+          "lang": "fr",
+          "url": "https://durian.blender.org/wp-content/content/subtitles/sintel_fr.srt"
+        },
+        {
+          "lang": "it",
+          "url": "https://durian.blender.org/wp-content/content/subtitles/sintel_it.srt"
+        },
+        {
+          "lang": "nl",
+          "url": "https://durian.blender.org/wp-content/content/subtitles/sintel_nl.srt"
+        },
+        {
+          "lang": "pl",
+          "url": "https://durian.blender.org/wp-content/content/subtitles/sintel_pl.srt"
+        },
+        {
+          "lang": "pt",
+          "url": "https://durian.blender.org/wp-content/content/subtitles/sintel_pt.srt"
+        },
+        {
+          "lang": "ru",
+          "url": "https://durian.blender.org/wp-content/content/subtitles/sintel_ru.srt"
+        }
+      ],
+      "genres": [
+        "Animation",
+        "Fantasy",
+        "Adventure",
+        "Short"
+      ],
+      "runtime_min": 15,
+      "overview": "A lone young woman travels across harsh lands to find the baby dragon she once befriended. The search leads her to a confrontation that changes how she sees her quest.",
+      "keep_hd": true,
+      "chapters": [
+        [
+          0.0,
+          "Chapter 1"
+        ],
+        [
+          120.0,
+          "Chapter 2"
+        ],
+        [
+          240.0,
+          "Chapter 3"
+        ],
+        [
+          360.0,
+          "Chapter 4"
+        ],
+        [
+          480.0,
+          "Chapter 5"
+        ],
+        [
+          600.0,
+          "Chapter 6"
+        ],
+        [
+          720.0,
+          "Chapter 7"
+        ]
+      ],
+      "sha256": "24820089e5882c604eec07d6a2382ab28d28a951909aea29b0ab63fb63d80299"
+    },
+    {
+      "title": "Valkaama",
+      "year": 2010,
+      "author": "Tim Baumann and the Valkaama crew",
+      "licence": "CC-BY-SA-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_page": "https://archive.org/details/valkaama",
+      "video_url": "https://archive.org/download/valkaama/Valkaama_1080p.mp4",
+      "poster_url": "https://archive.org/download/valkaama/Valkaama_Poster_Small.jpg",
+      "poster_licence_same": true,
+      "subtitles": [],
+      "genres": [
+        "Drama",
+        "Adventure",
+        "Feature"
+      ],
+      "runtime_min": 93,
+      "overview": "A young man leaves home for a journey through a landscape that blends reality and dream to reconnect with his roots. A low-budget feature made with open-source tools.",
+      "sha256": "c486bdc932b375cf46b20c9387549787a1cf78d69956bcc68903301ff9480189"
+    },
+    {
+      "title": "Tears of Steel",
+      "year": 2012,
+      "author": "Blender Foundation (Project Mango), dir. Ian Hubert",
+      "licence": "CC-BY-3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_page": "https://archive.org/details/Tears-of-Steel",
+      "video_url": "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov",
+      "poster_url": "https://studio.blender.org/files/public/thumbnail/3c/83/3c833d978e7de4b58eaa1a12be541664_m.webp",
+      "poster_licence_same": true,
+      "subtitles": [
+        {
+          "lang": "en",
+          "url": "https://download.blender.org/demo/movies/ToS/subtitles/TOS-en.srt"
+        },
+        {
+          "lang": "de",
+          "url": "https://download.blender.org/demo/movies/ToS/subtitles/TOS-de.srt"
+        },
+        {
+          "lang": "es",
+          "url": "https://download.blender.org/demo/movies/ToS/subtitles/TOS-es.srt"
+        },
+        {
+          "lang": "it",
+          "url": "https://download.blender.org/demo/movies/ToS/subtitles/TOS-it.srt"
+        },
+        {
+          "lang": "nl",
+          "url": "https://download.blender.org/demo/movies/ToS/subtitles/TOS-nl.srt"
+        },
+        {
+          "lang": "ru",
+          "url": "https://download.blender.org/demo/movies/ToS/subtitles/TOS-ru.srt"
+        }
+      ],
+      "genres": [
+        "Science Fiction",
+        "Action",
+        "Short"
+      ],
+      "runtime_min": 12,
+      "overview": "In a near-future Amsterdam, a group of scientists tries to fix a broken timeline by confronting a robot uprising and a painful personal past. Live-action actors are blended with large-scale visual effects.",
+      "sha256": "efa9062d9cdb7a338e40ad530dfdf234806743f29ae6a1a136b97ece4e588e8f"
+    },
+    {
+      "title": "Cosmos Laundromat: First Cycle",
+      "year": 2015,
+      "author": "Blender Foundation, dir. Mathieu Auvray",
+      "licence": "CC-BY-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://opencontent.netflix.com/",
+      "video_url": "https://archive.org/download/cosmos-laundromat-first-cycle/Cosmos%20Laundromat%20-%20First%20Cycle.mp4",
+      "poster_url": "https://archive.org/download/cosmos-laundromat-first-cycle/CosmosLaundromatPoster.jpg",
+      "poster_licence_same": true,
+      "subtitles": [
+        {
+          "lang": "en",
+          "url": "https://archive.org/download/CosmosLaundromatFirstCycle/CosmosLaundromat-FirstCycle1080p.en.srt"
+        },
+        {
+          "lang": "es",
+          "url": "https://archive.org/download/CosmosLaundromatFirstCycle/CosmosLaundromat-FirstCycle1080p.es.srt"
+        },
+        {
+          "lang": "fr",
+          "url": "https://archive.org/download/CosmosLaundromatFirstCycle/CosmosLaundromat-FirstCycle1080p.fr.srt"
+        },
+        {
+          "lang": "it",
+          "url": "https://archive.org/download/CosmosLaundromatFirstCycle/CosmosLaundromat-FirstCycle1080p.it.srt"
+        }
+      ],
+      "genres": [
+        "Animation",
+        "Fantasy",
+        "Comedy",
+        "Short"
+      ],
+      "runtime_min": 12,
+      "overview": "A suicidal sheep on a barren island is offered a surreal second chance by a salesman who sells him a series of new lives. Each cycle reveals a little more about what he really wants.",
+      "sha256": "e8ff01733feb726e86dd50efe176222a271ad7db86c92d11aa67865305061576"
+    },
+    {
+      "title": "Glass Half",
+      "year": 2015,
+      "author": "Blender Institute, dir. Beorn Leonard",
+      "licence": "CC-BY-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://studio.blender.org/projects/glass-half/",
+      "video_url": "https://archive.org/download/GlassHalf1080p/Glass%20Half-1080p.mp4",
+      "poster_url": "https://studio.blender.org/files/public/thumbnail/ca/e4/cae4b30a27c3a0fe21d494d20b4fce83_m.webp",
+      "poster_licence_same": true,
+      "subtitles": [],
+      "genres": [
+        "Animation",
+        "Comedy",
+        "Short"
+      ],
+      "runtime_min": 3,
+      "overview": "Two art-gallery visitors argue over whether a glass sculpture is half full or half empty. Their escalating debate turns into a wordless comedy of one-upmanship.",
+      "sha256": "64acb994a45943febc470550657a137fa32222046d9a296082f90681c497415a",
+      "poster_from": "frames"
+    },
+    {
+      "title": "Meridian",
+      "year": 2016,
+      "author": "Netflix (Open Content)",
+      "licence": "CC-BY-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://opencontent.netflix.com/",
+      "video_url": "https://archive.org/download/meridian-netflix-2016/Meridian_3840x2160_5994fps_SDR.ia.mp4",
+      "poster_url": null,
+      "poster_licence_same": true,
+      "subtitles": [],
+      "genres": [
+        "Drama",
+        "Mystery",
+        "Short"
+      ],
+      "runtime_min": 12,
+      "overview": "A detective investigates a series of strange deaths and slowly realises the case is connected to the architecture of the city and to her own memories. A moody noir shot to showcase high-quality picture and sound.",
+      "sha256": "20acf7a24b00eea8bdd9ed98615213a7ac616847c9c3893ccce749c9dfa74390"
+    },
+    {
+      "title": "Agent 327: Operation Barbershop",
+      "year": 2017,
+      "author": "Blender Animation Studio, dir. Hjalti Hjalmarsson",
+      "licence": "CC-BY-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://studio.blender.org/projects/agent-327/",
+      "video_url": "https://archive.org/download/img-0534/agent-327-operation-barbershop.mp4",
+      "poster_url": "https://studio.blender.org/files/public/thumbnail/37/cd/37cdbd9f849e917fcb4c7269cba43343_m.webp",
+      "poster_licence_same": true,
+      "subtitles": [
+        {
+          "lang": "en",
+          "url": "https://archive.org/download/agent-327-operation-barbershop/Agent%20327%20Operation%20Barbershop.srt"
+        }
+      ],
+      "genres": [
+        "Animation",
+        "Action",
+        "Comedy",
+        "Short"
+      ],
+      "runtime_min": 4,
+      "overview": "A hapless secret agent goes for a haircut and walks into a barbershop that hides a deadly enemy base. A tiny, over-the-top spy parody full of gadgets and fight scenes.",
+      "sha256": "a8f50782d3ccb91db3d2a7b5c1d9838c70cf7c1ab467e5aadb107c8e67ec1a27"
+    },
+    {
+      "title": "Sparks",
+      "year": 2017,
+      "author": "Netflix (Open Content)",
+      "licence": "CC-BY-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://opencontent.netflix.com/",
+      "video_url": "https://archive.org/download/sparks-netflix-2017/Sparks_4096x2160_5994fps_SDR.ia.mp4",
+      "poster_url": null,
+      "poster_licence_same": true,
+      "subtitles": [],
+      "genres": [
+        "Documentary",
+        "Short"
+      ],
+      "runtime_min": 1,
+      "overview": "A welder at work against a dark sky, with showers of sparks captured in extreme detail. A short, abstract look at light and heat.",
+      "sha256": "d6aaa4bf29355acd3e854cfc52913c0bd98a26cf677598b2ebbe2e3a8bd9dff7",
+      "poster_from": "frames"
+    },
+    {
+      "title": "Hero",
+      "year": 2018,
+      "author": "Blender Studio, dir. Daniel Martinez Lara",
+      "licence": "CC-BY-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://studio.blender.org/projects/hero/",
+      "video_url": "https://archive.org/download/hero_20260106/hero.mp4",
+      "poster_url": "https://studio.blender.org/files/public/thumbnail/d7/ee/d7ee634f13f6adacfaaf8e1017148bdc_m.webp",
+      "poster_licence_same": true,
+      "subtitles": [],
+      "genres": [
+        "Animation",
+        "Action",
+        "Short"
+      ],
+      "runtime_min": 4,
+      "overview": "A young boy dreams of becoming a hero and lands in a stylised, hand-drawn-looking action scene. Mixes cel-shaded 3D with fast, comic-book-like choreography.",
+      "sha256": "1a2d85e9a0303c1c0eb320b2b755705551a5344b3c60dc3ced8166d93d329800"
+    },
+    {
+      "title": "Nocturne",
+      "year": 2018,
+      "author": "Netflix (Open Content), Andy Schuler",
+      "licence": "CC-BY-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://opencontent.netflix.com/",
+      "video_url": "https://archive.org/download/nocturne-netflix-2018/Nocturne_3840x2160_60fps_SDR.ia.mp4",
+      "poster_url": null,
+      "poster_licence_same": true,
+      "subtitles": [],
+      "genres": [
+        "Drama",
+        "Short"
+      ],
+      "runtime_min": 5,
+      "overview": "A wordless live-action piece shot at a high frame rate, following a musician and a performance in a dark, atmospheric setting. Built to stress-test video quality, it still works as a short mood film.",
+      "sha256": "d227b45051990b19c1b8c1f55690d4da569cb65a9b98c8506fbd2adb605b7626",
+      "poster_from": "frames"
+    },
+    {
+      "title": "Spring",
+      "year": 2019,
+      "author": "Blender Animation Studio, dir. Andy Goralczyk",
+      "licence": "CC-BY-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://studio.blender.org/projects/spring/",
+      "video_url": "https://archive.org/download/springopenmovie/springopenmovie.mp4",
+      "poster_url": "https://studio.blender.org/files/public/thumbnail/ea/65/ea65feaacf95911f39844e2ea97e68b5_m.webp",
+      "poster_licence_same": true,
+      "subtitles": [],
+      "genres": [
+        "Animation",
+        "Fantasy",
+        "Short"
+      ],
+      "runtime_min": 8,
+      "overview": "A shepherd girl and her dog set out into the mountains to confront ancient spirits who control the seasons. A lush, painterly tale of renewal and sacrifice.",
+      "keep_hd": true,
+      "sha256": "c4965c017428ce5ac5c0d51e52692505842f4cb3c0b582c8bbb7cc4e056a5931"
+    },
+    {
+      "title": "Mage Porob",
+      "year": 2019,
+      "author": "Subhashish Panigrahi",
+      "licence": "CC-BY-SA-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_page": "https://archive.org/details/mage-porob-dvd",
+      "video_url": "https://archive.org/download/mage-porob-dvd/MagePorobDVD.mp4",
+      "poster_url": null,
+      "poster_licence_same": true,
+      "subtitles": [],
+      "genres": [
+        "Documentary",
+        "Feature"
+      ],
+      "runtime_min": 41,
+      "overview": "A documentary about the Ho community in Odisha and the festival that marks the changing agricultural year. It documents music, dance and the language through interviews and footage.",
+      "sha256": "b42a0a9b6a7c755e0dd5e90cea51a6b8c6c05f837d63550721a0b88570b80124",
+      "poster_from": "frames"
+    },
+    {
+      "title": "Coffee Run",
+      "year": 2020,
+      "author": "Blender Animation Studio, dir. Hjalti Hjalmarsson",
+      "licence": "CC-BY-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://studio.blender.org/projects/coffee-run/",
+      "video_url": "https://archive.org/download/coffee_202209/coffee.mp4",
+      "poster_url": "https://studio.blender.org/files/public/thumbnail/7a/43/7a43fa6b0bc44e62f1cbb21473800e07_m.webp",
+      "poster_licence_same": true,
+      "subtitles": [],
+      "genres": [
+        "Animation",
+        "Comedy",
+        "Short"
+      ],
+      "runtime_min": 3,
+      "overview": "A woman rushing for her morning coffee is swept into a chain of mishaps and a chase through city streets. Flat, graphic style with punchy colour.",
+      "sha256": "4009edbe710f5bab4f94fb5bc900f8efe6b70c3acdd59d56c82f1cfee62978dd"
+    },
+    {
+      "title": "Sprite Fright",
+      "year": 2021,
+      "author": "Blender Studio, dir. Mathew Luhn",
+      "licence": "CC-BY-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://studio.blender.org/projects/sprite-fright/",
+      "video_url": "https://archive.org/download/sprite-fright/Sprite%20Fright%20-%20Open%20Movie%20by%20Blender%20Studio-804p.mp4",
+      "poster_url": "https://studio.blender.org/files/public/thumbnail/ce/83/ce833b1d7d5862f1c6e64f7d5b8b0fc9_m.webp",
+      "poster_licence_same": true,
+      "subtitles": [],
+      "genres": [
+        "Animation",
+        "Horror",
+        "Comedy",
+        "Family",
+        "Short"
+      ],
+      "runtime_min": 10,
+      "overview": "A group of campers in the woods stumble into a hostile colony of tiny forest creatures. A cheerful tribute to creature-feature horror, with puppet-like characters.",
+      "keep_hd": true,
+      "chapters": [
+        [
+          0.0,
+          "Chapter 1"
+        ],
+        [
+          120.0,
+          "Chapter 2"
+        ],
+        [
+          240.0,
+          "Chapter 3"
+        ],
+        [
+          360.0,
+          "Chapter 4"
+        ],
+        [
+          480.0,
+          "Chapter 5"
+        ]
+      ],
+      "sha256": "85af52d5f82976256d5f091aea4cf276a3d8599d14d36bae5d51e43a9acfd076"
+    },
+    {
+      "title": "Charge",
+      "year": 2022,
+      "author": "Blender Studio, dir. Andy Goralczyk",
+      "licence": "CC-BY-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://studio.blender.org/projects/charge/",
+      "video_url": "https://archive.org/download/charge-blender-open-movie-1608p/Charge%20-%20Blender%20Open%20Movie%201608p.mp4",
+      "poster_url": "https://studio.blender.org/files/public/thumbnail/ae/13/ae134adfbfa91160947451873ab09c6d_m.webp",
+      "poster_licence_same": true,
+      "subtitles": [],
+      "genres": [
+        "Animation",
+        "Science Fiction",
+        "Action",
+        "Short"
+      ],
+      "runtime_min": 4,
+      "overview": "A weary, half-mechanical soldier tries to recover a mysterious power cell from a hostile base. A game-cinematic style short about desperation and a surprising reward.",
+      "sha256": "4288be5a6737379b1c16b95b56708bd288c72097665797b2beff1c40ec5ba3e2",
+      "poster_from": "frames"
+    },
+    {
+      "title": "Wing It!",
+      "year": 2023,
+      "author": "Blender Studio, dir. Rik Schutte",
+      "licence": "CC-BY-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://studio.blender.org/projects/wing-it/",
+      "video_url": "https://archive.org/download/wing_it/wing_it.mp4",
+      "poster_url": "https://studio.blender.org/files/public/thumbnail/c2/6d/c26d3b56aeb6bc9bf1ba6ee8e27b7ccd_m.webp",
+      "poster_licence_same": true,
+      "subtitles": [],
+      "genres": [
+        "Animation",
+        "Comedy",
+        "Family",
+        "Short"
+      ],
+      "runtime_min": 4,
+      "overview": "A tiny flightless character decides to follow its dream of flying, with a lot of improvisation and one very determined flapping routine. A light, cartoon-like short with a hand-made feel.",
+      "sha256": "6e57e8d0a0d746c04ae1024f1680a53c3b4b24e4cb58ae0bd24e28a9385ee124"
+    },
+    {
+      "title": "Sol Levante",
+      "year": 2020,
+      "author": "Netflix / Production I.G (Open Content)",
+      "licence": "CC-BY-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://opencontent.netflix.com/",
+      "video_url": "https://archive.org/download/Sol-Levante-Netflix-HDR10/Sol%20Levante%20%28Short%202020%29%20Netflix%204K%20HDR10%20-%20x265.mp4",
+      "poster_url": null,
+      "poster_licence_same": true,
+      "subtitles": [],
+      "genres": [
+        "Animation",
+        "Fantasy",
+        "Short"
+      ],
+      "runtime_min": 4,
+      "overview": "A hand-drawn anime short about a mysterious figure in a rich, golden landscape and the sun that watches over it. Created to demonstrate 4K HDR anime.",
+      "sha256": "1872e8209399c1f1baa6ed9f1b8eeff025ace80e5bff40e4a36b623fcbbd4921"
+    }
+  ],
+  "shows": [
+    {
+      "series": "ESOcast Light",
+      "year": 2021,
+      "author": "ESO (European Southern Observatory)",
+      "licence": "CC-BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://www.eso.org/public/videos/archive/category/esocast/",
+      "poster_url": "https://cdn.eso.org/videos/videoframe/eso2112a.jpg",
+      "overview": "Short astronomy news episodes from the European Southern Observatory, each built around fresh telescope results. Visuals are animations, telescope footage and sky imagery rather than talking heads.",
+      "genres": [
+        "Documentary",
+        "Science",
+        "Space"
+      ],
+      "episodes": [
+        {
+          "season": 1,
+          "episode": 1,
+          "title": "A neighbouring planetary system reveals its secrets",
+          "year": 2021,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2112a.mp4",
+          "runtime_min": 1.5,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2112a.jpg",
+          "overview": "Astronomers study rocky worlds circling a nearby star that resemble the inner Solar System.",
+          "sha256": "1138ba917b34f911e7679a948e32bf71a840dcce09d1890505497cfbb91522cd",
+          "thumb_sha256": "cf4557e65e16b33fea941d3be76c292110a4f31e97e62938fced94cde964fcda"
+        },
+        {
+          "season": 1,
+          "episode": 2,
+          "title": "Meet 42 Asteroids in Our Solar System",
+          "year": 2021,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2114a.mp4",
+          "runtime_min": 1.28,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2114a.jpg",
+          "overview": "A tour of dozens of asteroids imaged in sharp detail by a giant telescope.",
+          "sha256": "3c9fbb6173d53744677139b8fafcba65195b578e204f28c6f98c995f01c6fc62",
+          "thumb_sha256": "1cd7be740c4e6295a44410b70c6720ab3eb4e4dcef94f649da6ecc95aefd149e"
+        },
+        {
+          "season": 1,
+          "episode": 3,
+          "title": "Finding the stars that help with our dental health",
+          "year": 2021,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2115a.mp4",
+          "runtime_min": 1.35,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2115a.jpg",
+          "overview": "A surprising link between ancient stellar chemistry and a familiar element.",
+          "sha256": "d9e3ffe5d67c5d1389727f1d3e5595607b48c69e42a171ff3fef71fefa6f5dcc",
+          "thumb_sha256": "e2e69c7d2987fab6c63db66ddb58eb86df0aaa0844605278d974a7f06ffd008f"
+        },
+        {
+          "season": 1,
+          "episode": 4,
+          "title": "Black Hole Discovered in Galaxy Next Door",
+          "year": 2021,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2116a.mp4",
+          "runtime_min": 1.48,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2116a.jpg",
+          "overview": "A hidden black hole is found in a neighbouring galaxy.",
+          "sha256": "bc6e562b172de5be846290f8ddb98e4a13fc40643ccf3738cbd70ff97d989b10",
+          "thumb_sha256": "7ff8a3038b16a003624f155c5d033bda30e0875e359d382c3d402d2631bb0a2d"
+        },
+        {
+          "season": 1,
+          "episode": 5,
+          "title": "Supermassive Black Holes on a Collision Course",
+          "year": 2021,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2117a.mp4",
+          "runtime_min": 1.5,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2117a.jpg",
+          "overview": "Two giant black holes are caught heading toward a merger.",
+          "sha256": "d70f5a949c8224356082ba47eb43bcba97764b70bae136da1421db82b7ad5beb",
+          "thumb_sha256": "6926ad1139022e3ff9ffc8b4031a10ae20a5f3bc3aa337552f47ffcb6e27450a"
+        },
+        {
+          "season": 1,
+          "episode": 6,
+          "title": "Surprise planet found around extreme star pair",
+          "year": 2021,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2118a.mp4",
+          "runtime_min": 1.5,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2118a.jpg",
+          "overview": "A planet turns up orbiting an unusual pair of stars.",
+          "sha256": "0bc243e6c3afc615ebbab2b3ad16dfa13c43b0f9d56540dd33492ce8f4d28d9d",
+          "thumb_sha256": "aba3eacd07715ce954fc0de7452ad1c7fa588b7b88d64b0729fd1a13ac9e1edf"
+        },
+        {
+          "season": 1,
+          "episode": 7,
+          "title": "Watch Stars Move Around our Galaxy’s Central Black Hole",
+          "year": 2021,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2119a.mp4",
+          "runtime_min": 1.58,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2119a.jpg",
+          "overview": "Years of observations trace stars looping around the Milky Way’s central black hole.",
+          "sha256": "11b32a3905c7bacff7f4d5d9c2c641af6116c1230ec12d8cd816c24b9012131b",
+          "thumb_sha256": "d48da80fe50051e82f378b641888b81540721638273401d1d1587461e05b8f7a"
+        },
+        {
+          "season": 1,
+          "episode": 8,
+          "title": "Rogue planets uncovered",
+          "year": 2021,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2120a.mp4",
+          "runtime_min": 1.43,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2120a.jpg",
+          "overview": "Astronomers find a swarm of planets drifting free of any star.",
+          "sha256": "2e8e08bb1690ac3e4af0f47c5694f7ae5be8786fa2c05ef163be22681dd5d550",
+          "thumb_sha256": "dbca9751108ce3124969d2fed3e097e792afca6ccc6e5f53216ab8c98cbd06b2"
+        },
+        {
+          "season": 2,
+          "episode": 1,
+          "title": "Ultralight Planet Found Next Door",
+          "year": 2022,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2202a.mp4",
+          "runtime_min": 1.45,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2202a.jpg",
+          "overview": "A very low-density planet is spotted around a nearby star.",
+          "sha256": "56997f1388996306e2fcb147de1eb839df2cdcf11074a00f4fe29f72c046a79a",
+          "thumb_sha256": "30550e40cf80c1d61201ec51197d38da6277e38498c4df9b0d2b4e6f96126d3c"
+        },
+        {
+          "season": 2,
+          "episode": 2,
+          "title": "Uncovering a Black Hole in an Immense Dust Cloud",
+          "year": 2022,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2203a.mp4",
+          "runtime_min": 2.0,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2203a.jpg",
+          "overview": "Telescopes peer through thick dust to reveal a hidden black hole.",
+          "sha256": "1cf162a7880fbfcf06cde97a6f4d197aa8c34bcd276f7fa39b3aa008ef1969f6",
+          "thumb_sha256": "2c889fb4b601fa97af5038efee0a7ebcac969eeaf7ff3726dce3c0af954bc4e2"
+        },
+        {
+          "season": 2,
+          "episode": 3,
+          "title": "Largest Molecule yet Spotted in a Planet-forming Disc",
+          "year": 2022,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2205a.mp4",
+          "runtime_min": 1.72,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2205a.jpg",
+          "overview": "A complex organic molecule is detected where planets are being born.",
+          "sha256": "4a8ca16c3eb1f71a5cbcfa9a397f8f4e43b344eb730578af6657b103fe15f144",
+          "thumb_sha256": "a54949240d179a0730141e03227d54eb4329fd273e04943ab502f23c5faeb7bc"
+        },
+        {
+          "season": 2,
+          "episode": 4,
+          "title": "Micronovae – a New Kind of Stellar Explosion",
+          "year": 2022,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2207a.mp4",
+          "runtime_min": 1.47,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2207a.jpg",
+          "overview": "A newly recognised class of small but energetic stellar blasts.",
+          "sha256": "6f8697c66b110cb371c640dc3020f43ef2bcf7c856387697827359aac8ac41b1",
+          "thumb_sha256": "116088799b58535f0ae960cf851debf391b8ecfd5bf6b74114591c274b0bee91"
+        },
+        {
+          "season": 2,
+          "episode": 5,
+          "title": "‘Black Hole Police’ Spot Extragalactic Black Hole",
+          "year": 2022,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2210a.mp4",
+          "runtime_min": 1.67,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2210a.jpg",
+          "overview": "Astronomers catch a black hole outside our galaxy by tracking its effect on a companion star.",
+          "sha256": "7e36a1b691852a183a02ebad680325e41730ac9c10facf1af50070ed845630bd",
+          "thumb_sha256": "b8c8d368357f7008744dfbcff07cbf707676fda6644455a1fd135197f3a3a16f"
+        },
+        {
+          "season": 2,
+          "episode": 6,
+          "title": "Hot Gas Bubble Swirling Around our Supermassive Black Hole",
+          "year": 2022,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2212a.mp4",
+          "runtime_min": 1.45,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2212a.jpg",
+          "overview": "A glowing blob of gas is seen orbiting the black hole at the galaxy’s centre.",
+          "sha256": "31ecbab9921e9d89b20fa31cb49669c1beb9bba50c4b4737026a22e689af7023",
+          "thumb_sha256": "b5c6a4c89afb01d420f03740c30bfe1f214bbaad3adcbf8c8e2c95d0008465e2"
+        },
+        {
+          "season": 2,
+          "episode": 7,
+          "title": "Heaviest Element yet Detected in an Exoplanet Atmosphere",
+          "year": 2022,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2213a.mp4",
+          "runtime_min": 1.53,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2213a.jpg",
+          "overview": "Barium is found in the atmosphere of two scorching exoplanets.",
+          "sha256": "9565fa44f2c853f3a26fc2c4f60ff6356ff66be25efaa6d1afc25ff018c2f662",
+          "thumb_sha256": "3cbf08e7b1919462c7e04736c4d6aa8d826cebe60792c7a1d68091ce8c08446b"
+        },
+        {
+          "season": 3,
+          "episode": 1,
+          "title": "The Missing Link for Water in the Solar System",
+          "year": 2023,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2302a.mp4",
+          "runtime_min": 1.52,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2302a.jpg",
+          "overview": "Water measurements in a young star system link comets to Earth’s oceans.",
+          "sha256": "e58dd1f0edc1dc74b6486ce7c5685c07ed633abc0b586b04a82c057518941da1",
+          "thumb_sha256": "a8f20ff895aa65810d0e98924adda328b64ab35b994d48081a78371bd1d9816f"
+        },
+        {
+          "season": 3,
+          "episode": 2,
+          "title": "Witnessing the Birth of a Distant Cluster of Galaxies",
+          "year": 2023,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2304a.mp4",
+          "runtime_min": 1.52,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2304a.jpg",
+          "overview": "A galaxy cluster is caught while it is still forming in the early Universe.",
+          "sha256": "cf0ba6644fafb14ec0c5ddb0bb6ef8e8901f87ae872fe037684634247621b364",
+          "thumb_sha256": "0a4e1fce21c243abc775291d52c27a651dce0641cad1473e25f27fd794aa0216"
+        },
+        {
+          "season": 3,
+          "episode": 3,
+          "title": "First image of a black hole expelling a powerful jet",
+          "year": 2023,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2305a.mp4",
+          "runtime_min": 1.62,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2305a.jpg",
+          "overview": "A new image captures the base of a jet blasting out of a black hole.",
+          "sha256": "9af7c9756fd26e1055e58e8ec01f348680d647db9a4ae3521c69a6aec59418c8",
+          "thumb_sha256": "a4003f4a3d4d8c17c4e9bcb27a8bfb44c4836b4b41cd8bb1cc849db4a03b5430"
+        },
+        {
+          "season": 3,
+          "episode": 4,
+          "title": "Observing the ashes of the first stars",
+          "year": 2023,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2306a.mp4",
+          "runtime_min": 1.3,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2306a.jpg",
+          "overview": "Gas clouds hint at the leftovers of the Universe’s very first stars.",
+          "sha256": "6da18201516e3a41b6025c80402d4d8f0551ede4fa619cb6ecf527dd7055eeb1",
+          "thumb_sha256": "4d32bdd9916a48a7c9fe93ca00bd916bdfbcdcb729defb96b0fa9e44b4870d13"
+        },
+        {
+          "season": 3,
+          "episode": 5,
+          "title": "Hidden views of vast stellar nurseries",
+          "year": 2023,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2307a.mp4",
+          "runtime_min": 1.28,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2307a.jpg",
+          "overview": "Infrared imaging reveals star-forming regions normally hidden by dust.",
+          "sha256": "5620e803e8c0bd45ebafe79192f4194ce64e92ac92a6d87f8f26dbb2a5ba838f",
+          "thumb_sha256": "2ed9d44a15a45dd02d9582f4c0a9a360374e933a0582323a8eb7bea1886d39a2"
+        },
+        {
+          "season": 3,
+          "episode": 6,
+          "title": "Does this planet have a “sibling” sharing the same orbit?",
+          "year": 2023,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2311a.mp4",
+          "runtime_min": 1.47,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2311a.jpg",
+          "overview": "Evidence suggests two bodies may share a single orbit around a star.",
+          "sha256": "496a599b56a470495969b67edb153739fbb6face2d33aea257688fe7f0a972f5",
+          "thumb_sha256": "3a38a3f2b9a9d84d691781829a71c060416af143d7e0a3903d0eb077ceb1275b"
+        },
+        {
+          "season": 3,
+          "episode": 7,
+          "title": "New type of star gives clues to magnetars’ origins",
+          "year": 2023,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2313a.mp4",
+          "runtime_min": 1.63,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2313a.jpg",
+          "overview": "A strongly magnetic star hints at how magnetars come to exist.",
+          "sha256": "da6e92febf9bd5acdaffc8dd0664ff0fdff222859bc0c28eaf7cb7b18b3d255e",
+          "thumb_sha256": "ebcc3946354141686be4643be97415e1482afe5d0a8395c192de7b82e17ec249"
+        },
+        {
+          "season": 3,
+          "episode": 8,
+          "title": "Mysterious Neptune Dark Spot Detected from Earth",
+          "year": 2023,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2314a.mp4",
+          "runtime_min": 1.45,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2314a.jpg",
+          "overview": "A dark storm on Neptune is observed from the ground for the first time.",
+          "sha256": "e75baafdf63099cadca150f573a8893e0c174f276bff2f7d3f8699780fdfcb1f",
+          "thumb_sha256": "00e8379f6b803f8b4b1768e15d426930421333b9c467418db7a97cdd224c596c"
+        },
+        {
+          "season": 3,
+          "episode": 9,
+          "title": "ESO telescopes help solve pulsar puzzle",
+          "year": 2023,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2315a.mp4",
+          "runtime_min": 1.45,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2315a.jpg",
+          "overview": "Observations explain an odd pulsar that seemed to break the rules.",
+          "sha256": "b891b87d722d628c073ff6986f4ba420b3513456357660cdcf0f099c0205ce22",
+          "thumb_sha256": "f3d691f3fd19e37ec820a5bbb7df5a953be0d36737e2189ec4f58b891e1ba9a6"
+        },
+        {
+          "season": 3,
+          "episode": 10,
+          "title": "The furthest ever galactic magnetic field",
+          "year": 2023,
+          "video_url": "https://cdn.eso.org/videos/medium_podcast/eso2316a.mp4",
+          "runtime_min": 1.5,
+          "thumb_url": "https://cdn.eso.org/videos/videoframe/eso2316a.jpg",
+          "overview": "A magnetic field is measured in a galaxy seen as it was long ago.",
+          "sha256": "fe15daaa5869718aa39c19ecbce7952efb438b80a4aacaab7c8c35b3edc76e54",
+          "thumb_sha256": "2d4deca8bc90d34d1c64e5e8d3ab8b203ecf9a33cbdabded7295243820427f52"
+        }
+      ],
+      "poster_sha256": "cf4557e65e16b33fea941d3be76c292110a4f31e97e62938fced94cde964fcda"
+    },
+    {
+      "series": "Hubblecast",
+      "year": 2016,
+      "author": "ESA/Hubble",
+      "licence": "CC-BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://esahubble.org/videos/archive/category/hubblecast/",
+      "poster_url": "https://cdn.esahubble.org/archives/videos/videoframe/hubblecast97a.jpg",
+      "overview": "ESA/Hubble’s long-running video magazine about the Hubble Space Telescope, its science and the people behind it. Episodes mix animation, imagery and a presenter.",
+      "genres": [
+        "Documentary",
+        "Science",
+        "Space"
+      ],
+      "episodes": [
+        {
+          "season": 1,
+          "episode": 1,
+          "title": "Hubble, exoplanets and the hunt for life",
+          "year": 2016,
+          "video_url": "https://cdn.esahubble.org/archives/videos/medium_podcast/hubblecast97a.mp4",
+          "runtime_min": 6.32,
+          "thumb_url": "https://cdn.esahubble.org/archives/videos/videoframe/hubblecast97a.jpg",
+          "overview": "How Hubble studies distant planets and what it can tell us about life elsewhere.",
+          "sha256": "e1aa70d20374e3c149668b410195c665cad68917cddd6ca95ba81d5b620613de",
+          "thumb_sha256": "8118d5c00a0f8dc6012c84807969122fdd40e0f7d89169638f115469676cf78d"
+        },
+        {
+          "season": 1,
+          "episode": 2,
+          "title": "Hubble’s biggest discoveries, part 1",
+          "year": 2017,
+          "video_url": "https://cdn.esahubble.org/archives/videos/medium_podcast/hubblecast98a.mp4",
+          "runtime_min": 6.78,
+          "thumb_url": "https://cdn.esahubble.org/archives/videos/videoframe/hubblecast98a.jpg",
+          "overview": "The first half of a countdown of the telescope’s most important findings.",
+          "sha256": "03463af1cd1e386fe85de38a5cb61fdd6f3b6035f7d9380fa51bc6cde31f9355",
+          "thumb_sha256": "ca571f75b273095d47b691cce3b6319d4cbd0720476389f928dc11501cbe0f75"
+        },
+        {
+          "season": 1,
+          "episode": 3,
+          "title": "Hubble’s biggest discoveries, part 2",
+          "year": 2017,
+          "video_url": "https://cdn.esahubble.org/archives/videos/medium_podcast/hubblecast99a.mp4",
+          "runtime_min": 7.13,
+          "thumb_url": "https://cdn.esahubble.org/archives/videos/videoframe/hubblecast99a.jpg",
+          "overview": "The second half of the countdown of landmark Hubble results.",
+          "sha256": "7d1af4fec32c67ad393f378365405716b259ae7b66a2852e21529773224f1ad8",
+          "thumb_sha256": "930366392bd12ac1386a5ad5ac7428992069dc8aeba83407cbff7fb133013f16"
+        },
+        {
+          "season": 1,
+          "episode": 4,
+          "title": "Our Place in Space",
+          "year": 2017,
+          "video_url": "https://cdn.esahubble.org/archives/videos/medium_podcast/hubblecast101a.mp4",
+          "runtime_min": 6.7,
+          "thumb_url": "https://cdn.esahubble.org/archives/videos/videoframe/hubblecast101a.jpg",
+          "overview": "A journey that puts Earth and the Milky Way in the context of the wider Universe.",
+          "sha256": "ee7df5155f05aca93e04cf2c8853fc5f7de37d6de5d4109fb2839fc06f92397c",
+          "thumb_sha256": "af1093bb0f22558012b8b1de03fb0492d659adff5af963e0eb0982f4f1f0b734"
+        },
+        {
+          "season": 1,
+          "episode": 5,
+          "title": "Taking the fingerprints of exoplanets",
+          "year": 2017,
+          "video_url": "https://cdn.esahubble.org/archives/videos/medium_podcast/hubblecast102a.mp4",
+          "runtime_min": 3.98,
+          "thumb_url": "https://cdn.esahubble.org/archives/videos/videoframe/hubblecast102a.jpg",
+          "overview": "Explains how starlight filtered through a planet’s atmosphere reveals what it is made of.",
+          "sha256": "09b9c380cd833deb5a6c04c728f21914b0cec90f267e472703715cce5c26ecdd",
+          "thumb_sha256": "d619f2983aec70208476612062ee9269273c9cdfa089f8980675d7a1e893bdd3"
+        },
+        {
+          "season": 1,
+          "episode": 6,
+          "title": "Illustrating Hubble’s discoveries",
+          "year": 2017,
+          "video_url": "https://cdn.esahubble.org/archives/videos/medium_podcast/hubblecast104a.mp4",
+          "runtime_min": 7.55,
+          "thumb_url": "https://cdn.esahubble.org/archives/videos/videoframe/hubblecast104a.jpg",
+          "overview": "Artists and scientists show how observations become illustrations and animations.",
+          "sha256": "378c7d8990e184fe719092fc356f3e7941ef1336898ed38c86ce5419831bfcb0",
+          "thumb_sha256": "5bcccaf4a66734b6864e020c18c04eb5672468d2b53e95ae67f3adb23c8e1720"
+        },
+        {
+          "season": 2,
+          "episode": 1,
+          "title": "Nancy Roman — The mother of Hubble",
+          "year": 2018,
+          "video_url": "https://cdn.esahubble.org/archives/videos/medium_podcast/hubblecast113a.mp4",
+          "runtime_min": 5.42,
+          "thumb_url": "https://cdn.esahubble.org/archives/videos/videoframe/hubblecast113a.jpg",
+          "overview": "A portrait of the astronomer whose leadership paved the way for the space telescope.",
+          "sha256": "1e7ab88e527b815b897adb8ebb0c04bbe696a7ce772ad35ab4e35e4ce1fabe4b",
+          "thumb_sha256": "33226a423b9c13d2480357712b8b35cb539b59d573040a0e043d26bfac5b555e"
+        },
+        {
+          "season": 2,
+          "episode": 2,
+          "title": "How does Hubble orientate itself in space?",
+          "year": 2018,
+          "video_url": "https://cdn.esahubble.org/archives/videos/medium_podcast/hubblecast114a.mp4",
+          "runtime_min": 4.33,
+          "thumb_url": "https://cdn.esahubble.org/archives/videos/videoframe/hubblecast114a.jpg",
+          "overview": "A look at the pointing system that keeps the telescope steady on its targets.",
+          "sha256": "5ac23b23d9c8ad5aeadb97ef658f7932b188031bdb762047ed8d09eebd647a5b",
+          "thumb_sha256": "a4809ecbab4bd6baf661fa5a8b9625676e3cc26bb17ea631a1ebb9a11ec8277c"
+        },
+        {
+          "season": 2,
+          "episode": 3,
+          "title": "Henrietta Leavitt — ahead of her time",
+          "year": 2019,
+          "video_url": "https://cdn.esahubble.org/archives/videos/medium_podcast/hubblecast116a.mp4",
+          "runtime_min": 4.55,
+          "thumb_url": "https://cdn.esahubble.org/archives/videos/videoframe/hubblecast116a.jpg",
+          "overview": "The story of the astronomer whose work gave us a way to measure cosmic distances.",
+          "sha256": "8650f39ac6ab8b962ececdf09b56048cd3a0983a806d7aab6d5ebbd6f5989cfd",
+          "thumb_sha256": "d851c528b8a7fb01de3ad2cf2ddff2703fe8f12bc7cbeb8b5805e0cf06bef236"
+        },
+        {
+          "season": 2,
+          "episode": 4,
+          "title": "How the first stars transformed the Universe",
+          "year": 2019,
+          "video_url": "https://cdn.esahubble.org/archives/videos/medium_podcast/hubblecast118a.mp4",
+          "runtime_min": 5.18,
+          "thumb_url": "https://cdn.esahubble.org/archives/videos/videoframe/hubblecast118a.jpg",
+          "overview": "How the earliest stars lit up and reshaped the young cosmos.",
+          "sha256": "5b254818ac18e08af7af6150880c0715cd8477c507385104b380b3c46af4853f",
+          "thumb_sha256": "9ad9695ebfb6d773fa93d0d3bfb08dc06d11a9df047bfe0b1930355eadc7e442"
+        },
+        {
+          "season": 2,
+          "episode": 5,
+          "title": "What can we learn from exoplanet transits?",
+          "year": 2019,
+          "video_url": "https://cdn.esahubble.org/archives/videos/medium_podcast/hubblecast121b.mp4",
+          "runtime_min": 5.63,
+          "thumb_url": "https://cdn.esahubble.org/archives/videos/videoframe/hubblecast121b.jpg",
+          "overview": "How watching a planet cross its star reveals its size and atmosphere.",
+          "sha256": "73bcdb49c3d063bb3fa4246aa4f822016a463d681e0799ceff2e94ff808a05e2",
+          "thumb_sha256": "a14293591410d4e1e9fa1c5feded8f65a0f1f29de357e4f01bdfcf8f1425ab73"
+        },
+        {
+          "season": 2,
+          "episode": 6,
+          "title": "From Ultraviolet to Infrared: Comparing the Hubble and James Webb Space Telescopes",
+          "year": 2019,
+          "video_url": "https://cdn.esahubble.org/archives/videos/medium_podcast/hubblecast126a.mp4",
+          "runtime_min": 4.78,
+          "thumb_url": "https://cdn.esahubble.org/archives/videos/videoframe/hubblecast126a.jpg",
+          "overview": "A side-by-side look at what two great space telescopes can each see.",
+          "sha256": "c170b80725da1ba91c1f85dc2d276d812267ef2f59592a8aa6870f04559e82da",
+          "thumb_sha256": "ee5ee8295eaa5af6518618e57b70a45537e9e2e24d07d878bb9ad599d808f01a"
+        },
+        {
+          "season": 2,
+          "episode": 7,
+          "title": "Showcase of Hubble’s 30th Anniversary Artistic Creations",
+          "year": 2020,
+          "video_url": "https://cdn.esahubble.org/archives/videos/medium_podcast/hubblecast131a.mp4",
+          "runtime_min": 5.28,
+          "thumb_url": "https://cdn.esahubble.org/archives/videos/videoframe/hubblecast131a.jpg",
+          "overview": "A gallery of artwork made to celebrate three decades of Hubble.",
+          "sha256": "1a0a64118c1d4ffd1ac1218542b79b292ecf54f022525ff669c5c125c2d4679e",
+          "thumb_sha256": "54fbc754de65f573730a6a1e790878be742f166f3eeda069208c469d32ba1c6a"
+        }
+      ],
+      "poster_sha256": "8118d5c00a0f8dc6012c84807969122fdd40e0f7d89169638f115469676cf78d"
+    },
+    {
+      "series": "Caminandes",
+      "year": 2013,
+      "author": "Pablo Vazquez / Blender Foundation",
+      "licence": "CC-BY-3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_page": "https://studio.blender.org/projects/caminandes-3/",
+      "poster_url": "https://studio.blender.org/files/public/thumbnail/6e/84/6e84fd08dda59d66aeb2152cb879f160_m.webp",
+      "overview": "A small llama named Koro struggles with winter, fences and a very persistent armadillo in Patagonia. Three short, funny animated adventures made entirely with Blender.",
+      "genres": [
+        "Animation",
+        "Comedy",
+        "Family"
+      ],
+      "episodes": [
+        {
+          "season": 1,
+          "episode": 2,
+          "title": "Gran Dillama",
+          "year": 2013,
+          "video_url": "https://archive.org/download/Caminandes2GranDillama/02_gran_dillama_1080p.mp4",
+          "runtime_min": 2.43,
+          "thumb_url": null,
+          "overview": "Koro the llama wants a berry and an armadillo has other ideas.",
+          "thumb_at": 0.4,
+          "sha256": "468e6743c674689a728726bbe4bb4b2a65bd8702a89f021af26a8bb4d450eebd"
+        },
+        {
+          "season": 1,
+          "episode": 3,
+          "title": "Llamigos",
+          "year": 2016,
+          "video_url": "https://archive.org/download/CaminandesLlamigos/Caminandes_%20Llamigos-1080p.mp4",
+          "runtime_min": 2.5,
+          "thumb_url": null,
+          "overview": "Koro meets a friendly pink llama while fighting for one last berry.",
+          "thumb_at": 0.4,
+          "sha256": "826513349ecf02d83b22f414514704e3bba10ff28fb45408a6cdf6cc57bacc06"
+        }
+      ],
+      "poster_sha256": "61feacb1b77955760a60d5fe8583bd2c81f450cdd3c087efbce330ed9d94ffc7",
+      "poster_from": "frames"
+    }
+  ],
+  "albums": [
+    {
+      "album": "Message",
+      "artist": "Jahzzar",
+      "year": 2015,
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "source_page": "https://archive.org/details/Jahzzar-Message",
+      "cover_url": "https://archive.org/download/Jahzzar-Message/cover.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "rock",
+        "garage",
+        "punk"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "What?",
+          "url": "https://archive.org/download/Jahzzar-Message/Jahzzar%20-%20Message%20-%2001%20What-.mp3",
+          "sha256": "4971f0b5f6171ca392643ff07ae844eed066a342ce359a5c3164aa03b9c617c2"
+        },
+        {
+          "n": 2,
+          "title": "Sometimes",
+          "url": "https://archive.org/download/Jahzzar-Message/Jahzzar%20-%20Message%20-%2002%20Sometimes.mp3",
+          "sha256": "778b158523b2adb98a8c77136ba9365d984fa09a5fad1973a80ad98c8e142f47"
+        },
+        {
+          "n": 3,
+          "title": "Gonzo",
+          "url": "https://archive.org/download/Jahzzar-Message/Jahzzar%20-%20Message%20-%2003%20Gonzo.mp3",
+          "sha256": "cd69a7bf48b7a7939606e34c0624f1b36dfc8ba675fc86b0f6d2220966db7731"
+        },
+        {
+          "n": 4,
+          "title": "March Madness",
+          "url": "https://archive.org/download/Jahzzar-Message/Jahzzar%20-%20Message%20-%2004%20March%20Madness.mp3",
+          "sha256": "b05e1d3134c33df3c737b84befd1a89ed000ff7e4c2c416a60b0f39737af7b90"
+        },
+        {
+          "n": 5,
+          "title": "A Message",
+          "url": "https://archive.org/download/Jahzzar-Message/Jahzzar%20-%20Message%20-%2005%20A%20Message.mp3",
+          "sha256": "fd15678f4cf36d8637be472a32311a209256816e0cb5546514eacc9c98e20f78"
+        },
+        {
+          "n": 6,
+          "title": "Wastecnology",
+          "url": "https://archive.org/download/Jahzzar-Message/Jahzzar%20-%20Message%20-%2006%20Wastecnology.mp3",
+          "sha256": "91f8057a63969249e978dfe4e5554a6b1532f1be0cbc99aa5d4c209f3c990f3e"
+        },
+        {
+          "n": 7,
+          "title": "Dory Honey",
+          "url": "https://archive.org/download/Jahzzar-Message/Jahzzar%20-%20Message%20-%2007%20Dory%20Honey.mp3",
+          "sha256": "bfec42b648f17075b07e642fe4d340f5c20bf975635377fb44bc2488e31ad1ca"
+        },
+        {
+          "n": 8,
+          "title": "1000 Miles",
+          "url": "https://archive.org/download/Jahzzar-Message/Jahzzar%20-%20Message%20-%2008%201000%20Miles.mp3",
+          "sha256": "62c07f5dcd0f57e96c74624bc76ed288218072cb646da4815751403dea6826ae"
+        },
+        {
+          "n": 9,
+          "title": "Placeholder",
+          "url": "https://archive.org/download/Jahzzar-Message/Jahzzar%20-%20Message%20-%2009%20Placeholder.mp3",
+          "sha256": "6b2fa3933f4831ce6714c4af470a2a639ff7e84ab90a3236e929f9b9d1d1def3"
+        },
+        {
+          "n": 10,
+          "title": "In My Pocket",
+          "url": "https://archive.org/download/Jahzzar-Message/Jahzzar%20-%20Message%20-%2010%20In%20My%20Pocket.mp3",
+          "sha256": "9f78ceb83a98d9df04838f2b08e566fd3fbc5b91453cce9a43e7452d60d5a371"
+        },
+        {
+          "n": 11,
+          "title": "Eyewitness",
+          "url": "https://archive.org/download/Jahzzar-Message/Jahzzar%20-%20Message%20-%2011%20Eyewitness.mp3",
+          "sha256": "b5f5268dd7760768173d4214a6c18d324092137bd498f1db4781a871763c3d73"
+        },
+        {
+          "n": 12,
+          "title": "Black Jar",
+          "url": "https://archive.org/download/Jahzzar-Message/Jahzzar%20-%20Message%20-%2012%20Black%20Jar.mp3",
+          "sha256": "866e6bffdc5b61f0039e7cee3c63cbe94188b3800641ade4f7ced8fae9a05ae1"
+        }
+      ],
+      "cover_sha256": "df0f2538ae304f54272fd162b0e07ea97b37acc605324d75a5b71e75deedd0f2"
+    },
+    {
+      "album": "Bunk",
+      "artist": "Jahzzar",
+      "year": 2012,
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "source_page": "https://archive.org/details/Jahzzar-Bunk",
+      "cover_url": "https://archive.org/download/Jahzzar-Bunk/cover.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "indie",
+        "electronic"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Intruder",
+          "url": "https://archive.org/download/Jahzzar-Bunk/Jahzzar%20-%20Bunk%20-%2001%20Intruder.mp3",
+          "sha256": "010cb5b296da24efaad4e7aab5cb7e83311576efe821a3cca37b174aec0f594b"
+        },
+        {
+          "n": 2,
+          "title": "Meantime",
+          "url": "https://archive.org/download/Jahzzar-Bunk/Jahzzar%20-%20Bunk%20-%2002%20Meantime.mp3",
+          "sha256": "7af1c85dcdac4d55a36548f3543f8df48241df5fe58f0f529275e5e0587f0fe3"
+        },
+        {
+          "n": 3,
+          "title": "Cinematic",
+          "url": "https://archive.org/download/Jahzzar-Bunk/Jahzzar%20-%20Bunk%20-%2003%20Cinematic.mp3",
+          "sha256": "d0a055bb53bd1b62fb6e3941bc3fc725bf55e5da1da6df69ec023a5d6463a2a5"
+        },
+        {
+          "n": 4,
+          "title": "Washing machine",
+          "url": "https://archive.org/download/Jahzzar-Bunk/Jahzzar%20-%20Bunk%20-%2004%20Washing%20machine.mp3",
+          "sha256": "08ee9b151e5290e54e9a040666ee4683258c6cbde14d83b15d514c831b9bc750"
+        },
+        {
+          "n": 5,
+          "title": "Lemonade",
+          "url": "https://archive.org/download/Jahzzar-Bunk/Jahzzar%20-%20Bunk%20-%2005%20Lemonade.mp3",
+          "sha256": "ffa6a8ae856fc8fef681058cd98c9cca850e39b07ae62ac36b0e11f974671a4d"
+        },
+        {
+          "n": 6,
+          "title": "Elevator",
+          "url": "https://archive.org/download/Jahzzar-Bunk/Jahzzar%20-%20Bunk%20-%2006%20Elevator.mp3",
+          "sha256": "82efe2f2c0db6bf6fbce89765d051c512700f151dc775ffbc279e3b6eabb7734"
+        },
+        {
+          "n": 7,
+          "title": "Undone",
+          "url": "https://archive.org/download/Jahzzar-Bunk/Jahzzar%20-%20Bunk%20-%2007%20Undone.mp3",
+          "sha256": "59e7d52e5ad9f30b810ed61887e926318b09bc3fc9d7642f9d98bf775df4d4f4"
+        },
+        {
+          "n": 8,
+          "title": "Whisper",
+          "url": "https://archive.org/download/Jahzzar-Bunk/Jahzzar%20-%20Bunk%20-%2008%20Whisper.mp3",
+          "sha256": "eb58abd79cb306fcc04336e4c44f806079c5f7e5b3c3559545a1b3c33555f436"
+        },
+        {
+          "n": 9,
+          "title": "Nightmare",
+          "url": "https://archive.org/download/Jahzzar-Bunk/Jahzzar%20-%20Bunk%20-%2009%20Nightmare.mp3",
+          "sha256": "4162f4458222755d7f3b3db7ade3a3cd67d4c2bcf1d5ccdbfbef31463bb3380d"
+        }
+      ],
+      "cover_sha256": "c300160fd7d10a718e55de5de33828de9cdfb10e240abff913cca316f90d5bc5"
+    },
+    {
+      "album": "Sele",
+      "artist": "Jahzzar",
+      "year": 2013,
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "source_page": "https://archive.org/details/Jahzzar_Sele",
+      "cover_url": "https://archive.org/download/Jahzzar_Sele/cover.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "indie",
+        "lo-fi"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Eve",
+          "url": "https://archive.org/download/Jahzzar_Sele/Jahzzar%20-%20Sele%20-%2001%20Eve.mp3",
+          "sha256": "fefacd72684d67e09ba490ecc1727463848fb2978e6bc11f7309085bfa02ebcc"
+        },
+        {
+          "n": 2,
+          "title": "Family Tree",
+          "url": "https://archive.org/download/Jahzzar_Sele/Jahzzar%20-%20Sele%20-%2002%20Family%20Tree.mp3",
+          "sha256": "b4acc03aec1e5db6a72c1d0ed941e5518c7701e8d75a73ef8c2a32ac4b43a983"
+        },
+        {
+          "n": 3,
+          "title": "Snowman",
+          "url": "https://archive.org/download/Jahzzar_Sele/Jahzzar%20-%20Sele%20-%2003%20Snowman.mp3",
+          "sha256": "3424dc59a478bbcf16403579ffeb4aef787d14a93170cf50b434bdce74448cc4"
+        },
+        {
+          "n": 4,
+          "title": "Good Night",
+          "url": "https://archive.org/download/Jahzzar_Sele/Jahzzar%20-%20Sele%20-%2004%20Good%20Night.mp3",
+          "sha256": "edbbc85bbe24c9bcbc091efd3ae81f952bd593d948a477a3ef76f7297825cacb"
+        },
+        {
+          "n": 5,
+          "title": "Avientu",
+          "url": "https://archive.org/download/Jahzzar_Sele/Jahzzar%20-%20Sele%20-%2005%20Avientu.mp3",
+          "sha256": "bedd094f8ef4f265de3d4fecfd6eed8356d2c839a441020a925aa49268d56f0c"
+        },
+        {
+          "n": 6,
+          "title": "#1 Wish",
+          "url": "https://archive.org/download/Jahzzar_Sele/Jahzzar%20-%20Sele%20-%2006%20%231%20Wish.mp3",
+          "sha256": "7510f2dfada26878c54b6bc25785f0c32302d56eaa8a2a897ffbf54bae48ed1a"
+        },
+        {
+          "n": 7,
+          "title": "Clap Your Hands",
+          "url": "https://archive.org/download/Jahzzar_Sele/Jahzzar%20-%20Sele%20-%2007%20Clap%20Your%20Hands.mp3",
+          "sha256": "7505acae58353580b6d2c786adfcaa36275758cf4bd365b53969e46f800c0c34"
+        },
+        {
+          "n": 8,
+          "title": "Playtime",
+          "url": "https://archive.org/download/Jahzzar_Sele/Jahzzar%20-%20Sele%20-%2008%20Playtime.mp3",
+          "sha256": "09682f7dd322b4408f6e60f90490be62dfce9943582bb09f131e079dc5066b4d"
+        },
+        {
+          "n": 9,
+          "title": "Xmas Carol",
+          "url": "https://archive.org/download/Jahzzar_Sele/Jahzzar%20-%20Sele%20-%2009%20Xmas%20Carol.mp3",
+          "sha256": "6820067385e31f9f969121aa76c535a057bcdebefdc133f5ea11790effd919ed"
+        },
+        {
+          "n": 10,
+          "title": "The Next Day",
+          "url": "https://archive.org/download/Jahzzar_Sele/Jahzzar%20-%20Sele%20-%2010%20The%20Next%20Day.mp3",
+          "sha256": "27e249aeeaa45280f30ee0ff4c61a6e49f92a9f1885a5354fb9647144e61235e"
+        }
+      ],
+      "cover_sha256": "3b81be51fe530274cee064128ef46412fc6bad061a3e965b22054a5475f471e0"
+    },
+    {
+      "album": "The Open Goldberg Variations",
+      "artist": "Kimiko Ishizaka",
+      "year": 2012,
+      "licence": "CC0 1.0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source_page": "https://archive.org/details/The_Open_Goldberg_Variations-11823",
+      "cover_url": "https://archive.org/download/The_Open_Goldberg_Variations-11823/The_Open_Goldberg_Variations-11823.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "classical",
+        "piano"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Aria",
+          "url": "https://archive.org/download/The_Open_Goldberg_Variations-11823/Kimiko_Ishizaka_-_01_-_Aria.mp3",
+          "sha256": "6412a52127ef4c16b6cf7e4abc134ba3fbdb7419e542690135d5def80c09cfb4"
+        },
+        {
+          "n": 2,
+          "title": "Variatio 9 a 1 Clav. Canone alla Terza",
+          "url": "https://archive.org/download/The_Open_Goldberg_Variations-11823/Kimiko_Ishizaka_-_10_-_Variatio_9_a_1_Clav_Canone_alla_Terza.mp3",
+          "sha256": "3bf11bbdb25457cb46cec84a097f304d43b56984f768c2cfdbaf3b9124c3c41f"
+        },
+        {
+          "n": 3,
+          "title": "Variatio 10 a 1 Clav. Fughetta",
+          "url": "https://archive.org/download/The_Open_Goldberg_Variations-11823/Kimiko_Ishizaka_-_11_-_Variatio_10_a_1_Clav_Fughetta.mp3",
+          "sha256": "ae0fe5acca9d687cf5bf8d9b5a9e45d842e6f149d8189257a785c16035c17d8a"
+        },
+        {
+          "n": 4,
+          "title": "Variatio 11 a 2 Clav.",
+          "url": "https://archive.org/download/The_Open_Goldberg_Variations-11823/Kimiko_Ishizaka_-_12_-_Variatio_11_a_2_Clav.mp3",
+          "sha256": "46ecc1c5056d474a75045c14f2ce567d0356429e15b52c60e604c1138d1ec7df"
+        },
+        {
+          "n": 5,
+          "title": "Variatio 12 Canone alla Quarta",
+          "url": "https://archive.org/download/The_Open_Goldberg_Variations-11823/Kimiko_Ishizaka_-_13_-_Variatio_12_Canone_alla_Quarta.mp3",
+          "sha256": "1f26eee9825f22564fbfae7cdc5b0a0bc732da23db7e3c1cdc8769ecf6a16b7d"
+        },
+        {
+          "n": 6,
+          "title": "Variatio 13 a 2 Clav.",
+          "url": "https://archive.org/download/The_Open_Goldberg_Variations-11823/Kimiko_Ishizaka_-_14_-_Variatio_13_a_2_Clav.mp3",
+          "sha256": "55ff3c983e1119dad18c13bf5bd57bcf7962816c3ccd2d5fb0062e3c0c1020dc"
+        },
+        {
+          "n": 7,
+          "title": "Variatio 14 a 2 Clav.",
+          "url": "https://archive.org/download/The_Open_Goldberg_Variations-11823/Kimiko_Ishizaka_-_15_-_Variatio_14_a_2_Clav.mp3",
+          "sha256": "3e3087476470a86953a53f006a18a9798bbb92ec4ab46649c1143b692e076b9a"
+        },
+        {
+          "n": 8,
+          "title": "Variatio 15 a 1 Clav. Canone alla Quinta",
+          "url": "https://archive.org/download/The_Open_Goldberg_Variations-11823/Kimiko_Ishizaka_-_16_-_Variatio_15_a_1_Clav_Canone_alla_Quinta.mp3",
+          "sha256": "432bd638efb80163728a39ca2a5daf689fd90e3664e75392ca63b924788067a7"
+        },
+        {
+          "n": 9,
+          "title": "Variatio 16 a 1 Clav. Ouverture",
+          "url": "https://archive.org/download/The_Open_Goldberg_Variations-11823/Kimiko_Ishizaka_-_17_-_Variatio_16_a_1_Clav_Ouverture.mp3",
+          "sha256": "714504a51bfe180befd574d261ff02dfbff07aa5bebecbdac9f36d4684a5214b"
+        },
+        {
+          "n": 10,
+          "title": "Variatio 17 a 2 Clav.",
+          "url": "https://archive.org/download/The_Open_Goldberg_Variations-11823/Kimiko_Ishizaka_-_18_-_Variatio_17_a_2_Clav.mp3",
+          "sha256": "b13dd7da5b9fe4a7bad4b9d7c635d432e0435f5a0c2cf0cea1e14c218e7ccbc6"
+        },
+        {
+          "n": 11,
+          "title": "Variatio 18 a 1 Clav. Canone alla Sexta",
+          "url": "https://archive.org/download/The_Open_Goldberg_Variations-11823/Kimiko_Ishizaka_-_19_-_Variatio_18_a_1_Clav_Canone_alla_Sexta.mp3",
+          "sha256": "63fde872f65a1081ac05626f19553bfc54e9e3bd859d3ca0a9a099c591e0b86d"
+        },
+        {
+          "n": 12,
+          "title": "Variatio 1 a 1 Clav.",
+          "url": "https://archive.org/download/The_Open_Goldberg_Variations-11823/Kimiko_Ishizaka_-_02_-_Variatio_1_a_1_Clav.mp3",
+          "sha256": "3dacdccbb2f40e82a60131b487f7da1e0fda20ef6791871e051e22dea4aa9e99"
+        },
+        {
+          "n": 13,
+          "title": "Variatio 19 a 1 Clav.",
+          "url": "https://archive.org/download/The_Open_Goldberg_Variations-11823/Kimiko_Ishizaka_-_20_-_Variatio_19_a_1_Clav.mp3",
+          "sha256": "9bd0b1fda67efc90bd9916784046473c4612a628e2cf1c70761da74bf6cdb2db"
+        },
+        {
+          "n": 14,
+          "title": "Variatio 20 a 2 Clav.",
+          "url": "https://archive.org/download/The_Open_Goldberg_Variations-11823/Kimiko_Ishizaka_-_21_-_Variatio_20_a_2_Clav.mp3",
+          "sha256": "a9521aa56e83661a58ff80e94e296cc777c884a96c60854cf244f2794c04b81f"
+        }
+      ],
+      "cover_sha256": "0f9bf157ac5f0b1cf045eda84439e0da67f144753ea976bdca48c322615005f8"
+    },
+    {
+      "album": "J.S. Bach: The Art of the Fugue (Kunst der Fuge), BWV 1080",
+      "artist": "Kimiko Ishizaka",
+      "year": 2017,
+      "licence": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_page": "https://archive.org/details/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080",
+      "cover_url": "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/cover.png",
+      "cover_licence_same": true,
+      "genres": [
+        "classical",
+        "piano"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Contrapunctus 1",
+          "url": "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20The%20Art%20of%20the%20Fugue%20%28Kunst%20der%20Fuge%29%2C%20BWV%201080%20-%2001%20Contrapunctus%201.mp3",
+          "sha256": "a5e703fc7425da419074a6265ce6633a53d4127486b818c0df2a99f49c87f3ca"
+        },
+        {
+          "n": 2,
+          "title": "Contrapunctus 10 a 4 Alla Decima",
+          "url": "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20The%20Art%20of%20the%20Fugue%20%28Kunst%20der%20Fuge%29%2C%20BWV%201080%20-%2010%20Contrapunctus%2010%20a%204%20Alla%20Decima.mp3",
+          "sha256": "30ac5da1192d7fc8a3c0644655b5799dd068bd94dba64bea958bef1cbc2fdd53"
+        },
+        {
+          "n": 3,
+          "title": "Contrapunctus 11 a 4",
+          "url": "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20The%20Art%20of%20the%20Fugue%20%28Kunst%20der%20Fuge%29%2C%20BWV%201080%20-%2011%20Contrapunctus%2011%20a%204.mp3",
+          "sha256": "cc07bb6587eb2e3325c303691de4b9dc32edc1ff4d1ea83d30a240f712a99d38"
+        },
+        {
+          "n": 4,
+          "title": "Contrapunctus Inversus 12 A4 - Forma Inversa",
+          "url": "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20The%20Art%20of%20the%20Fugue%20%28Kunst%20der%20Fuge%29%2C%20BWV%201080%20-%2012%20Contrapunctus%20Inversus%2012%20A4%20-%20Forma%20Inversa.mp3",
+          "sha256": "fe43032b879a1aad35327f43e22d7ebc6dc0156a3e5955d4406b284a3241f3a4"
+        },
+        {
+          "n": 5,
+          "title": "Contrapunctus Inversus A4 - Forma Recta",
+          "url": "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20The%20Art%20of%20the%20Fugue%20%28Kunst%20der%20Fuge%29%2C%20BWV%201080%20-%2013%20Contrapunctus%20Inversus%20A4%20-%20Forma%20Recta.mp3",
+          "sha256": "f9f41dc9a914436eef7f34a63df8de58b6cb04ae151e1572cbdac8fa457b560e"
+        },
+        {
+          "n": 6,
+          "title": "Contrapunctus Inversus A3 - Forma Inversa",
+          "url": "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20The%20Art%20of%20the%20Fugue%20%28Kunst%20der%20Fuge%29%2C%20BWV%201080%20-%2014%20Contrapunctus%20Inversus%20A3%20-%20Forma%20Inversa.mp3",
+          "sha256": "a04a7d385ec7f4a0d7975bc67784012f4350feb97c325adb8d39c9069a1a5244"
+        },
+        {
+          "n": 7,
+          "title": "Contrapunctus Inversus A3",
+          "url": "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20The%20Art%20of%20the%20Fugue%20%28Kunst%20der%20Fuge%29%2C%20BWV%201080%20-%2015%20Contrapunctus%20Inversus%20A3.mp3",
+          "sha256": "2affb15f19e734be42c0c44534e74065384f18926239ef57b892ce75968d3299"
+        },
+        {
+          "n": 8,
+          "title": "Canon Per Augmentationem in Contrario Motu",
+          "url": "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20The%20Art%20of%20the%20Fugue%20%28Kunst%20der%20Fuge%29%2C%20BWV%201080%20-%2016%20Canon%20Per%20Augmentationem%20in%20Contrario%20Motu.mp3",
+          "sha256": "ec436ea9a6ad6951e01b0bf93f6e57bdc304a67fb7769a29305528c0113f8994"
+        },
+        {
+          "n": 9,
+          "title": "Canon Alla Ottava",
+          "url": "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20The%20Art%20of%20the%20Fugue%20%28Kunst%20der%20Fuge%29%2C%20BWV%201080%20-%2017%20Canon%20Alla%20Ottava.mp3",
+          "sha256": "b8c955c6972e0afcfefc5b3b472eee6c0a50fbfcbee3dbbffb265f1056a9f808"
+        },
+        {
+          "n": 10,
+          "title": "Canon Alla Decima in Contrapunto Alla Terza",
+          "url": "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20The%20Art%20of%20the%20Fugue%20%28Kunst%20der%20Fuge%29%2C%20BWV%201080%20-%2018%20Canon%20Alla%20Decima%20in%20Contrapunto%20Alla%20Terza.mp3",
+          "sha256": "38932ee7997aa2d61d904020e437b73c792e70b00f5239a32a7c78e4a3baf0cd"
+        },
+        {
+          "n": 11,
+          "title": "Canon Alla Duodecima in Contrapunto Alla Quinta",
+          "url": "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20The%20Art%20of%20the%20Fugue%20%28Kunst%20der%20Fuge%29%2C%20BWV%201080%20-%2019%20Canon%20Alla%20Duodecima%20in%20Contrapunto%20Alla%20Quinta.mp3",
+          "sha256": "bd89937dc8e560e967dd2129a65d561259f22c9af6bb802f421c2c3a7d13238e"
+        },
+        {
+          "n": 12,
+          "title": "Contrapunctus 2",
+          "url": "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20The%20Art%20of%20the%20Fugue%20%28Kunst%20der%20Fuge%29%2C%20BWV%201080%20-%2002%20Contrapunctus%202.mp3",
+          "sha256": "e8ef04dff0440dea91f07503ea45b4d724301c1e926831bba0eae9e1e52431dc"
+        },
+        {
+          "n": 13,
+          "title": "Fuga a3 Soggetti (completion by Pianist)",
+          "url": "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20The%20Art%20of%20the%20Fugue%20%28Kunst%20der%20Fuge%29%2C%20BWV%201080%20-%2020%20Fuga%20a3%20Soggetti%20%28completion%20by%20Pianist%29.mp3",
+          "sha256": "045c46fde343b4eb4a8e6730a1ec283b190f78e1b7b321dc867ce9564df7ebb8"
+        },
+        {
+          "n": 14,
+          "title": "Contrapunctus 3",
+          "url": "https://archive.org/download/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20The%20Art%20of%20the%20Fugue%20%28Kunst%20der%20Fuge%29%2C%20BWV%201080%20-%2003%20Contrapunctus%203.mp3",
+          "sha256": "0858af19dcb44011e6e293cf6d2cb43829c5a0641b1fc2d9a3b5c110f42c9c96"
+        }
+      ],
+      "cover_sha256": "7e8e7985f082482caae2b47a32841ddcc27e169a4d1d15bfaaa0afb981d19240"
+    },
+    {
+      "album": "The Shade From Our Trees",
+      "artist": "Josh Woodward",
+      "year": 2019,
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://archive.org/details/JoshWoodward-TheShadeFromOurTrees",
+      "cover_url": "https://archive.org/download/JoshWoodward-TheShadeFromOurTrees/cover.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "folk",
+        "rock",
+        "pop"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Here Lies",
+          "url": "https://archive.org/download/JoshWoodward-TheShadeFromOurTrees/JoshWoodward-TheShadeFromOurTrees-01-HereLies.mp3",
+          "sha256": "5fa3ced636fadff7fa4406103ee67bbdaf40b4d772d0ac5c15546615df54d879"
+        },
+        {
+          "n": 2,
+          "title": "Half-Life",
+          "url": "https://archive.org/download/JoshWoodward-TheShadeFromOurTrees/JoshWoodward-TheShadeFromOurTrees-02-HalfLife.mp3",
+          "sha256": "eb16a4c72f88b3ff5f90919d2e83a7cdec407f8306f39c281599b91715237ec7"
+        },
+        {
+          "n": 3,
+          "title": "Bully",
+          "url": "https://archive.org/download/JoshWoodward-TheShadeFromOurTrees/JoshWoodward-TheShadeFromOurTrees-03-Bully.mp3",
+          "sha256": "d102fa66bd4a9826af14f13b775da1e86dec24513af19961f134c5ea5d1e2c90"
+        },
+        {
+          "n": 4,
+          "title": "Same Boat",
+          "url": "https://archive.org/download/JoshWoodward-TheShadeFromOurTrees/JoshWoodward-TheShadeFromOurTrees-04-SameBoat.mp3",
+          "sha256": "7db6d0c27674e934fe265e265086efc8e5d579bf8f57bb9ee5a4f9b4766af15b"
+        },
+        {
+          "n": 5,
+          "title": "Flickering Flame",
+          "url": "https://archive.org/download/JoshWoodward-TheShadeFromOurTrees/JoshWoodward-TheShadeFromOurTrees-05-FlickeringFlame.mp3",
+          "sha256": "074abe063271b8c7753cb9a0b6832b043a5048888204b4aa188b19ead898fa35"
+        },
+        {
+          "n": 6,
+          "title": "As I Am",
+          "url": "https://archive.org/download/JoshWoodward-TheShadeFromOurTrees/JoshWoodward-TheShadeFromOurTrees-06-AsIAm.mp3",
+          "sha256": "5dc9fe603c326c2dfe6b4fe1f1ea2ac183aac5b0afe5f7731610985d0ec123e3"
+        },
+        {
+          "n": 7,
+          "title": "The Rival Within",
+          "url": "https://archive.org/download/JoshWoodward-TheShadeFromOurTrees/JoshWoodward-TheShadeFromOurTrees-07-TheRivalWithin.mp3",
+          "sha256": "a9975fdd1e553feb4a2f9c765c49ceb2c9143a911228c33e91c145cb47337fb8"
+        },
+        {
+          "n": 8,
+          "title": "Shade",
+          "url": "https://archive.org/download/JoshWoodward-TheShadeFromOurTrees/JoshWoodward-TheShadeFromOurTrees-08-Shade.mp3",
+          "sha256": "f29029e15162b3180d40bd1054adbe29fe986b987aa62172d30502755ac2a2e5"
+        },
+        {
+          "n": 9,
+          "title": "Beyond the Sky",
+          "url": "https://archive.org/download/JoshWoodward-TheShadeFromOurTrees/JoshWoodward-TheShadeFromOurTrees-09-BeyondTheSky.mp3",
+          "sha256": "42b36c34bca61545a5c4abb95dea26a0db69454d2a4c741f80d5a324ef43bf5a"
+        },
+        {
+          "n": 10,
+          "title": "With No Goodbye",
+          "url": "https://archive.org/download/JoshWoodward-TheShadeFromOurTrees/JoshWoodward-TheShadeFromOurTrees-10-WithNoGoodbye.mp3",
+          "sha256": "41616317f88da41cc6f6b39fc03fc4276602d14106710600f42e0a1b602db105"
+        },
+        {
+          "n": 11,
+          "title": "Vanishing Note",
+          "url": "https://archive.org/download/JoshWoodward-TheShadeFromOurTrees/JoshWoodward-TheShadeFromOurTrees-11-VanishingNote.mp3",
+          "sha256": "188c354b456052268f7fe79521df8ccb9d673b7169c857388aa2dc98fa3b9be0"
+        },
+        {
+          "n": 12,
+          "title": "The Maze",
+          "url": "https://archive.org/download/JoshWoodward-TheShadeFromOurTrees/JoshWoodward-TheShadeFromOurTrees-12-TheMaze.mp3",
+          "sha256": "70caeec55aa43a1d5daf8613ae66e89aa86eb368e56a308e72f69fe388d960e5"
+        }
+      ],
+      "cover_sha256": "bdf792eedc1d1c4e4f322f947e4a4cc2ced67bf60428567843735de24e777233"
+    },
+    {
+      "album": "Ashes",
+      "artist": "Josh Woodward",
+      "year": 2010,
+      "licence": "CC BY 4.0",
+      "licence_url": "http://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://archive.org/details/JoshWoodward-Ashes",
+      "cover_url": "https://archive.org/download/JoshWoodward-Ashes/cover-13.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "pop",
+        "rock",
+        "folk"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Let It In",
+          "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-01-LetItIn.mp3",
+          "sha256": "85339314070b75716494a6fd83de68ae23f09cacf7cf5c18dfadbe5461f33912"
+        },
+        {
+          "n": 2,
+          "title": "Cherubs",
+          "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-02-Cherubs.mp3",
+          "sha256": "2730b3402bbe14a6707fd6b144416af2cbde324557ada3eec5b35eb96ee87971"
+        },
+        {
+          "n": 3,
+          "title": "Infinite Horizon",
+          "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-03-InfiniteHorizon.mp3",
+          "sha256": "818d4335844f8f12eaba0e7c98f314e1352a5ca00edd2393d759eafda838013a"
+        },
+        {
+          "n": 4,
+          "title": "A Thousand Skins (Part 2)",
+          "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-04-AThousandSkinsPt2.mp3",
+          "sha256": "4d4b2a62e9f978d8cd15e628f90a9679940ccbb9c51b90d7f0848119dab3ee41"
+        },
+        {
+          "n": 5,
+          "title": "The Handyman's Lament",
+          "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-05-TheHandymansLament.mp3",
+          "sha256": "b1acca47c373d0e70e2ee40816458338b534b2ad9dc3edd61c91458dae94b71b"
+        },
+        {
+          "n": 6,
+          "title": "Anchor",
+          "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-06-Anchor.mp3",
+          "sha256": "8b1aa081501dab290fb2c0b3581f27e8f8e5d6351d4e37f38aaf3c4b4655fad6"
+        },
+        {
+          "n": 7,
+          "title": "Already There",
+          "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-07-AlreadyThere.mp3",
+          "sha256": "a0d4d4dfd9247db0323831862bb80fcc9353370d85fb5c3893eb28b46ee9941c"
+        },
+        {
+          "n": 8,
+          "title": "Together On Our Own",
+          "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-08-TogetherOnOurOwn.mp3",
+          "sha256": "d2c2714c13a770b96b4eb21733dab1ac587d31d863aa5ea22e142fcd9148bc73"
+        },
+        {
+          "n": 9,
+          "title": "Pompeii",
+          "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-09-Pompeii.mp3",
+          "sha256": "f7509736d183f4fd232d1c2dc29f68e4c50a126ce8238a1bd641d6edb4483a43"
+        },
+        {
+          "n": 10,
+          "title": "Swimming in Turpentine",
+          "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-10-SwimmingInTurpentine.mp3",
+          "sha256": "96401fbc74e00dd2af0272abd41cb44646b3a3b03cd99d92dcce4d3df9a408b3"
+        },
+        {
+          "n": 11,
+          "title": "A Thousand Skins (Part 1)",
+          "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-11-AThousandSkinsPt1.mp3",
+          "sha256": "07e7bd0b84ca063f346be2d292e759461f63de863807d4d9b765ea063b8e6d0e"
+        },
+        {
+          "n": 12,
+          "title": "Motionless Land",
+          "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-12-MotionlessLand.mp3",
+          "sha256": "afaef24b041810a91abda54c1b657f0b020ba6a3040d42e48bfc39a645cdae3f"
+        }
+      ],
+      "cover_sha256": "ab78981d90e57e3a3e5b6dafd63ee8b3fd91df11aee36da4471171f6fbce8c80"
+    },
+    {
+      "album": "Resistor Anthems",
+      "artist": "Eric Skiff",
+      "year": 2005,
+      "licence": "CC BY 3.0",
+      "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+      "source_page": "https://archive.org/details/Resistor_Anthems-9016",
+      "cover_url": "https://archive.org/download/Resistor_Anthems-9016/Resistor_Anthems-9016.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "electronic",
+        "chiptune"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "A Night Of Dizzy Spells",
+          "url": "https://archive.org/download/Resistor_Anthems-9016/Eric_Skiff_-_01_-_A_Night_Of_Dizzy_Spells.mp3",
+          "sha256": "71098c03db275d3aa019b6a9893ab6efe761a7b4f8278e5254328a079728ceed"
+        },
+        {
+          "n": 2,
+          "title": "Arpanauts",
+          "url": "https://archive.org/download/Resistor_Anthems-9016/Eric_Skiff_-_10_-_Arpanauts.mp3",
+          "sha256": "6ff0f27f0ea508b24ff33986be8c5e135ba6db9d5de4be42a79df5fadd8ba634"
+        },
+        {
+          "n": 3,
+          "title": "Underclocked (underunderclocked mix)",
+          "url": "https://archive.org/download/Resistor_Anthems-9016/Eric_Skiff_-_02_-_Underclocked_underunderclocked_mix.mp3",
+          "sha256": "95a39558d4f66f85e7c3ba1e134d532bcb7e07f3fe9866095bc1eadca8c80adb"
+        },
+        {
+          "n": 4,
+          "title": "Chibi Ninja",
+          "url": "https://archive.org/download/Resistor_Anthems-9016/Eric_Skiff_-_03_-_Chibi_Ninja.mp3",
+          "sha256": "16f21e67376c765ebb65202da36a985cb32f3e5c9b137838db0f2fa5058a2bf7"
+        },
+        {
+          "n": 5,
+          "title": "All of Us",
+          "url": "https://archive.org/download/Resistor_Anthems-9016/Eric_Skiff_-_04_-_All_of_Us.mp3",
+          "sha256": "44c0a562f3962c81e7ae9272a41e740e8e509057d0a20a3390c60dd6cb70efdf"
+        },
+        {
+          "n": 6,
+          "title": "Come and Find Me",
+          "url": "https://archive.org/download/Resistor_Anthems-9016/Eric_Skiff_-_05_-_Come_and_Find_Me.mp3",
+          "sha256": "2ea12ec23afcb940fbcafa58c145c361d5ef2eced4580a8f4792d5130c94d57b"
+        },
+        {
+          "n": 7,
+          "title": "Searching",
+          "url": "https://archive.org/download/Resistor_Anthems-9016/Eric_Skiff_-_06_-_Searching.mp3",
+          "sha256": "dd503e55aa9460a8ee0fb44c821800bc974c45e4c4870c1ec454d3dc215c0c55"
+        },
+        {
+          "n": 8,
+          "title": "We're the Resistors",
+          "url": "https://archive.org/download/Resistor_Anthems-9016/Eric_Skiff_-_07_-_Were_the_Resistors.mp3",
+          "sha256": "dc46c3fb02cba576ed65d1d2eaf15c065daa0a925f3220b42b92800203319983"
+        },
+        {
+          "n": 9,
+          "title": "Ascending",
+          "url": "https://archive.org/download/Resistor_Anthems-9016/Eric_Skiff_-_08_-_Ascending.mp3",
+          "sha256": "7be1527c8631ff3a0b0a214e1359887e7ba7c0c407243848341c83c98eff8fde"
+        },
+        {
+          "n": 10,
+          "title": "Come and Find Me - B mix",
+          "url": "https://archive.org/download/Resistor_Anthems-9016/Eric_Skiff_-_09_-_Come_and_Find_Me_-_B_mix.mp3",
+          "sha256": "ff8c4bafb29d54a71bc60aee4f7a1b9bae933a85189a8f8e092c9fcad1e06fd4"
+        }
+      ],
+      "cover_sha256": "1862443d4627a9d78075adb3a1818527336b7392b2d3ab58aaff117ca6ebe6bf"
+    },
+    {
+      "album": "Straw Fields",
+      "artist": "Rolemusic",
+      "year": 2011,
+      "licence": "CC BY 4.0",
+      "licence_url": "http://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://archive.org/details/enrmp262_rolemusic_-_straw_fields",
+      "cover_url": "https://archive.org/download/enrmp262_rolemusic_-_straw_fields/00_0enrmp262.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "ambient",
+        "electronic",
+        "folk"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Spell",
+          "url": "https://archive.org/download/enrmp262_rolemusic_-_straw_fields/01_rolemusic_-_spell.mp3",
+          "sha256": "6d3dde742afff2a629186f82fc6b0b26c8d73f888c5fbfe83591556242a37e0e"
+        },
+        {
+          "n": 2,
+          "title": "Leafless Quince Tree",
+          "url": "https://archive.org/download/enrmp262_rolemusic_-_straw_fields/02_rolemusic_-_leafless_quince_tree.mp3",
+          "sha256": "c4ecf79082a22e1a2a6baa86e20e32501ab7d24f1ea354bde240dbafa0089455"
+        },
+        {
+          "n": 3,
+          "title": "Straw Fields",
+          "url": "https://archive.org/download/enrmp262_rolemusic_-_straw_fields/03_rolemusic_-_straw_fields.mp3",
+          "sha256": "54a625c5d4cc1188e3b702a02fcf2beae4467ce3ca8c45051aa1106f6af86945"
+        },
+        {
+          "n": 4,
+          "title": "Yellow Dust",
+          "url": "https://archive.org/download/enrmp262_rolemusic_-_straw_fields/04_rolemusic_-_yellow_dust.mp3",
+          "sha256": "8f82cd5470aee4804b6cb3984b01638e62b5b1e8c46f5314460f933a68cfcc8b"
+        },
+        {
+          "n": 5,
+          "title": "Poppies",
+          "url": "https://archive.org/download/enrmp262_rolemusic_-_straw_fields/05_rolemusic_-_poppies.mp3",
+          "sha256": "9e6064c04aeabfcf7f0185aadaaee872fd9f8ff383bdeb699b5c298f5b1e86f5"
+        }
+      ],
+      "cover_sha256": "4df9551ef174b0c44338d2c88aff6c51e3b9763a30622487f426277ed378a7d6"
+    },
+    {
+      "album": "Slam Funk",
+      "artist": "Broke For Free",
+      "year": 2010,
+      "licence": "CC BY 3.0",
+      "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+      "source_page": "https://archive.org/details/Slam_Funk-7603",
+      "cover_url": "https://archive.org/download/Slam_Funk-7603/Slam_Funk-7603.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "funk",
+        "hip-hop",
+        "electronic"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Nothing Like Captain Crunch",
+          "url": "https://archive.org/download/Slam_Funk-7603/Broke_For_Free_-_01_-_Nothing_Like_Captain_Crunch.mp3",
+          "sha256": "cc69148dcf97da097cf9b1f7c0c27d843a2ec9060da32de180dd8cb4219199ec"
+        },
+        {
+          "n": 2,
+          "title": "Covered In Oil",
+          "url": "https://archive.org/download/Slam_Funk-7603/Broke_For_Free_-_10_-_Covered_In_Oil.mp3",
+          "sha256": "2d056e6b0ee822f008aa5a71f083972020063db1d6ca2bbb77835cb961b2a200"
+        },
+        {
+          "n": 3,
+          "title": "Simple Hop",
+          "url": "https://archive.org/download/Slam_Funk-7603/Broke_For_Free_-_11_-_Simple_Hop.mp3",
+          "sha256": "8b81662824d2aa690276b5fe7049172e3b44125a116495cbf12696f60b1c60c3"
+        },
+        {
+          "n": 4,
+          "title": "Our Ego [Feat. Different Visitor]",
+          "url": "https://archive.org/download/Slam_Funk-7603/Broke_For_Free_-_12_-_Our_Ego_Feat_Different_Visitor.mp3",
+          "sha256": "805bea2470f30c65af8033ca5990896bd9e7d59520c2c159877f3006dbd8f281"
+        },
+        {
+          "n": 5,
+          "title": "Calm The Fuck Down",
+          "url": "https://archive.org/download/Slam_Funk-7603/Broke_For_Free_-_02_-_Calm_The_Fuck_Down.mp3",
+          "sha256": "1f6e49edbeb675437ced5c10e46658cd763abc08400de7d8b9098dc4bda67505"
+        },
+        {
+          "n": 6,
+          "title": "The Great",
+          "url": "https://archive.org/download/Slam_Funk-7603/Broke_For_Free_-_03_-_The_Great.mp3",
+          "sha256": "834ca6d81563133b52fb5ae9ac13104418a26cbd180a8c83208fbbf429027657"
+        },
+        {
+          "n": 7,
+          "title": "Caught In The Beat",
+          "url": "https://archive.org/download/Slam_Funk-7603/Broke_For_Free_-_04_-_Caught_In_The_Beat.mp3",
+          "sha256": "9536238d78ae016c9d84e81e00e33d77929cec05d23dfbe6e4ce2066cedd8b6e"
+        },
+        {
+          "n": 8,
+          "title": "Hella",
+          "url": "https://archive.org/download/Slam_Funk-7603/Broke_For_Free_-_05_-_Hella.mp3",
+          "sha256": "97f07b63b91ab9852fb2bc0705a2eae9c9ceb4f5d9c6e7699907d04d7f4f3170"
+        },
+        {
+          "n": 9,
+          "title": "High School Snaps",
+          "url": "https://archive.org/download/Slam_Funk-7603/Broke_For_Free_-_06_-_High_School_Snaps.mp3",
+          "sha256": "64be2027778c8c2d28eeb1d833b3044fea8278aa491395e2ec920de0d61fe62a"
+        },
+        {
+          "n": 10,
+          "title": "At The Count",
+          "url": "https://archive.org/download/Slam_Funk-7603/Broke_For_Free_-_07_-_At_The_Count.mp3",
+          "sha256": "ff577b890df192acdfca4733967610e1c04a3c7636e100da4ee799b9ac4222d3"
+        },
+        {
+          "n": 11,
+          "title": "Living In Reverse",
+          "url": "https://archive.org/download/Slam_Funk-7603/Broke_For_Free_-_08_-_Living_In_Reverse.mp3",
+          "sha256": "e59b091ea544dee1a27a7c8dfcf19ac6f45baf9243d1f091ebb59e0c69d28d87"
+        },
+        {
+          "n": 12,
+          "title": "Drop of Water In the Ocean",
+          "url": "https://archive.org/download/Slam_Funk-7603/Broke_For_Free_-_09_-_Drop_of_Water_In_the_Ocean.mp3",
+          "sha256": "53e68f356f56c0a8f12c9dfe6deaf7103043cd984b863a56a8a87cb36bdb372d"
+        }
+      ],
+      "cover_sha256": "81edcb0368766573ca08df36f694138cf2c1fa286712e89ea8fa3b39a127eff3"
+    },
+    {
+      "album": "Directionless EP",
+      "artist": "Broke For Free",
+      "year": 2011,
+      "licence": "CC BY 3.0",
+      "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+      "source_page": "https://archive.org/details/DirectionlessEP",
+      "cover_url": "https://archive.org/download/DirectionlessEP/cover.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "electronic",
+        "downtempo"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Night Owl",
+          "url": "https://archive.org/download/DirectionlessEP/Broke%20For%20Free%20-%20Directionless%20EP%20-%2001%20Night%20Owl.mp3",
+          "sha256": "687124084f343891894c263fafa877a4ecff84c91c5d56931b0dd1e0dce26f2d"
+        },
+        {
+          "n": 2,
+          "title": "My Always Mood",
+          "url": "https://archive.org/download/DirectionlessEP/Broke%20For%20Free%20-%20Directionless%20EP%20-%2002%20My%20Always%20Mood.mp3",
+          "sha256": "16249a1d15c34fc9fe534f1fbc495bd1bfc2900af0d03293fc15a829364fdd45"
+        },
+        {
+          "n": 3,
+          "title": "Day Bird",
+          "url": "https://archive.org/download/DirectionlessEP/Broke%20For%20Free%20-%20Directionless%20EP%20-%2003%20Day%20Bird.mp3",
+          "sha256": "adc48d1b04c4e4cd58d625ac71d40ebbc664a368c3d4e674f4eeb64e13c956be"
+        },
+        {
+          "n": 4,
+          "title": "My Luck",
+          "url": "https://archive.org/download/DirectionlessEP/Broke%20For%20Free%20-%20Directionless%20EP%20-%2004%20My%20Luck.mp3",
+          "sha256": "40bf076bb61c0c9a6ac5a4cf4dc298615fe552e07c1f5b6275c494ae475ac0af"
+        },
+        {
+          "n": 5,
+          "title": "Mell's Parade",
+          "url": "https://archive.org/download/DirectionlessEP/Broke%20For%20Free%20-%20Directionless%20EP%20-%2005%20Mell%27s%20Parade.mp3",
+          "sha256": "634ae8196b2cffee5caeeb5a028e6768c37c6c01370e72ddc2134846db86452a"
+        },
+        {
+          "n": 6,
+          "title": "Only Instrumental",
+          "url": "https://archive.org/download/DirectionlessEP/Broke%20For%20Free%20-%20Directionless%20EP%20-%2006%20Only%20Instrumental.mp3",
+          "sha256": "32899ee53076c0162a97ad7f7b8bcb5e12158d4059a2043b42eeb0553ab8e659"
+        }
+      ],
+      "cover_sha256": "99b66195ac98c27d749c16ea0731a3725e54c5b50403537cd2e1218c3d68d70c"
+    },
+    {
+      "album": "Relaxing Ukulele",
+      "artist": "Monplaisir",
+      "year": 2017,
+      "licence": "CC0 1.0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source_page": "https://archive.org/details/Monplaisir-RelaxingUkulele",
+      "cover_url": "https://archive.org/download/Monplaisir-RelaxingUkulele/cover.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "folk",
+        "acoustic"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Red Hair, Blue Sky",
+          "url": "https://archive.org/download/Monplaisir-RelaxingUkulele/Monplaisir%20-%20Relaxing%20Ukulele%20-%2001%20Red%20Hair%2C%20Blue%20Sky.mp3",
+          "sha256": "e9c8d873a8aff3c4993785ea4527ed137e14a7679bb054ee835ed26c5584f190"
+        },
+        {
+          "n": 2,
+          "title": "Sincere Love",
+          "url": "https://archive.org/download/Monplaisir-RelaxingUkulele/Monplaisir%20-%20Relaxing%20Ukulele%20-%2002%20Sincere%20Love.mp3",
+          "sha256": "45075923658644b3a06eaf77083d884b1f44c3324248691f1e783c7353d1ceb8"
+        },
+        {
+          "n": 3,
+          "title": "Time Gap",
+          "url": "https://archive.org/download/Monplaisir-RelaxingUkulele/Monplaisir%20-%20Relaxing%20Ukulele%20-%2003%20Time%20Gap.mp3",
+          "sha256": "7b3820271df9f30f034044e974cd195ac27e0a3696510ef2285e934820de7f2a"
+        },
+        {
+          "n": 4,
+          "title": "First",
+          "url": "https://archive.org/download/Monplaisir-RelaxingUkulele/Monplaisir%20-%20Relaxing%20Ukulele%20-%2004%20First.mp3",
+          "sha256": "6a8c066da3a2cae340427bba982c59dbd92882b740950a64c904382acaa41c6b"
+        },
+        {
+          "n": 5,
+          "title": "Stay Quiet",
+          "url": "https://archive.org/download/Monplaisir-RelaxingUkulele/Monplaisir%20-%20Relaxing%20Ukulele%20-%2005%20Stay%20Quiet.mp3",
+          "sha256": "0b3df8f112f20e14ad44983b870251f0d48bfb39cfbecfdb9894406f65f53b68"
+        },
+        {
+          "n": 6,
+          "title": "On the road, looking at your feet",
+          "url": "https://archive.org/download/Monplaisir-RelaxingUkulele/Monplaisir%20-%20Relaxing%20Ukulele%20-%2006%20On%20the%20road%2C%20looking%20at%20your%20feet.mp3",
+          "sha256": "ad02eca7c7dfb8b3d014bd0936a669022b4c33119e7605785c55307466480108"
+        },
+        {
+          "n": 7,
+          "title": "Floating Temple",
+          "url": "https://archive.org/download/Monplaisir-RelaxingUkulele/Monplaisir%20-%20Relaxing%20Ukulele%20-%2007%20Floating%20Temple.mp3",
+          "sha256": "f27503fccdd83f0ea890c284c5fc73b315b75029bb71d3f5f0287b85a2e4df8f"
+        },
+        {
+          "n": 8,
+          "title": "Hop",
+          "url": "https://archive.org/download/Monplaisir-RelaxingUkulele/Monplaisir%20-%20Relaxing%20Ukulele%20-%2008%20Hop.mp3",
+          "sha256": "33d869df01490ff500d7cf9e2afc7c6a13a0bcfa91863e353bd3b780afad826c"
+        }
+      ],
+      "cover_sha256": "6dba414574cf77aeb660404c96154e5ff2d8eb3a6db0e962cd7ddfb2b03d0607"
+    },
+    {
+      "album": "Pretty and Invisible",
+      "artist": "Monplaisir",
+      "year": 2017,
+      "licence": "CC0 1.0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source_page": "https://archive.org/details/PrettyAndInvisible",
+      "cover_url": "https://archive.org/download/PrettyAndInvisible/cover.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "ambient",
+        "indie"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Loved and Respected",
+          "url": "https://archive.org/download/PrettyAndInvisible/Monplaisir%20-%20Pretty%20and%20Invisible%20-%2001%20Loved%20and%20Respected.mp3",
+          "sha256": "ab435ceb1fe33b0a354e96dd9761b1b1b84c4ef5537daa3997c4842aebbad56d"
+        },
+        {
+          "n": 2,
+          "title": "Far and High",
+          "url": "https://archive.org/download/PrettyAndInvisible/Monplaisir%20-%20Pretty%20and%20Invisible%20-%2002%20Far%20and%20High.mp3",
+          "sha256": "527af5c88738bbddb8b6e3f5dd3d00e6742486881251453973a206685126f142"
+        },
+        {
+          "n": 3,
+          "title": "Sticky and Addictive",
+          "url": "https://archive.org/download/PrettyAndInvisible/Monplaisir%20-%20Pretty%20and%20Invisible%20-%2003%20Sticky%20and%20Addictive.mp3",
+          "sha256": "28fc76517cae1727896cf9a04a7daac975809eab52b1f6b88d06b7b5bb2ab32d"
+        },
+        {
+          "n": 4,
+          "title": "Safe and Clear",
+          "url": "https://archive.org/download/PrettyAndInvisible/Monplaisir%20-%20Pretty%20and%20Invisible%20-%2004%20Safe%20and%20Clear.mp3",
+          "sha256": "b211dca41a1ce2db83a72376483cac5880b2ad32c3ffcca9772ea81fe996a042"
+        },
+        {
+          "n": 5,
+          "title": "Harsh and Soft",
+          "url": "https://archive.org/download/PrettyAndInvisible/Monplaisir%20-%20Pretty%20and%20Invisible%20-%2005%20Harsh%20and%20Soft.mp3",
+          "sha256": "e3db12fd008d4457dcd673c876b8ccdda9c7a849de40405f4f9aeed1e5b9a6fd"
+        },
+        {
+          "n": 6,
+          "title": "Talentuous and Shy",
+          "url": "https://archive.org/download/PrettyAndInvisible/Monplaisir%20-%20Pretty%20and%20Invisible%20-%2006%20Talentuous%20and%20Shy.mp3",
+          "sha256": "1347c2cc4d411cd3b7b5c917e3d7dae8d18697da1add4788fa22e607deecf0a7"
+        },
+        {
+          "n": 7,
+          "title": "Sacred and Empty",
+          "url": "https://archive.org/download/PrettyAndInvisible/Monplaisir%20-%20Pretty%20and%20Invisible%20-%2007%20Sacred%20and%20Empty.mp3",
+          "sha256": "68da1dba431a105f11c80916ce5a1ab506d336226e3394a433c8eb09930247db"
+        },
+        {
+          "n": 8,
+          "title": "Pretty and Invisible",
+          "url": "https://archive.org/download/PrettyAndInvisible/Monplaisir%20-%20Pretty%20and%20Invisible%20-%2008%20Pretty%20and%20Invisible.mp3",
+          "sha256": "8557f515cbbb81181c83f487b93700e42924f155870722e95ae257e9cea82df0"
+        }
+      ],
+      "cover_sha256": "6ddf537354bc916985e5e77acbf5332fc108a045fa34841ff0abfcfdacdd7f08"
+    },
+    {
+      "album": "Music For Podcasts 6",
+      "artist": "Lee Rosevere",
+      "year": 2019,
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://archive.org/details/leerosevere_musicforpodcasts_6",
+      "cover_url": "https://archive.org/download/leerosevere_musicforpodcasts_6/cover.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "ambient",
+        "electronic"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Let That Sink In",
+          "url": "https://archive.org/download/leerosevere_musicforpodcasts_6/Lee%20Rosevere%20-%20Music%20For%20Podcasts%206%20-%2001%20Let%20That%20Sink%20In.mp3",
+          "sha256": "f130461def91871820599d2161604670b353706aef68a7b8db7f0e5434dc68f0"
+        },
+        {
+          "n": 2,
+          "title": "Here's Where Things Get Interesting",
+          "url": "https://archive.org/download/leerosevere_musicforpodcasts_6/Lee%20Rosevere%20-%20Music%20For%20Podcasts%206%20-%2010%20Here%27s%20Where%20Things%20Get%20Interesting.mp3",
+          "sha256": "a98aa58a3daf708cecd23e39cd2ac207ed0e9c439eef1628a0f7afae2241ab98"
+        },
+        {
+          "n": 3,
+          "title": "It Was Like That When I Got Here",
+          "url": "https://archive.org/download/leerosevere_musicforpodcasts_6/Lee%20Rosevere%20-%20Music%20For%20Podcasts%206%20-%2011%20It%20Was%20Like%20That%20When%20I%20Got%20Here.mp3",
+          "sha256": "3295f45f7d07d995a97b805922a101d598bf3ab87e1a8cb4641a86ec695c6afd"
+        },
+        {
+          "n": 4,
+          "title": "Don't Trust the Cloud",
+          "url": "https://archive.org/download/leerosevere_musicforpodcasts_6/Lee%20Rosevere%20-%20Music%20For%20Podcasts%206%20-%2012%20Don%27t%20Trust%20the%20Cloud.mp3",
+          "sha256": "deb3a38bcd3733e750b1bc3d0334112fecfa99b3435a4f9cecc621f87d627b1e"
+        },
+        {
+          "n": 5,
+          "title": "All I Have Left Are These Photographs",
+          "url": "https://archive.org/download/leerosevere_musicforpodcasts_6/Lee%20Rosevere%20-%20Music%20For%20Podcasts%206%20-%2013%20All%20I%20Have%20Left%20Are%20These%20Photographs.mp3",
+          "sha256": "99dc9fc9298c03d8208c64dd4592aca13b17a522d84e87cd17aabc22b6163033"
+        },
+        {
+          "n": 6,
+          "title": "Three Things You Need to Know About Today",
+          "url": "https://archive.org/download/leerosevere_musicforpodcasts_6/Lee%20Rosevere%20-%20Music%20For%20Podcasts%206%20-%2014%20Three%20Things%20You%20Need%20to%20Know%20About%20Today.mp3",
+          "sha256": "de7231f25252305e768c0286d88ac49c37ac63f09d35b7c76ddbf09e941b76f3"
+        },
+        {
+          "n": 7,
+          "title": "Where Was I?",
+          "url": "https://archive.org/download/leerosevere_musicforpodcasts_6/Lee%20Rosevere%20-%20Music%20For%20Podcasts%206%20-%2015%20Where%20Was%20I-.mp3",
+          "sha256": "7bf76a71c2cb375ef18adf9f69e5d5aba658d2d315a97aa964784b054508946d"
+        },
+        {
+          "n": 8,
+          "title": "The Little Painter Man",
+          "url": "https://archive.org/download/leerosevere_musicforpodcasts_6/Lee%20Rosevere%20-%20Music%20For%20Podcasts%206%20-%2016%20The%20Little%20Painter%20Man.mp3",
+          "sha256": "f66c4e785147a20599d43bb49aeecdcd5cf684a9a5ecd8b046c5932abd021a62"
+        },
+        {
+          "n": 9,
+          "title": "We Don't Know How it Ends",
+          "url": "https://archive.org/download/leerosevere_musicforpodcasts_6/Lee%20Rosevere%20-%20Music%20For%20Podcasts%206%20-%2017%20We%20Don%27t%20Know%20How%20it%20Ends.mp3",
+          "sha256": "ea516419d5789a929ebc7201b0974f7e287e7ca25966575a428ec5219f765802"
+        },
+        {
+          "n": 10,
+          "title": "Thought Bubbles",
+          "url": "https://archive.org/download/leerosevere_musicforpodcasts_6/Lee%20Rosevere%20-%20Music%20For%20Podcasts%206%20-%2002%20Thought%20Bubbles.mp3",
+          "sha256": "02019a835ccdefa3f001bb3a69733957efb86a2cdcd11433b772b164d70feeab"
+        },
+        {
+          "n": 11,
+          "title": "Going In Circles",
+          "url": "https://archive.org/download/leerosevere_musicforpodcasts_6/Lee%20Rosevere%20-%20Music%20For%20Podcasts%206%20-%2003%20Going%20In%20Circles.mp3",
+          "sha256": "0dd018b2377cd0257c7a82c69e40abdd0663127a265246e998fd5298de8345c7"
+        },
+        {
+          "n": 12,
+          "title": "Bigger Questions",
+          "url": "https://archive.org/download/leerosevere_musicforpodcasts_6/Lee%20Rosevere%20-%20Music%20For%20Podcasts%206%20-%2004%20Bigger%20Questions.mp3",
+          "sha256": "2619c8d0b2234dda9ee6b8f38763f26f72808270c8f7b249b70a838484ec0a4e"
+        },
+        {
+          "n": 13,
+          "title": "Making It Look Easy",
+          "url": "https://archive.org/download/leerosevere_musicforpodcasts_6/Lee%20Rosevere%20-%20Music%20For%20Podcasts%206%20-%2005%20Making%20It%20Look%20Easy.mp3",
+          "sha256": "4f1bc622469d5c84ec76c61f04c2a594bf9cd80f88d93557e6994f12148df333"
+        },
+        {
+          "n": 14,
+          "title": "Cloudloop",
+          "url": "https://archive.org/download/leerosevere_musicforpodcasts_6/Lee%20Rosevere%20-%20Music%20For%20Podcasts%206%20-%2006%20Cloudloop.mp3",
+          "sha256": "5a4d328f2b6fedde688b24265f5514cc15d8ce158c057b3d4c7726297d2b3bbe"
+        }
+      ],
+      "cover_sha256": "13c86c7176cd58f4ffd58a41e4eb20fed95fc12a452e8467be759c99882aaa5c"
+    },
+    {
+      "album": "Music For Podcasts 4",
+      "artist": "Lee Rosevere",
+      "year": 2017,
+      "licence": "CC BY 3.0",
+      "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+      "source_page": "https://archive.org/details/MusicForPodcasts04",
+      "cover_url": "https://archive.org/download/MusicForPodcasts04/cover.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "ambient",
+        "electronic"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "As I Was Saying",
+          "url": "https://archive.org/download/MusicForPodcasts04/Lee%20Rosevere%20-%20Music%20for%20Podcasts%204%20-%2001%20As%20I%20Was%20Saying.mp3",
+          "sha256": "7c34c64c6ee4fb4e50c1500625c0a700b57ab5d2bf52657eee9989cf1261fc44"
+        },
+        {
+          "n": 2,
+          "title": "Not Alone",
+          "url": "https://archive.org/download/MusicForPodcasts04/Lee%20Rosevere%20-%20Music%20for%20Podcasts%204%20-%2010%20Not%20Alone.mp3",
+          "sha256": "2a3dffa3349f714251d3d27340a8c1be62ceceb78c2204b2fc6b24a2b5a055af"
+        },
+        {
+          "n": 3,
+          "title": "Keeping Stuff Together",
+          "url": "https://archive.org/download/MusicForPodcasts04/Lee%20Rosevere%20-%20Music%20for%20Podcasts%204%20-%2011%20Keeping%20Stuff%20Together.mp3",
+          "sha256": "b95ae7f2b171524789768e84f07c3cfd3050eaa67914b76b4f119e531f6ac051"
+        },
+        {
+          "n": 4,
+          "title": "Vaping in L.A.",
+          "url": "https://archive.org/download/MusicForPodcasts04/Lee%20Rosevere%20-%20Music%20for%20Podcasts%204%20-%2012%20Vaping%20in%20L.A..mp3",
+          "sha256": "e17844d218dce804b1d08bda0b9f2107b42435f3bfeb0e5e8aee17626442c556"
+        },
+        {
+          "n": 5,
+          "title": "What's Behind the Door",
+          "url": "https://archive.org/download/MusicForPodcasts04/Lee%20Rosevere%20-%20Music%20for%20Podcasts%204%20-%2013%20What%27s%20Behind%20the%20Door.mp3",
+          "sha256": "e0fee530f018e716dae090e5d7a88c4c85bfb0c7fa20f855f9045866bed5c392"
+        },
+        {
+          "n": 6,
+          "title": "The Nightmare",
+          "url": "https://archive.org/download/MusicForPodcasts04/Lee%20Rosevere%20-%20Music%20for%20Podcasts%204%20-%2014%20The%20Nightmare.mp3",
+          "sha256": "734d5ecc3388307f41cf4189b5f2633bd834976ddf91195bc6a1187b91bdc21e"
+        },
+        {
+          "n": 7,
+          "title": "Early Morning Song (Finch Duet)",
+          "url": "https://archive.org/download/MusicForPodcasts04/Lee%20Rosevere%20-%20Music%20for%20Podcasts%204%20-%2015%20Early%20Morning%20Song%20%28Finch%20Duet%29.mp3",
+          "sha256": "c3e70b20b85995889436a70b320ddac893162b9e1383115af7eebe6d6806d473"
+        },
+        {
+          "n": 8,
+          "title": "Sad Marimba Planet",
+          "url": "https://archive.org/download/MusicForPodcasts04/Lee%20Rosevere%20-%20Music%20for%20Podcasts%204%20-%2002%20Sad%20Marimba%20Planet.mp3",
+          "sha256": "c52bee492c8680f2a20e86785508dc1657831a57cc0da65eb623ef0510946179"
+        },
+        {
+          "n": 9,
+          "title": "Small Steps",
+          "url": "https://archive.org/download/MusicForPodcasts04/Lee%20Rosevere%20-%20Music%20for%20Podcasts%204%20-%2003%20Small%20Steps.mp3",
+          "sha256": "b639627fb496efa0b2692c3a8a5f16cf440d35c46fdabab0cc9f3daf5f3272bf"
+        },
+        {
+          "n": 10,
+          "title": "New Day",
+          "url": "https://archive.org/download/MusicForPodcasts04/Lee%20Rosevere%20-%20Music%20for%20Podcasts%204%20-%2004%20New%20Day.mp3",
+          "sha256": "95d59050d98d6c44c5c6c5fca0d5552bb788218f4028a93386711f50f16f98fa"
+        },
+        {
+          "n": 11,
+          "title": "How I Used To See The Stars",
+          "url": "https://archive.org/download/MusicForPodcasts04/Lee%20Rosevere%20-%20Music%20for%20Podcasts%204%20-%2005%20How%20I%20Used%20To%20See%20The%20Stars.mp3",
+          "sha256": "08f6e87cf05a2998f5949391e68aa77c071fad39a07ad417d385b022873bd732"
+        },
+        {
+          "n": 12,
+          "title": "Night Caves",
+          "url": "https://archive.org/download/MusicForPodcasts04/Lee%20Rosevere%20-%20Music%20for%20Podcasts%204%20-%2006%20Night%20Caves.mp3",
+          "sha256": "6a7d37f7b99e3a167cad80a43e70716e6fcf4d28915cc684f6b5af5bb7ebf167"
+        },
+        {
+          "n": 13,
+          "title": "Expectations",
+          "url": "https://archive.org/download/MusicForPodcasts04/Lee%20Rosevere%20-%20Music%20for%20Podcasts%204%20-%2007%20Expectations.mp3",
+          "sha256": "6ee895bf352213c27c839734e0b00417bde97855f6035484cad4f54b609fca89"
+        },
+        {
+          "n": 14,
+          "title": "More On That Later",
+          "url": "https://archive.org/download/MusicForPodcasts04/Lee%20Rosevere%20-%20Music%20for%20Podcasts%204%20-%2008%20More%20On%20That%20Later.mp3",
+          "sha256": "85482a5088dd119ca9fc45814fac10fa0ce9c6e7f0e85efcae2d1630d0775f0a"
+        }
+      ],
+      "cover_sha256": "5ea2701ce83914e324590d957e05951fb21ff883138a0aa6d83c2065cc920f18"
+    },
+    {
+      "album": "Public Domain",
+      "artist": "Tryad",
+      "year": 2005,
+      "licence": "CC BY-SA 2.5",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/2.5/",
+      "source_page": "https://archive.org/details/Tryad_-_Public_Domain",
+      "cover_url": "https://archive.org/download/Tryad_-_Public_Domain/Tryad_-_Public_Domain_-_Cover.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "trip-hop",
+        "electronic"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Intro (a.k.a., The Samplist)",
+          "url": "https://archive.org/download/Tryad_-_Public_Domain/Tryad_-_01_-_Intro_-_a_k_a_-_The_Samplist.mp3",
+          "sha256": "c20d1021688f03588b2f74d2160ee80e5627d110f7be18ff9812ffaaf87addb3"
+        },
+        {
+          "n": 2,
+          "title": "Intro (a.k.a., The Samplist)",
+          "url": "https://archive.org/download/Tryad_-_Public_Domain/Tryad_-_01_-_Intro_-_a_k_a_-_The_Samplist_64kb.mp3",
+          "sha256": "2be892dda3c69c8cc6588ea8a15d458215057f00406ce16764db1a2b0685e4ca"
+        },
+        {
+          "n": 3,
+          "title": "The Final Rewind",
+          "url": "https://archive.org/download/Tryad_-_Public_Domain/Tryad_-_02_-_The_Final_Rewind.mp3",
+          "sha256": "5a6ecdba8573efcd8f930a47422058c12a68cbce8830ee7c98cc1fb059807142"
+        },
+        {
+          "n": 4,
+          "title": "The Final Rewind",
+          "url": "https://archive.org/download/Tryad_-_Public_Domain/Tryad_-_02_-_The_Final_Rewind_64kb.mp3",
+          "sha256": "939dc10350486a1ff8e61cbbacc7152b349929d0f3e9a3fc8ab0863401671410"
+        },
+        {
+          "n": 5,
+          "title": "I See",
+          "url": "https://archive.org/download/Tryad_-_Public_Domain/Tryad_-_03_-_I_See.mp3",
+          "sha256": "545e64387e2efa5eb2ca25ffad313f807c1bcec86ef4bbbf1edcb239e81d6cf0"
+        },
+        {
+          "n": 6,
+          "title": "I See",
+          "url": "https://archive.org/download/Tryad_-_Public_Domain/Tryad_-_03_-_I_See_64kb.mp3",
+          "sha256": "f12876ad26ae42e80ed70274b07ef6b700af6711e4b43a3d6dab9be6e3212cfd"
+        },
+        {
+          "n": 7,
+          "title": "Our Lives Change",
+          "url": "https://archive.org/download/Tryad_-_Public_Domain/Tryad_-_04_-_Our_Lives_Change.mp3",
+          "sha256": "462b4b5fcf735846487ebcf2af5f413c0e12e58523cd137002536256b963c4d5"
+        },
+        {
+          "n": 8,
+          "title": "Our Lives Change",
+          "url": "https://archive.org/download/Tryad_-_Public_Domain/Tryad_-_04_-_Our_Lives_Change_64kb.mp3",
+          "sha256": "fba509b5e0b7957e3fb1aa6f507337c560635df5f4091773f18147e19eedc999"
+        },
+        {
+          "n": 9,
+          "title": "Seduction",
+          "url": "https://archive.org/download/Tryad_-_Public_Domain/Tryad_-_05_-_Seduction.mp3",
+          "sha256": "5b50bbf3b4837801b837e0fed9ee894b4ff8f2e6e14a12dd621e30eb216f5a5a"
+        },
+        {
+          "n": 10,
+          "title": "Seduction",
+          "url": "https://archive.org/download/Tryad_-_Public_Domain/Tryad_-_05_-_Seduction_64kb.mp3",
+          "sha256": "5ad8e6559bf5fc024255080fe3e798575e25f969a3f820d7fa6b7872db3d3e83"
+        },
+        {
+          "n": 11,
+          "title": "Witness",
+          "url": "https://archive.org/download/Tryad_-_Public_Domain/Tryad_-_06_-_Witness.mp3",
+          "sha256": "09e064c6883d195168b3fcdd7b46dfe207d5a2b200b890a0db87ba04682b2d39"
+        },
+        {
+          "n": 12,
+          "title": "Witness",
+          "url": "https://archive.org/download/Tryad_-_Public_Domain/Tryad_-_06_-_Witness_64kb.mp3",
+          "sha256": "102ba91616f21a44af0837974201f4a2a8d6e1cd4de88f07f42952d59a9855d6"
+        },
+        {
+          "n": 13,
+          "title": "Beat Into Submission (Solo)",
+          "url": "https://archive.org/download/Tryad_-_Public_Domain/Tryad_-_07_-_Beat_Into_Submission_-_Solo.mp3",
+          "sha256": "044587bceb08fe7e39eb27320a8f83b076f0f0ddfc6d57fe31d193fb9c2f6380"
+        },
+        {
+          "n": 14,
+          "title": "Beat Into Submission (Solo)",
+          "url": "https://archive.org/download/Tryad_-_Public_Domain/Tryad_-_07_-_Beat_Into_Submission_-_Solo_64kb.mp3",
+          "sha256": "332ceaef9b7b95faffad6836bae1b441c9b9cd8cb5f9d0b1fc69dd7b5f7aa3fb"
+        }
+      ],
+      "cover_sha256": "0bec1ddb4ae48e72ded852749ea0296cec21d95ce74fba9ad83de5fb36bedab9"
+    },
+    {
+      "album": "Home EP",
+      "artist": "Orchestral Movement of 1932",
+      "year": null,
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/us/",
+      "source_page": "https://archive.org/details/HomeEp",
+      "cover_url": "https://archive.org/download/HomeEp/Home.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "folk",
+        "electronic"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "01 - Lemon Chocolate",
+          "url": "https://archive.org/download/HomeEp/01-LemonChocolate.mp3",
+          "sha256": "c7c4fa6dbf2ebce0c3aca7ff42a80c9c8962f4a9592ffb18ec77baa00e7948f8"
+        },
+        {
+          "n": 2,
+          "title": "01 - Lemon Chocolate",
+          "url": "https://archive.org/download/HomeEp/01-LemonChocolate_64kb.mp3",
+          "sha256": "f7afbb71d4f6fa086f3f2c1ee6f113be780a292128d9dd5d3fee22d0a53c63a9"
+        },
+        {
+          "n": 3,
+          "title": "02 - Hit The Water",
+          "url": "https://archive.org/download/HomeEp/02-HitTheWater.mp3",
+          "sha256": "464cd7de65dcafbbb439b96c41cc24fd614e53818da40c4a46adf79632f5bf72"
+        },
+        {
+          "n": 4,
+          "title": "02 - Hit The Water",
+          "url": "https://archive.org/download/HomeEp/02-HitTheWater_64kb.mp3",
+          "sha256": "c150c77115047d0052ec59b493073e42169283e945d8a1a5fc9eb6dfc7173209"
+        },
+        {
+          "n": 5,
+          "title": "03 - Coasting",
+          "url": "https://archive.org/download/HomeEp/03-Coasting.mp3",
+          "sha256": "61560590d846e2e3bc29489c8200e553550325945ce0fa1c729ad4538becc1dc"
+        },
+        {
+          "n": 6,
+          "title": "03 - Coasting",
+          "url": "https://archive.org/download/HomeEp/03-Coasting_64kb.mp3",
+          "sha256": "cba9c08ca07c513d6401c16588ba8b9a9a241f4fbb5c97b723b46a601f825940"
+        },
+        {
+          "n": 7,
+          "title": "04 - The Wrong Time",
+          "url": "https://archive.org/download/HomeEp/04-TheWrongTime.mp3",
+          "sha256": "482e48eca91e9595c6f0d58e6a2a1fe1bfae4bc59c39f32106ceafbf3a427f1f"
+        },
+        {
+          "n": 8,
+          "title": "04 - The Wrong Time",
+          "url": "https://archive.org/download/HomeEp/04-TheWrongTime_64kb.mp3",
+          "sha256": "56fdbe92c25072d68ff52163e601afd7e8756f889f65fcc9128f51692577fb14"
+        },
+        {
+          "n": 9,
+          "title": "05 - Home",
+          "url": "https://archive.org/download/HomeEp/05-Home.mp3",
+          "sha256": "d87d5ca837850fcee0a5c3a611e7a315359c4fff2484f323ee7a031edc32efa0"
+        },
+        {
+          "n": 10,
+          "title": "05 - Home",
+          "url": "https://archive.org/download/HomeEp/05-Home_64kb.mp3",
+          "sha256": "d3c5be078fae085da8cdb153ffd5273620adda631871c5a1f7755cd10ed206de"
+        }
+      ],
+      "cover_sha256": "ec85ea05d69ee96388ec51bd27b89173b10f791f7e1564565e0d263ca431bb23"
+    },
+    {
+      "album": "Ío",
+      "artist": "Orquesta Arrecife",
+      "year": null,
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/4.0/",
+      "source_page": "https://archive.org/details/f_Io_127",
+      "cover_url": "https://archive.org/download/f_Io_127/oCover2.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "jazz",
+        "ambient",
+        "piano"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "1 Asteroides Cm",
+          "url": "https://archive.org/download/f_Io_127/1%20Asteroides%20Cm.mp3",
+          "sha256": "ea058275e5879dfda1ee830be10f92e592771a3ff63538dc09bb0a7e3d1f1ea6"
+        },
+        {
+          "n": 2,
+          "title": "2 Space swim E remastered",
+          "url": "https://archive.org/download/f_Io_127/2%20Space%20swim%20E%20remastered.mp3",
+          "sha256": "372f36e99aefb5bfb65f5f9c4879d63c9cd2991be0699e2a5c6e927c58efea90"
+        },
+        {
+          "n": 3,
+          "title": "3 La estación F#",
+          "url": "https://archive.org/download/f_Io_127/3%20La%20estaci%C3%B3n%20F%23.mp3",
+          "sha256": "170ca3a7e8cf5d92dbe19f3338ef63b46c5d4b26a5850741ebe99d3c7dc0d955"
+        },
+        {
+          "n": 4,
+          "title": "4 Villancico alient Am",
+          "url": "https://archive.org/download/f_Io_127/4%20Villancico%20alient%20Am.mp3",
+          "sha256": "dd357dd8557db6d5a3b58e85c0418d1b22ca6d80529cc6a385dd321a2de60a21"
+        },
+        {
+          "n": 5,
+          "title": "5 Salutaciones Marcianas B",
+          "url": "https://archive.org/download/f_Io_127/5%20Salutaciones%20Marcianas%20B.mp3",
+          "sha256": "eb7d092a7fb7253f4ce146f4a69a5213f2c24eb613dc1adcb6481f53358552b9"
+        },
+        {
+          "n": 6,
+          "title": "6 Bob A",
+          "url": "https://archive.org/download/f_Io_127/6%20Bob%20A.mp3",
+          "sha256": "402d7e2311eaccbe2721f1055c8b27be84f8482807fa79f2fe5b32fe43854b4f"
+        },
+        {
+          "n": 7,
+          "title": "7 Aurora F",
+          "url": "https://archive.org/download/f_Io_127/7%20Aurora%20F.mp3",
+          "sha256": "8c4eed86aedd5b7dec54c304a0e4768ea0c6c5d9fea491b5fc1c29e6b64df403"
+        },
+        {
+          "n": 8,
+          "title": "8 Esclavos orbitales D",
+          "url": "https://archive.org/download/f_Io_127/8%20Esclavos%20orbitales%20D.mp3",
+          "sha256": "ede678ee52304447c834b014a494b7ac4ffb8d0dcb0034df2ba259e79c7d29f7"
+        }
+      ],
+      "cover_sha256": "6e5de163abbb840d3efae610d9eaedd98dd6c0c0b9c3f7ff42f0f58fe5f347b3"
+    },
+    {
+      "album": "Tale On The Late",
+      "artist": "Komiku",
+      "year": null,
+      "licence": "CC0 1.0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source_page": "https://archive.org/details/Komiku-TaleOnTheLate",
+      "cover_url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_Tale_on_the_Late_-_2018041043811630.png.jpeg",
+      "cover_licence_same": true,
+      "genres": [
+        "soundtrack",
+        "chiptune",
+        "electronic"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Tale on the Late (Main Theme)",
+          "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku%20-%20Tale%20on%20the%20Late%20-%2001%20Tale%20on%20the%20Late%20%28Main%20Theme%29.mp3",
+          "sha256": "2930f4ce618df59f80556b5d98a68534ca9bfc0c16b793be8002e0d63d2a51c7"
+        },
+        {
+          "n": 2,
+          "title": "Tale on the Late (Main Theme)",
+          "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_01_-_Tale_on_the_Late_Main_Theme.mp3",
+          "sha256": "c338be087bdc32dffcf5b2996c7469fc56a48c7dc69e518eb9e95581be2f0f1f"
+        },
+        {
+          "n": 3,
+          "title": "Is everything of this is true ?",
+          "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku%20-%20Tale%20on%20the%20Late%20-%2010%20Is%20everything%20of%20this%20is%20true%20-.mp3",
+          "sha256": "0da487229cf8103a747558aeb971cd04f516ed3397f307d832a58b364a35be0e"
+        },
+        {
+          "n": 4,
+          "title": "Is everything of this is true ?",
+          "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_10_-_Is_everything_of_this_is_true_.mp3",
+          "sha256": "46e1f0dc3696eeab2e450173473fa4f2dea38363da23d7842989b7b527d9dd26"
+        },
+        {
+          "n": 5,
+          "title": "Friends, 2068",
+          "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku%20-%20Tale%20on%20the%20Late%20-%2011%20Friends%2C%202068.mp3",
+          "sha256": "efb616ec40cba4cfed8cf069ca4fe148812fa9c64627c18886ef8d975c32edd8"
+        },
+        {
+          "n": 6,
+          "title": "Friends, 2068",
+          "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_11_-_Friends_2068.mp3",
+          "sha256": "17cc39097b71a9885a0a459d8352d3efc802bbe0de8106c5217cbcd9559fee35"
+        },
+        {
+          "n": 7,
+          "title": "We have to do something",
+          "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku%20-%20Tale%20on%20the%20Late%20-%2012%20We%20have%20to%20do%20something.mp3",
+          "sha256": "4e847a9f6874b684fcfbf8928ba84d186a29c7c98bf843227ec33e37f33c1f5a"
+        },
+        {
+          "n": 8,
+          "title": "We have to do something",
+          "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_12_-_We_have_to_do_something.mp3",
+          "sha256": "75c6bb66ce58df02549224891fea885d6ee72b4f08fe5b0983226793767a485f"
+        },
+        {
+          "n": 9,
+          "title": "The Wind",
+          "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku%20-%20Tale%20on%20the%20Late%20-%2013%20The%20Wind.mp3",
+          "sha256": "c97be76683a4c627a99fdb2c18b629b84fbb3cebaffb2aaa0594c8ea3eb9a7fb"
+        },
+        {
+          "n": 10,
+          "title": "The Wind",
+          "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_13_-_The_Wind.mp3",
+          "sha256": "f5b9e027f8b27e0e60b2d750c9d7cc72da94b6d3a31ec3d9e8a440c0733c1dba"
+        },
+        {
+          "n": 11,
+          "title": "Facing it",
+          "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku%20-%20Tale%20on%20the%20Late%20-%2014%20Facing%20it.mp3",
+          "sha256": "10747841a807f26cb20affbe0a3cf822acd0658897c3c5eede5926b06d0dbc7d"
+        },
+        {
+          "n": 12,
+          "title": "Facing it",
+          "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_14_-_Facing_it.mp3",
+          "sha256": "9b80ffe366a30f3c1f255fca3eb73ea4adc7662e246bb8643bfd0dc380ed9a60"
+        }
+      ],
+      "cover_sha256": "7707582f04303f915290ceb7476f048741c1f8b320ec3e8ef93da1b0ae5686ce"
+    },
+    {
+      "album": "Instrumental R&B Beats to Sing or Rap On",
+      "artist": "Loyalty Freak Music",
+      "year": 2018,
+      "licence": "CC0 1.0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source_page": "https://archive.org/details/LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON",
+      "cover_url": "https://archive.org/download/LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON/Loyalty_Freak_Music_-_INSTRUMENTAL_RB_BEATS_TO_SING_OR_RAP_ON_-_2018051541837121.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "hip-hop",
+        "r&b"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Sunglasses",
+          "url": "https://archive.org/download/LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON/Loyalty%20Freak%20Music%20-%20INSTRUMENTAL%20R%26B%20BEATS%20TO%20SING%20OR%20RAP%20ON%20-%2001%20Sunglasses.mp3",
+          "sha256": "36bd3388cc3809fa04a32008e684bde8fb116e6d92ba02283a5158dee2baa0e2"
+        },
+        {
+          "n": 2,
+          "title": "Sunglasses",
+          "url": "https://archive.org/download/LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON/Loyalty_Freak_Music_-_01_-_Sunglasses.mp3",
+          "sha256": "c31c4c0888b8aba0cb5d4e4b521eeeb85ccb62e7fa7c496b1879d69a9211545c"
+        },
+        {
+          "n": 3,
+          "title": "Slow Pogo",
+          "url": "https://archive.org/download/LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON/Loyalty%20Freak%20Music%20-%20INSTRUMENTAL%20R%26B%20BEATS%20TO%20SING%20OR%20RAP%20ON%20-%2010%20Slow%20Pogo.mp3",
+          "sha256": "b57a3ba96970ac17988dca8be34a28e3b50b4fe9356264d177e95c3ab9c35795"
+        },
+        {
+          "n": 4,
+          "title": "Slow Pogo",
+          "url": "https://archive.org/download/LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON/Loyalty_Freak_Music_-_10_-_Slow_Pogo.mp3",
+          "sha256": "63c91b3b1e1aa611dc7661683d232f7831b313620b44fdf34df4ba2baffd2810"
+        },
+        {
+          "n": 5,
+          "title": "Let's be serious a second",
+          "url": "https://archive.org/download/LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON/Loyalty%20Freak%20Music%20-%20INSTRUMENTAL%20R%26B%20BEATS%20TO%20SING%20OR%20RAP%20ON%20-%2011%20Let%27s%20be%20serious%20a%20second.mp3",
+          "sha256": "98fded237b5cf58621b7833ff1ab79f0e908c4acbe94a864914b91b5573c698f"
+        },
+        {
+          "n": 6,
+          "title": "Let's be serious a second",
+          "url": "https://archive.org/download/LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON/Loyalty_Freak_Music_-_11_-_Lets_be_serious_a_second.mp3",
+          "sha256": "b6e2dbc33bb25ceb376995ec6b2662471311a6b68194ba7de0216a4f982fb9c2"
+        },
+        {
+          "n": 7,
+          "title": "Enby",
+          "url": "https://archive.org/download/LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON/Loyalty%20Freak%20Music%20-%20INSTRUMENTAL%20R%26B%20BEATS%20TO%20SING%20OR%20RAP%20ON%20-%2012%20Enby.mp3",
+          "sha256": "1221191beac1681f84d2241c2249d37dd6c3d39e0bf4f1a32e5038e6537edb70"
+        },
+        {
+          "n": 8,
+          "title": "Enby",
+          "url": "https://archive.org/download/LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON/Loyalty_Freak_Music_-_12_-_Enby.mp3",
+          "sha256": "cb2009ca1aafb54456267e8a6b6abd690c7a343c664932c161bb76bbfffef873"
+        },
+        {
+          "n": 9,
+          "title": "Harsh Love",
+          "url": "https://archive.org/download/LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON/Loyalty%20Freak%20Music%20-%20INSTRUMENTAL%20R%26B%20BEATS%20TO%20SING%20OR%20RAP%20ON%20-%2013%20Harsh%20Love.mp3",
+          "sha256": "cbf63274c0e08fbd271d1a4afd818ca205289707f47fa0b8c378dfe292826d18"
+        },
+        {
+          "n": 10,
+          "title": "Harsh Love",
+          "url": "https://archive.org/download/LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON/Loyalty_Freak_Music_-_13_-_Harsh_Love.mp3",
+          "sha256": "ff14799212b15f14601a909a6f98348e65fe5f9f9ae355876c35316dab4f8566"
+        },
+        {
+          "n": 11,
+          "title": "The Decision",
+          "url": "https://archive.org/download/LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON/Loyalty%20Freak%20Music%20-%20INSTRUMENTAL%20R%26B%20BEATS%20TO%20SING%20OR%20RAP%20ON%20-%2014%20The%20Decision.mp3",
+          "sha256": "c91b325eb21779083915d54f6f1a69b4a97c0ebf14c6555548fbb4afa0b17ca6"
+        },
+        {
+          "n": 12,
+          "title": "The Decision",
+          "url": "https://archive.org/download/LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON/Loyalty_Freak_Music_-_14_-_The_Decision.mp3",
+          "sha256": "059577ec1de555242745e0c5fa17d4a08390e3f35caab7bb8ba73b7a1826f0a9"
+        }
+      ],
+      "cover_sha256": "b90d2e105bc352342f4d7fe395396adb149f18e85051d9255cf33274d3083f03"
+    },
+    {
+      "album": "Hyper Metal",
+      "artist": "Loyalty Freak Music",
+      "year": null,
+      "licence": "CC0 1.0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source_page": "https://archive.org/details/LoyaltyFreakMusicHYPERMETAL2017122060804395",
+      "cover_url": "https://archive.org/download/LoyaltyFreakMusicHYPERMETAL2017122060804395/Loyalty_Freak_Music_-_HYPER_METAL__-_2017122060804395.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "metal",
+        "rock"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Loyalty Freak Music - HYPER METAL ! - 01 HYPRA METAL",
+          "url": "https://archive.org/download/LoyaltyFreakMusicHYPERMETAL2017122060804395/LoyaltyFreakMusic-HyperMetal-01HypraMetal.mp3",
+          "sha256": "81811f3d4a5a6b1c4e33f64170b3da7556ccf02eeec3667c8c36628913db15aa"
+        },
+        {
+          "n": 2,
+          "title": "Loyalty Freak Music - HYPER METAL ! - 02 MAXI METAL",
+          "url": "https://archive.org/download/LoyaltyFreakMusicHYPERMETAL2017122060804395/LoyaltyFreakMusic-HyperMetal-02MaxiMetal.mp3",
+          "sha256": "cd0757f8976e98d0fa1fc814fca4b02582a63e898f495d3bd015cfa4ad18be24"
+        },
+        {
+          "n": 3,
+          "title": "Loyalty Freak Music - HYPER METAL ! - 03 MEGA METAL",
+          "url": "https://archive.org/download/LoyaltyFreakMusicHYPERMETAL2017122060804395/LoyaltyFreakMusic-HyperMetal-03MegaMetal.mp3",
+          "sha256": "56ce947af1e5536978a9b8370ddc7f3dc22fc1b6263495f90aa3ea38b03d8bf5"
+        },
+        {
+          "n": 4,
+          "title": "Loyalty Freak Music - HYPER METAL ! - 04 ULTRA METAL",
+          "url": "https://archive.org/download/LoyaltyFreakMusicHYPERMETAL2017122060804395/LoyaltyFreakMusic-HyperMetal-04UltraMetal.mp3",
+          "sha256": "fc8c411c4aa08bf7e4bff5ccedae3961a732e1fe61f34e27f08533526437d2ca"
+        },
+        {
+          "n": 5,
+          "title": "Loyalty Freak Music - HYPER METAL ! - 05 EXTRA METAL",
+          "url": "https://archive.org/download/LoyaltyFreakMusicHYPERMETAL2017122060804395/LoyaltyFreakMusic-HyperMetal-05ExtraMetal.mp3",
+          "sha256": "39d9caa8a2c54aa2b7a7adcdb5f0b6b59e84486e977159896e7e3b4c4b0cdaac"
+        },
+        {
+          "n": 6,
+          "title": "Loyalty Freak Music - HYPER METAL ! - 06 SUPER METAL",
+          "url": "https://archive.org/download/LoyaltyFreakMusicHYPERMETAL2017122060804395/LoyaltyFreakMusic-HyperMetal-06SuperMetal.mp3",
+          "sha256": "c4f9efd7ba5265a4ab44e971dae1733d5af55c6044667078f6843a5ff95bc5df"
+        },
+        {
+          "n": 7,
+          "title": "Loyalty Freak Music - HYPER METAL ! - 07 GIGA METAL",
+          "url": "https://archive.org/download/LoyaltyFreakMusicHYPERMETAL2017122060804395/LoyaltyFreakMusic-HyperMetal-07GigaMetal.mp3",
+          "sha256": "6c71695bda9d9a54268a646dde3d299a177e0b0fa75fd30ace89172b8f60ab60"
+        },
+        {
+          "n": 8,
+          "title": "Loyalty Freak Music - HYPER METAL ! - 08 ULTIMATE METAL",
+          "url": "https://archive.org/download/LoyaltyFreakMusicHYPERMETAL2017122060804395/LoyaltyFreakMusic-HyperMetal-08UltimateMetal.mp3",
+          "sha256": "1162c0ebe990418ce47f1729fe708c052592e7a8141e8c5f546e7e2bec4d4851"
+        }
+      ],
+      "cover_sha256": "d37f3ce4d73757d8cfc614d443fafc5c4c99746a0143ddbefa2b5d866f085be9"
+    },
+    {
+      "album": "Lofi Ambient Songs",
+      "artist": "Loyalty Freak Music",
+      "year": 2021,
+      "licence": "CC0 1.0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source_page": "https://archive.org/details/loyalty-freak-music-lofi-ambient-songs",
+      "cover_url": "https://archive.org/download/loyalty-freak-music-lofi-ambient-songs/cover.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "ambient",
+        "lo-fi"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "Lack of Color - Drowning in your smile",
+          "url": "https://archive.org/download/loyalty-freak-music-lofi-ambient-songs/Loyalty%20Freak%20Music%20-%20LOFI%20AMBIENT%20SONGS%20%21%20-%2001%20Lack%20of%20Color%20-%20Drowning%20in%20your%20smile.mp3",
+          "sha256": "2108612445b98048dcf5f2ae82919161d56231d10d61000e1e78585120307aff"
+        },
+        {
+          "n": 2,
+          "title": "Lack of Color - Dancing in the street",
+          "url": "https://archive.org/download/loyalty-freak-music-lofi-ambient-songs/Loyalty%20Freak%20Music%20-%20LOFI%20AMBIENT%20SONGS%20%21%20-%2002%20Lack%20of%20Color%20-%20Dancing%20in%20the%20street.mp3",
+          "sha256": "4bae16104c9bb6bf9f3937b75c94baf6bcf338626e60fd6509fac982c1303690"
+        },
+        {
+          "n": 3,
+          "title": "Lack of Color - Aeroplane",
+          "url": "https://archive.org/download/loyalty-freak-music-lofi-ambient-songs/Loyalty%20Freak%20Music%20-%20LOFI%20AMBIENT%20SONGS%20%21%20-%2003%20Lack%20of%20Color%20-%20Aeroplane.mp3",
+          "sha256": "eeabd714c524b4f8b206463ab4b836aaf5d2a17fca36578c9f179cb3026d3acb"
+        },
+        {
+          "n": 4,
+          "title": "Lack of Color - I'm glad you are here with me",
+          "url": "https://archive.org/download/loyalty-freak-music-lofi-ambient-songs/Loyalty%20Freak%20Music%20-%20LOFI%20AMBIENT%20SONGS%20%21%20-%2004%20Lack%20of%20Color%20-%20I%27m%20glad%20you%20are%20here%20with%20me.mp3",
+          "sha256": "d5f815958d110fd81b305aecd2aae708a6239c858e7ae369c22e4b95b1956cc8"
+        },
+        {
+          "n": 5,
+          "title": "Crying those tears I've kept so long",
+          "url": "https://archive.org/download/loyalty-freak-music-lofi-ambient-songs/Loyalty%20Freak%20Music%20-%20LOFI%20AMBIENT%20SONGS%20%21%20-%2005%20Crying%20those%20tears%20I%27ve%20kept%20so%20long.mp3",
+          "sha256": "52e23d4ad0ed414ac1f18de6625a4056893143ce828f440a60690344e0ec5860"
+        },
+        {
+          "n": 6,
+          "title": "This pain is soft but here",
+          "url": "https://archive.org/download/loyalty-freak-music-lofi-ambient-songs/Loyalty%20Freak%20Music%20-%20LOFI%20AMBIENT%20SONGS%20%21%20-%2006%20This%20pain%20is%20soft%20but%20here.mp3",
+          "sha256": "12b307253599e75240fd1d7286212c8c0e4d6d70693c7129d65a3993a9446554"
+        },
+        {
+          "n": 7,
+          "title": "I hope you're happy",
+          "url": "https://archive.org/download/loyalty-freak-music-lofi-ambient-songs/Loyalty%20Freak%20Music%20-%20LOFI%20AMBIENT%20SONGS%20%21%20-%2007%20I%20hope%20you%27re%20happy.mp3",
+          "sha256": "459074002d5428b363f0e307268bd19b6157b5857b045bd8d9014f9302e7885d"
+        },
+        {
+          "n": 8,
+          "title": "Lack of Color - Sugar and coffee",
+          "url": "https://archive.org/download/loyalty-freak-music-lofi-ambient-songs/Loyalty%20Freak%20Music%20-%20LOFI%20AMBIENT%20SONGS%20%21%20-%2008%20Lack%20of%20Color%20-%20Sugar%20and%20coffee.mp3",
+          "sha256": "e78b083a8bb3a81e86c7a294b44c1ce60b4edf9e3d81061f67d14eb72901e025"
+        }
+      ],
+      "cover_sha256": "ebfb717614e2b7fedfd4414a5a891c3fd97787d267834b1c6d346d82f8d1c76d"
+    },
+    {
+      "album": "Acoustic",
+      "artist": "Jason Shaw (Audionautix)",
+      "year": 2011,
+      "licence": "CC BY 3.0",
+      "licence_url": "http://creativecommons.org/licenses/by/3.0/us/",
+      "source_page": "https://archive.org/details/Audionautix_Acoustic-9870",
+      "cover_url": "https://archive.org/download/Audionautix_Acoustic-9870/Audionautix_Acoustic-9870.jpg",
+      "cover_licence_same": true,
+      "genres": [
+        "folk",
+        "acoustic"
+      ],
+      "tracks": [
+        {
+          "n": 1,
+          "title": "12 MORNINGS",
+          "url": "https://archive.org/download/Audionautix_Acoustic-9870/Jason_Shaw_-_12_MORNINGS.mp3",
+          "sha256": "444a01e0ae94ed94e87832cf21aee3236ce8856236be39d788139759c9696561"
+        },
+        {
+          "n": 2,
+          "title": "ACOUSTIC BLUES",
+          "url": "https://archive.org/download/Audionautix_Acoustic-9870/Jason_Shaw_-_ACOUSTIC_BLUES.mp3",
+          "sha256": "f28d6e2c5dd5137984f29ca87989217e131ba1782e68068db916ecf79ae96614"
+        },
+        {
+          "n": 3,
+          "title": "FUNKY JUNKY",
+          "url": "https://archive.org/download/Audionautix_Acoustic-9870/Jason_Shaw_-_FUNKY_JUNKY.mp3",
+          "sha256": "bdcbfa594da7707c4270c8817688be8e6b41a17bd0bdb09c2a99512512dfe952"
+        },
+        {
+          "n": 4,
+          "title": "JENNY'S THEME",
+          "url": "https://archive.org/download/Audionautix_Acoustic-9870/Jason_Shaw_-_JENNYS_THEME.mp3",
+          "sha256": "10136b66f5d7e42f20148e1de71ea06c189e472851f13a7b6af4c744492d70c3"
+        },
+        {
+          "n": 5,
+          "title": "LAZY DAY",
+          "url": "https://archive.org/download/Audionautix_Acoustic-9870/Jason_Shaw_-_LAZY_DAY.mp3",
+          "sha256": "bdf3d1eb6f5eb5eed9562c52bbd9160a5cc03de854ae0baf96e94f2af73240b2"
+        },
+        {
+          "n": 6,
+          "title": "MOUNTAIN SUN",
+          "url": "https://archive.org/download/Audionautix_Acoustic-9870/Jason_Shaw_-_MOUNTAIN_SUN.mp3",
+          "sha256": "667027c44ba944f132de56739d0f0fa27d703c68b69d40c428c05a6981103d65"
+        },
+        {
+          "n": 7,
+          "title": "ONE FINE DAY",
+          "url": "https://archive.org/download/Audionautix_Acoustic-9870/Jason_Shaw_-_ONE_FINE_DAY.mp3",
+          "sha256": "bcc147a8db854883a2495e688a49d7aae588980609d6ff95ab5624a917032cf5"
+        },
+        {
+          "n": 8,
+          "title": "RIVER MEDITATION",
+          "url": "https://archive.org/download/Audionautix_Acoustic-9870/Jason_Shaw_-_RIVER_MEDITATION.mp3",
+          "sha256": "ffc129931b89d4a8e0642dff87981b77c12985091d7355a2d16201cc8a3a07de"
+        },
+        {
+          "n": 9,
+          "title": "ROCKY TOP",
+          "url": "https://archive.org/download/Audionautix_Acoustic-9870/Jason_Shaw_-_ROCKY_TOP.mp3",
+          "sha256": "5a5849ef218f11983155ab8b06213162da1e58ab3798fdbfb55fa082a6d4fb2a"
+        },
+        {
+          "n": 10,
+          "title": "RUNNING WATERS",
+          "url": "https://archive.org/download/Audionautix_Acoustic-9870/Jason_Shaw_-_RUNNING_WATERS.mp3",
+          "sha256": "73e763151f339e84e64fd33157989b835ec7167b982c16e8b61ed83a832f333c"
+        },
+        {
+          "n": 11,
+          "title": "SERENITY",
+          "url": "https://archive.org/download/Audionautix_Acoustic-9870/Jason_Shaw_-_SERENITY.mp3",
+          "sha256": "3414c9097afc6b68edcb90ff018e846cd47eaa1fffb53d8b845579e866281df3"
+        },
+        {
+          "n": 12,
+          "title": "SIDEWALK",
+          "url": "https://archive.org/download/Audionautix_Acoustic-9870/Jason_Shaw_-_SIDEWALK.mp3",
+          "sha256": "f80301176966eb19bcb3bef087f2c481e71e54485aba938c73e9f68d312fb2f6"
+        },
+        {
+          "n": 13,
+          "title": "SNAPPY",
+          "url": "https://archive.org/download/Audionautix_Acoustic-9870/Jason_Shaw_-_SNAPPY.mp3",
+          "sha256": "a16b8d956f34aa44a2f149e80ef22a9fbf57d6b3f3c4a733682d10bad83a60e8"
+        },
+        {
+          "n": 14,
+          "title": "SOLO ACOUSTIC GUITAR",
+          "url": "https://archive.org/download/Audionautix_Acoustic-9870/Jason_Shaw_-_SOLO_ACOUSTIC_GUITAR.mp3",
+          "sha256": "fed4d2d6afa845cf1c5742428a629ed5328e06f25382257b4d11a3e91a994658"
+        }
+      ],
+      "cover_sha256": "11440cb91e3e7b3ce675d827bf659582eb651c2e2d1056ab91099084019d2fda"
+    }
+  ]
+}

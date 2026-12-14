@@ -12,6 +12,15 @@ device walk, and expect its downloads and database not to carry over. Full gate 
 the rename: ktlint + detekt + unit tests + `assembleDebug` + `assembleRelease` all green,
 baseline profile still compiles into the release APK (`assets/dexopt/baseline.prof`).
 
+## Play listing screenshots (2026-12-14)
+
+New phone (1080×1920) and tablet (2560×1530) sets in `docs/store/assets/`, captured from the
+`play` debug build against a stock Jellyfin 12.4 whose library is openly licensed only (20 films,
+3 series, 23 albums; credits in `docs/store/assets/ATTRIBUTION.md`; tooling in
+`scripts/store-screenshots/`). Known issue seen while capturing: episode cards draw the series'
+thumb/backdrop instead of the episode's own still (`CardShape.Thumb` tries thumb → backdrop →
+primary, and episodes inherit both from the series), so every card in a season shows one image.
+
 ## Distribution flavors `oss` / `play` (2026-12-14 — merged to main, gate green, smoke-tested on the test tablet)
 
 Owner decision, DECISIONS.md 2026-12-14 (supersedes M12's "no product flavors"). `oss` has no

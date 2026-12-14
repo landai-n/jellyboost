@@ -220,13 +220,16 @@ row untouched, the moment the client is no longer signed in as that identity.
 
 `UserDataSyncTrigger`'s drains (app start, back online, account switch while online) are a second unique work,
 `user-data-sync-trigger` (`Drain.TRIGGERED`, `REPLACE`, network constraint), so a backoff drain parked by an
-earlier outage can never hold them up. Both are the same `UserDataSyncWorker` running the same `sync()`, whose
-mutex makes two at once safe.
+earlier outage never holds them up: each trigger starts a fresh drain with a fresh backoff, replacing a triggered
+one still waiting. Both are the same `UserDataSyncWorker` running the same `sync()`, whose mutex makes two at
+once safe.
 
-The worker itself is a short mapping (`Drain.decide`): a drained or empty queue, or a session switch
-(`IDENTITY_CHANGED`: the switch's own trigger drains the account now signed in) → `Result.success()`. A failed
-run (`RETRY`, no session yet, or an unexpected throwable) → `Result.retry()` for the backoff drain; a triggered
-drain never retries, it enqueues the backoff drain (`KEEP`) and succeeds. Never `Result.failure()`. The rule lives in **`UserDataSyncer`**, which runs on the JVM and is where
+The worker itself is a two-way mapping, the same for both drains: a drained or empty queue, or a session switch
+(`IDENTITY_CHANGED`: the switch's own trigger drains the account now signed in) → `Result.success()`; a failed
+run (`RETRY`, no session yet, or an unexpected throwable) → `Result.retry()`, with that drain's own exponential
+backoff from 30 s. No session retries rather than succeeding: `SessionGate.activeIdentity()` has already tried to
+restore it, so what is left is a restore that failed, perhaps for a moment, and the trigger does not fire again
+for the same session. Never `Result.failure()`. The rule lives in **`UserDataSyncer`**, which runs on the JVM and is where
 most-recent-wins is actually decided.
 
 ### One sender

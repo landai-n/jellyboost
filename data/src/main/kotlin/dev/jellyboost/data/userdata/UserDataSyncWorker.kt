@@ -3,7 +3,6 @@ package dev.jellyboost.data.userdata
 import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
-import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -28,20 +27,19 @@ internal class UserDataSyncWorker
         @Assisted workerParameters: WorkerParameters,
         private val sessionGate: SessionGate,
         private val syncer: UserDataSyncer,
-        private val scheduler: UserDataSyncScheduler,
     ) : CoroutineWorker(appContext, workerParameters) {
         /**
-         * A failed drain is never [Result.failure]: the rows are still pending, and a permanent failure would
-         * silently strand the user's watch state on the device. How it retries is [Drain.decide]'s.
+         * A failed drain is [Result.retry] with its own drain's backoff, never [Result.failure]: the rows are still
+         * pending, and a permanent failure would silently strand the user's watch state on the device. Both drains
+         * behave alike here; only their unique names and policies differ ([Drain]).
          */
-        override suspend fun doWork(): Result {
-            val drain = inputData.getString(KEY_DRAIN)?.let { name -> Drain.entries.find { it.name == name } }
-            // Work enqueued before the two drains existed is the backoff one.
-            val decision = (drain ?: Drain.BACKOFF).decide(needsRetry = drainFailed())
-            if (decision.scheduleBackoffDrain) scheduler.enqueue()
-            return decision.result
-        }
+        override suspend fun doWork(): Result = if (drainFailed()) Result.retry() else Result.success()
 
+        /**
+         * No session is a failure, for either drain: [SessionGate.activeIdentity] has already tried to restore it,
+         * so what is left is a restore that failed, perhaps for a moment, and a trigger does not fire again for the
+         * same session. With no stored session at all the retry only waits, and the next trigger replaces it.
+         */
         @Suppress("TooGenericExceptionCaught")
         private suspend fun drainFailed(): Boolean {
             val identity = sessionGate.activeIdentity()
@@ -60,18 +58,7 @@ internal class UserDataSyncWorker
                 true
             }
         }
-
-        companion object {
-            /** Which [Drain] a request is, by name. */
-            const val KEY_DRAIN = "drain"
-        }
     }
-
-/** What a drain tells WorkManager, and whether the backoff drain takes over from it. */
-internal data class WorkDecision(
-    val result: ListenableWorker.Result,
-    val scheduleBackoffDrain: Boolean,
-)
 
 /**
  * A session switch ([SyncOutcome.IDENTITY_CHANGED]) is no failure: the switch's own trigger drains the account
@@ -79,11 +66,3 @@ internal data class WorkDecision(
  */
 internal val SyncOutcome.needsRetry: Boolean
     get() = this == SyncOutcome.RETRY
-
-/** The backoff drain retries with its backoff; a triggered one never does, and hands over to the backoff drain. */
-internal fun Drain.decide(needsRetry: Boolean): WorkDecision =
-    when {
-        !needsRetry -> WorkDecision(ListenableWorker.Result.success(), scheduleBackoffDrain = false)
-        retriesWithBackoff -> WorkDecision(ListenableWorker.Result.retry(), scheduleBackoffDrain = false)
-        else -> WorkDecision(ListenableWorker.Result.success(), scheduleBackoffDrain = true)
-    }

@@ -4,17 +4,20 @@ import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.missing.MissingInfo
 import dev.jellyboost.core.common.missing.MissingRequestOutcome
 import dev.jellyboost.core.common.missing.MissingState
+import dev.jellyboost.core.common.model.DownloadState
 import dev.jellyboost.core.common.model.ItemType
 import dev.jellyboost.core.common.model.JellyfinItem
 import dev.jellyboost.core.common.releases.ReleasesItem
 import dev.jellyboost.feature.detail.missing.EpisodeEntry
 import dev.jellyboost.feature.detail.missing.MissingBadge
+import dev.jellyboost.feature.detail.missing.episodeList
 import dev.jellyboost.feature.detail.releases.TagStyle
 import dev.jellyboost.feature.detail.releases.TrackTag
 import dev.jellyboost.feature.detail.releases.TracksHeading
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.mockk.coEvery
 import io.mockk.coVerify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -121,7 +124,8 @@ internal class ItemDetailTracksStockServerTest : ItemDetailViewModelFixture() {
                 .map { it.language } shouldContainExactly listOf("en", "ja")
             model.tracksUi.value.subtitles
                 .map { it.language } shouldContainExactly listOf("fr")
-            model.missingUi.value.episodes.entries
+            model
+                .episodeEntries()
                 .all { it is EpisodeEntry.Real } shouldBe true
         }
 
@@ -145,7 +149,8 @@ internal class ItemDetailTracksStockServerTest : ItemDetailViewModelFixture() {
             val seasonPage = viewModel()
             advanceUntilIdle()
             val placeholders =
-                seasonPage.missingUi.value.episodes.entries
+                seasonPage
+                    .episodeEntries()
                     .filterIsInstance<EpisodeEntry.Placeholder>()
             placeholders.map { it.requestable } shouldContainExactly listOf(true, false)
             placeholders.map { it.badge } shouldContainExactly listOf(null, MissingBadge.Requested)
@@ -170,7 +175,7 @@ internal class ItemDetailTracksStockServerTest : ItemDetailViewModelFixture() {
             coEvery { repository.getItem(ITEM_ID) } returns AppResult.Success(seasonTwo)
             val seasonPage = viewModel()
             advanceUntilIdle()
-            val list = seasonPage.missingUi.value.episodes
+            val list = episodeList(seasonPage.uiState.value.episodes, seasonPage.missingUi.value.episodes)
             list.header shouldBe null
             list.entries.filterIsInstance<EpisodeEntry.Placeholder>().map { it.badge } shouldContainExactly
                 listOf(MissingBadge.Missing, MissingBadge.Missing)
@@ -193,4 +198,53 @@ internal class ItemDetailTracksStockServerTest : ItemDetailViewModelFixture() {
 
             model.uiState.value.userMessage shouldBe UserMessage.EpisodeRequested
         }
+
+    @Test
+    fun `a download progressing on a real episode does not rebuild the missing placeholders`() =
+        runTest(dispatcher) {
+            missingAvailable.value = true
+            coEvery { missingRepository.missing(ITEM_ID) } returns AppResult.Success(missingEpisode)
+            coEvery { repository.getItem(ITEM_ID) } returns AppResult.Success(seasonTwo)
+            val model = viewModel()
+            advanceUntilIdle()
+            val before = model.missingUi.value
+
+            for (percent in listOf(10, 20, 30)) {
+                downloadStates.value = mapOf(EPISODE_1 to DownloadState.Downloading(percent / 100f))
+                advanceUntilIdle()
+            }
+
+            model.missingUi.value shouldBeSameInstanceAs before
+            model.uiState.value.episodes
+                .first()
+                .downloadState
+                .shouldBeInstanceOf<DownloadState.Downloading>()
+        }
+
+    @Test
+    fun `an episode that arrives in the library reloads the page, so the real row replaces the placeholder`() =
+        runTest(dispatcher) {
+            missingAvailable.value = true
+            coEvery { missingRepository.missing(ITEM_ID) } returns AppResult.Success(missingEpisode)
+            coEvery { repository.getItem(ITEM_ID) } returns AppResult.Success(seasonTwo)
+            val model = viewModel()
+            advanceUntilIdle()
+            coVerify(exactly = 1) { repository.getEpisodes(any(), any()) }
+
+            val arrived =
+                missingEpisode.copy(
+                    seasons =
+                        missingEpisode.seasons.map { season ->
+                            season.copy(episodes = season.episodes?.map { it.copy(state = MissingState.AVAILABLE) })
+                        },
+                )
+            coEvery { missingRepository.missing(ITEM_ID) } returns AppResult.Success(arrived)
+            model.missing.refresh()
+            advanceUntilIdle()
+
+            coVerify(exactly = 2) { repository.getEpisodes(any(), any()) }
+        }
+
+    private fun ItemDetailViewModel.episodeEntries() =
+        episodeList(uiState.value.episodes, missingUi.value.episodes).entries
 }

@@ -84,6 +84,8 @@ import dev.jellyboost.feature.detail.missing.MissingUi
 import dev.jellyboost.feature.detail.missing.SeasonCard
 import dev.jellyboost.feature.detail.missing.SeasonPlaceholderCard
 import dev.jellyboost.feature.detail.missing.badgeText
+import dev.jellyboost.feature.detail.missing.episodeList
+import dev.jellyboost.feature.detail.missing.seasonCards
 import dev.jellyboost.feature.detail.releases.TracksHandlers
 import dev.jellyboost.feature.detail.releases.TracksSectionUi
 import dev.jellyboost.core.ui.R as CoreUiR
@@ -575,7 +577,7 @@ private fun DetailSections(
         }
 
         seasonsRow(
-            cards = extras.missing.seasons.ifEmpty { state.seasons.map { SeasonCard.Real(it, null) } },
+            cards = seasonCards(state.seasons, extras.missing.seasons),
             onItemClick = onItemClick,
             onRequestSeason = extras.missingHandlers.onRequestSeason,
         )
@@ -588,7 +590,7 @@ private fun DetailSections(
         )
 
         episodeSection(
-            episodes = extras.missing.episodes.takeIf { it.entries.isNotEmpty() } ?: realEpisodes(state.episodes),
+            episodes = episodeList(state.episodes, extras.missing.episodes),
             layout = layout,
             handlers = handlers,
             missingHandlers = extras.missingHandlers,
@@ -762,9 +764,6 @@ private fun EpisodeEntry.contentType(): DetailContentType =
         is EpisodeEntry.Real -> DetailContentType.EPISODE
         is EpisodeEntry.Placeholder -> DetailContentType.MISSING_EPISODE
     }
-
-private fun realEpisodes(episodes: List<JellyfinItem>): EpisodeListUi =
-    EpisodeListUi(episodes.map(EpisodeEntry::Real), header = null)
 
 private data class EpisodeHandlers(
     val onItemClick: (JellyfinItem) -> Unit,

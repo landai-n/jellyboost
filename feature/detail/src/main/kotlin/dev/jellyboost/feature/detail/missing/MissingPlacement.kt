@@ -1,5 +1,6 @@
 package dev.jellyboost.feature.detail.missing
 
+import androidx.compose.runtime.Immutable
 import dev.jellyboost.core.common.missing.MissingInfo
 import dev.jellyboost.core.common.missing.MissingState
 import dev.jellyboost.core.common.model.JellyfinItem
@@ -61,6 +62,7 @@ internal fun MissingInfo.isMoving(): Boolean =
     seasons.any { season -> season.state.isMoving() || season.episodes.orEmpty().any { it.state.isMoving() } }
 
 /** The badge a season card or an episode row wears. */
+@Immutable
 internal sealed interface MissingBadge {
     data class Count(
         val missing: Int,
@@ -117,6 +119,7 @@ internal sealed interface SeasonCard {
      * A season the library does not have. [requestable]: a tap asks for it; otherwise the card says how many
      * episodes it has and a tap does nothing.
      */
+    @Immutable
     data class Placeholder(
         val seasonNumber: Int,
         val name: String?,
@@ -132,24 +135,31 @@ internal sealed interface SeasonCard {
 /** Specials are never shown as missing. */
 private const val SPECIALS = 0
 
-internal fun seasonCards(
-    seasons: List<JellyfinItem>,
+/**
+ * What the missing seasons add to the Seasons row, built from the real seasons' ids and numbers only: a badge per
+ * real season id and the placeholders with the real season each goes before. Merged with the live items by
+ * [seasonCards], so a download ticking on a real season does not rebuild it.
+ */
+@Immutable
+internal data class SeasonPlan(
+    val badges: Map<String, MissingBadge> = emptyMap(),
+    val placed: List<Pair<SeasonCard.Placeholder, String?>> = emptyList(),
+)
+
+internal fun seasonPlan(
+    seasons: List<RealRef>,
     info: MissingInfo?,
     acquisition: Boolean,
     inFlight: Set<RequestKey> = emptySet(),
-): List<SeasonCard> {
-    val byNumber =
-        info
-            ?.seasons
-            .orEmpty()
-            .filter { it.seasonNumber != SPECIALS }
-            .associateBy { it.seasonNumber }
-    val real =
-        seasons.map { season ->
-            val missing = season.indexNumber?.let(byNumber::get)
-            SeasonCard.Real(season, missing?.let { badgeFor(it.state, it.missingCount, it.progress, acquisition) })
-        }
-    if (info == null) return real
+): SeasonPlan {
+    if (info == null) return SeasonPlan()
+    val byNumber = info.seasons.filter { it.seasonNumber != SPECIALS }.associateBy { it.seasonNumber }
+    val badges =
+        seasons
+            .mapNotNull { ref ->
+                val missing = ref.number?.let(byNumber::get) ?: return@mapNotNull null
+                badgeFor(missing.state, missing.missingCount, missing.progress, acquisition)?.let { ref.id to it }
+            }.toMap()
     val placeholders =
         byNumber.values
             .filter { it.state != MissingState.AVAILABLE }
@@ -167,19 +177,39 @@ internal fun seasonCards(
                     inFlight = RequestKey.Season(season.seasonNumber) in inFlight,
                 )
             }
-    val placed =
-        placeAmong(
-            seasons.mapNotNull { item -> item.indexNumber?.let { Placed(item.id, it) } },
-            placeholders,
-            SeasonCard.Placeholder::seasonNumber,
-        )
-    return interleave(real, { it.item.id }, placed).map { entry ->
+    return SeasonPlan(badges, placeAmong(seasons.placedOnly(), placeholders, SeasonCard.Placeholder::seasonNumber))
+}
+
+/** The live seasons with [plan]'s badges and placeholders slotted in. */
+internal fun seasonCards(
+    seasons: List<JellyfinItem>,
+    plan: SeasonPlan,
+): List<SeasonCard> {
+    val real = seasons.map { SeasonCard.Real(it, plan.badges[it.id]) }
+    return interleave(real, { it.item.id }, plan.placed).map { entry ->
         when (entry) {
             is Either.Real -> entry.item
             is Either.Placeholder -> entry.item
         }
     }
 }
+
+internal fun seasonCards(
+    seasons: List<JellyfinItem>,
+    info: MissingInfo?,
+    acquisition: Boolean,
+    inFlight: Set<RequestKey> = emptySet(),
+): List<SeasonCard> = seasonCards(seasons, seasonPlan(seasons.map(::RealRef), info, acquisition, inFlight))
+
+/** A real season or episode as placement needs it: its id and its number, nothing a download changes. */
+internal data class RealRef(
+    val id: String,
+    val number: Int?,
+) {
+    constructor(item: JellyfinItem) : this(item.id, item.indexNumber)
+}
+
+private fun List<RealRef>.placedOnly(): List<Placed> = mapNotNull { ref -> ref.number?.let { Placed(ref.id, it) } }
 
 private val REQUESTABLE_SEASON_STATES = setOf(MissingState.MISSING, MissingState.PARTIAL)
 
@@ -211,6 +241,7 @@ internal sealed interface EpisodeEntry {
      * An episode the library does not have, greyed. [requestable]: it carries a Request button; else [badge].
      * [progress] draws a thin bar on the thumbnail while it downloads.
      */
+    @Immutable
     data class Placeholder(
         val season: Int,
         val episode: Int,
@@ -227,6 +258,7 @@ internal sealed interface EpisodeEntry {
 }
 
 /** The bar above the episodes: [count] missing, and a button asking for all of them (or for the season). */
+@Immutable
 internal data class MissingHeader(
     val count: Int,
     val wholeSeason: Boolean,
@@ -259,18 +291,23 @@ internal data class EpisodeListUi(
     val header: MissingHeader?,
 )
 
+/** What the missing episodes add to the list, from the real episodes' ids and numbers only; see [SeasonPlan]. */
+@Immutable
+internal data class EpisodePlan(
+    val placed: List<Pair<EpisodeEntry.Placeholder, String?>> = emptyList(),
+    val header: MissingHeader? = null,
+)
+
 @Suppress("ReturnCount")
-internal fun episodeList(
-    episodes: List<JellyfinItem>,
+internal fun episodePlan(
+    episodes: List<RealRef>,
     seasonNumber: Int?,
     info: MissingInfo?,
     acquisition: Boolean,
     inFlight: Set<RequestKey> = emptySet(),
-): EpisodeListUi {
-    val real = episodes.map(EpisodeEntry::Real)
-    if (info == null || seasonNumber == null || seasonNumber == SPECIALS) return EpisodeListUi(real, null)
-    val season =
-        info.seasons.firstOrNull { it.seasonNumber == seasonNumber } ?: return EpisodeListUi(real, null)
+): EpisodePlan {
+    if (info == null || seasonNumber == null || seasonNumber == SPECIALS) return EpisodePlan()
+    val season = info.seasons.firstOrNull { it.seasonNumber == seasonNumber } ?: return EpisodePlan()
     val canAsk = acquisition && info.canRequest
 
     if (!info.episodesKnown) {
@@ -281,7 +318,7 @@ internal fun episodeList(
                 inFlight = RequestKey.Season(seasonNumber) in inFlight,
                 seasonNumber = seasonNumber,
             ).takeIf { canAsk && season.missingCount > 0 }
-        return EpisodeListUi(real, header)
+        return EpisodePlan(header = header)
     }
 
     val placeholders =
@@ -289,22 +326,34 @@ internal fun episodeList(
             .orEmpty()
             .filter { it.state != MissingState.AVAILABLE }
             .map { it.placeholder(canAsk, acquisition, inFlight) }
-    val placed =
-        placeAmong(
-            episodes.mapNotNull { item -> item.indexNumber?.let { Placed(item.id, it) } },
-            placeholders,
-            EpisodeEntry.Placeholder::episode,
-        )
+    val placed = placeAmong(episodes.placedOnly(), placeholders, EpisodeEntry.Placeholder::episode)
+    val missing = placed.count { it.first.requestable }
+    val header =
+        MissingHeader(missing, wholeSeason = false, inFlight = RequestKey.AllEpisodes in inFlight)
+            .takeIf { canAsk && missing > 1 }
+    return EpisodePlan(placed, header)
+}
+
+/** The live episodes with [plan]'s placeholders slotted in. */
+internal fun episodeList(
+    episodes: List<JellyfinItem>,
+    plan: EpisodePlan,
+): EpisodeListUi {
     val entries =
-        interleave(real, { it.item.id }, placed).map { entry ->
+        interleave(episodes.map(EpisodeEntry::Real), { it.item.id }, plan.placed).map { entry ->
             when (entry) {
                 is Either.Real -> entry.item
                 is Either.Placeholder -> entry.item
             }
         }
-    val missing = placed.count { it.first.requestable }
-    val header =
-        MissingHeader(missing, wholeSeason = false, inFlight = RequestKey.AllEpisodes in inFlight)
-            .takeIf { canAsk && missing > 1 }
-    return EpisodeListUi(entries, header)
+    return EpisodeListUi(entries, plan.header)
 }
+
+internal fun episodeList(
+    episodes: List<JellyfinItem>,
+    seasonNumber: Int?,
+    info: MissingInfo?,
+    acquisition: Boolean,
+    inFlight: Set<RequestKey> = emptySet(),
+): EpisodeListUi =
+    episodeList(episodes, episodePlan(episodes.map(::RealRef), seasonNumber, info, acquisition, inFlight))

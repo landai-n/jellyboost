@@ -33,6 +33,7 @@ import dev.jellyboost.feature.detail.missing.DetailMissing
 import dev.jellyboost.feature.detail.missing.MissingMessage
 import dev.jellyboost.feature.detail.missing.MissingSubject
 import dev.jellyboost.feature.detail.missing.MissingUi
+import dev.jellyboost.feature.detail.missing.RealRef
 import dev.jellyboost.feature.detail.releases.DetailTracks
 import dev.jellyboost.feature.detail.releases.Tracks
 import dev.jellyboost.feature.detail.releases.TracksSectionUi
@@ -145,6 +146,7 @@ class ItemDetailViewModel
                 subject = _uiState.map { it.missingSubject(isForeign) }.distinctUntilChanged(),
                 scope = viewModelScope,
                 onMessage = { message -> _uiState.update { it.copy(userMessage = message.toUserMessage()) } },
+                onArrived = { load(isRefresh = true) },
             )
 
         internal val missingUi: StateFlow<MissingUi> = missing.ui
@@ -542,8 +544,8 @@ private fun ItemDetailUiState.missingSubject(foreign: Boolean): MissingSubject? 
         itemId = item.id,
         type = item.type,
         seasonNumber = item.indexNumber.takeIf { item.type == ItemType.SEASON },
-        seasons = seasons,
-        episodes = episodes,
+        seasons = seasons.map(::RealRef),
+        episodes = episodes.map(::RealRef),
         foreign = foreign,
     )
 }

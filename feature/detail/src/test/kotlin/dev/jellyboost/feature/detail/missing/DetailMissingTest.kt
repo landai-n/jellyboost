@@ -8,7 +8,6 @@ import dev.jellyboost.core.common.missing.MissingRepository
 import dev.jellyboost.core.common.missing.MissingRequestOutcome
 import dev.jellyboost.core.common.missing.MissingState
 import dev.jellyboost.core.common.model.ItemType
-import dev.jellyboost.core.common.model.JellyfinItem
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred
@@ -55,6 +54,7 @@ class DetailMissingTest {
     private val repository = FakeMissing()
     private var acquisition = true
     private val messages = mutableListOf<MissingMessage>()
+    private var arrivals = 0
     private val subject =
         MutableStateFlow<MissingSubject?>(
             MissingSubject(
@@ -62,7 +62,7 @@ class DetailMissingTest {
                 type = ItemType.SEASON,
                 seasonNumber = 2,
                 seasons = emptyList(),
-                episodes = listOf(JellyfinItem(id = "e1", name = "One", type = ItemType.EPISODE, indexNumber = 1)),
+                episodes = listOf(RealRef("e1", 1)),
             ),
         )
 
@@ -76,6 +76,7 @@ class DetailMissingTest {
             subject = subject,
             scope = backgroundScope,
             onMessage = { messages += it },
+            onArrived = { arrivals++ },
         ).also {
             it.start()
             runCurrent()
@@ -130,10 +131,10 @@ class DetailMissingTest {
 
             repository.readFailure = AppError.Server(502)
             advanceTimeBy(DetailMissing.MOVING_REFRESH_MS + 1)
-            missing.ui.value.episodes.entries.size shouldBe 2
+            missing.ui.value.episodes.placed.size shouldBe 1
             advanceTimeBy(DetailMissing.MOVING_REFRESH_MS)
             repository.reads shouldBe 3
-            missing.ui.value.episodes.entries.size shouldBe 2
+            missing.ui.value.episodes.placed.size shouldBe 1
         }
 
     @Test
@@ -219,14 +220,16 @@ class DetailMissingTest {
 
             missing.requestEpisode(2, 2)
             runCurrent()
-            (missing.ui.value.episodes.entries[1] as EpisodeEntry.Placeholder).inFlight shouldBe true
+            missing.ui.value.episodes.placed[0]
+                .first.inFlight shouldBe true
             missing.requestEpisode(2, 2)
             runCurrent()
             repository.gate?.complete(Unit)
             runCurrent()
 
             repository.sent.size shouldBe 1
-            (missing.ui.value.episodes.entries[1] as EpisodeEntry.Placeholder).inFlight shouldBe false
+            missing.ui.value.episodes.placed[0]
+                .first.inFlight shouldBe false
         }
 
     @Test
@@ -236,7 +239,7 @@ class DetailMissingTest {
             repository.info = info(MissingState.MISSING)
             val missing = missing()
 
-            missing.ui.value.episodes.entries.size shouldBe 2
+            missing.ui.value.episodes.placed.size shouldBe 1
             missing.requestEpisode(2, 2)
             missing.requestSeason(2)
             missing.requestAll()
@@ -244,5 +247,32 @@ class DetailMissingTest {
 
             repository.sent shouldBe emptyList()
             messages shouldBe emptyList()
+        }
+
+    @Test
+    fun `an entry shown as missing that becomes available asks the page to reload, once`() =
+        runTest {
+            repository.info = info(MissingState.DOWNLOADING)
+            val missing = missing()
+            arrivals shouldBe 0
+
+            repository.info = info(MissingState.AVAILABLE)
+            missing.refresh()
+            runCurrent()
+            arrivals shouldBe 1
+
+            missing.refresh()
+            runCurrent()
+            arrivals shouldBe 1
+        }
+
+    @Test
+    fun `the first read, and a still-missing entry, reload nothing`() =
+        runTest {
+            repository.info = info(MissingState.MISSING, MissingState.AVAILABLE)
+            val missing = missing()
+            missing.refresh()
+            runCurrent()
+            arrivals shouldBe 0
         }
 }

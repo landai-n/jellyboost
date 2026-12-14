@@ -12,29 +12,23 @@ import org.jellyfin.sdk.model.api.UpdateUserItemDataDto
  * > `markPlayedItem` **clears the server's resume position**. Anything asserting a position
  * > alongside a played state must send the position *after* it, never before.
  *
- * [pushUserData] asserts the row in that order — what `UserDataSyncer` needs, since a pending row may
- * batch several operations from an offline session. Only the fields the row changed go through their
- * dedicated endpoints, which carry server-side side effects (the play count) the merge endpoint does
- * not; the merged state carries the server's own values for the rest (`mergedOver`). A single
- * app-originated operation sends only its own request.
- *
- * Routing everything through [pushUserData] instead would turn each of `PlaybackReporter`'s
- * five-second `setPosition` ticks into three requests, one of which clears the position the next
- * restores.
+ * [pushUserData] is the only way user data reaches a server, and `UserDataSyncer` its only caller. Only the
+ * [fields] being pushed go through their dedicated endpoints, which carry server-side side effects (the play
+ * count) the merge endpoint does not; then the full state goes out with the server's own values for the rest
+ * (`mergedOver`). A position-only row is therefore one request: a playback tick costs what it always did.
  */
 internal suspend fun ApiClient.pushUserData(
     row: UserDataEntity,
-    fields: Int = row.changedFields,
+    fields: Int,
 ) {
-    val changed = fields
-    if (changed and UserDataEntity.PLAYED != 0) pushPlayedState(row)
-    if (changed and UserDataEntity.FAVORITE != 0) pushFavoriteState(row)
+    if (fields and UserDataEntity.PLAYED != 0) pushPlayedState(row)
+    if (fields and UserDataEntity.FAVORITE != 0) pushFavoriteState(row)
     // Last, per the rule at the top of this file.
     pushFullState(row)
 }
 
 /** The dedicated endpoints — the ones that also move the play count. */
-internal suspend fun ApiClient.pushPlayedState(row: UserDataEntity) {
+private suspend fun ApiClient.pushPlayedState(row: UserDataEntity) {
     if (row.played) {
         playStateApi.markPlayedItem(
             itemId = row.itemId,
@@ -46,7 +40,7 @@ internal suspend fun ApiClient.pushPlayedState(row: UserDataEntity) {
     }
 }
 
-internal suspend fun ApiClient.pushFavoriteState(row: UserDataEntity) {
+private suspend fun ApiClient.pushFavoriteState(row: UserDataEntity) {
     if (row.isFavorite) {
         userLibraryApi.markFavoriteItem(itemId = row.itemId, userId = row.userId)
     } else {
@@ -55,7 +49,7 @@ internal suspend fun ApiClient.pushFavoriteState(row: UserDataEntity) {
 }
 
 /** The **whole** state, not the changed field: the endpoint merges, so a partial DTO resets the rest. */
-internal suspend fun ApiClient.pushFullState(row: UserDataEntity) {
+private suspend fun ApiClient.pushFullState(row: UserDataEntity) {
     itemsApi.updateItemUserData(
         itemId = row.itemId,
         userId = row.userId,

@@ -6,20 +6,20 @@ on screen before the network is involved at all, and it works identically with n
 
 ## The contract
 
-`UserDataRepository` (`:data`, `dev.jellyboost.data.userdata`) does the same four things for
-every operation, in this order (docs/PLAN.md, "Data layer"):
+`UserDataRepository` (`:data`, `dev.jellyboost.data.userdata`) does the same three things for
+every operation, in this order (docs/PLAN.md, "Data layer"; the single sender is a divergence logged in
+`DECISIONS.md`, 2026-12-14 "One sender for user data"):
 
-1. **Upsert Room** — `UserDataEntity` with `toBeSynced = true` and a fresh `updatedAt`.
+1. **Upsert Room** — in one transaction: `UserDataEntity` with `toBeSynced = true`, a fresh `updatedAt`,
+   the field it changed added to `dirtyFields` and that field's write stamp set.
 2. **Publish** on `UserDataEventBus` — every list ViewModel patches its items in place.
-3. **Push** to the server — *only while online* (see "The offline push gate" below).
-4. **Settle** — on success clear `toBeSynced` (or, when the row still owes fields this push did not
-   send, narrow it to those and enqueue the drain); on failure leave it set and enqueue
-   `UserDataSyncWorker`.
+3. **Signal the sender** — `UserDataSyncer.requestSync`, which sends what the signed-in account owes at
+   once when online (see "One sender" below).
 
-Steps 1–2 are the contract; steps 3–4 are best effort. Consequently the returned `AppResult`
-describes the **local** write: `Success` means the change is durable and visible, whether or not
-the server has heard about it. A failed push is a logged warning plus a scheduled retry, never a
-failed operation.
+A write never talks to a server. Steps 1–2 are the contract; what the sender does with the row is its
+business. Consequently the returned `AppResult` describes the **local** write: `Success` means the change
+is durable and visible, whether or not the server has heard about it. A failed push is a logged warning
+plus a scheduled retry, never a failed operation.
 
 `AppResult.Failure` therefore only happens when the change could not be recorded at all:
 
@@ -31,20 +31,20 @@ failed operation.
 
 ## Operations and the calls behind them
 
-| Operation | Local effect | Server call |
+| Operation | Local effect | Server call, when the sender pushes the field |
 |---|---|---|
-| `setPlayed(itemId, played)` | `played`, clears the resume position and stamps `lastPlayedDate` when marking watched | `playStateApi.markPlayedItem` / `markUnplayedItem` |
-| `setFavorite(itemId, favorite)` | `isFavorite` | `userLibraryApi.markFavoriteItem` / `unmarkFavoriteItem` |
+| `setPlayed(itemId, played)` | `played`, clears the resume position and stamps `lastPlayedDate` when marking watched | `playStateApi.markPlayedItem` / `markUnplayedItem`, then the full state |
+| `setFavorite(itemId, favorite)` | `isFavorite` | `userLibraryApi.markFavoriteItem` / `unmarkFavoriteItem`, then the full state |
 | `setPosition(itemId, ticks)` | `playbackPositionTicks`, `lastPlayedDate` | `itemsApi.updateItemUserData` with the item's **full** desired state |
 
 The plan specifies `updateItemUserData` for all three; using the dedicated endpoints for played and
-favourite is logged in `DECISIONS.md` (2026-07-28).
+favourite is logged in `DECISIONS.md` (2026-07-28). Every push ends with the full state
+(`pushUserData`), the fields not being pushed carrying the server's own values.
 
 ## The offline push gate (M9)
 
-`UserDataRepositoryImpl` injects `ConnectionStateProvider` and checks it once, at the top of
-`pushToServer`. When `state.value.isOnline` is `false` the push is **not attempted at all**: one
-`Timber.d` line is logged and the method returns.
+`UserDataSyncer.requestSync` checks `ConnectionStateProvider` first. When `state.value.isOnline` is
+`false` nothing is sent and nothing is scheduled: the row is already pending.
 
 Why: `PlaybackReporter` calls `setPosition` every five seconds, so an offline session fired one
 request that could only fail — plus a `Timber.w` stack — per tick (STATUS.md, "Known issues": *while
@@ -56,24 +56,10 @@ The offline path deliberately also skips `syncScheduler.enqueue()`. That is not 
 start, so a per-write enqueue while offline is redundant work whose only effect is to re-schedule the
 same drain a few hundred times during a film.
 
-What does **not** change:
-
-- Steps 1 and 2 happen before `pushToServer` is even called, so the Room row (`toBeSynced = true`)
-  and the `UserDataChange` event are identical online and offline.
-- The return value is still `AppResult.Success`. A skipped push is no more a failure than a failed
-  one — the contract above is unconditional.
-- **The online branch** pushes the operation's own request under `UserDataSyncLock` (one push at a time,
-  shared with the drain). Under the lock it reads the row again: if the field it is about to send was
-  written again while it waited, it sends the row's current value instead (so a queued push never sends
-  a value already superseded) and settles against that write. It then settles exactly the fields it sent
-  (`UserDataDao.settlePushedFields`: each sent field whose write stamp — `playedChangedAt`,
-  `playStateChangedAt` for the position, `favoriteChangedAt` — is still the one pushed leaves the mask, and
-  the flag clears once nothing else is owed). A field written again since stays owed even when it is back
-  to the value sent: a heart, an unheart and a heart again, the first push still out, must not read as
-  "already sent". A row that still owes anything — an offline watch under an online heart, a field written
-  again — stays pending and the drain is scheduled; a row pending since before v17 stays pending whole. A failed push is
-  `Timber.w` plus `syncScheduler.enqueue()`. `UserDataRepositoryImplTest` leaves its fixture at
-  `ConnectionState.ONLINE` for every test that is not explicitly about the gate.
+What does **not** change: steps 1 and 2, so the Room row (`toBeSynced = true`) and the `UserDataChange`
+event are identical online and offline, and the return value, still `AppResult.Success`. A skipped push is
+no more a failure than a failed one — the contract above is unconditional. `UserDataSenderTest` pins the
+gate; every other sender test runs online.
 
 Marking watched clears the resume position locally because the server does the same — not
 mirroring it would leave a progress bar on a watched card until the next sync overwrote it.
@@ -207,8 +193,8 @@ This is a deliberate softening of "patch, **never** refetch" (DECISIONS.md, 2026
 is still the only thing the user waits for, and the refetch exists solely for row *membership*,
 which is a server-side question. Two rules keep it honest:
 
-- **The read must not undo the write.** `UserDataRepositoryImpl` publishes *before* it pushes, so a
-  refetch can overtake its own write — and a push that failed is queued for `UserDataSyncWorker`
+- **The read must not undo the write.** `UserDataRepositoryImpl` publishes *before* the sender pushes,
+  so a refetch can overtake its own write — and a push that failed is queued for `UserDataSyncWorker`
   and may stay pending for a while. The ViewModel therefore keeps the last value it published per
   item and re-applies it on top of whatever comes back (`HomeUiState.mergeLocalUserData`), which is
   the same rule `StaleUserDataRegressionTest` pins in `:data`: a server read is authoritative
@@ -229,9 +215,24 @@ for the identity the worker was handed by `SessionGate.activeIdentity()`. A drai
 row untouched, the moment the client is no longer signed in as that identity.
 
 The worker itself is three lines of mapping — `SyncOutcome.NOTHING_PENDING`/`DRAINED` →
-`Result.success()`, `RETRY` (and any unexpected throwable) → `Result.retry()`, never
+`Result.success()`, `RETRY`/`IDENTITY_CHANGED` (and any unexpected throwable) → `Result.retry()`, never
 `Result.failure()`. The rule lives in **`UserDataSyncer`**, which runs on the JVM and is where
 most-recent-wins is actually decided.
+
+### One sender
+
+`UserDataSyncer` (`@Singleton`) is the only code that sends user data to a server. It has two entry
+points and one `Mutex` around both:
+
+- `requestSync()`, called by every write: online, it starts a run on the application scope (injected IO
+  dispatcher), or — when a run is already going — marks it to run once more when it finishes. A burst of
+  writes is one run plus at most one more, never a queue of pushes each holding its own snapshot.
+- `sync(identity)`, called by `UserDataSyncWorker` for the offline, background and retry cases.
+
+The worker and an in-app run therefore never send at the same time, and a write landing while a run is
+out is picked up by the next one, read fresh. A run that stops on a failure, or because the session moved,
+schedules the worker (`KEEP`, exponential backoff); so does a write made for an account the client is not
+signed in as (a session not restored yet), since the worker waits for the session it drains.
 
 ### Most-recent-wins, per pending row
 
@@ -246,12 +247,13 @@ row. The decision is **per field** for a row that records what it changed (`dirt
 | played / position, server has no `lastPlayedDate` or no `userData` | **push** — a server that never played it cannot outrank a local change |
 | anything the row did not change | **adopt** the server's |
 
-"Written here" is `UserDataEntity.playStateChangedAt` (schema v18): the instant this device last wrote the
-played state or the position. Not `updatedAt`, which a heart moves too — a heart tapped after a newer play on
-the web would make this device's older position look newer and push it back over the web's — and not the
-local `lastPlayedDate`, which marking unwatched leaves alone and a seed copies from the server. A row with a
-mask but no stamp (written under v17) falls back to `updatedAt`. When nothing the row changed wins, the
-server's state is adopted whole (upsert with `toBeSynced = false`, published on the event bus).
+"Written here" is the field's own write stamp: `playedChangedAt` (schema v19) for the played state,
+`playStateChangedAt` (schema v18: any played or position write) for the position. Not `updatedAt`, which a
+heart moves too — a heart tapped after a newer play on the web would make this device's older position look
+newer and push it back over the web's — and not the local `lastPlayedDate`, which marking unwatched leaves
+alone and a seed copies from the server. A row from before a stamp falls back to the next-best one, then to
+`updatedAt`. When nothing the row changed wins, nothing is pushed and the server's values are written back
+by the same settle as below.
 
 A row written **before v17** (mask `0`) is decided whole, on its `updatedAt` against the server's
 `lastPlayedDate`: **adopt** when the server's is at or after it, **push** otherwise. Both instants go through
@@ -261,28 +263,39 @@ A row written **before v17** (mask `0`) is decided whole, on its `updatedAt` aga
 A push sends the fields that won. Only those go through `markPlayedItem`/`markUnplayedItem` and the favourite
 endpoints; then `updateItemUserData` carries the full state with the server's just-fetched values for every
 other field (`mergedOver`), in that order (`markPlayedItem` clears the server's resume position, so the
-position has to be asserted after it). Those server values are written back to the row
-(`adoptUnchangedFields`, guarded on `updatedAt`), and the row is settled with `settlePushedFields` on
-everything it owed — pushed fields and fields the server won alike, each one only while nothing has written
-it since the drain read the row (its stamp unchanged). A pre-v17 row is pushed whole and cleared with `clearPendingSync` (guarded on
-`updatedAt`), as every row was before.
+position has to be asserted after it).
 
-**One push at a time.** Each row is reconciled under `UserDataSyncLock` — read again under it, then fetched,
-pushed and settled — and an online write's push and settle take the same lock. Interleaved, a drain's full
-state merged over a server state fetched before an online heart landed after the heart and reset it. Rows
-that become pending while the drain runs (an online push that left a field owed, waiting on the lock behind
-it) are picked up by another pass, since WorkManager's `KEEP` makes a reschedule a no-op while the drain
-runs; each row is visited once per `updatedAt`, and work still arriving after three passes is left to a
-retry. See `DECISIONS.md`, 2026-07-29 and 2026-12-14.
+**The settle** is one statement, `UserDataDao.settleSent` (`UserDataSql.SETTLE_SENT`), given the row's mask
+and stamps as the sender read them and the server's values. Per field: if its stamp is still the one read,
+its bit leaves the mask, and when the server won it (or the row never changed it) the server's value is
+written over it, `lastPlayedDate` travelling with the play state. A field whose stamp moved — written while
+the request was out — keeps its newer value and stays owed, for the next run; the flag clears when the mask
+reaches `0`. Nothing the server never received is ever marked sent: the stamps, not the values, say what
+was read, so a heart, an unheart and a heart again while the first push is out stays owed though it is back
+to the value sent. The screens are told only when a server value actually landed over a local one. A pre-v17
+row is pushed whole and cleared with `clearPendingSync` (guarded on `updatedAt`), as every row was before.
 
-One row failing never abandons the rest; the rows that succeeded are already clear and do not come
-back on the retry.
+**Request volume.** The server's state is fetched once per row per run, with one exception that keeps
+playback at the one request per five-second tick it always cost: a row that owes its position alone, whose
+position was written after the last play this sender saw on, or left on, the server for that item in this
+process, is pushed as it stands without a fetch. Such a row cannot lose most-recent-wins to anything the
+sender has seen; its other fields are the values the previous run settled. The blind spot — a change made
+on another client since that run — is the one the old immediate push had, and no wider. The first tick of a
+playback, a heart, a watched toggle and every drained row fetch.
+
+**Failures.** A transport failure, a timeout, a `5xx` or any other error **stops the run**: the row and every
+row after it stay pending, and the worker retries with backoff. A `404` **abandons** the row (flag cleared,
+logged: the item is gone from the server) — only for the identity the client is signed in as, since the
+session is re-checked under the mutex before every request and again before acting on its answer. A
+cancellation propagates, leaving the row owed. Only the signed-in identity's rows are sent; another
+account's — a foreign download's owner — wait for that account's own session.
 
 ### When it runs
 
 | Trigger | Owner |
 |---|---|
-| A local write that was **online** and whose push failed anyway | `UserDataRepositoryImpl` (M4, gated on connectivity since M9) |
+| Every local write while **online** — sent at once, in-app | `UserDataSyncer.requestSync`, signalled by `UserDataRepositoryImpl` |
+| An in-app run that failed or was cut short by a session change | `UserDataSyncer` schedules the worker |
 | App start, when rows are already pending | `UserDataSyncTrigger` (M8) |
 | Every transition back to `ConnectionState.ONLINE` | `UserDataSyncTrigger` (M8) |
 
@@ -293,8 +306,8 @@ first place. `UserDataSyncTrigger` collects `ConnectionStateProvider.state` on t
 the enqueue on `countPendingSync() > 0`.
 
 `WorkManagerUserDataSyncScheduler` swallows and logs an enqueue failure: losing the scheduled retry
-must never break the local write that triggered it — the row keeps `toBeSynced = true` and the next
-successful push clears it.
+must never break the run that triggered it — the row keeps `toBeSynced = true` and the next
+successful run clears it.
 
 The `:app` integration the worker needs (`HiltWorkerFactory` in a `Configuration.Provider`, the
 WorkManager work-runtime and hilt-work dependencies, the default initialiser removed from the
@@ -304,11 +317,11 @@ manifest) has been in place since M0.
 
 | Class | Module | Responsibility |
 |---|---|---|
-| `UserDataRepository` / `UserDataRepositoryImpl` | `:data` | The local-first write path |
+| `UserDataRepository` / `UserDataRepositoryImpl` | `:data` | The local-first write path; never sends |
 | `UserDataEventBus` / `UserDataChange` | `:data` | App-wide broadcast of local changes |
 | `UserDataSyncScheduler` / `WorkManagerUserDataSyncScheduler` | `:data` | Retry scheduling |
 | `UserDataSyncWorker` | `:data` | Maps a drain onto a WorkManager result |
-| `UserDataSyncer` / `SyncOutcome` | `:data` | Most-recent-wins, per pending row (M8) |
+| `UserDataSyncer` / `SyncOutcome` | `:data` | The one sender: most-recent-wins per field, push, settle (M8; sole sender since 2026-12-14) |
 | `UserDataSyncTrigger` | `:data` | Enqueues on app start and on reconnection (M8) |
 | `UserDataEntity` / `UserDataDao` | `:core:database` | The `user_data` table |
 | `InstantConverter` | `:core:database` | `Instant` ↔ epoch millis |
@@ -317,7 +330,7 @@ manifest) has been in place since M0.
 ## Offline behaviour
 
 The write path never requires a network. With no connectivity the Room row is written, the UI
-patches, the push is skipped outright (M9 — see "The offline push gate"), the flag stays set, and the
+patches, the sender sends nothing (M9 — see "The offline push gate"), the flag stays set, and the
 drain runs on the next return to `ONLINE`. See
 [`docs/features/offline-playback.md`](offline-playback.md) for the playback half of that loop.
 

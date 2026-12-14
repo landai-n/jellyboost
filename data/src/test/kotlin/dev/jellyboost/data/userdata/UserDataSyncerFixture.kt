@@ -2,16 +2,19 @@ package dev.jellyboost.data.userdata
 
 import dev.jellyboost.core.database.dao.UserDataDao
 import dev.jellyboost.core.database.entities.UserDataEntity
+import dev.jellyboost.core.network.ConnectionState
+import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
 import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.session.SessionGate
-import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.every
-import io.mockk.just
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.Response
@@ -35,9 +38,10 @@ import java.util.TimeZone
 import java.util.UUID
 
 /**
- * What [UserDataSyncerTest] and [UserDataSyncerFieldsTest] share: a mocked DAO and SDK, one signed-in identity, a
- * fixed clock, and a non-UTC default zone, since the SDK's `LocalDateTime` fields serialise through
- * `ZoneId.systemDefault()` and a comparison treating them as UTC is silently wrong by the device's offset.
+ * What [UserDataSyncerTest] and [UserDataSyncerFieldsTest] share: a mocked DAO whose reads see its own writes
+ * ([stored]), a mocked SDK, one signed-in identity online, a fixed clock, and a non-UTC default zone, since the
+ * SDK's `LocalDateTime` fields serialise through `ZoneId.systemDefault()` and a comparison treating them as UTC
+ * is silently wrong by the device's offset.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal abstract class UserDataSyncerFixture {
@@ -48,6 +52,12 @@ internal abstract class UserDataSyncerFixture {
     protected val itemsApi = mockk<ItemsApi>()
     protected val eventBus = UserDataEventBus()
     protected val sessionGate = mockk<SessionGate>()
+    protected val scheduler = mockk<UserDataSyncScheduler>(relaxUnitFun = true)
+    private val connectionState =
+        mockk<ConnectionStateProvider> { every { state } returns MutableStateFlow(ConnectionState.ONLINE) }
+
+    /** `user_data` as the mocked statements leave it, keyed by item and user. */
+    protected val stored = mutableMapOf<Pair<UUID, UUID>, UserDataEntity>()
 
     protected val userId = UUID.fromString("11111111-1111-1111-1111-111111111111")
     protected val serverId = UUID.fromString("44444444-4444-4444-4444-444444444444")
@@ -73,6 +83,9 @@ internal abstract class UserDataSyncerFixture {
             eventBus = eventBus,
             clock = clock,
             ioDispatcher = UnconfinedTestDispatcher(),
+            connectionState = connectionState,
+            scheduler = scheduler,
+            scope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher()),
         )
 
     protected val originalTimeZone: TimeZone = TimeZone.getDefault()
@@ -86,9 +99,31 @@ internal abstract class UserDataSyncerFixture {
         every { apiClient.itemsApi } returns itemsApi
         every { sessionGate.currentIdentity() } returns identity
 
-        coEvery { userDataDao.upsert(any()) } just Runs
-        coEvery { userDataDao.clearPendingSync(any(), any(), any()) } returns 1
-        coEvery { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) } returns 1
+        coEvery { userDataDao.upsert(any()) } answers {
+            val row = firstArg<UserDataEntity>()
+            stored[row.itemId to row.userId] = row
+        }
+        coEvery { userDataDao.clearPendingSync(any(), any(), any()) } answers {
+            val key = firstArg<UUID>() to secondArg<UUID>()
+            stored[key]?.let { stored[key] = it.copy(toBeSynced = false, dirtyFields = 0) }
+            1
+        }
+        coEvery {
+            userDataDao.settleSent(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        } answers {
+            val key = arg<UUID>(0) to arg<UUID>(1)
+            stored[key]?.let {
+                stored[key] =
+                    it.settledAs(
+                        owed = arg(2),
+                        taken = arg(3),
+                        read = Stamps(arg(4), arg(5), arg(6)),
+                        server = ServerUserData(arg(7), arg(8), arg(9), arg(10)),
+                        takeLastPlayed = arg(11),
+                    )
+            }
+            1
+        }
         coEvery { playStateApi.markPlayedItem(any(), any(), any()) } returns userDataResponse()
         coEvery { playStateApi.markUnplayedItem(any(), any()) } returns userDataResponse()
         coEvery { userLibraryApi.markFavoriteItem(any(), any()) } returns userDataResponse()
@@ -115,11 +150,10 @@ internal abstract class UserDataSyncerFixture {
         readsBack(rows.toList())
     }
 
-    /** The drain reads each row again under the lock; unchanged here. */
+    /** The drain reads each row again under the lock: as [rows] left it, then as the statements did. */
     protected fun readsBack(rows: List<UserDataEntity>) {
-        coEvery { userDataDao.getUserData(any(), any()) } answers {
-            rows.find { it.itemId == firstArg<UUID>() && it.userId == secondArg<UUID>() }
-        }
+        rows.forEach { stored[it.itemId to it.userId] = it }
+        coEvery { userDataDao.getUserData(any(), any()) } answers { stored[firstArg<UUID>() to secondArg<UUID>()] }
     }
 
     protected fun serverUserData(

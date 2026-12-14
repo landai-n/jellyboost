@@ -24,24 +24,28 @@ internal object UserDataSql {
         "UPDATE user_data SET toBeSynced = 0, dirtyFields = 0 " +
             "WHERE itemId = :itemId AND userId = :userId AND updatedAt <= :syncedAt"
 
-    const val ADOPT_UNCHANGED_FIELDS =
-        "UPDATE user_data SET played = :played, isFavorite = :isFavorite, " +
-            "playbackPositionTicks = :positionTicks, lastPlayedDate = :lastPlayedDate " +
-            "WHERE itemId = :itemId AND userId = :userId AND updatedAt <= :syncedAt"
+    /** The fields this device has not written since the sender read the row: their stamps are still the ones read. */
+    private const val UNWRITTEN =
+        "((CASE WHEN playedChangedAt IS :playedAt THEN ${UserDataEntity.PLAYED} ELSE 0 END) | " +
+            "(CASE WHEN playStateChangedAt IS :playStateAt THEN ${UserDataEntity.POSITION} ELSE 0 END) | " +
+            "(CASE WHEN favoriteChangedAt IS :favoriteAt THEN ${UserDataEntity.FAVORITE} ELSE 0 END))"
 
-    /**
-     * The [SETTLE_PUSHED_FIELDS] bits sent that nothing has written since: each field's stamp is still the pushed
-     * snapshot's (`IS`, so two nulls match — a row from before the stamps).
-     */
-    private const val UNWRITTEN_SINCE =
-        "((CASE WHEN playedChangedAt IS :playedAt THEN (:sent & ${UserDataEntity.PLAYED}) ELSE 0 END) | " +
-            "(CASE WHEN playStateChangedAt IS :playStateAt THEN (:sent & ${UserDataEntity.POSITION}) ELSE 0 END) | " +
-            "(CASE WHEN favoriteChangedAt IS :favoriteAt THEN (:sent & ${UserDataEntity.FAVORITE}) ELSE 0 END))"
+    private const val SETTLED = "(:owed & $UNWRITTEN)"
 
-    const val SETTLE_PUSHED_FIELDS =
-        "UPDATE user_data SET toBeSynced = CASE WHEN (dirtyFields & ~$UNWRITTEN_SINCE) = 0 THEN 0 ELSE 1 END, " +
-            "dirtyFields = (dirtyFields & ~$UNWRITTEN_SINCE) " +
-            "WHERE itemId = :itemId AND userId = :userId AND toBeSynced = 1 AND dirtyFields != 0"
+    const val SETTLE_SENT =
+        "UPDATE user_data SET " +
+            "played = CASE WHEN (:taken & ${UserDataEntity.PLAYED}) != 0 " +
+            "AND playedChangedAt IS :playedAt THEN :played ELSE played END, " +
+            "isFavorite = CASE WHEN (:taken & ${UserDataEntity.FAVORITE}) != 0 " +
+            "AND favoriteChangedAt IS :favoriteAt THEN :isFavorite ELSE isFavorite END, " +
+            "playbackPositionTicks = CASE WHEN (:taken & ${UserDataEntity.POSITION}) != 0 " +
+            "AND playStateChangedAt IS :playStateAt THEN :positionTicks ELSE playbackPositionTicks END, " +
+            "lastPlayedDate = CASE WHEN :takeLastPlayed " +
+            "AND playStateChangedAt IS :playStateAt THEN :lastPlayedDate ELSE lastPlayedDate END, " +
+            "toBeSynced = CASE WHEN (dirtyFields & ~$SETTLED) = 0 THEN 0 ELSE 1 END, " +
+            "dirtyFields = (dirtyFields & ~$SETTLED) " +
+            // A row from before the mask is settled whole, by CLEAR_PENDING, never field by field.
+            "WHERE itemId = :itemId AND userId = :userId AND dirtyFields != 0"
 
     const val PENDING_SYNC =
         "SELECT * FROM user_data WHERE serverId = :serverId AND userId = :userId AND toBeSynced = 1 " +
@@ -76,13 +80,6 @@ interface UserDataDao {
 
     @Query("SELECT * FROM user_data WHERE itemId = :itemId AND userId = :userId")
     suspend fun getUserData(
-        itemId: UUID,
-        userId: UUID,
-    ): UserDataEntity?
-
-    /** The row while it still owes the server something; `null` once settled (or never written). */
-    @Query("SELECT * FROM user_data WHERE itemId = :itemId AND userId = :userId AND toBeSynced = 1")
-    suspend fun getPendingRow(
         itemId: UUID,
         userId: UUID,
     ): UserDataEntity?
@@ -139,43 +136,31 @@ interface UserDataDao {
     ): Int
 
     /**
-     * The fields a drain took from the server rather than pushed, written back so the row matches what the server
-     * now holds. Guarded on `updatedAt` as [clearPendingSync] is: a newer local write keeps its own values.
+     * The sender's settle of a row it has just reconciled, in one statement. [owed] is the row's mask as read and
+     * [playedAt], [playStateAt] (the position's stamp) and [favoriteAt] its stamps as read. Every owed field this
+     * device has not written since — its stamp unchanged — leaves the mask, whether it was pushed or lost to the
+     * server; the flag clears once nothing is left owed. Every field in [taken] (the ones the server's state was
+     * kept for) that has not been written since gets the server's value written back, and so does
+     * `lastPlayedDate` when [takeLastPlayed]. A field written since keeps its newer local value and stays owed.
+     * A row written before the mask existed is not touched.
      *
-     * @return the number of rows written (0 when a newer local write superseded the pushed one).
+     * @return the number of rows matched.
      */
-    @Query(UserDataSql.ADOPT_UNCHANGED_FIELDS)
+    @Query(UserDataSql.SETTLE_SENT)
     @Suppress("LongParameterList")
-    suspend fun adoptUnchangedFields(
+    suspend fun settleSent(
         itemId: UUID,
         userId: UUID,
-        syncedAt: Instant,
+        owed: Int,
+        taken: Int,
+        playedAt: Instant?,
+        playStateAt: Instant?,
+        favoriteAt: Instant?,
         played: Boolean,
         isFavorite: Boolean,
         positionTicks: Long,
         lastPlayedDate: Instant?,
-    ): Int
-
-    /**
-     * Settles the [sent] fields of a pending row the server has accepted: each one this device has not written
-     * since the pushed snapshot — its stamp is still [playedAt], [playStateAt] (the position) or [favoriteAt] —
-     * leaves the mask, and the flag clears once nothing is left owed. A field written again since stays owed, even
-     * when it was written back to the value sent: that value may not be what the server holds now (a heart, an
-     * unheart pushed after it, a heart again). A later write of *another* field does not keep a sent one owed, so
-     * nothing goes out twice (a second `markPlayedItem` counts a second play). A row written before the mask
-     * existed (`dirtyFields = 0`) is left to [clearPendingSync].
-     *
-     * @return the number of pending rows matched.
-     */
-    @Query(UserDataSql.SETTLE_PUSHED_FIELDS)
-    @Suppress("LongParameterList")
-    suspend fun settlePushedFields(
-        itemId: UUID,
-        userId: UUID,
-        sent: Int,
-        playedAt: Instant?,
-        playStateAt: Instant?,
-        favoriteAt: Instant?,
+        takeLastPlayed: Boolean,
     ): Int
 
     /**

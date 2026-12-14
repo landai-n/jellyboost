@@ -120,9 +120,10 @@ and on plain sign-out (a sign-out now ends the music queue, which it previously 
 `SessionIdentity.generation` is minted per published session (`nextGeneration()` on restore, switch and
 sign-in) and is part of equality. Room keys use `serverId`/`userId` only; `isSameAccountAs` is the
 generation-blind comparison. An A → B → A switch during one in-flight request therefore compares unequal to
-the A it started under, and fails every identity check. `UserDataRepositoryImpl.pushToServer` compares the
-full identity: a push begun under the first A is refused once the session is B or a *new* A, and its pending
-flag is kept.
+the A it started under, and fails every identity check. `UserDataSyncer`, the one sender of user data,
+compares the full identity under its mutex before each request and again before acting on its answer: a push
+begun under the first A is not settled once the session is B or a *new* A, its pending flag is kept and the
+worker is scheduled.
 
 `PlaybackReporter` pins each playback session to the identity it opened under (`ReportSessionGuard`, keyed by
 item): once the current identity differs, every later report and local write for that item is refused, its
@@ -253,11 +254,12 @@ A download of a server other than the signed-in one:
   foreign plays too); the switch's stop hook writes the final position first.
 - **Synced by its owner:** the pending drain is keyed by the active `(serverId, userId)`, so the owner's rows
   wait through every other account's drains and 404-abandons, and `UserDataSyncTrigger` drains them on the switch
-  to the owner while online (most-recent-wins). The push sends only the fields this device changed
+  to the owner while online (most-recent-wins). `UserDataSyncer`, the one sender, only ever sends the
+  signed-in account's rows. The push sends only the fields this device changed
   (`UserDataEntity.dirtyFields`) and takes the rest from the server, so a heart tapped on a copy older than a
   web watch leaves the film watched, and a heart tapped there is pushed even if the owner played the item
   elsewhere since (`lastPlayedDate` outranks only the played state and position, weighed against when this
-  device wrote them, `playStateChangedAt`). Removing the owner's account, forgetting its server, and deleting
+  device wrote each, `playedChangedAt` and `playStateChangedAt`). Removing the owner's account, forgetting its server, and deleting
   its downloads drop synced `user_data` only: a pending row waits for that account to sign in again.
 - The player titles it from cached metadata and does not ask the signed-in server for segments, up-next or
   the item. A foreign music track plays as a one-track queue.
@@ -325,7 +327,7 @@ Each claim and the test that pins it:
 | held token switches; hooks run without ending the session; outgoing cache forgotten | `SessionRepositorySwitchTest` (`switchActivatesTheHeldAccount`, `switchRunsHooksWithoutEndingTheSession`, `switchForgetsTheOutgoingCache`) |
 | invalidate before purge | `SessionRepositorySwitchTest.switchInvalidatesBeforePurging`, `SessionRepositoryTest.signOutInvalidatesBeforePurging` |
 | token check: another user's token refused, no token, refused token dropped, unreachable still switches | `tokenOfAnotherUserIsRefused`, `switchWithoutTokenNeedsSignIn`, `refusedTokenIsForgotten`, `unreachableServerStillSwitches` |
-| generation: a round trip mints a fresh identity | `roundTripMintsAFreshIdentity`; `UserDataRepositoryImplTest` (a push answered after a switch away and back does not clear the pending flag) |
+| generation: a round trip mints a fresh identity | `roundTripMintsAFreshIdentity`; `UserDataSenderTest` (a push answered after a switch away and back does not clear the pending flag) |
 | restore serialisation, double tap, self switch, notice only when it happens | `aRestoreCannotOverwriteASwitch`, `doubleTapSignsOutOnce`, `doubleTapSwitchesOnce`, `switchToSelfIsANoOp`, `switchIsAnnouncedOnlyWhenItHappens`; `AccountSwitchNoticeViewModelTest` |
 | per-hook budget, a hung hook cannot starve the others or hold the sign-out | `SessionRepositoryTest` (`signOutGivesUpOnAHangingHook`, `aHangingHookCannotStarveTheOthers`, `signOutSurvivesHookFailure`, `signOutHooksRunBeforeRevocation`, `signOutSurvivesCallerCancellation`) |
 | sign-in over an account keeps the outgoing token | `SessionRepositorySwitchTest` (`leaveForSignInKeepsTheOutgoingToken`, `leaveForSignInAsSelfIsANoOp`) |
@@ -346,7 +348,7 @@ Each claim and the test that pins it:
 | metadata refresh after a switch | `DownloadedMetadataRefresherTest` |
 | saved tabs dropped on switch | instrumented `SwitchClearsSavedTabsTest` |
 | a11y, fontScale 2.0, compact and wide, live regions, one sentence per row | instrumented `SavedAccountsA11yTest`, `AccountSwitcherA11yTest`; `AccountChipSpeechTest`; the Account page rows ride `SettingsCategoryPagesA11yTest` |
-| schema v16, v17 (`user_data.dirtyFields`), v18 (`user_data.playStateChangedAt`) | `SchemaMigrationTest` |
+| schema v16, v17 (`user_data.dirtyFields`), v18 (`user_data.playStateChangedAt`), v19 (`playedChangedAt`, `favoriteChangedAt`) | `SchemaMigrationTest` |
 
 The instrumented tests are not part of `/verify`, and the test tablet's OEM ROM refuses test APKs, so they
 run only where a device accepts them.

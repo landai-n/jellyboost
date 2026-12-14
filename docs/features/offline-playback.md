@@ -259,8 +259,9 @@ M9's scrubber does, for the online and offline cases at once (`DECISIONS.md`, 20
 
 The local write is what the milestone depends on and it is unconditional: `setPosition` on every
 five-second tick and on a mid-item stop, `setPlayed` on ENDED. Each goes through
-`UserDataRepositoryImpl`, which writes the row with `toBeSynced = true` *before* attempting any push,
-so an airplane-mode session accumulates exactly the pending rows the worker drains later.
+`UserDataRepositoryImpl`, which writes the row with `toBeSynced = true` and never sends anything itself:
+it signals `UserDataSyncer`, the one sender, which sends nothing offline. An airplane-mode session therefore
+accumulates exactly the pending rows the worker drains later.
 
 The stop report still runs on the detached scope. Offline it sends nothing, but it is the only thing
 that records where the user got to when the screen closes.
@@ -268,7 +269,9 @@ that records where the user got to when the screen closes.
 ## 3. Draining the pending rows — `:data`
 
 `UserDataSyncWorker` is real from M8 (it was a documented stub through M4–M7). The worker itself is
-three lines of mapping; the rule lives in `UserDataSyncer`, which runs on the JVM.
+three lines of mapping; the rule lives in `UserDataSyncer`, which runs on the JVM. Since 2026-12-14 it is
+the only sender of user data: an online write signals it to run at once in-app, the worker calls the same
+drain, and one mutex keeps the two from ever sending together.
 
 ### Most-recent-wins, per row
 
@@ -281,28 +284,29 @@ Per field, for a row that records what it changed (`dirtyFields`):
 | Field the row changed | Decision |
 |---|---|
 | favourite | **push**, whatever the server's `lastPlayedDate` — it stamps playing, never favouriting |
-| played / position, written here (`playStateChangedAt`) **after** the server's `lastPlayedDate` | **push** |
+| played (`playedChangedAt`) / position (`playStateChangedAt`), written here **after** the server's `lastPlayedDate` | **push** |
 | played / position, written here **at or before** it (a tie goes to the server) | **adopt** the server's |
 | played / position, server has no `lastPlayedDate` or no `userData` | **push** |
 | anything the row did not change | **adopt** the server's |
 
 A row written before the mask existed is decided whole on its `updatedAt`: **adopt** when the server's
-`lastPlayedDate` is at or after it, **push** otherwise. A transport failure (fetch or push) **keeps the
-flag** and the drain returns `Result.retry()`; a `404` **abandons** the row (flag cleared, logged).
+`lastPlayedDate` is at or after it, **push** otherwise. A transport failure, timeout or server error (fetch
+or push) **stops the drain** with the flag kept and returns `Result.retry()`; a `404` **abandons** the row
+(flag cleared, logged).
 
 The play-state stamp is not `updatedAt`, which a heart moves too: a heart tapped after a newer play on the web
 would otherwise make this device's older position look newer and push it back over the web's. Both instants
 go through `SdkDateTime`'s helpers — the SDK's `LocalDateTime` is local wall-clock time in both directions.
-Each row is reconciled under `UserDataSyncLock`, which an online write's push and settle share. See
-`docs/features/user-data.md` for the settle and the passes.
+Each row is read as it is now under the sender's mutex, reconciled and settled in one statement
+(`UserDataDao.settleSent`): a field this device wrote again while the request was out keeps its newer value
+and stays owed. See `docs/features/user-data.md` for the settle and the request-volume rule.
 
-One row failing never abandons the rest. A drain in which *any* row failed returns
-`SyncOutcome.RETRY` → `Result.retry()` → WorkManager's exponential backoff; the rows that succeeded
-are already clear and do not come back.
+The first row that fails stops the drain: `SyncOutcome.RETRY` → `Result.retry()` → WorkManager's exponential
+backoff; the rows already sent are clear and do not come back, the rest wait for the retry.
 
 ### What a push sends
 
-Up to three calls, in this order, mirroring `UserDataRepositoryImpl`'s wire choices:
+Up to three calls, in this order (`pushUserData`, the only push there is):
 
 1. `playStateApi.markPlayedItem(datePlayed = lastPlayedDate)` or `markUnplayedItem` — only if the row
    changed the played state
@@ -320,7 +324,7 @@ column existed (v17) is pushed whole.
 
 | Trigger | Owner |
 |---|---|
-| A local write whose push failed | `UserDataRepositoryImpl` (M4) |
+| An in-app run (`UserDataSyncer.requestSync`, signalled by every online write) that failed | `UserDataSyncer` |
 | App start, when rows are already pending | `UserDataSyncTrigger` |
 | Every transition back to `ConnectionState.ONLINE` | `UserDataSyncTrigger` |
 

@@ -103,86 +103,44 @@ class DownloadOwnerUserDataSqlTest {
         } shouldContainExactly listOf(listOf(ITEM, "0", "0"), listOf(OTHER_ITEM, "1", "4"))
     }
 
-    @Test
-    fun `a drain writes the server's values back over the row it pushed, never over a newer write`() {
-        db.exec(
-            "INSERT INTO user_data (itemId, userId, serverId, played, isFavorite, playbackPositionTicks, " +
-                "toBeSynced, updatedAt, dirtyFields) VALUES (?, ?, ?, 0, 1, 0, 1, 5, 2), (?, ?, ?, 0, 0, 9, 1, 50, 4)",
-            ITEM,
-            USER_B,
-            SERVER_B,
-            OTHER_ITEM,
-            USER_B,
-            SERVER_B,
-        )
-
-        listOf(ITEM, OTHER_ITEM).forEach { item ->
-            db.execNamed(
-                UserDataSql.ADOPT_UNCHANGED_FIELDS,
-                mapOf(
-                    "played" to 1,
-                    "isFavorite" to 1,
-                    "positionTicks" to 77L,
-                    "lastPlayedDate" to 3L,
-                    "itemId" to item,
-                    "userId" to USER_B,
-                    "syncedAt" to 5,
-                ),
-            )
-        }
-
-        settled() shouldContainExactly
-            listOf(
-                listOf(ITEM, "1", "1", "77", "3", "1", "2"),
-                listOf(OTHER_ITEM, "0", "0", "9", "null", "1", "4"),
-            )
-    }
+    // ---- the sender's settle: SETTLE_SENT ------------------------------------------------------------
 
     @Test
-    fun `a push settles the fields it sent and leaves the row owing the rest`() {
-        // Owes played, favourite and position; the heart alone was sent.
+    fun `a pass clears every field it owed that nothing has written since`() {
         pendingRow(ITEM, dirty = 7, playedAt = 3, playStateAt = 3, favoriteAt = 5)
 
-        settle(ITEM, sent = 2, playedAt = 3, playStateAt = 3, favoriteAt = 5)
-
-        owed() shouldContainExactly listOf(listOf(ITEM, "1", "5"))
-    }
-
-    @Test
-    fun `a push that sent everything the row owed clears its flag`() {
-        pendingRow(ITEM, dirty = 5, playedAt = 5, playStateAt = 5)
-
-        settle(ITEM, sent = 5, playedAt = 5, playStateAt = 5)
+        settle(ITEM, owed = 7, read = Stamps(3, 3, 5))
 
         owed() shouldContainExactly listOf(listOf(ITEM, "0", "0"))
     }
 
     @Test
-    fun `a later write of another field does not keep a sent field owed`() {
-        // Watched was sent at 5; the heart landed at 50, its own push still to come.
+    fun `a field written during the round trip stays owed with its newer value, and only that one`() {
+        // Position and watched were read at 5; a tick has since moved the position (and its stamp) on.
+        pendingRow(ITEM, dirty = 5, position = 9, playedAt = 5, playStateAt = 50, updatedAt = 50)
+
+        // The server won the position: its 77 must not land over the tick's 9.
+        settle(ITEM, owed = 5, read = Stamps(5, 5, null), taken = 4, server = Server(position = 77))
+
+        settled() shouldContainExactly listOf(listOf(ITEM, "0", "0", "9", "null", "1", "4"))
+    }
+
+    @Test
+    fun `a field first written during the round trip stays owed`() {
+        // Watched was read and sent at 5; the heart landed at 50, after the read.
         pendingRow(ITEM, dirty = 7, playedAt = 5, playStateAt = 5, favoriteAt = 50, updatedAt = 50)
 
-        settle(ITEM, sent = 5, playedAt = 5, playStateAt = 5)
+        settle(ITEM, owed = 5, read = Stamps(5, 5, null))
 
         owed() shouldContainExactly listOf(listOf(ITEM, "1", "2"))
     }
 
     @Test
-    fun `a later write of a sent field keeps that field owed, and only that one`() {
-        // Position and watched were sent at 5; a tick has since moved the position (and its stamp) on.
-        pendingRow(ITEM, dirty = 5, playedAt = 5, playStateAt = 50, updatedAt = 50)
-
-        settle(ITEM, sent = 5, playedAt = 5, playStateAt = 5)
-
-        owed() shouldContainExactly listOf(listOf(ITEM, "1", "4"))
-    }
-
-    @Test
     fun `a heart, an unheart and a heart again keep the favourite owed though it is back to the value sent`() {
-        // The heart pushed was stamped 5; unheart at 20 and heart at 30 landed while it was out.
+        // The heart pushed was read at 5; unheart at 20 and heart at 30 landed while it was out.
         pendingRow(ITEM, dirty = 2, favourite = 1, favoriteAt = 30, updatedAt = 30)
 
-        settle(ITEM, sent = 2, favoriteAt = 5)
+        settle(ITEM, owed = 2, read = Stamps(null, null, 5))
 
         owed() shouldContainExactly listOf(listOf(ITEM, "1", "2"))
     }
@@ -191,16 +149,43 @@ class DownloadOwnerUserDataSqlTest {
     fun `watched, unwatched and watched again keep the played state owed though it is back to the value sent`() {
         pendingRow(ITEM, dirty = 5, played = 1, playedAt = 30, playStateAt = 30, updatedAt = 30)
 
-        settle(ITEM, sent = 5, playedAt = 5, playStateAt = 5)
+        settle(ITEM, owed = 5, read = Stamps(5, 5, null))
 
         owed() shouldContainExactly listOf(listOf(ITEM, "1", "5"))
+    }
+
+    @Test
+    fun `the server's values land on the fields it won, never on one written since`() {
+        pendingRow(ITEM, dirty = 4, position = 9, playStateAt = 5)
+        pendingRow(OTHER_ITEM, dirty = 4, position = 9, playStateAt = 50, updatedAt = 50)
+        val won = Server(played = 1, favourite = 1, position = 77, lastPlayed = 3)
+
+        listOf(ITEM, OTHER_ITEM).forEach { item ->
+            settle(item, owed = 4, read = Stamps(null, 5, null), taken = 7, server = won, takeLastPlayed = true)
+        }
+
+        settled() shouldContainExactly
+            listOf(
+                listOf(ITEM, "1", "1", "77", "3", "0", "0"),
+                // The position was written since: it, and the date that travels with it, stay this device's.
+                listOf(OTHER_ITEM, "1", "1", "9", "null", "1", "4"),
+            )
+    }
+
+    @Test
+    fun `a pushed field keeps this device's value whatever the server held`() {
+        pendingRow(ITEM, dirty = 2, favourite = 1, favoriteAt = 5)
+
+        settle(ITEM, owed = 2, read = Stamps(null, null, 5), taken = 5, server = Server(played = 1, position = 77))
+
+        settled() shouldContainExactly listOf(listOf(ITEM, "1", "1", "77", "null", "0", "0"))
     }
 
     @Test
     fun `a row from before the stamps settles on its missing stamps`() {
         pendingRow(ITEM, dirty = 2, favourite = 1)
 
-        settle(ITEM, sent = 2)
+        settle(ITEM, owed = 2, read = Stamps(null, null, null))
 
         owed() shouldContainExactly listOf(listOf(ITEM, "0", "0"))
     }
@@ -209,9 +194,9 @@ class DownloadOwnerUserDataSqlTest {
     fun `a row written before the mask existed is left whole`() {
         pendingRow(ITEM, dirty = 0, playedAt = 5, playStateAt = 5)
 
-        settle(ITEM, sent = 1, playedAt = 5, playStateAt = 5)
+        settle(ITEM, owed = 1, read = Stamps(5, 5, null), taken = 6, server = Server(favourite = 1))
 
-        owed() shouldContainExactly listOf(listOf(ITEM, "1", "0"))
+        settled() shouldContainExactly listOf(listOf(ITEM, "0", "0", "0", "null", "1", "0"))
     }
 
     @Suppress("LongParameterList")
@@ -220,6 +205,7 @@ class DownloadOwnerUserDataSqlTest {
         dirty: Int,
         played: Int = 0,
         favourite: Int = 0,
+        position: Long = 0,
         playedAt: Long? = null,
         playStateAt: Long? = null,
         favoriteAt: Long? = null,
@@ -227,12 +213,13 @@ class DownloadOwnerUserDataSqlTest {
     ) = db.exec(
         "INSERT INTO user_data (itemId, userId, serverId, played, isFavorite, playbackPositionTicks, toBeSynced, " +
             "updatedAt, dirtyFields, playedChangedAt, playStateChangedAt, favoriteChangedAt) " +
-            "VALUES (?, ?, ?, ?, ?, 0, 1, ?, ?, ?, ?, ?)",
+            "VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)",
         item,
         USER_B,
         SERVER_B,
         played,
         favourite,
+        position,
         updatedAt,
         dirty,
         playedAt,
@@ -240,21 +227,44 @@ class DownloadOwnerUserDataSqlTest {
         favoriteAt,
     )
 
+    /** The stamps the sender read the row with. */
+    private data class Stamps(
+        val playedAt: Long?,
+        val playStateAt: Long?,
+        val favoriteAt: Long?,
+    )
+
+    /** The server's state the sender fetched. */
+    private data class Server(
+        val played: Int = 0,
+        val favourite: Int = 0,
+        val position: Long = 0,
+        val lastPlayed: Long? = null,
+    )
+
+    @Suppress("LongParameterList")
     private fun settle(
         item: String,
-        sent: Int,
-        playedAt: Long? = null,
-        playStateAt: Long? = null,
-        favoriteAt: Long? = null,
+        owed: Int,
+        read: Stamps,
+        taken: Int = 0,
+        server: Server = Server(),
+        takeLastPlayed: Boolean = false,
     ) = db.execNamed(
-        UserDataSql.SETTLE_PUSHED_FIELDS,
+        UserDataSql.SETTLE_SENT,
         mapOf(
-            "playedAt" to playedAt,
-            "sent" to sent,
-            "playStateAt" to playStateAt,
-            "favoriteAt" to favoriteAt,
             "itemId" to item,
             "userId" to USER_B,
+            "owed" to owed,
+            "taken" to taken,
+            "playedAt" to read.playedAt,
+            "playStateAt" to read.playStateAt,
+            "favoriteAt" to read.favoriteAt,
+            "played" to server.played,
+            "isFavorite" to server.favourite,
+            "positionTicks" to server.position,
+            "lastPlayedDate" to server.lastPlayed,
+            "takeLastPlayed" to if (takeLastPlayed) 1 else 0,
         ),
     )
 

@@ -7,8 +7,11 @@ import androidx.media3.common.Player
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.getOrNull
+import dev.jellyboost.core.common.model.ItemType
 import dev.jellyboost.core.common.model.MediaSegmentKind
 import dev.jellyboost.core.common.model.SegmentSkipMode
+import dev.jellyboost.core.common.releases.OutOfSyncOutcome
+import dev.jellyboost.core.common.releases.ReleasesRepository
 import dev.jellyboost.core.common.runCatchingUnlessCancelled
 import dev.jellyboost.core.datastore.AppPreferences
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
@@ -72,6 +75,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -114,6 +118,8 @@ internal class PlayerViewModel
         syncPlayController: SyncPlayController,
         syncPlayLocalSession: SyncPlayLocalSession,
         savedStateHandle: SavedStateHandle,
+        /** Out of sync: offered only on a Jellyboost server, which [ReleasesRepository.available] says. */
+        private val releases: ReleasesRepository,
         /** The holder, not `CastSessionCoordinator`: keeps every `com.google.android.gms` type out. */
         castStatus: CastStatusHolder = CastStatusHolder(),
         /**
@@ -150,6 +156,13 @@ internal class PlayerViewModel
         // The read-only half is `internal`, not public; ktlint's rule only recognises the public idiom.
         @Suppress("ktlint:standard:backing-property-naming")
         private val _uiState = MutableStateFlow(PlayerUiState())
+
+        /**
+         * The item Out of sync would act on: a movie or episode of the signed-in server, whose metadata named it as
+         * such. `null` for another server's download and until the item is known.
+         */
+        private val outOfSyncItem = MutableStateFlow<String?>(null)
+        private var outOfSyncJob: Job? = null
 
         /** The slow-changing state [PlayerScreen] draws; the position is deliberately not in it. */
         internal val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
@@ -308,6 +321,7 @@ internal class PlayerViewModel
             observeConnectivity()
             observeSyncPlay()
             observeCast()
+            observeOutOfSync()
             loadTitleAndArtwork()
             val held =
                 runCatchingUnlessCancelled { UUID.fromString(sessionStore.itemId) }
@@ -352,6 +366,7 @@ internal class PlayerViewModel
         private fun loadTitleAndArtwork(itemId: String = sessionStore.itemId) {
             // A play of another server's download is titled from its own cached metadata once it opens
             // (`loadPlaybackExtras`); the signed-in server holds nothing under this id worth asking about.
+            outOfSyncItem.value = null
             if (sessionStore.ownerServerId != null) return
             metadataLoad =
                 viewModelScope.launch {
@@ -370,6 +385,33 @@ internal class PlayerViewModel
                             ),
                     )
                     _uiState.update { it.copy(title = label, artworkUrl = artwork) }
+                    if (item.type == ItemType.MOVIE || item.type == ItemType.EPISODE) outOfSyncItem.value = itemId
+                }
+        }
+
+        /** Collected for the screen's life: [ReleasesRepository.available] is only meaningful while subscribed. */
+        private fun observeOutOfSync() {
+            viewModelScope.launch {
+                combine(releases.available, outOfSyncItem) { available, itemId -> available && itemId != null }
+                    .distinctUntilChanged()
+                    .collect { offered -> _uiState.update { it.copy(offersOutOfSync = offered) } }
+            }
+        }
+
+        /** "Remove it" in the Out of sync dialog: the server takes back what it added to this item's file. */
+        internal fun reportOutOfSync() {
+            val itemId = outOfSyncItem.value ?: return
+            if (!_uiState.value.offersOutOfSync || outOfSyncJob?.isActive == true) return
+            outOfSyncJob =
+                viewModelScope.launch {
+                    val message =
+                        when (releases.outOfSync(itemId)) {
+                            OutOfSyncOutcome.REMOVED -> PlayerMessage.OutOfSyncRemoved
+                            OutOfSyncOutcome.REVERTING -> PlayerMessage.OutOfSyncReverting
+                            OutOfSyncOutcome.NOTHING -> PlayerMessage.OutOfSyncNothing
+                            OutOfSyncOutcome.FAILED -> PlayerMessage.OutOfSyncFailed
+                        }
+                    _uiState.update { it.copy(userMessage = message) }
                 }
         }
 

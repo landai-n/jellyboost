@@ -146,4 +146,12 @@
     <string name="player_error_unknown">開始播放嗰陣出咗問題。</string>
     <string name="player_error_unsupported_source">呢個項目喺呢部裝置度播唔到。</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">不同步</string>
+    <string name="player_out_of_sync_text">要移除 Jellyboost 新增到此檔案的字幕或配音嗎？檔案將還原成原本的樣子，且此字幕或配音日後不會再用於該影片。</string>
+    <string name="player_out_of_sync_confirm">移除</string>
+    <string name="player_out_of_sync_removed">已移除。感謝您的回報。</string>
+    <string name="player_out_of_sync_reverting">正在還原先前的檔案，需要幾分鐘。</string>
+    <string name="player_out_of_sync_nothing">Jellyboost 沒有新增任何內容到此檔案。</string>
+    <string name="player_out_of_sync_failed">目前無法復原。請稍後再試。</string>
 </resources>

@@ -8,6 +8,7 @@ import dev.jellyboost.core.common.model.MediaSegmentKind
 import dev.jellyboost.core.common.model.SegmentSkipMode
 import dev.jellyboost.core.common.model.SubtitleBackground
 import dev.jellyboost.core.common.model.SubtitleTextSize
+import dev.jellyboost.core.common.releases.ReleasesRepository
 import dev.jellyboost.core.datastore.AppPreferences
 import dev.jellyboost.core.network.ConnectionState
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
@@ -180,6 +181,13 @@ internal abstract class PlayerViewModelFixture {
         coEvery { upNextResolver.resolve(any()) } returns null
     }
 
+    /** Not a Jellyboost server unless a test says so: Out of sync is never offered. */
+    protected val releasesAvailable = MutableStateFlow(false)
+    protected val releases =
+        mockk<ReleasesRepository>(relaxed = true) {
+            every { available } returns releasesAvailable
+        }
+
     protected fun viewModel(savedStateHandle: SavedStateHandle = navArgs()) =
         PlayerViewModel(
             repository = repository,
@@ -205,6 +213,7 @@ internal abstract class PlayerViewModelFixture {
             syncPlayController = syncPlayController,
             syncPlayLocalSession = syncPlayLocalSession,
             savedStateHandle = savedStateHandle,
+            releases = releases,
         )
 
     /**

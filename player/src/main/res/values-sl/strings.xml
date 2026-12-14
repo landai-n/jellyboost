@@ -161,4 +161,12 @@
     <string name="player_error_unknown">Pri zagonu predvajanja je prišlo do napake.</string>
     <string name="player_error_unsupported_source">Tega predmeta na tej napravi ni mogoče predvajati.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Nesinhronizirano</string>
+    <string name="player_out_of_sync_text">Želite odstraniti podnapise ali sinhronizacijo, ki jih je Jellyboost dodal tej datoteki? Datoteka bo povrnjena v prejšnje stanje, ti podnapisi ali ta sinhronizacija pa se za ta naslov ne bodo več uporabljali.</string>
+    <string name="player_out_of_sync_confirm">Odstrani</string>
+    <string name="player_out_of_sync_removed">Odstranjeno. Hvala za obvestilo.</string>
+    <string name="player_out_of_sync_reverting">Prejšnja datoteka se obnavlja. To traja nekaj minut.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost tej datoteki ni dodal ničesar.</string>
+    <string name="player_out_of_sync_failed">Trenutno razveljavitev ni mogoča. Poskusite znova pozneje.</string>
 </resources>

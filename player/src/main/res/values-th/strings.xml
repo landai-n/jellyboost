@@ -129,4 +129,12 @@
     <string name="player_error_unknown">เกิดข้อผิดพลาดขณะเริ่มเล่น</string>
     <string name="player_error_unsupported_source">ไม่สามารถเล่นรายการนี้บนอุปกรณ์นี้ได้</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">ไม่ซิงค์</string>
+    <string name="player_out_of_sync_text">ลบคำบรรยายหรือเสียงพากย์ที่ Jellyboost เพิ่มในไฟล์นี้หรือไม่ ไฟล์จะถูกคืนเป็นเหมือนเดิม และจะไม่ใช้คำบรรยายหรือเสียงพากย์นั้นกับเรื่องนี้อีก</string>
+    <string name="player_out_of_sync_confirm">ลบ</string>
+    <string name="player_out_of_sync_removed">ลบแล้ว ขอบคุณที่แจ้งให้เราทราบ</string>
+    <string name="player_out_of_sync_reverting">กำลังคืนไฟล์ก่อนหน้า ใช้เวลาไม่กี่นาที</string>
+    <string name="player_out_of_sync_nothing">Jellyboost ไม่ได้เพิ่มอะไรในไฟล์นี้</string>
+    <string name="player_out_of_sync_failed">ตอนนี้ยังเลิกทำไม่ได้ ลองอีกครั้งในภายหลัง</string>
 </resources>

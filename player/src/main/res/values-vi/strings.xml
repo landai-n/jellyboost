@@ -129,4 +129,12 @@
     <string name="player_error_unknown">Đã xảy ra lỗi khi bắt đầu phát.</string>
     <string name="player_error_unsupported_source">Không thể phát mục này trên thiết bị này.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Lệch đồng bộ</string>
+    <string name="player_out_of_sync_text">Xóa phụ đề hoặc bản lồng tiếng mà Jellyboost đã thêm vào tệp này? Tệp sẽ được khôi phục như ban đầu, và phụ đề hoặc bản lồng tiếng đó sẽ không được dùng lại cho tựa này.</string>
+    <string name="player_out_of_sync_confirm">Xóa</string>
+    <string name="player_out_of_sync_removed">Đã xóa. Cảm ơn bạn đã báo cho chúng tôi.</string>
+    <string name="player_out_of_sync_reverting">Đang khôi phục tệp trước đó. Việc này mất vài phút.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost không thêm gì vào tệp này.</string>
+    <string name="player_out_of_sync_failed">Hiện không thể hoàn tác. Hãy thử lại sau.</string>
 </resources>

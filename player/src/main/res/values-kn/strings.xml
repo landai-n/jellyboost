@@ -151,4 +151,12 @@
     <string name="player_error_unknown">ಪ್ಲೇಬ್ಯಾಕ್ ಪ್ರಾರಂಭಿಸುವಾಗ ಏನೋ ತಪ್ಪಾಗಿದೆ.</string>
     <string name="player_error_unsupported_source">ಈ ಐಟಂ ಅನ್ನು ಈ ಸಾಧನದಲ್ಲಿ ಪ್ಲೇ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">ಸಿಂಕ್ ಆಗಿಲ್ಲ</string>
+    <string name="player_out_of_sync_text">ಈ ಫೈಲ್‌ಗೆ Jellyboost ಸೇರಿಸಿದ ಉಪಶೀರ್ಷಿಕೆಗಳು ಅಥವಾ ಡಬ್ ಅನ್ನು ತೆಗೆದುಹಾಕಬೇಕೇ? ಫೈಲ್ ಮೊದಲಿನಂತೆ ಮರಳುತ್ತದೆ, ಮತ್ತು ಆ ಉಪಶೀರ್ಷಿಕೆ ಅಥವಾ ಡಬ್ ಅನ್ನು ಈ ಶೀರ್ಷಿಕೆಗೆ ಮತ್ತೆ ಬಳಸಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="player_out_of_sync_confirm">ತೆಗೆದುಹಾಕಿ</string>
+    <string name="player_out_of_sync_removed">ತೆಗೆದುಹಾಕಲಾಗಿದೆ. ತಿಳಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು.</string>
+    <string name="player_out_of_sync_reverting">ಹಿಂದಿನ ಫೈಲ್ ಅನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗುತ್ತಿದೆ. ಇದಕ್ಕೆ ಕೆಲವು ನಿಮಿಷಗಳು ಬೇಕು.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost ಈ ಫೈಲ್‌ಗೆ ಏನನ್ನೂ ಸೇರಿಸಿಲ್ಲ.</string>
+    <string name="player_out_of_sync_failed">ಈಗ ರದ್ದುಗೊಳಿಸಲಾಗಲಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
 </resources>

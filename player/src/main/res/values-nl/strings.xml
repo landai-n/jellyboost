@@ -151,4 +151,12 @@
     <string name="player_error_unknown">Er ging iets mis bij het starten van het afspelen.</string>
     <string name="player_error_unsupported_source">Dit item kan niet op dit apparaat worden afgespeeld.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Niet synchroon</string>
+    <string name="player_out_of_sync_text">De ondertitels of nagesynchroniseerde audio die Jellyboost aan dit bestand heeft toegevoegd verwijderen? Het bestand wordt teruggezet zoals het was en die ondertitel of nasynchronisatie wordt niet meer gebruikt voor deze titel.</string>
+    <string name="player_out_of_sync_confirm">Verwijderen</string>
+    <string name="player_out_of_sync_removed">Verwijderd. Bedankt voor de melding.</string>
+    <string name="player_out_of_sync_reverting">Het vorige bestand wordt teruggezet. Dit duurt een paar minuten.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost heeft niets aan dit bestand toegevoegd.</string>
+    <string name="player_out_of_sync_failed">Ongedaan maken lukt nu niet. Probeer het later opnieuw.</string>
 </resources>

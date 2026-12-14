@@ -134,4 +134,12 @@
     <string name="player_error_unknown">প্লেব্যাক শুরু করতে কিছু ভুল হয়েছে।</string>
     <string name="player_error_unsupported_source">এই আইটেম এই ডিভাইসে চালানো যাবে না।</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">সিঙ্কের বাইরে</string>
+    <string name="player_out_of_sync_text">Jellyboost এই ফাইলে যে সাবটাইটেল বা ডাব যোগ করেছে তা সরাবেন? ফাইলটি আগের অবস্থায় ফিরিয়ে আনা হবে, এবং সেই সাবটাইটেল বা ডাব এই শিরোনামের জন্য আর ব্যবহার করা হবে না।</string>
+    <string name="player_out_of_sync_confirm">সরান</string>
+    <string name="player_out_of_sync_removed">সরানো হয়েছে। জানানোর জন্য ধন্যবাদ।</string>
+    <string name="player_out_of_sync_reverting">আগের ফাইলটি ফিরিয়ে আনা হচ্ছে। কয়েক মিনিট লাগবে।</string>
+    <string name="player_out_of_sync_nothing">Jellyboost এই ফাইলে কিছুই যোগ করেনি।</string>
+    <string name="player_out_of_sync_failed">এখন পূর্বাবস্থায় ফেরানো গেল না। পরে আবার চেষ্টা করুন।</string>
 </resources>

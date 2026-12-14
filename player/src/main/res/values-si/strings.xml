@@ -134,4 +134,12 @@
     <string name="player_error_unknown">වාදනය ආරම්භ කිරීමේදී යම් දෙයක් වැරදුණි.</string>
     <string name="player_error_unsupported_source">මෙම අයිතමය මෙම උපාංගයේ වාදනය කළ නොහැක.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">සමමුහුර්ත නැත</string>
+    <string name="player_out_of_sync_text">මෙම ගොනුවට Jellyboost එක් කළ උපසිරැසි හෝ හඬකැවීම ඉවත් කරන්නද? ගොනුව කලින් පරිදි යළි තබන අතර, එම උපසිරැසි හෝ හඬකැවීම මෙම මාතෘකාව සඳහා නැවත භාවිත නොවේ.</string>
+    <string name="player_out_of_sync_confirm">ඉවත් කරන්න</string>
+    <string name="player_out_of_sync_removed">ඉවත් කළා. දැනුම් දීමට ස්තූතියි.</string>
+    <string name="player_out_of_sync_reverting">කලින් ගොනුව යළි තබමින් සිටී. මිනිත්තු කිහිපයක් ගතවේ.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost මෙම ගොනුවට කිසිවක් එක් කර නැත.</string>
+    <string name="player_out_of_sync_failed">දැන් ප්‍රතිවර්තනය කළ නොහැකි විය. පසුව නැවත උත්සාහ කරන්න.</string>
 </resources>

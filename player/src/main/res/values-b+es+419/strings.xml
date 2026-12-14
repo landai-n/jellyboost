@@ -137,4 +137,12 @@
     <string name="player_error_unknown">Algo salió mal al iniciar la reproducción.</string>
     <string name="player_error_unsupported_source">Este elemento no se puede reproducir en este dispositivo.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Desincronizado</string>
+    <string name="player_out_of_sync_text">¿Quitar los subtítulos o el doblaje que Jellyboost añadió a este archivo? El archivo vuelve a quedar como estaba y ese subtítulo o doblaje no se volverá a usar para este título.</string>
+    <string name="player_out_of_sync_confirm">Quitar</string>
+    <string name="player_out_of_sync_removed">Quitado. Gracias por avisarnos.</string>
+    <string name="player_out_of_sync_reverting">Se está restaurando el archivo anterior. Tarda unos minutos.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost no añadió nada a este archivo.</string>
+    <string name="player_out_of_sync_failed">No se pudo deshacer ahora. Inténtalo de nuevo más tarde.</string>
 </resources>

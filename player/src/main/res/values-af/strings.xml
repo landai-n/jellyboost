@@ -151,4 +151,12 @@
     <string name="player_error_unknown">Iets het verkeerd geloop met die begin van terugspeel.</string>
     <string name="player_error_unsupported_source">Hierdie item kan nie op hierdie toestel gespeel word nie.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Nie gesinchroniseer nie</string>
+    <string name="player_out_of_sync_text">Verwyder die onderskrifte of nagesinkroniseerde oudio wat Jellyboost by hierdie lêer gevoeg het? Die lêer word teruggesit soos dit was, en daardie onderskrif of nasinkronisering sal nie weer vir hierdie titel gebruik word nie.</string>
+    <string name="player_out_of_sync_confirm">Verwyder</string>
+    <string name="player_out_of_sync_removed">Verwyder. Dankie dat jy ons laat weet het.</string>
+    <string name="player_out_of_sync_reverting">Die vorige lêer word teruggesit. Dit neem ’n paar minute.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost het niks by hierdie lêer gevoeg nie.</string>
+    <string name="player_out_of_sync_failed">Kon dit nie nou ongedaan maak nie. Probeer later weer.</string>
 </resources>

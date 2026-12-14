@@ -137,4 +137,12 @@
     <string name="player_error_unknown">Si è verificato un errore durante l\'avvio della riproduzione.</string>
     <string name="player_error_unsupported_source">Questo elemento non può essere riprodotto su questo dispositivo.</string>
     <string name="player_error_foreign_not_castable">Questo download appartiene a un altro server, da cui la TV non può riprodurre. Disconnettiti dalla TV per riprodurlo su questo dispositivo.</string>
+
+    <string name="player_out_of_sync">Non sincronizzato</string>
+    <string name="player_out_of_sync_text">Rimuovere i sottotitoli o il doppiaggio che Jellyboost ha aggiunto a questo file? Il file torna com\'era e quel sottotitolo o doppiaggio non sarà più usato per questo titolo.</string>
+    <string name="player_out_of_sync_confirm">Rimuovi</string>
+    <string name="player_out_of_sync_removed">Rimosso. Grazie della segnalazione.</string>
+    <string name="player_out_of_sync_reverting">Il file precedente è in fase di ripristino. Ci vogliono alcuni minuti.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost non ha aggiunto nulla a questo file.</string>
+    <string name="player_out_of_sync_failed">Impossibile annullare in questo momento. Riprova più tardi.</string>
 </resources>

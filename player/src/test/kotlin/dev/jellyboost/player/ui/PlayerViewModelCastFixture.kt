@@ -91,6 +91,7 @@ internal abstract class PlayerViewModelCastFixture : PlayerViewModelFixture() {
             syncPlayController = syncPlayController,
             syncPlayLocalSession = syncPlayLocalSession,
             savedStateHandle = savedStateHandle,
+            releases = releases,
             castStatus = castStatus,
             castMetadata = castMetadata,
             castCoordinator = coordinator,

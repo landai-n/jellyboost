@@ -134,4 +134,12 @@
     <string name="player_error_unknown">May nangyaring mali sa pagsisimula ng playback.</string>
     <string name="player_error_unsupported_source">Hindi mapapatugtog ang item na ito sa device na ito.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Hindi sync</string>
+    <string name="player_out_of_sync_text">Alisin ang mga subtitle o dub na idinagdag ng Jellyboost sa file na ito? Ibabalik ang file sa dati, at hindi na gagamitin ang subtitle o dub na iyon para sa pamagat na ito.</string>
+    <string name="player_out_of_sync_confirm">Alisin</string>
+    <string name="player_out_of_sync_removed">Naalis na. Salamat sa pagsabi.</string>
+    <string name="player_out_of_sync_reverting">Ibinabalik ang nakaraang file. Aabutin ito ng ilang minuto.</string>
+    <string name="player_out_of_sync_nothing">Walang idinagdag ang Jellyboost sa file na ito.</string>
+    <string name="player_out_of_sync_failed">Hindi ito mabawi ngayon. Subukan ulit mamaya.</string>
 </resources>

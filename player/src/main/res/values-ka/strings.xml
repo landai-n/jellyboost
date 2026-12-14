@@ -134,4 +134,12 @@
     <string name="player_error_unknown">დაკვრის დაწყებისას რაღაც შეცდომა მოხდა.</string>
     <string name="player_error_unsupported_source">ამ ერთეულის დაკვრა ამ მოწყობილობაზე შეუძლებელია.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">არ არის სინქრონში</string>
+    <string name="player_out_of_sync_text">წაიშალოს Jellyboost-ის მიერ ამ ფაილზე დამატებული სუბტიტრები ან გახმოვანება? ფაილი დაუბრუნდება წინა მდგომარეობას და ეს სუბტიტრი ან გახმოვანება ამ ფილმისთვის აღარ გამოიყენება.</string>
+    <string name="player_out_of_sync_confirm">წაშლა</string>
+    <string name="player_out_of_sync_removed">წაიშალა. გმადლობთ შეტყობინებისთვის.</string>
+    <string name="player_out_of_sync_reverting">წინა ფაილი აღდგება. ამას რამდენიმე წუთი სჭირდება.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost-ს ამ ფაილზე არაფერი დაუმატებია.</string>
+    <string name="player_out_of_sync_failed">ახლა გაუქმება ვერ მოხერხდა. სცადეთ მოგვიანებით.</string>
 </resources>

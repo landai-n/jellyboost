@@ -146,6 +146,7 @@ internal fun PlayerScreen(
                 onSetGroupRepeat = viewModel::setGroupRepeat,
                 onLeaveGroup = viewModel::leaveGroup,
                 onSkipIntros = viewModel::skipIntros,
+                onOutOfSync = viewModel::reportOutOfSync,
                 // One wrapper for the whole bundle, so an action added later cannot quietly stop
                 // counting as use of the player.
             ).reportingInteraction { interactions++ }
@@ -383,6 +384,18 @@ private fun PanelHost(
 
         // Gated on membership like the group sheet.
         PlayerPanel.QUEUE -> if (syncPlay.inGroup) SyncPlayQueueSheet(onDismiss = onDismiss)
+
+        // Gated on the chip's own rule: casting or joining a group while it is open takes it away.
+        PlayerPanel.OUT_OF_SYNC ->
+            if (visibleSheetChips(state).any { it.id == SheetChipId.OUT_OF_SYNC }) {
+                OutOfSyncDialog(
+                    onConfirm = {
+                        actions.onOutOfSync()
+                        onDismiss()
+                    },
+                    onDismiss = onDismiss,
+                )
+            }
     }
 }
 
@@ -853,6 +866,10 @@ private fun PlayerMessage.textRes(): Int =
         PlayerMessage.CastLeftSyncPlayGroup -> R.string.player_message_cast_left_syncplay
         PlayerMessage.CastPlaybackFailed -> R.string.player_message_cast_failed
         PlayerMessage.CastPlaybackStopped -> R.string.player_message_cast_stopped
+        PlayerMessage.OutOfSyncRemoved -> R.string.player_out_of_sync_removed
+        PlayerMessage.OutOfSyncReverting -> R.string.player_out_of_sync_reverting
+        PlayerMessage.OutOfSyncNothing -> R.string.player_out_of_sync_nothing
+        PlayerMessage.OutOfSyncFailed -> R.string.player_out_of_sync_failed
     }
 
 /** The chrome-hidden spinner's gates; see [BufferingIndicator]. Receivers included. */

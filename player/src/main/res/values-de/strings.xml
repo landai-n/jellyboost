@@ -151,4 +151,12 @@
     <string name="player_error_unknown">Beim Starten der Wiedergabe ist etwas schiefgegangen.</string>
     <string name="player_error_unsupported_source">Dieser Titel kann auf diesem Gerät nicht wiedergegeben werden.</string>
     <string name="player_error_foreign_not_castable">Dieser Download gehört zu einem anderen Server, von dem der Fernseher nicht abspielen kann. Trenne die Verbindung zum Fernseher, um ihn auf diesem Gerät abzuspielen.</string>
+
+    <string name="player_out_of_sync">Nicht synchron</string>
+    <string name="player_out_of_sync_text">Die von Jellyboost zu dieser Datei hinzugefügten Untertitel oder die synchronisierte Tonspur entfernen? Die Datei wird wiederhergestellt, und dieser Untertitel bzw. diese Tonspur wird für diesen Titel nicht mehr verwendet.</string>
+    <string name="player_out_of_sync_confirm">Entfernen</string>
+    <string name="player_out_of_sync_removed">Entfernt. Danke für den Hinweis.</string>
+    <string name="player_out_of_sync_reverting">Die vorherige Datei wird wiederhergestellt. Das dauert einige Minuten.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost hat dieser Datei nichts hinzugefügt.</string>
+    <string name="player_out_of_sync_failed">Rückgängig machen ist gerade nicht möglich. Versuche es später erneut.</string>
 </resources>

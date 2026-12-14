@@ -129,4 +129,12 @@
     <string name="player_error_unknown">Terjadi kesalahan saat memulai pemutaran.</string>
     <string name="player_error_unsupported_source">Item ini tidak dapat diputar di perangkat ini.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Tidak sinkron</string>
+    <string name="player_out_of_sync_text">Hapus subtitel atau dubbing yang ditambahkan Jellyboost ke berkas ini? Berkas dikembalikan seperti semula, dan subtitel atau dubbing itu tidak akan dipakai lagi untuk judul ini.</string>
+    <string name="player_out_of_sync_confirm">Hapus</string>
+    <string name="player_out_of_sync_removed">Dihapus. Terima kasih sudah memberi tahu kami.</string>
+    <string name="player_out_of_sync_reverting">Berkas sebelumnya sedang dikembalikan. Butuh beberapa menit.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost tidak menambahkan apa pun ke berkas ini.</string>
+    <string name="player_out_of_sync_failed">Tidak dapat dibatalkan saat ini. Coba lagi nanti.</string>
 </resources>

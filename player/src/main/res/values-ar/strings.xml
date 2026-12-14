@@ -171,4 +171,12 @@
     <string name="player_error_unknown">حدث خطأ ما أثناء بدء التشغيل.</string>
     <string name="player_error_unsupported_source">لا يمكن تشغيل هذا العنصر على هذا الجهاز.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">غير متزامن</string>
+    <string name="player_out_of_sync_text">هل تريد إزالة الترجمات أو الدبلجة التي أضافها Jellyboost إلى هذا الملف؟ سيعود الملف كما كان، ولن تُستخدم هذه الترجمة أو الدبلجة لهذا العنوان مرة أخرى.</string>
+    <string name="player_out_of_sync_confirm">إزالة</string>
+    <string name="player_out_of_sync_removed">تمت الإزالة. شكرًا لإبلاغنا.</string>
+    <string name="player_out_of_sync_reverting">تتم استعادة الملف السابق. يستغرق ذلك بضع دقائق.</string>
+    <string name="player_out_of_sync_nothing">لم يضف Jellyboost أي شيء إلى هذا الملف.</string>
+    <string name="player_out_of_sync_failed">تعذّر التراجع الآن. حاول مرة أخرى لاحقًا.</string>
 </resources>

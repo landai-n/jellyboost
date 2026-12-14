@@ -151,4 +151,12 @@
     <string name="player_error_unknown">Нещо се обърка при започването на възпроизвеждането.</string>
     <string name="player_error_unsupported_source">Този елемент не може да се възпроизведе на това устройство.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Не е синхронизирано</string>
+    <string name="player_out_of_sync_text">Да се премахнат ли субтитрите или дублажът, добавени от Jellyboost към този файл? Файлът се връща както е бил и тези субтитри или дублаж повече няма да се използват за това заглавие.</string>
+    <string name="player_out_of_sync_confirm">Премахни</string>
+    <string name="player_out_of_sync_removed">Премахнато. Благодарим, че ни уведомихте.</string>
+    <string name="player_out_of_sync_reverting">Предишният файл се възстановява. Отнема няколко минути.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost не е добавял нищо към този файл.</string>
+    <string name="player_out_of_sync_failed">В момента не може да се отмени. Опитайте отново по-късно.</string>
 </resources>

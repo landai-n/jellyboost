@@ -151,4 +151,12 @@
     <string name="player_error_unknown">பிளேபேக்கைத் தொடங்குவதில் ஏதோ தவறு நடந்தது.</string>
     <string name="player_error_unsupported_source">இந்த உருப்படியை இந்தச் சாதனத்தில் இயக்க முடியாது.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">ஒத்திசைவு இல்லை</string>
+    <string name="player_out_of_sync_text">இந்தக் கோப்பில் Jellyboost சேர்த்த வசனங்கள் அல்லது டப்பிங்கை நீக்கவா? கோப்பு முன்பு இருந்தபடியே மாற்றப்படும்; அந்த வசனம் அல்லது டப்பிங் இந்தத் தலைப்புக்கு மீண்டும் பயன்படுத்தப்படாது.</string>
+    <string name="player_out_of_sync_confirm">நீக்கு</string>
+    <string name="player_out_of_sync_removed">நீக்கப்பட்டது. தெரிவித்ததற்கு நன்றி.</string>
+    <string name="player_out_of_sync_reverting">முந்தைய கோப்பு மீட்டமைக்கப்படுகிறது. இதற்கு சில நிமிடங்கள் ஆகும்.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost இந்தக் கோப்பில் எதையும் சேர்க்கவில்லை.</string>
+    <string name="player_out_of_sync_failed">இப்போது செயல்தவிர்க்க முடியவில்லை. பிறகு மீண்டும் முயலவும்.</string>
 </resources>

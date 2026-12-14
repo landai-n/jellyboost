@@ -151,4 +151,12 @@
     <string name="player_error_unknown">ਪਲੇਬੈਕ ਸ਼ੁਰੂ ਕਰਦੇ ਸਮੇਂ ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ।</string>
     <string name="player_error_unsupported_source">ਇਹ ਆਈਟਮ ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਨਹੀਂ ਚਲਾਈ ਜਾ ਸਕਦੀ।</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">ਸਿੰਕ ਤੋਂ ਬਾਹਰ</string>
+    <string name="player_out_of_sync_text">Jellyboost ਨੇ ਇਸ ਫ਼ਾਈਲ ਵਿੱਚ ਜੋ ਉਪਸਿਰਲੇਖ ਜਾਂ ਡੱਬ ਜੋੜਿਆ ਹੈ, ਉਸ ਨੂੰ ਹਟਾਉਣਾ ਹੈ? ਫ਼ਾਈਲ ਪਹਿਲਾਂ ਵਾਂਗ ਕਰ ਦਿੱਤੀ ਜਾਵੇਗੀ, ਅਤੇ ਉਹ ਉਪਸਿਰਲੇਖ ਜਾਂ ਡੱਬ ਇਸ ਸਿਰਲੇਖ ਲਈ ਮੁੜ ਨਹੀਂ ਵਰਤਿਆ ਜਾਵੇਗਾ।</string>
+    <string name="player_out_of_sync_confirm">ਹਟਾਓ</string>
+    <string name="player_out_of_sync_removed">ਹਟਾ ਦਿੱਤਾ ਗਿਆ। ਦੱਸਣ ਲਈ ਧੰਨਵਾਦ।</string>
+    <string name="player_out_of_sync_reverting">ਪਿਛਲੀ ਫ਼ਾਈਲ ਵਾਪਸ ਰੱਖੀ ਜਾ ਰਹੀ ਹੈ। ਇਸ ਵਿੱਚ ਕੁਝ ਮਿੰਟ ਲੱਗਦੇ ਹਨ।</string>
+    <string name="player_out_of_sync_nothing">Jellyboost ਨੇ ਇਸ ਫ਼ਾਈਲ ਵਿੱਚ ਕੁਝ ਨਹੀਂ ਜੋੜਿਆ।</string>
+    <string name="player_out_of_sync_failed">ਹੁਣ ਅਣਕੀਤਾ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
 </resources>

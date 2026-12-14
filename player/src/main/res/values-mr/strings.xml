@@ -151,4 +151,12 @@
     <string name="player_error_unknown">प्लेबॅक सुरू करताना काहीतरी चुकले.</string>
     <string name="player_error_unsupported_source">हा आयटम या डिव्हाइसवर चालवता येत नाही.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">सिंकच्या बाहेर</string>
+    <string name="player_out_of_sync_text">Jellyboost ने या फाइलमध्ये जोडलेली उपशीर्षके किंवा डब काढायचे? फाइल पूर्वीसारखी केली जाईल, आणि ते उपशीर्षक किंवा डब या शीर्षकासाठी पुन्हा वापरले जाणार नाही.</string>
+    <string name="player_out_of_sync_confirm">काढा</string>
+    <string name="player_out_of_sync_removed">काढले. कळवल्याबद्दल धन्यवाद.</string>
+    <string name="player_out_of_sync_reverting">आधीची फाइल परत ठेवली जात आहे. यास काही मिनिटे लागतात.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost ने या फाइलमध्ये काहीही जोडले नाही.</string>
+    <string name="player_out_of_sync_failed">आत्ता पूर्ववत करता आले नाही. नंतर पुन्हा प्रयत्न करा.</string>
 </resources>

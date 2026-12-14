@@ -146,4 +146,12 @@
     <string name="player_error_unknown">재생을 시작하는 중 문제가 발생했습니다.</string>
     <string name="player_error_unsupported_source">이 항목은 이 기기에서 재생할 수 없습니다.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">싱크 어긋남</string>
+    <string name="player_out_of_sync_text">Jellyboost가 이 파일에 추가한 자막 또는 더빙을 제거할까요? 파일은 원래대로 복원되며, 해당 자막 또는 더빙은 이 작품에 다시 사용되지 않습니다.</string>
+    <string name="player_out_of_sync_confirm">제거</string>
+    <string name="player_out_of_sync_removed">제거했습니다. 알려 주셔서 감사합니다.</string>
+    <string name="player_out_of_sync_reverting">이전 파일을 복원하는 중입니다. 몇 분 걸립니다.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost가 이 파일에 추가한 것이 없습니다.</string>
+    <string name="player_out_of_sync_failed">지금은 되돌릴 수 없습니다. 나중에 다시 시도하세요.</string>
 </resources>

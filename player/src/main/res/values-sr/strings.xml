@@ -156,4 +156,12 @@
     <string name="player_error_unknown">Нешто није у реду приликом покретања репродукције.</string>
     <string name="player_error_unsupported_source">Ова ставка не може да се репродукује на овом уређају.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Није синхронизовано</string>
+    <string name="player_out_of_sync_text">Уклонити титлове или синхронизацију које је Jellyboost додао овој датотеци? Датотека ће бити враћена у првобитно стање, а ти титлови или та синхронизација више се неће користити за овај наслов.</string>
+    <string name="player_out_of_sync_confirm">Уклони</string>
+    <string name="player_out_of_sync_removed">Уклоњено. Хвала на обавештењу.</string>
+    <string name="player_out_of_sync_reverting">Претходна датотека се враћа. То траје неколико минута.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost није додао ништа овој датотеци.</string>
+    <string name="player_out_of_sync_failed">Тренутно није могуће поништити. Покушајте поново касније.</string>
 </resources>

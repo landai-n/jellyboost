@@ -161,4 +161,12 @@
     <string name="player_error_unknown">Coś poszło nie tak podczas rozpoczynania odtwarzania.</string>
     <string name="player_error_unsupported_source">Tego elementu nie można odtworzyć na tym urządzeniu.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Niezsynchronizowane</string>
+    <string name="player_out_of_sync_text">Usunąć napisy lub dubbing dodane przez Jellyboost do tego pliku? Plik zostanie przywrócony do poprzedniego stanu, a te napisy lub ten dubbing nie będą już używane dla tego tytułu.</string>
+    <string name="player_out_of_sync_confirm">Usuń</string>
+    <string name="player_out_of_sync_removed">Usunięto. Dziękujemy za informację.</string>
+    <string name="player_out_of_sync_reverting">Poprzedni plik jest przywracany. To potrwa kilka minut.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost nic nie dodał do tego pliku.</string>
+    <string name="player_out_of_sync_failed">Nie można teraz cofnąć. Spróbuj ponownie później.</string>
 </resources>

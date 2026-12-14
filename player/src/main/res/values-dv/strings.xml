@@ -151,4 +151,12 @@
     <string name="player_error_unknown">ޕްލޭބެކް ފެށުމުގައި ގޯހެއް ދިމާވެއްޖެ.</string>
     <string name="player_error_unsupported_source">މި އައިޓަމް މި ޑިވައިސްގައި ނުޖެއްސޭނެ.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">ސިންކުން ބޭރު</string>
+    <string name="player_out_of_sync_text">މި ފައިލަށް Jellyboost އިތުރުކުރި ސަބްޓައިޓަލް ނުވަތަ ޑަބް ފޮހެލަންވީހެއްޔެވެ؟ ފައިލް ކުރިން ހުރި ގޮތަށް ބަދަލުކުރެވޭނެ، އަދި އެ ސަބްޓައިޓަލް ނުވަތަ ޑަބް މި ސުރުޚީއަށް ދެން ބޭނުން ނުކުރެވޭނެ.</string>
+    <string name="player_out_of_sync_confirm">ފޮހެލާ</string>
+    <string name="player_out_of_sync_removed">ފޮހެލެވިއްޖެ. އަންގާދެއްވީތީ ޝުކުރިއްޔާ.</string>
+    <string name="player_out_of_sync_reverting">ކުރިން ހުރި ފައިލް އަލުން ބަހައްޓަނީ. މިނިޓެއް ދެކުނުވެދާނެ.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost އިން މި ފައިލަށް އެއްވެސް އެއްޗެއް އިތުރެއް ނުކުރެއެވެ.</string>
+    <string name="player_out_of_sync_failed">މިހާރު އަނބުރާ ނުކުރެވުނު. ފަހުން އަލުން މަސައްކަތް ކުރައްވާ.</string>
 </resources>

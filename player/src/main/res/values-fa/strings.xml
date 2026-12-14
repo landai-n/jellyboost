@@ -151,4 +151,12 @@
     <string name="player_error_unknown">هنگام آغاز پخش مشکلی پیش آمد.</string>
     <string name="player_error_unsupported_source">این مورد روی این دستگاه قابل پخش نیست.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">ناهماهنگ</string>
+    <string name="player_out_of_sync_text">زیرنویس یا دوبله‌ای که Jellyboost به این فایل افزوده حذف شود؟ فایل به حالت قبلی برمی‌گردد و آن زیرنویس یا دوبله دیگر برای این عنوان استفاده نمی‌شود.</string>
+    <string name="player_out_of_sync_confirm">حذف</string>
+    <string name="player_out_of_sync_removed">حذف شد. از اینکه اطلاع دادید سپاسگزاریم.</string>
+    <string name="player_out_of_sync_reverting">فایل قبلی در حال بازگردانی است. چند دقیقه طول می‌کشد.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost چیزی به این فایل اضافه نکرده است.</string>
+    <string name="player_out_of_sync_failed">اکنون امکان لغو نبود. بعداً دوباره امتحان کنید.</string>
 </resources>

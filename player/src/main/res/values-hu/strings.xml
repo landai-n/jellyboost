@@ -151,4 +151,12 @@
     <string name="player_error_unknown">Hiba történt a lejátszás indítása közben.</string>
     <string name="player_error_unsupported_source">Ez az elem nem játszható le ezen az eszközön.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Nincs szinkronban</string>
+    <string name="player_out_of_sync_text">Eltávolítod a feliratokat vagy a szinkront, amelyet a Jellyboost hozzáadott ehhez a fájlhoz? A fájl visszaáll az eredeti állapotba, és ez a felirat vagy szinkron többé nem lesz használva ennél a címnél.</string>
+    <string name="player_out_of_sync_confirm">Eltávolítás</string>
+    <string name="player_out_of_sync_removed">Eltávolítva. Köszönjük a jelzést.</string>
+    <string name="player_out_of_sync_reverting">Az előző fájl visszaállítása folyamatban van. Néhány percet vesz igénybe.</string>
+    <string name="player_out_of_sync_nothing">A Jellyboost nem adott hozzá semmit ehhez a fájlhoz.</string>
+    <string name="player_out_of_sync_failed">Most nem sikerült visszavonni. Próbáld újra később.</string>
 </resources>

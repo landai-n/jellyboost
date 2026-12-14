@@ -151,4 +151,12 @@
     <string name="player_error_unknown">Noe gikk galt da avspillingen skulle starte.</string>
     <string name="player_error_unsupported_source">Dette elementet kan ikke spilles av på denne enheten.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Ute av synk</string>
+    <string name="player_out_of_sync_text">Fjerne undertekstene eller dubbingen Jellyboost la til i denne filen? Filen settes tilbake som den var, og den undertekstene eller dubbingen brukes ikke igjen for denne tittelen.</string>
+    <string name="player_out_of_sync_confirm">Fjern</string>
+    <string name="player_out_of_sync_removed">Fjernet. Takk for beskjeden.</string>
+    <string name="player_out_of_sync_reverting">Den forrige filen gjenopprettes. Det tar noen minutter.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost la ikke til noe i denne filen.</string>
+    <string name="player_out_of_sync_failed">Kunne ikke angre akkurat nå. Prøv igjen senere.</string>
 </resources>

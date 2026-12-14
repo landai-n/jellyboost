@@ -137,4 +137,12 @@
     <string name="player_error_unknown">Alguna cosa ha fallat en iniciar la reproducció.</string>
     <string name="player_error_unsupported_source">Aquest element no es pot reproduir en aquest dispositiu.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Desincronitzat</string>
+    <string name="player_out_of_sync_text">Vols treure els subtítols o el doblatge que Jellyboost ha afegit a aquest fitxer? El fitxer torna a quedar com estava i aquest subtítol o doblatge no es tornarà a utilitzar per a aquest títol.</string>
+    <string name="player_out_of_sync_confirm">Treu-ho</string>
+    <string name="player_out_of_sync_removed">Tret. Gràcies per avisar-nos.</string>
+    <string name="player_out_of_sync_reverting">S\'està restaurant el fitxer anterior. Triga uns minuts.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost no ha afegit res a aquest fitxer.</string>
+    <string name="player_out_of_sync_failed">Ara no es pot desfer. Torna-ho a provar més tard.</string>
 </resources>

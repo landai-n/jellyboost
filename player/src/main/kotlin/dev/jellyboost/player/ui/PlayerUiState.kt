@@ -82,6 +82,11 @@ internal data class PlayerUiState(
      * film — segments, up next, trickplay — is offered over it.
      */
     val intro: IntroProgress? = null,
+    /**
+     * A movie or episode of a Jellyboost server: the bar may offer Out of sync (and hides it again while
+     * casting, in a group, during an intro and for a local file — see `sheetChipSpecs`).
+     */
+    val offersOutOfSync: Boolean = false,
     /** Drives the picture-in-picture window's aspect ratio. */
     val videoWidth: Int = 0,
     val videoHeight: Int = 0,
@@ -259,6 +264,16 @@ internal enum class PlayerMessage {
 
     SyncPlayGroupEnded,
 
+    OutOfSyncRemoved,
+
+    /** The server is putting the earlier file back, which takes minutes, not seconds. */
+    OutOfSyncReverting,
+
+    /** Also the answer for a file with nothing to take back (404). */
+    OutOfSyncNothing,
+
+    OutOfSyncFailed,
+
     SyncPlayRemoved,
 
     SyncPlayLibraryAccessDenied,
@@ -311,6 +326,8 @@ internal data class PlayerActions(
     val onLeaveGroup: () -> Unit = {},
     /** Jumps past the intros still queued, straight to the film. */
     val onSkipIntros: () -> Unit = {},
+    /** "Remove it" in the Out of sync dialog. */
+    val onOutOfSync: () -> Unit = {},
 )
 
 /**
@@ -336,6 +353,7 @@ internal fun PlayerActions.reportingInteraction(onInteraction: () -> Unit): Play
         onSetGroupRepeat = reporting(onInteraction, onSetGroupRepeat),
         onLeaveGroup = reporting(onInteraction, onLeaveGroup),
         onSkipIntros = reporting(onInteraction, onSkipIntros),
+        onOutOfSync = reporting(onInteraction, onOutOfSync),
     )
 
 private fun reporting(
@@ -373,4 +391,5 @@ internal enum class PlayerPanel {
     DISPLAY,
     GROUP,
     QUEUE,
+    OUT_OF_SYNC,
 }

@@ -134,4 +134,12 @@
     <string name="player_error_unknown">Oxutma başladılarkən xəta baş verdi.</string>
     <string name="player_error_unsupported_source">Bu element bu cihazda oxudula bilməz.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Sinxron deyil</string>
+    <string name="player_out_of_sync_text">Jellyboost-un bu fayla əlavə etdiyi altyazılar və ya dublyaj silinsin? Fayl əvvəlki vəziyyətinə qaytarılacaq və həmin altyazı və ya dublyaj bu başlıq üçün bir daha istifadə olunmayacaq.</string>
+    <string name="player_out_of_sync_confirm">Sil</string>
+    <string name="player_out_of_sync_removed">Silindi. Bildirdiyiniz üçün təşəkkürlər.</string>
+    <string name="player_out_of_sync_reverting">Əvvəlki fayl bərpa olunur. Bir neçə dəqiqə çəkir.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost bu fayla heç nə əlavə etməyib.</string>
+    <string name="player_out_of_sync_failed">Hazırda geri qaytarmaq mümkün olmadı. Sonra yenidən cəhd edin.</string>
 </resources>

@@ -178,6 +178,12 @@ internal class ItemDetailForeignTest : ItemDetailViewModelFixture() {
         }
 
     @Test
+    fun `a foreign page offers no batch selection, the signed-in server's does`() {
+        ItemDetailUiState(ownerServerId = OWNER).offersSelection shouldBe false
+        ItemDetailUiState().offersSelection shouldBe true
+    }
+
+    @Test
     fun `the signed-in server's page is unchanged by the owner path`() =
         runTest(dispatcher) {
             coEvery { repository.getItem(ITEM_ID) } returns AppResult.Success(movie)

@@ -450,6 +450,7 @@ private fun DetailSections(
             onPlay = onPlay,
             selection = selection,
             onSelection = onSelection,
+            selectable = state.offersSelection,
         )
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -612,6 +613,7 @@ private data class EpisodeHandlers(
     val onPlay: (JellyfinItem) -> Unit,
     val selection: State<ItemSelection>,
     val onSelection: (SelectionIntent) -> Unit,
+    val selectable: Boolean,
 )
 
 /** The derived flag must stay per row, or toggling one episode invalidates all forty of a season. */
@@ -641,7 +643,7 @@ private fun SelectableEpisode(
             }
         },
         onPlay = { handlers.onPlay(episode) },
-        onLongClick = { handlers.onSelection(SelectionIntent.Toggle(id)) },
+        onLongClick = { handlers.onSelection(SelectionIntent.Toggle(id)) }.takeIf { handlers.selectable },
         selected = selected,
         strip = strip,
     )

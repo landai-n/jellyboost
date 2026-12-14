@@ -52,18 +52,22 @@ internal val STORED_ARTWORK_TYPES =
 internal class StoredArtworkIndex(
     files: List<DownloadFileEntity>,
 ) {
-    private val own: Map<StoredImage, DownloadFileEntity> =
+    private val own: Map<StoredImage, List<DownloadFileEntity>> =
         files
             .mapNotNull { file -> file.type.ownKind()?.let { StoredImage(file.itemId, it) to file } }
-            .toMap()
+            .groupBy({ it.first }, { it.second })
 
-    private val addressed: Map<StoredImage, DownloadFileEntity> =
+    private val addressed: Map<StoredImage, List<DownloadFileEntity>> =
         files
             .mapNotNull { file ->
                 StoredImage.parse(file.url)?.takeIf { file.type in it.kind.types }?.let { it to file }
-            }.toMap()
+            }.groupBy({ it.first }, { it.second })
 
-    fun fileFor(image: StoredImage): DownloadFileEntity? = own[image] ?: addressed[image]
+    /**
+     * Every file that can stand for [image], the item's own first. More than one when several downloads stored
+     * the same image; a row can stay finished while its volume is unmounted, so callers try them in order.
+     */
+    fun candidatesFor(image: StoredImage): List<DownloadFileEntity> = own[image].orEmpty() + addressed[image].orEmpty()
 
     private fun DownloadFileType.ownKind(): ImageKind? =
         when (this) {
@@ -115,7 +119,7 @@ internal class StoredArtworkUrls(
     ): String? {
         if (tag == null) return null
         val image = StoredImage(itemId, kind)
-        if (index.fileFor(image) == null) return null
+        if (index.candidatesFor(image).isEmpty()) return null
         return StoredArtworkReference.format(serverId, image, tag)
     }
 }

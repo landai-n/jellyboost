@@ -181,6 +181,42 @@ class StoredArtworkTest {
         }
 
     @Test
+    fun `a missing copy of a series poster falls back to another copy still on disk`() =
+        runTest {
+            val present = write("present.webp")
+            files[SERVER_B] =
+                listOf(
+                    image(uuid(2), DownloadFileType.IMAGE_SERIES_PRIMARY, serverUrl(uuid(4), "Primary"), present),
+                    image(
+                        uuid(7),
+                        DownloadFileType.IMAGE_SERIES_PRIMARY,
+                        serverUrl(uuid(4), "Primary"),
+                        File(storage, "unmounted.webp"),
+                    ),
+                )
+
+            mapper.storedArtworkFile("jellyboost-artwork://$SERVER_B/${uuid(4)}/Primary?tag=series") shouldBe present
+        }
+
+    @Test
+    fun `an item's own file that left the disk falls back to a copy stored beside another download`() =
+        runTest {
+            val sibling = write("sibling.webp")
+            files[SERVER_B] =
+                listOf(
+                    image(
+                        uuid(6),
+                        DownloadFileType.IMAGE_PRIMARY,
+                        serverUrl(uuid(6), "Primary"),
+                        File(storage, "gone.webp"),
+                    ),
+                    image(uuid(5), DownloadFileType.IMAGE_PRIMARY, serverUrl(uuid(6), "Primary"), sibling),
+                )
+
+            mapper.storedArtworkFile("jellyboost-artwork://$SERVER_B/${uuid(6)}/Primary?tag=cover") shouldBe sibling
+        }
+
+    @Test
     fun `a stored file that left the disk is not served, and a server url is not a reference`() =
         runTest {
             val gone = File(storage, "gone.webp")

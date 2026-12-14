@@ -205,7 +205,7 @@ A download of a server other than the signed-in one:
   server's rows on this device, never a request to the signed-in server or the owner, online or offline; the
   cached blob is the watch state (no account's `user_data` is joined). Absent there: favourite, watched, the
   download/retry/cancel button (only "Remove download" for a finished one, deleting that server's rows), batch
-  selection, SyncPlay group actions, the leaving panel and keep forever, similar items (none offline); the
+  selection (episode cards have no long-press), SyncPlay group actions, the leaving panel and keep forever, similar items (none offline); the
   connectivity reload and the user-data change feed are not subscribed. The series/season chips and every card
   on the page open the same server's page (`itemRoute(item, owner)`); music pages are not reachable from it.
   Play sends `PlayRequest(ownerServerId = owner)` straight to the foreign player route below, at the blob's
@@ -218,7 +218,8 @@ A download of a server other than the signed-in one:
   elsewhere, so the ordinary fallback chain picks what is on disk (an episode's still for its backdrop, the series
   poster for a season header). Thumbs and logos are never stored, so they are absent. `DownloadedArtworkInterceptor`
   answers a reference from its file before anything loads (`DownloadedMediaProvider.artworkFile` →
-  `ItemEntityMapper.storedArtworkFile`, read again at load time, signed in or not). This covers the Downloads rows
+  `ItemEntityMapper.storedArtworkFile`, read again at load time, signed in or not; every copy of the image is
+  tried, the item's own first, and the first still on disk wins). This covers the Downloads rows
   and group headers, the detail page, and a foreign track's mini-player, Now Playing and media notification
   (they draw the row's item). A row mapped with no artwork of its server draws nothing rather than a wrong URL.
 - Plays from disk. The detail page (or, for a track, the Downloads row) passes the owner to the player route (`Routes.Player.serverId`);

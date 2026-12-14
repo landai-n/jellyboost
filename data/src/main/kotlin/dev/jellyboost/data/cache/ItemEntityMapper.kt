@@ -56,13 +56,15 @@ class ItemEntityMapper
             }
 
         /**
-         * The stored file a [Artwork] reference names, read again at load time so a refreshed or deleted
-         * file is never served stale. `null` for anything that is not such a reference.
+         * The first stored file still on disk among those a [Artwork] reference names, the item's own
+         * first, read again at load time so a refreshed, deleted or unmounted file is never served.
+         * `null` for anything that is not such a reference.
          */
         suspend fun storedArtworkFile(reference: String): File? {
             val (serverId, image) = StoredArtworkReference.parse(reference) ?: return null
-            val file = StoredArtworkIndex(origin.storedFiles(serverId)).fileFor(image) ?: return null
-            return File(file.path).takeIf { it.isFile }
+            return StoredArtworkIndex(origin.storedFiles(serverId))
+                .candidatesFor(image)
+                .firstNotNullOfOrNull { file -> File(file.path).takeIf { it.isFile } }
         }
 
         /** The images of a row with no [Artwork] of its server: the signed-in server's URLs, or none at all. */

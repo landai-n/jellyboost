@@ -50,6 +50,9 @@ data class ItemDetailUiState(
     /** Every action that asks or writes to a server is absent; only Play (from disk) and Remove remain. */
     val isForeign: Boolean get() = ownerServerId != null
 
+    /** Episode long-press enters batch selection, whose actions all write to the signed-in server. */
+    val offersSelection: Boolean get() = !isForeign
+
     /**
      * A series or season is a container: Play must resolve to an episode. A season falls back to its
      * first unfinished episode, then its first — the same order jellyfin-web uses.

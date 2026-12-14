@@ -8,6 +8,7 @@ import androidx.media3.common.util.UnstableApi
 import com.google.android.gms.cast.MediaStatus
 import com.google.android.gms.cast.framework.media.RemoteMediaClient
 import com.google.android.gms.common.api.PendingResult
+import dev.jellyboost.core.common.runCatchingUnlessCancelled
 import dev.jellyboost.player.model.PlaybackMediaItemSpec
 import dev.jellyboost.player.model.PlaybackMediaSource
 import dev.jellyboost.player.model.PlaybackSnapshot
@@ -37,7 +38,7 @@ import javax.inject.Singleton
 internal class CastPlayerHandle
     @Inject
     constructor(
-        private val availability: CastAvailability,
+        private val availability: GmsCastAvailability,
         private val specMapper: CastSpecMapper,
         private val converter: CastMediaItemConverter,
         private val metadata: CastMetadataHolder,
@@ -260,7 +261,7 @@ internal class CastPlayerHandle
             val sideLoaded = loaded?.tracks.orEmpty().any { it.id == jellyfinIndex }
             if (!sideLoaded) return false
             val onReceiver =
-                runCatching { client.mediaStatus?.mediaInfo?.mediaTracks }
+                runCatchingUnlessCancelled { client.mediaStatus?.mediaInfo?.mediaTracks }
                     .getOrNull()
                     .orEmpty()
                     .any { it.id == jellyfinIndex.toLong() }
@@ -326,7 +327,7 @@ internal class CastPlayerHandle
         }
 
         private fun remoteMediaClient(): RemoteMediaClient? =
-            runCatching {
+            runCatchingUnlessCancelled {
                 availability.castContext
                     ?.sessionManager
                     ?.currentCastSession

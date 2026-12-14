@@ -20,10 +20,7 @@ import dev.jellyboost.player.api.SdkStreamUrlFactory
 import dev.jellyboost.player.api.StreamUrlFactory
 import dev.jellyboost.player.cast.CastGroupExclusion
 import dev.jellyboost.player.cast.CastPlaybackCoordinator
-import dev.jellyboost.player.cast.CastPlayerHandle
 import dev.jellyboost.player.cast.CastSessionCoordinator
-import dev.jellyboost.player.cast.CastSessionMonitor
-import dev.jellyboost.player.cast.GmsCastSessionMonitor
 import dev.jellyboost.player.cast.SyncPlayCastExclusion
 import dev.jellyboost.player.deviceprofile.MediaCodecProbe
 import dev.jellyboost.player.deviceprofile.PlatformMediaCodecProbe
@@ -85,14 +82,8 @@ internal interface PlayerBindingsModule {
     @LocalPlayback
     fun bindLocalPlayerHandle(impl: ExoPlayerHandle): PlayerHandle
 
-    @Binds
-    @Singleton
-    @CastPlayback
-    fun bindCastPlayerHandle(impl: CastPlayerHandle): PlayerHandle
-
-    @Binds
-    @Singleton
-    fun bindCastSessionMonitor(impl: GmsCastSessionMonitor): CastSessionMonitor
+    // `@CastPlayback PlayerHandle`, `CastSessionMonitor` and `CastAvailability` are bound per
+    // distribution flavor: `di/CastFlavorModule.kt` in `src/play/` and `src/oss/`.
 
     @Binds
     @Singleton

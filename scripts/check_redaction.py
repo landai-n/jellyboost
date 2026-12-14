@@ -37,7 +37,9 @@ TOP_LEVEL_DECL = re.compile(r"^(?:@\w|(?:internal |private |public )?(?:sealed |
 
 def main() -> int:
     tracked = subprocess.run(
-        ["git", "ls-files", "*/src/main/*.kt"], cwd=REPO, capture_output=True, text=True
+        # The distribution flavors' source sets (`oss`, `play`) ship as production code too.
+        ["git", "ls-files", "*/src/main/*.kt", "*/src/oss/*.kt", "*/src/play/*.kt"],
+        cwd=REPO, capture_output=True, text=True,
     ).stdout.split()
 
     failures = []

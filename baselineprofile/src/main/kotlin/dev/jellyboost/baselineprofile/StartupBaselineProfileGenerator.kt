@@ -10,7 +10,7 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * `./gradlew :app:generateBaselineProfile`, on a rooted emulator or a `userdebug`/AOSP image — a
+ * `gradlew-remote :app:generateBaselineProfile`, on a rooted emulator or a `userdebug`/AOSP image — a
  * stock retail device cannot read the profile back. The result is checked in under
  * `app/src/main/generated/baselineProfiles/`, so machines without a device still package it.
  *

@@ -12,11 +12,26 @@ comments:
   CommentOverPrivateProperty:
     active: false
 
+# Test sources. Every active rule whose default `excludes` lists the test source sets repeats that
+# list here (an override replaces it) plus the distribution flavors' unit-test sets,
+# `testOss`/`testPlay` (DECISIONS.md 2026-12-14) — which detekt would otherwise judge as production
+# code. Nothing is excluded that the defaults did not already exclude for `src/test/`.
 complexity:
   # Two deliberate, measured relaxations — see DECISIONS.md 2026-08-07 for the counts that
   # justify each. Everything else the M0 bootstrap raised has been reverted; the fallout is
   # carried by targeted, commented `@Suppress` at each offender instead.
   TooManyFunctions:
+    excludes: &testSources
+      - '**/test/**'
+      - '**/testOss/**'
+      - '**/testPlay/**'
+      - '**/androidTest/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/androidUnitTest/**'
+      - '**/androidInstrumentedTest/**'
+      - '**/jsTest/**'
+      - '**/iosTest/**'
     # Repository/DAO/handle interfaces are wide by contract, not by neglect (25 offenders at
     # the default 11; none is a design smell). 20 still catches genuine sprawl.
     thresholdInInterfaces: 20
@@ -38,6 +53,7 @@ naming:
   InvalidPackageDeclaration:
     active: false
   FunctionNaming:
+    excludes: *testSources
     ignoreAnnotated: ['Composable']
   TopLevelPropertyNaming:
     constantPattern: '[A-Z][_A-Za-z0-9]*'
@@ -99,8 +115,38 @@ style:
   MaxLineLength:
     maxLineLength: 120
   MagicNumber:
+    excludes:
+      - '**/test/**'
+      - '**/testOss/**'
+      - '**/testPlay/**'
+      - '**/androidTest/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/androidUnitTest/**'
+      - '**/androidInstrumentedTest/**'
+      - '**/jsTest/**'
+      - '**/iosTest/**'
+      - '**/*.kts'
     ignoreAnnotated: ['Composable']
     ignorePropertyDeclaration: true
     ignoreCompanionObjectPropertyDeclaration: true
   UnusedPrivateMember:
     ignoreAnnotated: ['Preview']
+
+exceptions:
+  InstanceOfCheckForException:
+    excludes: *testSources
+  ThrowingExceptionsWithoutMessageOrCause:
+    excludes: *testSources
+  TooGenericExceptionCaught:
+    excludes: *testSources
+
+performance:
+  ForEachOnRange:
+    excludes: *testSources
+  SpreadOperator:
+    excludes: *testSources
+
+potential-bugs:
+  UnsafeCallOnNullableType:
+    excludes: *testSources

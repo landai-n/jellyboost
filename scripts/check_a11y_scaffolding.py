@@ -27,7 +27,8 @@ stale entries (a module that has since grown a suite, or stopped drawing anythin
 so the list cannot quietly become a graveyard.
 
 What this does NOT check is whether the suite is any good — that is what
-`connectedDebugAndroidTest` on a real device is for (milestone DoD; it is not in `/verify`,
+`connectedDebugAndroidTest connectedPlayDebugAndroidTest` on a real device is for (milestone DoD;
+it is not in `/verify`,
 which is device-less). This is a presence check, and presence is the thing that was missing.
 """
 

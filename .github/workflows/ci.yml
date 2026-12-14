@@ -7,8 +7,9 @@
 # (action versions, cache keys) at that point.
 # ---------------------------------------------------------------------------------------------
 #
-# The job mirrors the local gate that `/verify` runs (ktlintCheck, detekt, testDebugUnitTest,
-# assembleDebug) and adds `assembleRelease` so R8 and the resource shrinker are exercised on every
+# The job mirrors the local gate that `/verify` runs (ktlintCheck, detekt, testDebugUnitTest, lint,
+# both flavors' debug assembles, the distribution classpath gate) and adds both flavors' release
+# assembles so R8 and the resource shrinker are exercised on every
 # change — a keep rule that goes missing is a runtime failure with no compile-time signal, so the
 # minified build has to be built somewhere other than a developer's machine.
 #
@@ -126,15 +127,24 @@ jobs:
 
       # One invocation so Gradle can schedule the whole graph in parallel and reuse configuration,
       # and so a failure anywhere fails the job with a single, readable report set.
+      #
+      # Two distribution flavors (DECISIONS.md 2026-12-14): `oss` (no Google Play services) and
+      # `play` (Chromecast). `testDebugUnitTest` is aliased on the flavored modules to both
+      # flavors; both release variants are built so R8 runs over each flavor's own classes; and
+      # `:app:checkDistributionClasspaths` fails if an `oss` runtime classpath holds any
+      # `com.google.android.gms` / `com.google.firebase` artifact, or a `play` one reaches an
+      # acquisition module.
       - name: Gate
         run: >
           ./gradlew --no-daemon --stacktrace
-          ktlintCheck detekt testDebugUnitTest assembleDebug assembleRelease
+          ktlintCheck detekt testDebugUnitTest :app:lintPlayDebug :app:lintOssDebug
+          assemblePlayDebug assembleOssDebug assemblePlayRelease assembleOssRelease
+          :app:checkDistributionClasspaths
 
       # Release signing. Absent here on purpose: no keystore is committed and none is generated.
       # app/build.gradle.kts reads RELEASE_STORE_FILE / RELEASE_STORE_PASSWORD / RELEASE_KEY_ALIAS /
       # RELEASE_KEY_PASSWORD from local.properties or the environment and falls back to the debug
-      # key when they are absent, so `assembleRelease` above produces a `-debugsigned` APK. To
+      # key when they are absent, so the release assembles above produce `-debugsigned` APKs. To
       # publish a real one, add the four values as repository secrets, decode the keystore into the
       # workspace in a step before the gate, and export them into `env:` here.
 
@@ -157,6 +167,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: r8-mapping
-          path: app/build/outputs/mapping/release/
+          path: app/build/outputs/mapping/*Release/
           if-no-files-found: ignore
           retention-days: 90

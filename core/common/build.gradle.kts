@@ -12,7 +12,8 @@ dependencies {
     api(libs.javax.inject)
 }
 
-// The quality gate (`/verify`) runs `testDebugUnitTest`, a task that only exists on Android modules — without
+// The quality gate (`/verify`) runs `testDebugUnitTest`, a task that only exists on unflavored Android modules (the
+// flavored ones alias it the same way, in the distribution convention plugin) — without
 // this alias the tests in this pure-JVM module would silently never run.
 tasks.register("testDebugUnitTest") {
     description = "Alias for `test`, so this module joins the project-wide unit-test gate."

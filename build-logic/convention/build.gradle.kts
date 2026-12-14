@@ -40,6 +40,10 @@ gradlePlugin {
             id = "jellyboost.android.library.compose"
             implementationClass = "AndroidLibraryComposeConventionPlugin"
         }
+        register("androidDistribution") {
+            id = "jellyboost.android.distribution"
+            implementationClass = "AndroidDistributionConventionPlugin"
+        }
         register("androidFeature") {
             id = "jellyboost.android.feature"
             implementationClass = "AndroidFeatureConventionPlugin"

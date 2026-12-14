@@ -46,7 +46,7 @@
 # Crash-report readability
 # ---------------------------------------------------------------------------
 # Keep line numbers so a release stack trace can be mapped back through
-# app/build/outputs/mapping/release/mapping.txt. `-renamesourcefileattribute` then collapses every
+# app/build/outputs/mapping/<flavor>Release/mapping.txt. `-renamesourcefileattribute` then collapses every
 # source file name to the single string "SourceFile", which is smaller than keeping the real names
 # and is what retrace expects.
 -keepattributes SourceFile,LineNumberTable

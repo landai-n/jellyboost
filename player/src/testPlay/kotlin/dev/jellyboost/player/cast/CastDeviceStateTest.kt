@@ -56,9 +56,9 @@ class CastDeviceStateTest {
 
     @Test
     fun `a device with no Google Play services never leaves Unavailable`() {
-        // `CastAvailability.initialize` returns before touching the framework there, so nothing ever
+        // `GmsCastAvailability.initialize` returns before touching the framework there, so nothing ever
         // publishes a state — the initial one has to be the one that draws no button.
-        CastAvailability().state.value shouldBe CastDeviceState.Unavailable
+        GmsCastAvailability().state.value shouldBe CastDeviceState.Unavailable
     }
 
     private companion object {

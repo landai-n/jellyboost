@@ -37,7 +37,7 @@ internal fun Project.configureKotlinAndroid(commonExtension: CommonExtension) {
             // One config for every module; without it a module picks up its own `lint.xml`, which is
             // how a per-module exemption gets added by accident.
             lintConfig = rootProject.file(LINT_CONFIG_PATH)
-            // Why the gate can run as `:app:lintDebug` alone: the app's run analyses every library it
+            // Why the gate can run as `:app:lint<Flavor>Debug` alone: the app's run analyses every library it
             // depends on, one pass instead of seventeen.
             checkDependencies = true
         }

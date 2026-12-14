@@ -35,6 +35,13 @@ allprojects {
         ignoreFailures = false
         config.setFrom(rootProject.files("config/detekt/detekt.yml"))
         basePath = rootProject.projectDir.absolutePath
+        // Detekt's defaults are `src/{main,test}/{java,kotlin}` only; the distribution flavors'
+        // source sets would otherwise go unanalysed.
+        source.from(
+            listOf("oss", "play", "testOss", "testPlay")
+                .map { file("src/$it/kotlin") }
+                .filter { it.isDirectory },
+        )
     }
 
     extensions.configure<KtlintExtension> {

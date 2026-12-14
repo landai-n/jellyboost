@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.jellyfin.sdk.api.client.exception.InvalidStatusException
 import org.jellyfin.sdk.model.api.UpdateUserItemDataDto
 import org.junit.jupiter.api.Test
 import java.io.IOException
@@ -522,6 +523,72 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
             rows.row(ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false
         }
 
+    // ---- what an unfetched push may carry ------------------------------------------------------------
+
+    @Test
+    fun `a first tick never sends the favourite or played state it did not change`() =
+        runTest {
+            // A listing snapshot, older than the heart and the watched mark made on another client since.
+            rows.upsert(
+                UserDataEntity(
+                    itemId = ITEM,
+                    userId = IDENTITY_A.userId,
+                    serverId = IDENTITY_A.serverId,
+                    updatedAt = NOW.minusSeconds(3_600),
+                ),
+            )
+            serverHolds(serverData(isFavorite = true, played = true, lastPlayed = NOW.minusSeconds(60)))
+            clock.now = NOW.plusSeconds(TICK_SECONDS)
+
+            repository.setPosition(ITEM.toString(), POSITION)
+
+            coVerify(exactly = 0) { userLibraryApi.getItem(any(), any()) }
+            coVerify(exactly = 1) {
+                itemsApi.updateItemUserData(
+                    ITEM,
+                    IDENTITY_A.userId,
+                    match {
+                        it.played == null &&
+                            it.isFavorite == null &&
+                            it.playbackPositionTicks == POSITION &&
+                            it.lastPlayedDate != null
+                    },
+                )
+            }
+            serverNow().isFavorite shouldBe true
+            serverNow().played shouldBe true
+            serverNow().playbackPositionTicks shouldBe POSITION
+        }
+
+    // ---- the server not there for a while ------------------------------------------------------------
+
+    @Test
+    fun `a minute of 502s during playback parks nothing, and the heart goes out once the server is back`() =
+        runTest {
+            val gateway = InvalidStatusException(status = 502)
+            coEvery { userLibraryApi.getItem(any(), any()) } throws gateway
+            coEvery { userLibraryApi.markFavoriteItem(any(), any()) } throws gateway
+            coEvery { itemsApi.updateItemUserData(any(), any(), any()) } throws gateway
+            repository.setFavorite(ITEM.toString(), favorite = true)
+            repeat(MINUTE_OF_TICKS) { tick ->
+                clock.now = NOW.plusSeconds(TICK_SECONDS * (tick + 1))
+                repository.setPosition(ITEM.toString(), POSITION + tick)
+            }
+
+            val waiting = rows.row(ITEM, IDENTITY_A).shouldNotBeNull()
+            waiting.toBeSynced shouldBe true
+            waiting.syncFailures shouldBe 0
+            waiting.syncRetryAfter shouldBe null
+
+            stubEndpoints()
+            clock.now = NOW.plusSeconds(TICK_SECONDS * (MINUTE_OF_TICKS + 1))
+            repository.setPosition(ITEM.toString(), POSITION + MINUTE_OF_TICKS)
+
+            serverNow().isFavorite shouldBe true
+            serverNow().playbackPositionTicks shouldBe POSITION + MINUTE_OF_TICKS
+            rows.row(ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false
+        }
+
     // ---- a stop the server already applied -----------------------------------------------------------
 
     @Test
@@ -649,6 +716,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
     private companion object {
         const val TICKS = 10
         const val BATCH = 40
+        const val MINUTE_OF_TICKS = 12
         const val TICK_SECONDS = 5L
     }
 }

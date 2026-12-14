@@ -140,15 +140,17 @@ screen under that exact id, cannot express on its own. `HomeViewModel` handles i
   makes it leave *Continue watching* in the same frame, offline included.
 - **Debounced silent refresh, once the server holds it:** a sender run that settled a played state
   (`UserDataEventBus.synced`, any item — *Mark watched* on a **series or season** page included)
-  queues a re-fetch of `getResumeItems()` + `getNextUp()`, 1.5 s after the last such announcement. A
+  queues a re-fetch of `getResumeItems()` + `getNextUp()`, 1.5 s after the last such announcement. So
+  does the first settled position of an item no row shows (once per item until the next full load), which
+  is how a film started elsewhere in the app joins *Continue watching*. A
   local write alone does not: writes only reach the device, and a 40-item batch is still being sent
   when its last write lands, so rows fetched then would come back stale and a series could vanish
   from *Next up*. The refresh advances *Next up* to the following episode, brings an un-marked item
   back, and fixes the rows after a container toggle; the debounce turns a season's worth of writes
   into one pair of requests. Online only, and a row whose call fails keeps what it had.
 
-Settled positions deliberately do **not** trigger it (`PlaybackReporter` writes one every five
-seconds); the played flag it sets when playback finishes does. Local changes are re-applied on top
+Settled positions of items a row already shows, or already asked about, deliberately do **not** trigger it
+(`PlaybackReporter` writes one every five seconds); the played flag it sets when playback finishes does. Local changes are re-applied on top
 of whatever the refresh fetches, so a read cannot overtake its own write — see
 `docs/features/user-data.md` and DECISIONS.md, 2026-07-29.
 

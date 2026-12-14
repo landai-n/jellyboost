@@ -14,20 +14,27 @@ import org.jellyfin.sdk.model.api.UpdateUserItemDataDto
  *
  * [pushUserData] is the only way user data reaches a server, and `UserDataSyncer` its only caller. Only the
  * [fields] being pushed go through their dedicated endpoints, which carry server-side side effects (the play
- * count) the merge endpoint does not; then, with [fullState], the whole state goes out, carrying the server's
- * own values for the rest when they were fetched (`mergedOver`). A position-only row is therefore one request:
- * a playback tick costs what it always did.
+ * count) the merge endpoint does not. Then, when [fetched], the whole state goes out, every field the row did
+ * not win carrying the server's own value (`mergedOver`); unfetched, a position goes out alone with its play
+ * date, and nothing the row does not owe is sent. A position-only row is one request either way.
  */
 internal suspend fun ApiClient.pushUserData(
     row: UserDataEntity,
     fields: Int,
-    fullState: Boolean,
+    fetched: Boolean,
 ) {
     if (fields and UserDataEntity.PLAYED != 0) pushPlayedState(row)
     if (fields and UserDataEntity.FAVORITE != 0) pushFavoriteState(row)
     // Last, per the rule at the top of this file.
-    if (fullState) pushFullState(row)
+    when {
+        fetched -> pushFullState(row)
+        row.positionStillOwed(fields) -> pushPosition(row)
+    }
 }
+
+/** A watched mark pushed with it already cleared the position, which is what the row says too. */
+private fun UserDataEntity.positionStillOwed(fields: Int): Boolean =
+    fields and UserDataEntity.POSITION != 0 && !(fields and UserDataEntity.PLAYED != 0 && played)
 
 /** The dedicated endpoints — the ones that also move the play count. */
 private suspend fun ApiClient.pushPlayedState(row: UserDataEntity) {
@@ -50,7 +57,7 @@ private suspend fun ApiClient.pushFavoriteState(row: UserDataEntity) {
     }
 }
 
-/** The **whole** state, not the changed field: the endpoint merges, so a partial DTO resets the rest. */
+/** Every field: only ever built from a state merged over the server's, fetched in the same run. */
 private suspend fun ApiClient.pushFullState(row: UserDataEntity) {
     itemsApi.updateItemUserData(
         itemId = row.itemId,
@@ -60,6 +67,23 @@ private suspend fun ApiClient.pushFullState(row: UserDataEntity) {
                 playbackPositionTicks = row.playbackPositionTicks,
                 played = row.played,
                 isFavorite = row.isFavorite,
+                lastPlayedDate = row.lastPlayedDate?.toSdkDateTime(),
+            ),
+    )
+}
+
+/**
+ * The position and its play date alone. The server applies only the fields a body carries and leaves the rest as
+ * it holds them (`UserDataManager.SaveUserData(User, BaseItem, UpdateUserItemDataDto, …)`, every field behind
+ * `HasValue`, stock since 10.9), and the SDK's serializer leaves null fields out of the body.
+ */
+private suspend fun ApiClient.pushPosition(row: UserDataEntity) {
+    itemsApi.updateItemUserData(
+        itemId = row.itemId,
+        userId = row.userId,
+        data =
+            UpdateUserItemDataDto(
+                playbackPositionTicks = row.playbackPositionTicks,
                 lastPlayedDate = row.lastPlayedDate?.toSdkDateTime(),
             ),
     )

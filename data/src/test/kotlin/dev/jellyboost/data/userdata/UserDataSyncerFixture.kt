@@ -3,8 +3,10 @@ package dev.jellyboost.data.userdata
 import dev.jellyboost.core.database.dao.UserDataDao
 import dev.jellyboost.core.database.entities.UserDataEntity
 import dev.jellyboost.core.network.ConnectionState
+import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
 import dev.jellyboost.core.network.model.SessionIdentity
+import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.core.network.session.SessionGate
 import io.mockk.coEvery
 import io.mockk.every
@@ -29,11 +31,9 @@ import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.UserItemDataDto
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
-import java.time.Clock
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
-import java.time.ZoneOffset
 import java.util.TimeZone
 import java.util.UUID
 
@@ -73,13 +73,28 @@ internal abstract class UserDataSyncerFixture {
     protected val otherItemUuid = UUID.fromString("33333333-3333-3333-3333-333333333333")
 
     protected val now: Instant = Instant.parse("2026-07-29T10:00:00Z")
-    protected val clock: Clock = Clock.fixed(now, ZoneOffset.UTC)
+    protected val clock = MutableClock(now)
+
+    private val sessionRepository =
+        mockk<SessionRepository> {
+            every { sessionState } returns
+                MutableStateFlow(
+                    SessionState.LoggedIn(
+                        serverId = serverId,
+                        userId = userId,
+                        userName = "casey",
+                        serverName = "test-server",
+                        serverVersion = "10.11.0",
+                    ),
+                )
+        }
 
     protected val syncer =
         UserDataSyncer(
             userDataDao = userDataDao,
             apiClient = apiClient,
             sessionGate = sessionGate,
+            sessionRepository = sessionRepository,
             eventBus = eventBus,
             clock = clock,
             ioDispatcher = UnconfinedTestDispatcher(),
@@ -106,14 +121,14 @@ internal abstract class UserDataSyncerFixture {
         coEvery { userDataDao.clearPendingSync(any(), any(), any()) } answers {
             val key = firstArg<UUID>() to secondArg<UUID>()
             stored[key]?.let {
-                stored[key] = it.copy(toBeSynced = false, dirtyFields = 0, syncFailures = 0, syncRetryAfter = null)
+                stored[key] = it.copy(toBeSynced = false, dirtyFields = 0).failuresCleared()
             }
             1
         }
-        coEvery { userDataDao.recordSyncFailure(any(), any(), any(), any(), any()) } answers {
+        coEvery { userDataDao.recordSyncFailure(any(), any(), any(), any(), any(), any(), any()) } answers {
             val key = arg<UUID>(0) to arg<UUID>(1)
             stored[key]?.takeIf { it.updatedAt == arg<Instant>(2) && it.toBeSynced }?.let {
-                stored[key] = it.failedOnce(arg(3), arg(4))
+                stored[key] = it.failedOnce(now = arg(3), limit = arg(4), spanStartedBy = arg(5), retryAfter = arg(6))
             }
             1
         }

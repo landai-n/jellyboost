@@ -21,7 +21,8 @@ internal object UserDataSql {
         "DELETE FROM user_data WHERE serverId = :serverId AND itemId IN (:itemIds) AND toBeSynced = 0"
 
     const val CLEAR_PENDING =
-        "UPDATE user_data SET toBeSynced = 0, dirtyFields = 0, syncFailures = 0, syncRetryAfter = NULL " +
+        "UPDATE user_data SET toBeSynced = 0, dirtyFields = 0, syncFailures = 0, syncRetryAfter = NULL, " +
+            "syncFailingSince = NULL " +
             "WHERE itemId = :itemId AND userId = :userId AND updatedAt <= :syncedAt"
 
     /** The fields this device has not written since the sender read the row: their stamps are still the ones read. */
@@ -43,14 +44,17 @@ internal object UserDataSql {
             "lastPlayedDate = CASE WHEN :takeLastPlayed " +
             "AND playStateChangedAt IS :playStateAt THEN :lastPlayedDate ELSE lastPlayedDate END, " +
             "toBeSynced = CASE WHEN (dirtyFields & ~$SETTLED) = 0 THEN 0 ELSE 1 END, " +
-            "dirtyFields = (dirtyFields & ~$SETTLED), syncFailures = 0, syncRetryAfter = NULL " +
+            "dirtyFields = (dirtyFields & ~$SETTLED), " +
+            "syncFailures = 0, syncRetryAfter = NULL, syncFailingSince = NULL " +
             // A row from before the mask is settled whole, by CLEAR_PENDING, never field by field.
             "WHERE itemId = :itemId AND userId = :userId AND dirtyFields != 0"
 
     /** Guarded on the `updatedAt` the sender read: a row written since starts its count afresh. */
     const val RECORD_SYNC_FAILURE =
         "UPDATE user_data SET syncFailures = syncFailures + 1, " +
-            "syncRetryAfter = CASE WHEN syncFailures + 1 >= :limit THEN :retryAfter ELSE syncRetryAfter END " +
+            "syncFailingSince = COALESCE(syncFailingSince, :now), " +
+            "syncRetryAfter = CASE WHEN syncFailures + 1 >= :limit " +
+            "AND COALESCE(syncFailingSince, :now) <= :spanStartedBy THEN :retryAfter ELSE syncRetryAfter END " +
             "WHERE itemId = :itemId AND userId = :userId AND updatedAt = :readAt AND toBeSynced = 1"
 
     const val PENDING_SYNC =
@@ -142,18 +146,22 @@ interface UserDataDao {
     ): Int
 
     /**
-     * One more run in which the server answered this row's request with an error about the item; once that makes
-     * [limit] in a row, the sender leaves it until [retryAfter]. Nothing is recorded against a row written since
-     * [readAt], the `updatedAt` the sender read.
+     * One more run, at [now], in which the server answered this row's request with an error about the item. Once
+     * that makes [limit] in a row and the first of them was at or before [spanStartedBy], the sender leaves the
+     * row until [retryAfter]: failures crowded into a short outage never park it. Nothing is recorded against a
+     * row written since [readAt], the `updatedAt` the sender read.
      *
      * @return the number of rows matched.
      */
     @Query(UserDataSql.RECORD_SYNC_FAILURE)
+    @Suppress("LongParameterList")
     suspend fun recordSyncFailure(
         itemId: UUID,
         userId: UUID,
         readAt: Instant,
+        now: Instant,
         limit: Int,
+        spanStartedBy: Instant,
         retryAfter: Instant,
     ): Int
 

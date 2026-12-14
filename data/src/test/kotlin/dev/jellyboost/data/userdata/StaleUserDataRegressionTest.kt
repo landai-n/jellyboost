@@ -221,6 +221,7 @@ class StaleUserDataRegressionTest {
                     userDataDao = userDataDao,
                     apiClient = apiClient,
                     sessionGate = sessionGate,
+                    sessionRepository = sessionRepository,
                     eventBus = eventBus,
                     clock = clock,
                     ioDispatcher = UnconfinedTestDispatcher(scope.testScheduler),

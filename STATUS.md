@@ -286,7 +286,9 @@ write land under the incoming account. DECISIONS.md 2026-12-12, *M14 track 1 rev
   told during the play. DECISIONS.md 2026-12-14 *…keeps its watch state*. Since then user data has one sender
   (*One sender for user data*, with its review fixes: per-item server errors no longer block the queue, a row
   refused three runs rests six hours, schema v20; offline-built rows always fetch first; Home refreshes its rows
-  once the server holds a watched change; an accepted stop report's position is not pushed again).
+  once the server holds a watched change; an accepted stop report's position is not pushed again; round 7: an
+  unfetched tick sends the position alone, gateway statuses stop the run, a row rests only after failures spanning
+  30 min (schema v21), the fetch-skip is per active session).
 - **Wave 3 `LeavingA11yTest` (2026-12-14):** the first instrumented run (from the 12.4 port session, `:core:ui`
   only) failed two cases. `offlineEveryControlSaysWhyItDoesNothing` found a real defect, fixed: "Keep it" carried
   its "Keep <title>" name on a wrapper instead of the focusable pill. `aPanelLineSaysItsSeasonAndCountdownAndAnnouncesIt`

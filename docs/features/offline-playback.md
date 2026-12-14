@@ -290,10 +290,11 @@ Per field, for a row that records what it changed (`dirtyFields`):
 | anything the row did not change | **adopt** the server's |
 
 A row written before the mask existed is decided whole on its `updatedAt`: **adopt** when the server's
-`lastPlayedDate` is at or after it, **push** otherwise. A transport failure, timeout or `401` (fetch
-or push) **stops the drain** with the flag kept and returns `Result.retry()`; an error the server answers
-about one item (`5xx`, `400`, `403`) counts against that row and the drain **goes on** to the rows behind it,
-still returning `Result.retry()`, and a row refused three runs in a row waits six hours or its next write
+`lastPlayedDate` is at or after it, **push** otherwise. A transport failure, timeout, `401`, or a
+`408`/`429`/`502`/`503`/`504` (fetch or push) **stops the drain** with the flag kept and returns
+`Result.retry()`; any other error the server answers about one item (`500`, `400`, a `403` once another row
+went through) counts against that row and the drain **goes on** to the rows behind it, still returning
+`Result.retry()`, and a row refused three runs in a row spanning half an hour waits six hours or its next write
 (`docs/features/user-data.md`, *Failures*); a `404` **abandons** the row (flag cleared, logged). A row built
 up offline is always checked against the server's state before anything is sent.
 

@@ -78,3 +78,14 @@ internal fun AppError.jellyboostServerMessage(): String? {
         }
     return (cause as? JellyboostHttpException)?.serverMessage?.takeIf { it.isNotBlank() }
 }
+
+/** The HTTP status a Jellyboost route answered with, when the failure came from one; `null` otherwise. */
+internal fun AppError.jellyboostStatus(): Int? {
+    val cause =
+        when (this) {
+            is AppError.Server -> cause
+            is AppError.Unauthorized -> cause
+            else -> null
+        }
+    return (cause as? JellyboostHttpException)?.status
+}

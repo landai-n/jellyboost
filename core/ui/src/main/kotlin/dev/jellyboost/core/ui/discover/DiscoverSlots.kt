@@ -1,0 +1,39 @@
+package dev.jellyboost.core.ui.discover
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+
+/**
+ * Where Discover (an acquisition feature, `oss` only — DECISIONS 2026-12-14) draws inside screens both distributions
+ * share. `:app` provides the `oss` implementation from `:feature:discover`; everywhere else, the `play` build
+ * included, [NoDiscoverSlots] draws nothing and asks nothing. No shared module names Discover's own code.
+ */
+@Stable
+interface DiscoverSlots {
+    /** Home's row of service tiles ("Discover ›"); a tile opens the Discover destination on that service. */
+    @Composable
+    fun HomeTiles(modifier: Modifier)
+
+    /** Search's "Not in your library" and "Request other seasons" rows for [query], with their title sheet. */
+    @Composable
+    fun SearchRows(
+        query: String,
+        modifier: Modifier,
+    )
+}
+
+/** Draws nothing: the `play` build, previews, and any screen outside the app's own host. */
+object NoDiscoverSlots : DiscoverSlots {
+    @Composable
+    override fun HomeTiles(modifier: Modifier) = Unit
+
+    @Composable
+    override fun SearchRows(
+        query: String,
+        modifier: Modifier,
+    ) = Unit
+}
+
+val LocalDiscoverSlots = staticCompositionLocalOf<DiscoverSlots> { NoDiscoverSlots }

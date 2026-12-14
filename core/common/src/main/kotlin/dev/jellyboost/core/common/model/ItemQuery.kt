@@ -19,6 +19,8 @@ data class ItemQuery(
      * query, and the end of a paged list is detected by a short page, not by a total.
      */
     val includeTotalCount: Boolean = false,
+    /** Only these items (Jellyfin ids); empty asks for every item the rest of the query matches. */
+    val ids: List<String> = emptyList(),
 ) {
     init {
         require(startIndex >= 0) { "startIndex must not be negative, was $startIndex" }

@@ -35,9 +35,12 @@ class DetailTracksTest {
         /** Holds the search's answer back while set, so a test sees the request in flight. */
         var gate: CompletableDeferred<Unit>? = null
 
+        /** What a read answers instead of [item] while set: a 503, no answer. */
+        var readFailure: AppError? = null
+
         override suspend fun releases(itemId: String): AppResult<ReleasesItem?> {
             reads++
-            return AppResult.Success(item)
+            return readFailure?.let { AppResult.Failure(it) } ?: AppResult.Success(item)
         }
 
         override suspend fun search(itemId: String): AppResult<ReleasesSearch> {
@@ -166,6 +169,28 @@ class DetailTracksTest {
             tracks.onPause()
             advanceTimeBy(10_000)
             repository.reads shouldBe 3
+        }
+
+    @Test
+    fun `a poll the server cannot answer keeps the running search and keeps polling`() =
+        runTest {
+            repository.item = item(walk("searching"))
+            val tracks = tracks()
+            tracks.onResume()
+
+            repository.readFailure = AppError.Server(503)
+            advanceTimeBy(ACTIVE_POLL_MS + 1)
+            tracks.ui.heading.shouldBeInstanceOf<TracksHeading.Running>()
+            repository.readFailure = AppError.Network()
+            advanceTimeBy(ACTIVE_POLL_MS)
+            tracks.ui.heading.shouldBeInstanceOf<TracksHeading.Running>()
+
+            repository.readFailure = null
+            repository.item = item(walk("done", active = false, currentTier = 1))
+            advanceTimeBy(ACTIVE_POLL_MS)
+            repository.reads shouldBe 4
+            tracks.ui.heading shouldBe TracksHeading.Updated
+            updates shouldBe 1
         }
 
     @Test

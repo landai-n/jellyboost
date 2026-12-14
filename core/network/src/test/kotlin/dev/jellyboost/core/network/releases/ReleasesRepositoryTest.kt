@@ -11,7 +11,9 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -50,12 +52,22 @@ class ReleasesRepositoryTest {
         }
 
     @Test
-    fun `an account the server does not let search, an unranked item and a grab service down are absent`() =
+    fun `an account the server does not let search and an unranked item are absent`() =
         runTest {
             val repository = ready()
-            for (status in listOf(401, 403, 404, 503)) {
+            for (status in listOf(401, 403, 404)) {
                 server.enqueue(status, """{"reason":"unauthorized","message":"no"}""")
                 repository.releases(ReleasesIds.MOVIE) shouldBe AppResult.Success(null)
+            }
+        }
+
+    @Test
+    fun `a grab service down is a failure, not an absence, so a page following a search keeps it`() =
+        runTest {
+            val repository = ready()
+            for (status in listOf(502, 503)) {
+                server.enqueue(status, """{"reason":"unreachable","message":"down"}""")
+                repository.releases(ReleasesIds.MOVIE).shouldBeInstanceOf<AppResult.Failure>()
             }
         }
 
@@ -178,6 +190,32 @@ class ReleasesRepositoryTest {
 
             rig.trackPreferences = TrackLanguagePreferences(audio = null, subtitles = null)
             repository.personLanguages() shouldContainExactly listOf("de")
+        }
+
+    @Test
+    fun `a search, a stop and a report whose page went away still reach the server`() =
+        runTest {
+            val running = releasesJson(activeWalks = 1, walk = WALK_QUEUED)
+            server.routes["POST" to "$base/Search"] = {
+                200 to """{"started":1,"alreadyRunning":0,"nothingBetter":0,"item":$running}"""
+            }
+            server.routes["DELETE" to "$base/Search"] = { 200 to """{"cancelled":1}""" }
+            server.routes["POST" to "$base/OutOfSync"] = { 200 to """{"reverted":[]}""" }
+            val repository = ready()
+
+            // Each caller is inside the call, waiting on its answer, when its page goes away.
+            val calls: List<suspend () -> Unit> =
+                listOf({ repository.search(ReleasesIds.MOVIE) }, { repository.stopSearch(ReleasesIds.MOVIE) }, {
+                    repository.outOfSync(ReleasesIds.MOVIE)
+                })
+            for (call in calls) {
+                val caller = launch(start = CoroutineStart.UNDISPATCHED) { call() }
+                caller.cancel()
+                runCurrent()
+            }
+
+            releasePaths() shouldContainExactly
+                listOf("POST $base/Search", "DELETE $base/Search", "POST $base/OutOfSync")
         }
 
     @Test

@@ -33,7 +33,8 @@ Walk status: queued, searching, downloading, verifying, importing, done, exhaust
 ## Missing (`[Authorize]`, `Jellyboost/Discover/Missing`; anyone may GET)
 - `GET /{itemId}` (Series or Season) → 200 `{canRequest, episodesKnown, seasons: [{seasonNumber, name, episodeCount,
   missingCount, state, progress: 0..1, episodes: [{season, episode, name, airDate: YYYY-MM-DD, state, progress}] | null}]}`;
-  a Season item answers its own season only, with episodes only when `episodesKnown`; 401/404/502/503 ⇒ show nothing.
+  a Season item answers its own season only, with episodes only when `episodesKnown`; 401/404 ⇒ show nothing;
+  502/503 and no answer ⇒ keep what is shown and read again later.
 - States: available, partial, missing, upcoming, requested, downloading. An unknown state reads as available.
 - `POST /{itemId}/Request` body `{seasons: [int], episodes: [{season, episode}]}` (camelCase: the server's own
   property names) → 200 `{message: "ok"}`; 400; 403 "You are not allowed to request titles: ask an administrator.";
@@ -55,6 +56,8 @@ Walk status: queued, searching, downloading, verifying, importing, done, exhaust
   last tier is audio in `subs[0]` without its subtitles; tiers ≥ last or < 1 ⇒ none; `dubNone` drops audio wants.
 - Languages: lowercase, ISO 639-2 and names → 639-1, und/unknown/mul/zxx ⇒ none, the part before `-`/`_`, in → id.
   Forced subtitles (`IsForced`, or a title matching /forc/i) do not count.
+- A Releases read answering 401/403/404 means no offer; 502/503 and no answer keep what is shown (a running
+  search keeps its status and its poll).
 - A search's answer is shown at once, then read again. Polling every 3 s only while running (`activeWalks > 0`,
   preparing, or the POST in flight) **and** the page resumed.
 

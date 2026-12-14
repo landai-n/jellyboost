@@ -106,13 +106,11 @@ internal class DefaultMissingRepository
         }
     }
 
-/** 401, 404, 502 and 503: nothing to show, and nothing to say about it. */
-private fun AppError.meansAbsent(): Boolean =
-    this is AppError.Unauthorized ||
-        this is AppError.NotFound ||
-        (this is AppError.Server && statusCode in ABSENT_STATUSES)
-
-private val ABSENT_STATUSES = setOf(HttpURLConnection.HTTP_BAD_GATEWAY, HttpURLConnection.HTTP_UNAVAILABLE)
+/**
+ * 401 and 404: nothing to show, and nothing to say about it. 502 and 503 stay failures: they may pass, and a page
+ * already showing the placeholders keeps them rather than dropping them.
+ */
+private fun AppError.meansAbsent(): Boolean = this is AppError.Unauthorized || this is AppError.NotFound
 
 /** No answer, a 5xx, 408 or 429: the same request may go through later. A 4xx refusal stands. */
 private fun AppError.isTransient(): Boolean =

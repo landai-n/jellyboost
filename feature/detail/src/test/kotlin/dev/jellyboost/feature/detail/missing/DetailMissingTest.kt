@@ -1,5 +1,6 @@
 package dev.jellyboost.feature.detail.missing
 
+import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.distribution.DistributionFeatures
 import dev.jellyboost.core.common.missing.MissingInfo
@@ -32,9 +33,12 @@ class DetailMissingTest {
         /** Holds the answer back while set, so a test sees the request in flight. */
         var gate: CompletableDeferred<Unit>? = null
 
+        /** What a read answers instead of [info] while set: a 502, no answer. */
+        var readFailure: AppError? = null
+
         override suspend fun missing(itemId: String): AppResult<MissingInfo?> {
             reads++
-            return AppResult.Success(info)
+            return readFailure?.let { AppResult.Failure(it) } ?: AppResult.Success(info)
         }
 
         override suspend fun request(
@@ -115,6 +119,21 @@ class DetailMissingTest {
             missing.onPause()
             advanceTimeBy(60_000)
             repository.reads shouldBe 2
+        }
+
+    @Test
+    fun `a refresh the server cannot answer keeps the placeholders and keeps refreshing`() =
+        runTest {
+            repository.info = info(MissingState.REQUESTED)
+            val missing = missing()
+            missing.onResume()
+
+            repository.readFailure = AppError.Server(502)
+            advanceTimeBy(DetailMissing.MOVING_REFRESH_MS + 1)
+            missing.ui.value.episodes.entries.size shouldBe 2
+            advanceTimeBy(DetailMissing.MOVING_REFRESH_MS)
+            repository.reads shouldBe 3
+            missing.ui.value.episodes.entries.size shouldBe 2
         }
 
     @Test

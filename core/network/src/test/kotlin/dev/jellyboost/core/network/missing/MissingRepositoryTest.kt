@@ -8,10 +8,14 @@ import dev.jellyboost.core.network.jellyboost.JellyboostServerFake
 import dev.jellyboost.core.network.releases.ReleasesIds
 import dev.jellyboost.core.network.releases.ReleasesRig
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -57,13 +61,42 @@ class MissingRepositoryTest {
         }
 
     @Test
-    fun `401, 404, 502 and 503 mean nothing to show`() =
+    fun `401 and 404 mean nothing to show`() =
         runTest {
             val repository = ready()
-            for (status in listOf(401, 404, 502, 503)) {
+            for (status in listOf(401, 404)) {
                 server.enqueue(status, """{"message":"no"}""")
                 repository.missing(ReleasesIds.SEASON) shouldBe AppResult.Success(null)
             }
+        }
+
+    @Test
+    fun `502, 503 and no answer are failures, so a page keeps the placeholders it shows`() =
+        runTest {
+            val repository = ready()
+            for (status in listOf(502, 503)) {
+                server.enqueue(status, """{"message":"no"}""")
+                repository.missing(ReleasesIds.SEASON).shouldBeInstanceOf<AppResult.Failure>()
+            }
+            server.enqueueNetworkDown()
+            repository.missing(ReleasesIds.SEASON).shouldBeInstanceOf<AppResult.Failure>()
+        }
+
+    @Test
+    fun `a request whose page went away still reaches the server`() =
+        runTest {
+            server.routes["POST" to "$base/Request"] = { 200 to """{"message":"ok"}""" }
+            val repository = ready()
+
+            // The caller is inside the call, waiting on its answer, when its page goes away.
+            val caller =
+                launch(start = CoroutineStart.UNDISPATCHED) {
+                    repository.request(ReleasesIds.SEASON, seasons = listOf(2), episodes = emptyList())
+                }
+            caller.cancel()
+            runCurrent()
+
+            server.requests.map { "${it.method} ${it.url.encodedPath}" } shouldContain "POST $base/Request"
         }
 
     @Test

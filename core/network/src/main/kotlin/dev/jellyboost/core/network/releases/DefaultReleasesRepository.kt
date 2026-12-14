@@ -34,7 +34,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.io.IOException
-import java.net.HttpURLConnection
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -146,11 +145,11 @@ internal class DefaultReleasesRepository
         }
     }
 
-/** 401/403 (not allowed), 404 (not ranked) and 503 (grab not set up or down): no offer, and nothing to say. */
-private fun AppError.meansAbsent(): Boolean =
-    this is AppError.Unauthorized ||
-        this is AppError.NotFound ||
-        (this is AppError.Server && statusCode == HttpURLConnection.HTTP_UNAVAILABLE)
+/**
+ * 401/403 (not allowed) and 404 (not ranked): no offer, and nothing to say. A 503 (grab not set up or down) stays a
+ * failure: it may pass, and a page following a running search keeps what it showed rather than dropping it.
+ */
+private fun AppError.meansAbsent(): Boolean = this is AppError.Unauthorized || this is AppError.NotFound
 
 internal fun JellyboostReleasesItemDto.toModel(): ReleasesItem =
     ReleasesItem(

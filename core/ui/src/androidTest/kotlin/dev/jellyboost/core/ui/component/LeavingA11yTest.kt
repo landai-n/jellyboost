@@ -229,7 +229,7 @@ class LeavingA11yTest {
                 noticeId = "n2",
                 seasonLabel = "Season 2",
                 target = "Season 2",
-                pruneAtEpochMillis = NOW + DAY / 2,
+                pruneAtEpochMillis = NOW + 30_000L,
                 showKeep = true,
                 showKeepForever = true,
             )

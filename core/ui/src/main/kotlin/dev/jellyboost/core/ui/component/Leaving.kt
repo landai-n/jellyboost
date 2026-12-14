@@ -292,11 +292,12 @@ fun KeepItButton(
     GhostPillButton(
         text = stringResource(if (keeping) R.string.prune_keeping else R.string.prune_keep_it),
         onClick = onClick,
-        modifier = modifier.alpha(if (online) 1f else OFFLINE_ALPHA).semantics { contentDescription = label },
+        modifier = modifier.alpha(if (online) 1f else OFFLINE_ALPHA),
         enabled = enabled,
         small = true,
         loading = keeping,
         stateDescription = if (online) null else stringResource(R.string.prune_offline_keep),
+        contentDescription = label,
     )
 }
 

@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -207,6 +208,7 @@ fun GhostPillButton(
     progress: Float? = null,
     leadingIconTint: Color? = null,
     stateDescription: String? = null,
+    contentDescription: String? = null,
 ) {
     PillFrame(
         onClick = onClick,
@@ -217,6 +219,7 @@ fun GhostPillButton(
         contentColor = contentColor,
         stateDescription = busyStateDescription(loading) ?: stateDescription,
         announcesState = stateDescription != null,
+        contentDescription = contentDescription,
         modifier = modifier,
     ) {
         PillContent(
@@ -296,6 +299,7 @@ private fun PillFrame(
     contentColor: Color,
     stateDescription: String? = null,
     announcesState: Boolean = false,
+    contentDescription: String? = null,
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -313,6 +317,7 @@ private fun PillFrame(
                     .then(surface)
                     .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
                     .semantics {
+                        contentDescription?.let { this.contentDescription = it }
                         stateDescription?.let { this.stateDescription = it }
                         if (announcesState) liveRegion = LiveRegionMode.Polite
                     }.padding(contentPadding),

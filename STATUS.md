@@ -98,6 +98,13 @@ the dev server runs Jellyboost 12.4, and the owner says so — this build refuse
 M15 waves 4–6 wait for this merge. "Stock" now means stock Jellyfin 12.x (the public demo server
 runs 12.4.0).
 
+**Rebased onto main `f3ad159a` (2026-12-14, M14 surface 6: schema v21, single-sender user-data
+sync).** Conflicts were the 1.8→1.9 user-data call names only. Main's sender and its new tests
+took the renames (`userDataApi` for played/favourite/full-state writes, `libraryApi.getItem` for
+the pre-push read), and main's docs wording was kept with the new names. Gate green on the rebased
+tree: 4,189 unit tests re-run, 0 failures; all 8 guardrails ok. The device walk below predates the
+rebase. Re-walk the user-data sync on the merged build: offline heart/watched, then reconnect.
+
 **Device walk (test tablet, build `7ab5bf5d`, 2026-12-14, against the dev server's 12.4 staging
 copy; upgraded in place over a main build, the saved admin session restored):**
 

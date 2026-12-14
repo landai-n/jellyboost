@@ -250,7 +250,9 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
         runTest {
             pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
             serverUserData(lastPlayedDate = null)
-            coEvery { userDataApi.updateItemUserData(itemUuid, userId, any()) } throws InvalidStatusException(status = 400)
+            coEvery {
+                userDataApi.updateItemUserData(itemUuid, userId, any())
+            } throws InvalidStatusException(status = 400)
 
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 

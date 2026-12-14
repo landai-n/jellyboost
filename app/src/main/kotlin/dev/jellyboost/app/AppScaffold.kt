@@ -63,6 +63,7 @@ import dev.jellyboost.core.common.music.MusicPlaybackState
 import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.core.ui.component.JellyboostSnackbarHost
 import dev.jellyboost.core.ui.component.LocalNetworkAvailable
+import dev.jellyboost.core.ui.discover.LocalDiscoverSlots
 import dev.jellyboost.core.ui.theme.ChromeBackdrop
 import dev.jellyboost.core.ui.theme.Dimens
 import dev.jellyboost.core.ui.theme.JellyfinGradients
@@ -128,6 +129,8 @@ internal fun AppScaffold(
     val navController: NavHostController = rememberNavController()
     val currentDestination = navController.currentBackStackEntryAsState().value?.destination
     val isTopLevel = currentDestination.isTopLevel()
+    val discoverShown = FlavorDiscover.rememberTabShown(currentDestination)
+    val tabs = remember(discoverShown) { visibleTabs(discoverShown) }
     val onPlayer = currentDestination?.hasRoute<Routes.Player>() == true
     val onNowPlaying = currentDestination?.hasRoute<Routes.NowPlaying>() == true
 
@@ -232,11 +235,17 @@ internal fun AppScaffold(
                 showMiniPlayer = showMiniPlayer || showCastingBar,
             )
 
+        val discoverSlots =
+            FlavorDiscover.rememberSlots(
+                onOpenDiscover = { navController.navigateToTab(Routes.Discover) },
+                onOpenItem = { id -> navController.navigate(Routes.ItemDetail(id)) },
+            )
         CompositionLocalProvider(
             LocalHazeState provides hazeState,
             LocalAppChromePadding provides chromePadding,
             LocalChromeBackdrop provides chromeBackdrop,
             LocalNetworkAvailable provides connectionState.isOnline,
+            LocalDiscoverSlots provides discoverSlots,
         ) {
             JellyfinNavHost(
                 startsSignedIn = startsSignedIn,
@@ -269,6 +278,7 @@ internal fun AppScaffold(
             ) {
                 GlassTopNav(
                     currentDestination = barDestination,
+                    tabs = tabs,
                     chrome = chrome,
                     actions = chromeActions,
                     onSelectTab = navController::navigateToTab,
@@ -301,6 +311,7 @@ internal fun AppScaffold(
             ) {
                 GlassBottomNav(
                     currentDestination = barDestination,
+                    tabs = tabs,
                     onSelectTab = navController::navigateToTab,
                 )
             }

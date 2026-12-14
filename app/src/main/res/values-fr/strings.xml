@@ -30,4 +30,5 @@
     <string name="casting_bar_open_player">Ouvrir le lecteur</string>
     <string name="casting_bar_description">%1$s, %2$s</string>
     <string name="account_switch_notice">Vous regardez en tant que %1$s · %2$s</string>
+    <string name="nav_discover">Découvrir</string>
 </resources>

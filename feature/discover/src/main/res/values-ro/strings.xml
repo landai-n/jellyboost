@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Descoperă</string>
+    <string name="discover_movies">Filme</string>
+    <string name="discover_series">Seriale</string>
+    <string name="discover_featured">În evidență</string>
+    <string name="discover_services_label">Servicii</string>
+    <string name="discover_type_label">Filme sau seriale</string>
+    <string name="discover_downloading_now">Se descarcă acum</string>
+    <string name="discover_requested_row">Solicitate</string>
+    <string name="discover_for_you">Recomandate pentru tine</string>
+    <string name="discover_row_top10">Top 10 pe %1$s</string>
+    <string name="discover_row_new">Nou pe %1$s</string>
+    <string name="discover_row_recent">Adăugat recent pe %1$s</string>
+    <string name="discover_row_popular">Popular pe %1$s</string>
+    <string name="discover_week_of">Săptămâna din %1$s</string>
+    <string name="discover_catalogue">Catalog complet</string>
+    <string name="discover_all_genres">Toate genurile</string>
+    <string name="discover_genres_label">Genuri</string>
+    <string name="discover_sort_popular">Populare</string>
+    <string name="discover_sort_recent">Recente</string>
+    <string name="discover_sort_rated">Cele mai bine cotate</string>
+    <string name="discover_sort_label">Sortare: %1$s</string>
+    <string name="discover_empty">Încă nu e nimic aici.</string>
+    <string name="discover_row_error">Rândul nu a putut fi încărcat. Serverul nu a răspuns.</string>
+    <string name="discover_back">Înapoi</string>
+    <string name="discover_not_in_library">Nu este în biblioteca ta</string>
+    <string name="discover_other_seasons">Solicită alte sezoane</string>
+    <string name="discover_movie">Film</string>
+    <string name="discover_tv">Serial</string>
+    <string name="discover_because">Ca %1$s</string>
+    <string name="discover_because_favorite">Apreciat: %1$s</string>
+    <string name="discover_play">Redă pe Jellyfin</string>
+    <string name="discover_details">Detalii</string>
+    <string name="discover_status_available">În biblioteca ta</string>
+    <string name="discover_status_partial">Parțial în biblioteca ta</string>
+    <string name="discover_status_requested">Solicitat</string>
+    <string name="discover_status_missing">Nu este pe Jellyfin</string>
+    <string name="discover_dl_downloading">Se descarcă</string>
+    <string name="discover_dl_paused">În pauză</string>
+    <string name="discover_dl_queued">În coadă</string>
+    <string name="discover_dl_importing">Se importă</string>
+    <string name="discover_dl_stalled">Blocat</string>
+    <string name="discover_dl_failed">Eșuat</string>
+    <string name="discover_dl_of">%1$s din %2$s</string>
+    <string name="discover_dl_minutes">%1$d min rămase</string>
+    <string name="discover_dl_hours">%1$d h %2$s rămase</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d zi rămasă</item>
+        <item quantity="few">%1$d zile rămase</item>
+        <item quantity="other">%1$d de zile rămase</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, în jur de %2$s</string>
+    <string name="discover_dl_soon">aproape gata</string>
+    <string name="discover_season">Sezonul %1$d</string>
+    <string name="discover_season_pair">Sezonul %1$d și sezonul %2$d</string>
+    <string name="discover_season_range">Sezoanele %1$d–%2$d</string>
+    <string name="discover_season_list">Sezoanele %1$s și %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d sezon</item>
+        <item quantity="few">%1$d sezoane</item>
+        <item quantity="other">%1$d de sezoane</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d episod</item>
+        <item quantity="few">%1$d episoade</item>
+        <item quantity="other">%1$d de episoade</item>
+    </plurals>
+    <string name="discover_runtime">%1$d min</string>
+    <string name="discover_rq_unreleased">Încă nelansat</string>
+    <string name="discover_rq_searching">Se caută</string>
+    <string name="discover_rq_not_found">Încă negăsit</string>
+    <string name="discover_rq_by">Solicitat de %1$s pe %2$s</string>
+    <string name="discover_rq_on">Solicitat pe %1$s</string>
+    <string name="discover_rq_not_found_hint">Nu s-a găsit încă nicio versiune: căutarea continuă, iar descărcarea va începe imediat ce apare una.</string>
+    <string name="discover_rq_unreleased_hint">Descărcarea va începe automat după lansare.</string>
+    <string name="discover_search_again">Caută din nou</string>
+    <string name="discover_searching_again">Se caută din nou</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Se caută din nou pentru %1$d sezon</item>
+        <item quantity="few">Se caută din nou pentru %1$d sezoane</item>
+        <item quantity="other">Se caută din nou pentru %1$d de sezoane</item>
+    </plurals>
+    <string name="discover_close">Închide</string>
+    <string name="discover_seasons_to_request">Sezoane de solicitat</string>
+    <string name="discover_request">Solicită</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Solicită %1$d sezon</item>
+        <item quantity="few">Solicită %1$d sezoane</item>
+        <item quantity="other">Solicită %1$d de sezoane</item>
+    </plurals>
+    <string name="discover_requesting">Se trimite…</string>
+    <string name="discover_not_allowed">Cere unui administrator să permită solicitările.</string>
+    <string name="discover_request_sent">Solicitare trimisă</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d sezon solicitat</item>
+        <item quantity="few">%1$d sezoane solicitate</item>
+        <item quantity="other">%1$d de sezoane solicitate</item>
+    </plurals>
+    <string name="discover_request_forbidden">Nu ai voie să soliciți titluri: cere unui administrator.</string>
+    <string name="discover_request_unavailable">Solicitările nu sunt disponibile acum. Încearcă din nou mai târziu.</string>
+    <string name="discover_request_failed">Solicitarea nu a putut fi trimisă. Încearcă din nou mai târziu.</string>
+</resources>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Kəşf et</string>
+    <string name="discover_movies">Filmlər</string>
+    <string name="discover_series">Seriallar</string>
+    <string name="discover_featured">Seçilmiş</string>
+    <string name="discover_services_label">Xidmətlər</string>
+    <string name="discover_type_label">Filmlər və ya seriallar</string>
+    <string name="discover_downloading_now">İndi yüklənir</string>
+    <string name="discover_requested_row">Sorğu göndərilib</string>
+    <string name="discover_for_you">Sizin üçün tövsiyə</string>
+    <string name="discover_row_top10">%1$s-də Top 10</string>
+    <string name="discover_row_new">%1$s-də yeni</string>
+    <string name="discover_row_recent">%1$s-ə yeni əlavə edilib</string>
+    <string name="discover_row_popular">%1$s-də populyar</string>
+    <string name="discover_week_of">%1$s həftəsi</string>
+    <string name="discover_catalogue">Tam kataloq</string>
+    <string name="discover_all_genres">Bütün janrlar</string>
+    <string name="discover_genres_label">Janrlar</string>
+    <string name="discover_sort_popular">Populyar</string>
+    <string name="discover_sort_recent">Ən son</string>
+    <string name="discover_sort_rated">Ən yüksək reytinq</string>
+    <string name="discover_sort_label">Sıralama: %1$s</string>
+    <string name="discover_empty">Hələ burada heç nə yoxdur.</string>
+    <string name="discover_row_error">Bu sıranı yükləmək alınmadı. Server cavab vermədi.</string>
+    <string name="discover_back">Geri</string>
+    <string name="discover_not_in_library">Kitabxananızda yoxdur</string>
+    <string name="discover_other_seasons">Digər fəsilləri sorğula</string>
+    <string name="discover_movie">Film</string>
+    <string name="discover_tv">Serial</string>
+    <string name="discover_because">%1$s kimi</string>
+    <string name="discover_because_favorite">Bəyəndiniz: %1$s</string>
+    <string name="discover_play">Jellyfin-də oynat</string>
+    <string name="discover_details">Ətraflı</string>
+    <string name="discover_status_available">Kitabxananızda var</string>
+    <string name="discover_status_partial">Kitabxananızda qismən var</string>
+    <string name="discover_status_requested">Sorğu göndərilib</string>
+    <string name="discover_status_missing">Jellyfin-də yoxdur</string>
+    <string name="discover_dl_downloading">Yüklənir</string>
+    <string name="discover_dl_paused">Dayandırılıb</string>
+    <string name="discover_dl_queued">Növbədə</string>
+    <string name="discover_dl_importing">İdxal edilir</string>
+    <string name="discover_dl_stalled">Ilişib</string>
+    <string name="discover_dl_failed">Alınmadı</string>
+    <string name="discover_dl_of">%1$s / %2$s</string>
+    <string name="discover_dl_minutes">%1$d dəq qalıb</string>
+    <string name="discover_dl_hours">%1$d saat %2$s dəq qalıb</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d gün qalıb</item>
+        <item quantity="other">%1$d gün qalıb</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, təxminən %2$s</string>
+    <string name="discover_dl_soon">az qalıb</string>
+    <string name="discover_season">Fəsil %1$d</string>
+    <string name="discover_season_pair">Fəsil %1$d və fəsil %2$d</string>
+    <string name="discover_season_range">Fəsil %1$d - %2$d</string>
+    <string name="discover_season_list">Fəsil %1$s və %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d fəsil</item>
+        <item quantity="other">%1$d fəsil</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d epizod</item>
+        <item quantity="other">%1$d epizod</item>
+    </plurals>
+    <string name="discover_runtime">%1$d dəq</string>
+    <string name="discover_rq_unreleased">Hələ çıxmayıb</string>
+    <string name="discover_rq_searching">Axtarılır</string>
+    <string name="discover_rq_not_found">Hələ tapılmayıb</string>
+    <string name="discover_rq_by">%2$s tarixində %1$s sorğu göndərib</string>
+    <string name="discover_rq_on">%1$s tarixində sorğu göndərilib</string>
+    <string name="discover_rq_not_found_hint">İndiyə qədər buraxılış tapılmayıb: axtarış davam edir və biri tapılan kimi yükləmə başlayacaq.</string>
+    <string name="discover_rq_unreleased_hint">Çıxan kimi yükləmə özü başlayacaq.</string>
+    <string name="discover_search_again">Yenidən axtar</string>
+    <string name="discover_searching_again">Yenidən axtarılır</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">%1$d fəsil üçün yenidən axtarılır</item>
+        <item quantity="other">%1$d fəsil üçün yenidən axtarılır</item>
+    </plurals>
+    <string name="discover_close">Bağla</string>
+    <string name="discover_seasons_to_request">Sorğulanacaq fəsillər</string>
+    <string name="discover_request">Sorğu göndər</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">%1$d fəsil sorğula</item>
+        <item quantity="other">%1$d fəsil sorğula</item>
+    </plurals>
+    <string name="discover_requesting">Göndərilir…</string>
+    <string name="discover_not_allowed">Adminə sorğulara icazə verməyi bildirin.</string>
+    <string name="discover_request_sent">Sorğu göndərildi</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d fəsil sorğulanıb</item>
+        <item quantity="other">%1$d fəsil sorğulanıb</item>
+    </plurals>
+    <string name="discover_request_forbidden">Başlıq sorğulamaq icazəniz yoxdur: administratora müraciət edin.</string>
+    <string name="discover_request_unavailable">Sorğular hazırda əlçatan deyil. Sonra yenidən cəhd edin.</string>
+    <string name="discover_request_failed">Sorğu göndərilə bilmədi. Sonra yenidən cəhd edin.</string>
+</resources>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Entdecken</string>
+    <string name="discover_movies">Filmer</string>
+    <string name="discover_series">Serien</string>
+    <string name="discover_featured">Ausgewielt</string>
+    <string name="discover_services_label">Servicer</string>
+    <string name="discover_type_label">Filmer oder Serien</string>
+    <string name="discover_downloading_now">Gëtt elo erofgelueden</string>
+    <string name="discover_requested_row">Ugefrot</string>
+    <string name="discover_for_you">Fir dech empfohlen</string>
+    <string name="discover_row_top10">Top 10 op %1$s</string>
+    <string name="discover_row_new">Nei op %1$s</string>
+    <string name="discover_row_recent">Grad op %1$s derbäigesat</string>
+    <string name="discover_row_popular">Beléift op %1$s</string>
+    <string name="discover_week_of">Woch vum %1$s</string>
+    <string name="discover_catalogue">Ganze Katalog</string>
+    <string name="discover_all_genres">All Genren</string>
+    <string name="discover_genres_label">Genren</string>
+    <string name="discover_sort_popular">Beléift</string>
+    <string name="discover_sort_recent">Neisten</string>
+    <string name="discover_sort_rated">Beschtbewäert</string>
+    <string name="discover_sort_label">Zortéieren: %1$s</string>
+    <string name="discover_empty">Hei ass nach näischt.</string>
+    <string name="discover_row_error">Dës Rei konnt net gelueden ginn. De Server huet net geäntwert.</string>
+    <string name="discover_back">Zréck</string>
+    <string name="discover_not_in_library">Net an denger Bibliothéik</string>
+    <string name="discover_other_seasons">Aner Staffele ufroen</string>
+    <string name="discover_movie">Film</string>
+    <string name="discover_tv">Serie</string>
+    <string name="discover_because">Wéi %1$s</string>
+    <string name="discover_because_favorite">Gutt fonnt: %1$s</string>
+    <string name="discover_play">Op Jellyfin ofspillen</string>
+    <string name="discover_details">Detailer</string>
+    <string name="discover_status_available">An denger Bibliothéik</string>
+    <string name="discover_status_partial">Deelweis an denger Bibliothéik</string>
+    <string name="discover_status_requested">Ugefrot</string>
+    <string name="discover_status_missing">Net op Jellyfin</string>
+    <string name="discover_dl_downloading">Gëtt erofgelueden</string>
+    <string name="discover_dl_paused">Ënnerbrach</string>
+    <string name="discover_dl_queued">An der Rei</string>
+    <string name="discover_dl_importing">Gëtt importéiert</string>
+    <string name="discover_dl_stalled">Hänkt</string>
+    <string name="discover_dl_failed">Feelgeschloen</string>
+    <string name="discover_dl_of">%1$s vu(n) %2$s</string>
+    <string name="discover_dl_minutes">Nach %1$d Min.</string>
+    <string name="discover_dl_hours">Nach %1$d Std. %2$s</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">Nach %1$d Dag</item>
+        <item quantity="other">Nach %1$d Deeg</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, ëm %2$s eran</string>
+    <string name="discover_dl_soon">bal fäerdeg</string>
+    <string name="discover_season">Staffel %1$d</string>
+    <string name="discover_season_pair">Staffel %1$d a Staffel %2$d</string>
+    <string name="discover_season_range">Staffelen %1$d bis %2$d</string>
+    <string name="discover_season_list">Staffelen %1$s a(n) %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d Staffel</item>
+        <item quantity="other">%1$d Staffelen</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d Episod</item>
+        <item quantity="other">%1$d Episoden</item>
+    </plurals>
+    <string name="discover_runtime">%1$d Min.</string>
+    <string name="discover_rq_unreleased">Nach net erauskomm</string>
+    <string name="discover_rq_searching">Gëtt gesicht</string>
+    <string name="discover_rq_not_found">Nach net fonnt</string>
+    <string name="discover_rq_by">Ugefrot vum %1$s, den %2$s</string>
+    <string name="discover_rq_on">Ugefrot den %1$s</string>
+    <string name="discover_rq_not_found_hint">Bis elo gouf keng Verëffentlechung fonnt: d\'Sich geet weider an den Download fänkt un, soubal eng do ass.</string>
+    <string name="discover_rq_unreleased_hint">Den Download fänkt vun elo un, soubal et erauskënnt.</string>
+    <string name="discover_search_again">Nei sichen</string>
+    <string name="discover_searching_again">Gëtt nees gesicht</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Sich nees no %1$d Staffel</item>
+        <item quantity="other">Sich nees no %1$d Staffelen</item>
+    </plurals>
+    <string name="discover_close">Zoumaachen</string>
+    <string name="discover_seasons_to_request">Staffele fir unzefroen</string>
+    <string name="discover_request">Ufroen</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">%1$d Staffel ufroen</item>
+        <item quantity="other">%1$d Staffelen ufroen</item>
+    </plurals>
+    <string name="discover_requesting">Gëtt geschéckt…</string>
+    <string name="discover_not_allowed">Frot en Admin, d\'Ufroen z\'erlaben.</string>
+    <string name="discover_request_sent">Ufro geschéckt</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d Staffel ugefrot</item>
+        <item quantity="other">%1$d Staffelen ugefrot</item>
+    </plurals>
+    <string name="discover_request_forbidden">Du däerfs keng Titelen ufroen: frot en Administrateur.</string>
+    <string name="discover_request_unavailable">Ufroen sinn de Moment net verfügbar. Probéier et méi spéit nach eng Kéier.</string>
+    <string name="discover_request_failed">D\'Ufro konnt net geschéckt ginn. Probéier et méi spéit nach eng Kéier.</string>
+</resources>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Uppdaga</string>
+    <string name="discover_movies">Filmar</string>
+    <string name="discover_series">Seriur</string>
+    <string name="discover_featured">Framhevjað</string>
+    <string name="discover_services_label">Tænastur</string>
+    <string name="discover_type_label">Filmar ella seriur</string>
+    <string name="discover_downloading_now">Tekur niður nú</string>
+    <string name="discover_requested_row">Umbiðið</string>
+    <string name="discover_for_you">Mælt til tín</string>
+    <string name="discover_row_top10">Top 10 á %1$s</string>
+    <string name="discover_row_new">Nýtt á %1$s</string>
+    <string name="discover_row_recent">Nýliga lagt afturat %1$s</string>
+    <string name="discover_row_popular">Alment á %1$s</string>
+    <string name="discover_week_of">Vikan %1$s</string>
+    <string name="discover_catalogue">Fullur katalogur</string>
+    <string name="discover_all_genres">Allar greinar</string>
+    <string name="discover_genres_label">Greinar</string>
+    <string name="discover_sort_popular">Alment</string>
+    <string name="discover_sort_recent">Nýggjast</string>
+    <string name="discover_sort_rated">Hægst mett</string>
+    <string name="discover_sort_label">Raðfesting: %1$s</string>
+    <string name="discover_empty">Einki her enn.</string>
+    <string name="discover_row_error">Tað eydnaðist ikki at lesa hesa røð. Ambætarin svaraði ikki.</string>
+    <string name="discover_back">Aftur</string>
+    <string name="discover_not_in_library">Ikki í tínum savni</string>
+    <string name="discover_other_seasons">Bið um aðrar sesongir</string>
+    <string name="discover_movie">Film</string>
+    <string name="discover_tv">Sería</string>
+    <string name="discover_because">Sum %1$s</string>
+    <string name="discover_because_favorite">Dámdi: %1$s</string>
+    <string name="discover_play">Spæl á Jellyfin</string>
+    <string name="discover_details">Smálutir</string>
+    <string name="discover_status_available">Í tínum savni</string>
+    <string name="discover_status_partial">Partvíst í tínum savni</string>
+    <string name="discover_status_requested">Umbiðið</string>
+    <string name="discover_status_missing">Ikki á Jellyfin</string>
+    <string name="discover_dl_downloading">Tekur niður</string>
+    <string name="discover_dl_paused">Steðgað</string>
+    <string name="discover_dl_queued">Í bíðirøð</string>
+    <string name="discover_dl_importing">Innflytur</string>
+    <string name="discover_dl_stalled">Fastur</string>
+    <string name="discover_dl_failed">Miseydnaðist</string>
+    <string name="discover_dl_of">%1$s av %2$s</string>
+    <string name="discover_dl_minutes">%1$d min eftir</string>
+    <string name="discover_dl_hours">%1$d t %2$s eftir</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d dagur eftir</item>
+        <item quantity="other">%1$d dagar eftir</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, umleið %2$s</string>
+    <string name="discover_dl_soon">næstan liðugt</string>
+    <string name="discover_season">Sesong %1$d</string>
+    <string name="discover_season_pair">Sesongir %1$d og %2$d</string>
+    <string name="discover_season_range">Sesongir %1$d til %2$d</string>
+    <string name="discover_season_list">Sesongir %1$s og %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d sesongur</item>
+        <item quantity="other">%1$d sesongir</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d partur</item>
+        <item quantity="other">%1$d partar</item>
+    </plurals>
+    <string name="discover_runtime">%1$d min</string>
+    <string name="discover_rq_unreleased">Ikki útgivið enn</string>
+    <string name="discover_rq_searching">Leitar</string>
+    <string name="discover_rq_not_found">Ikki funnið enn</string>
+    <string name="discover_rq_by">Umbiðið av %1$s tann %2$s</string>
+    <string name="discover_rq_on">Umbiðið tann %1$s</string>
+    <string name="discover_rq_not_found_hint">Eingin útgáva funnin higartil: leitingin heldur fram og niðurtøkan byrjar, tá ein kemur fram.</string>
+    <string name="discover_rq_unreleased_hint">Niðurtøkan byrjar sjálv, tá tað er útgivið.</string>
+    <string name="discover_search_again">Leita aftur</string>
+    <string name="discover_searching_again">Leitar aftur</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Leitar aftur eftir %1$d sesongi</item>
+        <item quantity="other">Leitar aftur eftir %1$d sesongum</item>
+    </plurals>
+    <string name="discover_close">Lat aftur</string>
+    <string name="discover_seasons_to_request">Sesongir at biðja um</string>
+    <string name="discover_request">Bið um</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Bið um %1$d sesong</item>
+        <item quantity="other">Bið um %1$d sesongir</item>
+    </plurals>
+    <string name="discover_requesting">Sendir…</string>
+    <string name="discover_not_allowed">Bið ein umsitara loyva umbønum.</string>
+    <string name="discover_request_sent">Umbøn send</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d sesongur umbiðin</item>
+        <item quantity="other">%1$d sesongir umbidnar</item>
+    </plurals>
+    <string name="discover_request_forbidden">Tú hevur ikki loyvi at biðja um titlar: spyr ein umsitara.</string>
+    <string name="discover_request_unavailable">Umbønir eru ikki tøkar nú. Royn aftur seinni.</string>
+    <string name="discover_request_failed">Umbønin kundi ikki sendast. Royn aftur seinni.</string>
+</resources>

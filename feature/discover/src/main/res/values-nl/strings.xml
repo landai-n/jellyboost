@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Ontdekken</string>
+    <string name="discover_movies">Films</string>
+    <string name="discover_series">Series</string>
+    <string name="discover_featured">Uitgelicht</string>
+    <string name="discover_services_label">Diensten</string>
+    <string name="discover_type_label">Films of series</string>
+    <string name="discover_downloading_now">Nu aan het downloaden</string>
+    <string name="discover_requested_row">Aangevraagd</string>
+    <string name="discover_for_you">Aanbevolen voor jou</string>
+    <string name="discover_row_top10">Top 10 op %1$s</string>
+    <string name="discover_row_new">Nieuw op %1$s</string>
+    <string name="discover_row_recent">Net toegevoegd aan %1$s</string>
+    <string name="discover_row_popular">Populair op %1$s</string>
+    <string name="discover_week_of">Week van %1$s</string>
+    <string name="discover_catalogue">Volledige catalogus</string>
+    <string name="discover_all_genres">Alle genres</string>
+    <string name="discover_genres_label">Genres</string>
+    <string name="discover_sort_popular">Populair</string>
+    <string name="discover_sort_recent">Nieuwste</string>
+    <string name="discover_sort_rated">Best beoordeeld</string>
+    <string name="discover_sort_label">Sorteren: %1$s</string>
+    <string name="discover_empty">Hier is nog niets.</string>
+    <string name="discover_row_error">Deze rij kon niet worden geladen. De server reageerde niet.</string>
+    <string name="discover_back">Terug</string>
+    <string name="discover_not_in_library">Niet in je bibliotheek</string>
+    <string name="discover_other_seasons">Andere seizoenen aanvragen</string>
+    <string name="discover_movie">Film</string>
+    <string name="discover_tv">Serie</string>
+    <string name="discover_because">Zoals %1$s</string>
+    <string name="discover_because_favorite">Vond je goed: %1$s</string>
+    <string name="discover_play">Afspelen op Jellyfin</string>
+    <string name="discover_details">Details</string>
+    <string name="discover_status_available">In je bibliotheek</string>
+    <string name="discover_status_partial">Deels in je bibliotheek</string>
+    <string name="discover_status_requested">Aangevraagd</string>
+    <string name="discover_status_missing">Niet op Jellyfin</string>
+    <string name="discover_dl_downloading">Downloaden</string>
+    <string name="discover_dl_paused">Gepauzeerd</string>
+    <string name="discover_dl_queued">In de wachtrij</string>
+    <string name="discover_dl_importing">Importeren</string>
+    <string name="discover_dl_stalled">Vastgelopen</string>
+    <string name="discover_dl_failed">Mislukt</string>
+    <string name="discover_dl_of">%1$s van %2$s</string>
+    <string name="discover_dl_minutes">Nog %1$d min</string>
+    <string name="discover_dl_hours">Nog %1$d u %2$s</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">Nog %1$d dag</item>
+        <item quantity="other">Nog %1$d dagen</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, rond %2$s</string>
+    <string name="discover_dl_soon">bijna klaar</string>
+    <string name="discover_season">Seizoen %1$d</string>
+    <string name="discover_season_pair">Seizoen %1$d en seizoen %2$d</string>
+    <string name="discover_season_range">Seizoenen %1$d tot %2$d</string>
+    <string name="discover_season_list">Seizoenen %1$s en %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d seizoen</item>
+        <item quantity="other">%1$d seizoenen</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d aflevering</item>
+        <item quantity="other">%1$d afleveringen</item>
+    </plurals>
+    <string name="discover_runtime">%1$d min</string>
+    <string name="discover_rq_unreleased">Nog niet uitgebracht</string>
+    <string name="discover_rq_searching">Zoeken</string>
+    <string name="discover_rq_not_found">Nog niet gevonden</string>
+    <string name="discover_rq_by">Aangevraagd door %1$s op %2$s</string>
+    <string name="discover_rq_on">Aangevraagd op %1$s</string>
+    <string name="discover_rq_not_found_hint">Tot nu toe geen release gevonden: de zoektocht gaat door en de download start zodra er een verschijnt.</string>
+    <string name="discover_rq_unreleased_hint">De download start vanzelf zodra het uit is.</string>
+    <string name="discover_search_again">Opnieuw zoeken</string>
+    <string name="discover_searching_again">Opnieuw aan het zoeken</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Opnieuw zoeken naar %1$d seizoen</item>
+        <item quantity="other">Opnieuw zoeken naar %1$d seizoenen</item>
+    </plurals>
+    <string name="discover_close">Sluiten</string>
+    <string name="discover_seasons_to_request">Aan te vragen seizoenen</string>
+    <string name="discover_request">Aanvragen</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">%1$d seizoen aanvragen</item>
+        <item quantity="other">%1$d seizoenen aanvragen</item>
+    </plurals>
+    <string name="discover_requesting">Verzenden…</string>
+    <string name="discover_not_allowed">Vraag een beheerder om aanvragen toe te staan.</string>
+    <string name="discover_request_sent">Aanvraag verzonden</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d seizoen aangevraagd</item>
+        <item quantity="other">%1$d seizoenen aangevraagd</item>
+    </plurals>
+    <string name="discover_request_forbidden">Je mag geen titels aanvragen: vraag het een beheerder.</string>
+    <string name="discover_request_unavailable">Aanvragen zijn nu niet beschikbaar. Probeer het later opnieuw.</string>
+    <string name="discover_request_failed">De aanvraag kon niet worden verzonden. Probeer het later opnieuw.</string>
+</resources>

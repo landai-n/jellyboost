@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">見つける</string>
+    <string name="discover_movies">映画</string>
+    <string name="discover_series">シリーズ</string>
+    <string name="discover_featured">注目</string>
+    <string name="discover_services_label">サービス</string>
+    <string name="discover_type_label">映画またはシリーズ</string>
+    <string name="discover_downloading_now">ダウンロード中</string>
+    <string name="discover_requested_row">リクエスト済み</string>
+    <string name="discover_for_you">あなたへのおすすめ</string>
+    <string name="discover_row_top10">%1$sのトップ10</string>
+    <string name="discover_row_new">%1$sの新着</string>
+    <string name="discover_row_recent">%1$sに追加されたばかり</string>
+    <string name="discover_row_popular">%1$sで人気</string>
+    <string name="discover_week_of">%1$sの週</string>
+    <string name="discover_catalogue">すべてのカタログ</string>
+    <string name="discover_all_genres">すべてのジャンル</string>
+    <string name="discover_genres_label">ジャンル</string>
+    <string name="discover_sort_popular">人気順</string>
+    <string name="discover_sort_recent">新着順</string>
+    <string name="discover_sort_rated">高評価順</string>
+    <string name="discover_sort_label">並べ替え: %1$s</string>
+    <string name="discover_empty">まだ何もありません。</string>
+    <string name="discover_row_error">この行を読み込めませんでした。サーバーが応答しませんでした。</string>
+    <string name="discover_back">戻る</string>
+    <string name="discover_not_in_library">ライブラリにありません</string>
+    <string name="discover_other_seasons">他のシーズンをリクエスト</string>
+    <string name="discover_movie">映画</string>
+    <string name="discover_tv">シリーズ</string>
+    <string name="discover_because">%1$sに似た作品</string>
+    <string name="discover_because_favorite">お気に入り: %1$s</string>
+    <string name="discover_play">Jellyfinで再生</string>
+    <string name="discover_details">詳細</string>
+    <string name="discover_status_available">ライブラリにあります</string>
+    <string name="discover_status_partial">一部がライブラリにあります</string>
+    <string name="discover_status_requested">リクエスト済み</string>
+    <string name="discover_status_missing">Jellyfinにありません</string>
+    <string name="discover_dl_downloading">ダウンロード中</string>
+    <string name="discover_dl_paused">一時停止中</string>
+    <string name="discover_dl_queued">待機中</string>
+    <string name="discover_dl_importing">インポート中</string>
+    <string name="discover_dl_stalled">停滞中</string>
+    <string name="discover_dl_failed">失敗</string>
+    <string name="discover_dl_of">%2$s中%1$s</string>
+    <string name="discover_dl_minutes">残り%1$d分</string>
+    <string name="discover_dl_hours">残り%1$d時間%2$s分</string>
+    <plurals name="discover_dl_days">
+        <item quantity="other">残り%1$d日</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s、%2$sごろ</string>
+    <string name="discover_dl_soon">まもなく完了</string>
+    <string name="discover_season">シーズン%1$d</string>
+    <string name="discover_season_pair">シーズン%1$dとシーズン%2$d</string>
+    <string name="discover_season_range">シーズン%1$d～%2$d</string>
+    <string name="discover_season_list">シーズン%1$sと%2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="other">%1$dシーズン</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="other">%1$dエピソード</item>
+    </plurals>
+    <string name="discover_runtime">%1$d分</string>
+    <string name="discover_rq_unreleased">未公開</string>
+    <string name="discover_rq_searching">検索中</string>
+    <string name="discover_rq_not_found">まだ見つかっていません</string>
+    <string name="discover_rq_by">%1$sさんが%2$sにリクエスト</string>
+    <string name="discover_rq_on">%1$sにリクエスト</string>
+    <string name="discover_rq_not_found_hint">これまでにリリースは見つかっていません。検索は続けられ、見つかり次第ダウンロードが始まります。</string>
+    <string name="discover_rq_unreleased_hint">公開されると、ダウンロードが自動的に始まります。</string>
+    <string name="discover_search_again">もう一度検索</string>
+    <string name="discover_searching_again">再検索中</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="other">%1$dシーズンを再検索中</item>
+    </plurals>
+    <string name="discover_close">閉じる</string>
+    <string name="discover_seasons_to_request">リクエストするシーズン</string>
+    <string name="discover_request">リクエスト</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="other">%1$dシーズンをリクエスト</item>
+    </plurals>
+    <string name="discover_requesting">送信中…</string>
+    <string name="discover_not_allowed">管理者にリクエストの許可を依頼してください。</string>
+    <string name="discover_request_sent">リクエストを送信しました</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="other">%1$dシーズンをリクエスト済み</item>
+    </plurals>
+    <string name="discover_request_forbidden">作品をリクエストする権限がありません。管理者に確認してください。</string>
+    <string name="discover_request_unavailable">現在リクエストは利用できません。後でもう一度お試しください。</string>
+    <string name="discover_request_failed">リクエストを送信できませんでした。後でもう一度お試しください。</string>
+</resources>

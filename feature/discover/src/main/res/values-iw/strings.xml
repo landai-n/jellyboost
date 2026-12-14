@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">גלה</string>
+    <string name="discover_movies">סרטים</string>
+    <string name="discover_series">סדרות</string>
+    <string name="discover_featured">מומלצים</string>
+    <string name="discover_services_label">שירותים</string>
+    <string name="discover_type_label">סרטים או סדרות</string>
+    <string name="discover_downloading_now">בהורדה כעת</string>
+    <string name="discover_requested_row">התבקש</string>
+    <string name="discover_for_you">מומלץ בשבילך</string>
+    <string name="discover_row_top10">10 המובילים ב-%1$s</string>
+    <string name="discover_row_new">חדש ב-%1$s</string>
+    <string name="discover_row_recent">נוסף לאחרונה ל-%1$s</string>
+    <string name="discover_row_popular">פופולרי ב-%1$s</string>
+    <string name="discover_week_of">שבוע %1$s</string>
+    <string name="discover_catalogue">הקטלוג המלא</string>
+    <string name="discover_all_genres">כל הז\'אנרים</string>
+    <string name="discover_genres_label">ז\'אנרים</string>
+    <string name="discover_sort_popular">פופולריים</string>
+    <string name="discover_sort_recent">החדשים ביותר</string>
+    <string name="discover_sort_rated">בדירוג הגבוה ביותר</string>
+    <string name="discover_sort_label">מיון: %1$s</string>
+    <string name="discover_empty">אין כאן עדיין כלום.</string>
+    <string name="discover_row_error">לא ניתן לטעון שורה זו. השרת לא הגיב.</string>
+    <string name="discover_back">חזרה</string>
+    <string name="discover_not_in_library">לא בספרייה שלך</string>
+    <string name="discover_other_seasons">בקש עונות נוספות</string>
+    <string name="discover_movie">סרט</string>
+    <string name="discover_tv">סדרה</string>
+    <string name="discover_because">כמו %1$s</string>
+    <string name="discover_because_favorite">אהבת: %1$s</string>
+    <string name="discover_play">הפעל ב-Jellyfin</string>
+    <string name="discover_details">פרטים</string>
+    <string name="discover_status_available">בספרייה שלך</string>
+    <string name="discover_status_partial">חלקית בספרייה שלך</string>
+    <string name="discover_status_requested">התבקש</string>
+    <string name="discover_status_missing">לא ב-Jellyfin</string>
+    <string name="discover_dl_downloading">בהורדה</string>
+    <string name="discover_dl_paused">מושהה</string>
+    <string name="discover_dl_queued">בתור</string>
+    <string name="discover_dl_importing">מייבא</string>
+    <string name="discover_dl_stalled">תקוע</string>
+    <string name="discover_dl_failed">נכשל</string>
+    <string name="discover_dl_of">%1$s מתוך %2$s</string>
+    <string name="discover_dl_minutes">נותרו %1$d דק׳</string>
+    <string name="discover_dl_hours">נותרו %1$d שע׳ %2$s</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">נותר יום אחד</item>
+        <item quantity="two">נותרו %1$d ימים</item>
+        <item quantity="other">נותרו %1$d ימים</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, בסביבות %2$s</string>
+    <string name="discover_dl_soon">כמעט סיים</string>
+    <string name="discover_season">עונה %1$d</string>
+    <string name="discover_season_pair">עונות %1$d ו-%2$d</string>
+    <string name="discover_season_range">עונות %1$d עד %2$d</string>
+    <string name="discover_season_list">עונות %1$s ו-%2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">עונה אחת</item>
+        <item quantity="two">%1$d עונות</item>
+        <item quantity="other">%1$d עונות</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">פרק אחד</item>
+        <item quantity="two">%1$d פרקים</item>
+        <item quantity="other">%1$d פרקים</item>
+    </plurals>
+    <string name="discover_runtime">%1$d דק׳</string>
+    <string name="discover_rq_unreleased">טרם יצא</string>
+    <string name="discover_rq_searching">מחפש</string>
+    <string name="discover_rq_not_found">טרם נמצא</string>
+    <string name="discover_rq_by">התבקש על ידי %1$s ב-%2$s</string>
+    <string name="discover_rq_on">התבקש ב-%1$s</string>
+    <string name="discover_rq_not_found_hint">עד כה לא נמצאה גרסה: החיפוש נמשך וההורדה תתחיל ברגע שתופיע אחת.</string>
+    <string name="discover_rq_unreleased_hint">ההורדה תתחיל מעצמה עם היציאה.</string>
+    <string name="discover_search_again">חפש שוב</string>
+    <string name="discover_searching_again">מחפש שוב</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">מחפש שוב עונה אחת</item>
+        <item quantity="two">מחפש שוב %1$d עונות</item>
+        <item quantity="other">מחפש שוב %1$d עונות</item>
+    </plurals>
+    <string name="discover_close">סגירה</string>
+    <string name="discover_seasons_to_request">עונות לבקשה</string>
+    <string name="discover_request">בקש</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">בקש עונה אחת</item>
+        <item quantity="two">בקש %1$d עונות</item>
+        <item quantity="other">בקש %1$d עונות</item>
+    </plurals>
+    <string name="discover_requesting">שולח…</string>
+    <string name="discover_not_allowed">בקש ממנהל לאפשר בקשות.</string>
+    <string name="discover_request_sent">הבקשה נשלחה</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">התבקשה עונה אחת</item>
+        <item quantity="two">התבקשו %1$d עונות</item>
+        <item quantity="other">התבקשו %1$d עונות</item>
+    </plurals>
+    <string name="discover_request_forbidden">אין לך הרשאה לבקש כותרים: פנה למנהל.</string>
+    <string name="discover_request_unavailable">בקשות אינן זמינות כרגע. נסה שוב מאוחר יותר.</string>
+    <string name="discover_request_failed">לא ניתן היה לשלוח את הבקשה. נסה שוב מאוחר יותר.</string>
+</resources>

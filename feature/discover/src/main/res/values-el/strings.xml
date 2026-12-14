@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Εξερεύνηση</string>
+    <string name="discover_movies">Ταινίες</string>
+    <string name="discover_series">Σειρές</string>
+    <string name="discover_featured">Προτεινόμενα</string>
+    <string name="discover_services_label">Υπηρεσίες</string>
+    <string name="discover_type_label">Ταινίες ή σειρές</string>
+    <string name="discover_downloading_now">Λήψη τώρα</string>
+    <string name="discover_requested_row">Αιτήματα</string>
+    <string name="discover_for_you">Προτάσεις για εσάς</string>
+    <string name="discover_row_top10">Top 10 στο %1$s</string>
+    <string name="discover_row_new">Νέα στο %1$s</string>
+    <string name="discover_row_recent">Προστέθηκαν πρόσφατα στο %1$s</string>
+    <string name="discover_row_popular">Δημοφιλή στο %1$s</string>
+    <string name="discover_week_of">Εβδομάδα της %1$s</string>
+    <string name="discover_catalogue">Πλήρης κατάλογος</string>
+    <string name="discover_all_genres">Όλα τα είδη</string>
+    <string name="discover_genres_label">Είδη</string>
+    <string name="discover_sort_popular">Δημοφιλή</string>
+    <string name="discover_sort_recent">Πιο πρόσφατα</string>
+    <string name="discover_sort_rated">Καλύτερη βαθμολογία</string>
+    <string name="discover_sort_label">Ταξινόμηση: %1$s</string>
+    <string name="discover_empty">Δεν υπάρχει τίποτα εδώ ακόμη.</string>
+    <string name="discover_row_error">Δεν ήταν δυνατή η φόρτωση αυτής της γραμμής. Ο διακομιστής δεν απάντησε.</string>
+    <string name="discover_back">Πίσω</string>
+    <string name="discover_not_in_library">Δεν είναι στη βιβλιοθήκη σας</string>
+    <string name="discover_other_seasons">Αίτημα για άλλες σεζόν</string>
+    <string name="discover_movie">Ταινία</string>
+    <string name="discover_tv">Σειρά</string>
+    <string name="discover_because">Όπως το %1$s</string>
+    <string name="discover_because_favorite">Σας άρεσε: %1$s</string>
+    <string name="discover_play">Αναπαραγωγή στο Jellyfin</string>
+    <string name="discover_details">Λεπτομέρειες</string>
+    <string name="discover_status_available">Στη βιβλιοθήκη σας</string>
+    <string name="discover_status_partial">Εν μέρει στη βιβλιοθήκη σας</string>
+    <string name="discover_status_requested">Αιτήθηκε</string>
+    <string name="discover_status_missing">Δεν υπάρχει στο Jellyfin</string>
+    <string name="discover_dl_downloading">Λήψη</string>
+    <string name="discover_dl_paused">Σε παύση</string>
+    <string name="discover_dl_queued">Σε αναμονή</string>
+    <string name="discover_dl_importing">Εισαγωγή</string>
+    <string name="discover_dl_stalled">Κολλημένη</string>
+    <string name="discover_dl_failed">Απέτυχε</string>
+    <string name="discover_dl_of">%1$s από %2$s</string>
+    <string name="discover_dl_minutes">απομένουν %1$d λεπτά</string>
+    <string name="discover_dl_hours">απομένουν %1$d ώ %2$s</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">απομένει %1$d ημέρα</item>
+        <item quantity="other">απομένουν %1$d ημέρες</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, περίπου στις %2$s</string>
+    <string name="discover_dl_soon">σχεδόν έτοιμο</string>
+    <string name="discover_season">Σεζόν %1$d</string>
+    <string name="discover_season_pair">Σεζόν %1$d και σεζόν %2$d</string>
+    <string name="discover_season_range">Σεζόν %1$d έως %2$d</string>
+    <string name="discover_season_list">Σεζόν %1$s και %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d σεζόν</item>
+        <item quantity="other">%1$d σεζόν</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d επεισόδιο</item>
+        <item quantity="other">%1$d επεισόδια</item>
+    </plurals>
+    <string name="discover_runtime">%1$d λεπτά</string>
+    <string name="discover_rq_unreleased">Δεν κυκλοφορεί ακόμη</string>
+    <string name="discover_rq_searching">Αναζήτηση</string>
+    <string name="discover_rq_not_found">Δεν βρέθηκε ακόμη</string>
+    <string name="discover_rq_by">Αίτημα από %1$s στις %2$s</string>
+    <string name="discover_rq_on">Αιτήθηκε στις %1$s</string>
+    <string name="discover_rq_not_found_hint">Δεν έχει βρεθεί ακόμη κυκλοφορία: η αναζήτηση συνεχίζεται και η λήψη θα ξεκινήσει μόλις εμφανιστεί μία.</string>
+    <string name="discover_rq_unreleased_hint">Η λήψη θα ξεκινήσει μόνη της μόλις κυκλοφορήσει.</string>
+    <string name="discover_search_again">Αναζήτηση ξανά</string>
+    <string name="discover_searching_again">Νέα αναζήτηση</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Νέα αναζήτηση για %1$d σεζόν</item>
+        <item quantity="other">Νέα αναζήτηση για %1$d σεζόν</item>
+    </plurals>
+    <string name="discover_close">Κλείσιμο</string>
+    <string name="discover_seasons_to_request">Σεζόν προς αίτηση</string>
+    <string name="discover_request">Αίτημα</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Αίτημα για %1$d σεζόν</item>
+        <item quantity="other">Αίτημα για %1$d σεζόν</item>
+    </plurals>
+    <string name="discover_requesting">Αποστολή…</string>
+    <string name="discover_not_allowed">Ζητήστε από έναν διαχειριστή να επιτρέψει τα αιτήματα.</string>
+    <string name="discover_request_sent">Το αίτημα στάλθηκε</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">Αιτήθηκε %1$d σεζόν</item>
+        <item quantity="other">Αιτήθηκαν %1$d σεζόν</item>
+    </plurals>
+    <string name="discover_request_forbidden">Δεν επιτρέπεται να ζητάτε τίτλους: ρωτήστε έναν διαχειριστή.</string>
+    <string name="discover_request_unavailable">Τα αιτήματα δεν είναι διαθέσιμα αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.</string>
+    <string name="discover_request_failed">Το αίτημα δεν ήταν δυνατό να σταλεί. Δοκιμάστε ξανά αργότερα.</string>
+</resources>

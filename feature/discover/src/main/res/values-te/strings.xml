@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">అన్వేషించండి</string>
+    <string name="discover_movies">సినిమాలు</string>
+    <string name="discover_series">సిరీస్‌లు</string>
+    <string name="discover_featured">ప్రత్యేకం</string>
+    <string name="discover_services_label">సేవలు</string>
+    <string name="discover_type_label">సినిమాలు లేదా సిరీస్‌లు</string>
+    <string name="discover_downloading_now">ఇప్పుడు డౌన్‌లోడ్ అవుతున్నవి</string>
+    <string name="discover_requested_row">అభ్యర్థించినవి</string>
+    <string name="discover_for_you">మీ కోసం సిఫార్సులు</string>
+    <string name="discover_row_top10">%1$sలో టాప్ 10</string>
+    <string name="discover_row_new">%1$sలో కొత్తవి</string>
+    <string name="discover_row_recent">%1$sకి ఇటీవల జోడించినవి</string>
+    <string name="discover_row_popular">%1$sలో ప్రజాదరణ పొందినవి</string>
+    <string name="discover_week_of">%1$s వారం</string>
+    <string name="discover_catalogue">పూర్తి కేటలాగ్</string>
+    <string name="discover_all_genres">అన్ని జానర్‌లు</string>
+    <string name="discover_genres_label">జానర్‌లు</string>
+    <string name="discover_sort_popular">ప్రజాదరణ పొందినవి</string>
+    <string name="discover_sort_recent">తాజావి</string>
+    <string name="discover_sort_rated">అత్యధిక రేటింగ్</string>
+    <string name="discover_sort_label">క్రమం: %1$s</string>
+    <string name="discover_empty">ఇక్కడ ఇంకా ఏమీ లేదు.</string>
+    <string name="discover_row_error">ఈ వరుసను లోడ్ చేయలేకపోయాం. సర్వర్ స్పందించలేదు.</string>
+    <string name="discover_back">వెనుకకు</string>
+    <string name="discover_not_in_library">మీ లైబ్రరీలో లేదు</string>
+    <string name="discover_other_seasons">ఇతర సీజన్‌లను అభ్యర్థించండి</string>
+    <string name="discover_movie">సినిమా</string>
+    <string name="discover_tv">సిరీస్</string>
+    <string name="discover_because">%1$s లాంటిది</string>
+    <string name="discover_because_favorite">నచ్చింది: %1$s</string>
+    <string name="discover_play">Jellyfinలో ప్లే చేయండి</string>
+    <string name="discover_details">వివరాలు</string>
+    <string name="discover_status_available">మీ లైబ్రరీలో ఉంది</string>
+    <string name="discover_status_partial">కొంతవరకు మీ లైబ్రరీలో ఉంది</string>
+    <string name="discover_status_requested">అభ్యర్థించారు</string>
+    <string name="discover_status_missing">Jellyfinలో లేదు</string>
+    <string name="discover_dl_downloading">డౌన్‌లోడ్ అవుతోంది</string>
+    <string name="discover_dl_paused">పాజ్ చేయబడింది</string>
+    <string name="discover_dl_queued">క్యూలో ఉంది</string>
+    <string name="discover_dl_importing">దిగుమతి అవుతోంది</string>
+    <string name="discover_dl_stalled">నిలిచిపోయింది</string>
+    <string name="discover_dl_failed">విఫలమైంది</string>
+    <string name="discover_dl_of">%2$sలో %1$s</string>
+    <string name="discover_dl_minutes">%1$d నిమిషాలు మిగిలి ఉన్నాయి</string>
+    <string name="discover_dl_hours">%1$d గం %2$s మిగిలి ఉన్నాయి</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d రోజు మిగిలి ఉంది</item>
+        <item quantity="other">%1$d రోజులు మిగిలి ఉన్నాయి</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, సుమారు %2$s</string>
+    <string name="discover_dl_soon">దాదాపు పూర్తయింది</string>
+    <string name="discover_season">సీజన్ %1$d</string>
+    <string name="discover_season_pair">సీజన్ %1$d మరియు సీజన్ %2$d</string>
+    <string name="discover_season_range">సీజన్‌లు %1$d నుండి %2$d వరకు</string>
+    <string name="discover_season_list">సీజన్‌లు %1$s మరియు %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d సీజన్</item>
+        <item quantity="other">%1$d సీజన్‌లు</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d ఎపిసోడ్</item>
+        <item quantity="other">%1$d ఎపిసోడ్‌లు</item>
+    </plurals>
+    <string name="discover_runtime">%1$d నిమిషాలు</string>
+    <string name="discover_rq_unreleased">ఇంకా విడుదల కాలేదు</string>
+    <string name="discover_rq_searching">వెతుకుతోంది</string>
+    <string name="discover_rq_not_found">ఇంకా దొరకలేదు</string>
+    <string name="discover_rq_by">%2$s న %1$s అభ్యర్థించారు</string>
+    <string name="discover_rq_on">%1$s న అభ్యర్థించారు</string>
+    <string name="discover_rq_not_found_hint">ఇప్పటివరకు విడుదల ఏదీ దొరకలేదు: శోధన కొనసాగుతోంది, ఒకటి కనిపించగానే డౌన్‌లోడ్ మొదలవుతుంది.</string>
+    <string name="discover_rq_unreleased_hint">విడుదలైన వెంటనే డౌన్‌లోడ్ దానంతట అదే మొదలవుతుంది.</string>
+    <string name="discover_search_again">మళ్లీ వెతకండి</string>
+    <string name="discover_searching_again">మళ్లీ వెతుకుతోంది</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">%1$d సీజన్ కోసం మళ్లీ వెతుకుతోంది</item>
+        <item quantity="other">%1$d సీజన్‌ల కోసం మళ్లీ వెతుకుతోంది</item>
+    </plurals>
+    <string name="discover_close">మూసివేయి</string>
+    <string name="discover_seasons_to_request">అభ్యర్థించాల్సిన సీజన్‌లు</string>
+    <string name="discover_request">అభ్యర్థించండి</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">%1$d సీజన్‌ను అభ్యర్థించండి</item>
+        <item quantity="other">%1$d సీజన్‌లను అభ్యర్థించండి</item>
+    </plurals>
+    <string name="discover_requesting">పంపుతోంది…</string>
+    <string name="discover_not_allowed">అభ్యర్థనలను అనుమతించమని అడ్మిన్‌ను అడగండి.</string>
+    <string name="discover_request_sent">అభ్యర్థన పంపబడింది</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d సీజన్ అభ్యర్థించారు</item>
+        <item quantity="other">%1$d సీజన్‌లు అభ్యర్థించారు</item>
+    </plurals>
+    <string name="discover_request_forbidden">టైటిళ్లను అభ్యర్థించడానికి మీకు అనుమతి లేదు: అడ్మినిస్ట్రేటర్‌ను అడగండి.</string>
+    <string name="discover_request_unavailable">అభ్యర్థనలు ప్రస్తుతం అందుబాటులో లేవు. తర్వాత మళ్లీ ప్రయత్నించండి.</string>
+    <string name="discover_request_failed">అభ్యర్థనను పంపలేకపోయాం. తర్వాత మళ్లీ ప్రయత్నించండి.</string>
+</resources>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">ಅನ್ವೇಷಿಸಿ</string>
+    <string name="discover_movies">ಚಲನಚಿತ್ರಗಳು</string>
+    <string name="discover_series">ಸರಣಿಗಳು</string>
+    <string name="discover_featured">ವಿಶೇಷ</string>
+    <string name="discover_services_label">ಸೇವೆಗಳು</string>
+    <string name="discover_type_label">ಚಲನಚಿತ್ರಗಳು ಅಥವಾ ಸರಣಿಗಳು</string>
+    <string name="discover_downloading_now">ಈಗ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ</string>
+    <string name="discover_requested_row">ವಿನಂತಿಸಿದವು</string>
+    <string name="discover_for_you">ನಿಮಗಾಗಿ ಶಿಫಾರಸು</string>
+    <string name="discover_row_top10">%1$s ನಲ್ಲಿ ಟಾಪ್ 10</string>
+    <string name="discover_row_new">%1$s ನಲ್ಲಿ ಹೊಸದು</string>
+    <string name="discover_row_recent">%1$s ಗೆ ಈಗಷ್ಟೇ ಸೇರಿಸಲಾಗಿದೆ</string>
+    <string name="discover_row_popular">%1$s ನಲ್ಲಿ ಜನಪ್ರಿಯ</string>
+    <string name="discover_week_of">%1$s ರ ವಾರ</string>
+    <string name="discover_catalogue">ಪೂರ್ಣ ಕ್ಯಾಟಲಾಗ್</string>
+    <string name="discover_all_genres">ಎಲ್ಲಾ ಪ್ರಕಾರಗಳು</string>
+    <string name="discover_genres_label">ಪ್ರಕಾರಗಳು</string>
+    <string name="discover_sort_popular">ಜನಪ್ರಿಯ</string>
+    <string name="discover_sort_recent">ಇತ್ತೀಚಿನ</string>
+    <string name="discover_sort_rated">ಅತ್ಯುತ್ತಮ ರೇಟಿಂಗ್</string>
+    <string name="discover_sort_label">ವಿಂಗಡಿಸಿ: %1$s</string>
+    <string name="discover_empty">ಇಲ್ಲಿ ಇನ್ನೂ ಏನೂ ಇಲ್ಲ.</string>
+    <string name="discover_row_error">ಈ ಸಾಲನ್ನು ಲೋಡ್ ಮಾಡಲು ಆಗಲಿಲ್ಲ. ಸರ್ವರ್ ಪ್ರತಿಕ್ರಿಯಿಸಲಿಲ್ಲ.</string>
+    <string name="discover_back">ಹಿಂದೆ</string>
+    <string name="discover_not_in_library">ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿ ಇಲ್ಲ</string>
+    <string name="discover_other_seasons">ಇತರ ಸೀಸನ್‌ಗಳನ್ನು ವಿನಂತಿಸಿ</string>
+    <string name="discover_movie">ಚಲನಚಿತ್ರ</string>
+    <string name="discover_tv">ಸರಣಿ</string>
+    <string name="discover_because">%1$s ನಂತೆ</string>
+    <string name="discover_because_favorite">ಇಷ್ಟಪಟ್ಟಿದ್ದು: %1$s</string>
+    <string name="discover_play">Jellyfin ನಲ್ಲಿ ಪ್ಲೇ ಮಾಡಿ</string>
+    <string name="discover_details">ವಿವರಗಳು</string>
+    <string name="discover_status_available">ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿದೆ</string>
+    <string name="discover_status_partial">ಭಾಗಶಃ ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿದೆ</string>
+    <string name="discover_status_requested">ವಿನಂತಿಸಲಾಗಿದೆ</string>
+    <string name="discover_status_missing">Jellyfin ನಲ್ಲಿ ಇಲ್ಲ</string>
+    <string name="discover_dl_downloading">ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ</string>
+    <string name="discover_dl_paused">ವಿರಾಮಗೊಂಡಿದೆ</string>
+    <string name="discover_dl_queued">ಸರದಿಯಲ್ಲಿದೆ</string>
+    <string name="discover_dl_importing">ಆಮದಾಗುತ್ತಿದೆ</string>
+    <string name="discover_dl_stalled">ಸ್ಥಗಿತಗೊಂಡಿದೆ</string>
+    <string name="discover_dl_failed">ವಿಫಲವಾಗಿದೆ</string>
+    <string name="discover_dl_of">%2$s ರಲ್ಲಿ %1$s</string>
+    <string name="discover_dl_minutes">%1$d ನಿಮಿಷ ಬಾಕಿ</string>
+    <string name="discover_dl_hours">%1$d ಗಂ %2$s ನಿ ಬಾಕಿ</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d ದಿನ ಬಾಕಿ</item>
+        <item quantity="other">%1$d ದಿನ ಬಾಕಿ</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, ಸುಮಾರು %2$s ಕ್ಕೆ</string>
+    <string name="discover_dl_soon">ಬಹುತೇಕ ಮುಗಿದಿದೆ</string>
+    <string name="discover_season">ಸೀಸನ್ %1$d</string>
+    <string name="discover_season_pair">ಸೀಸನ್ %1$d ಮತ್ತು ಸೀಸನ್ %2$d</string>
+    <string name="discover_season_range">ಸೀಸನ್ %1$d ರಿಂದ %2$d</string>
+    <string name="discover_season_list">ಸೀಸನ್ %1$s ಮತ್ತು %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d ಸೀಸನ್</item>
+        <item quantity="other">%1$d ಸೀಸನ್‌ಗಳು</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d ಸಂಚಿಕೆ</item>
+        <item quantity="other">%1$d ಸಂಚಿಕೆಗಳು</item>
+    </plurals>
+    <string name="discover_runtime">%1$d ನಿ</string>
+    <string name="discover_rq_unreleased">ಇನ್ನೂ ಬಿಡುಗಡೆಯಾಗಿಲ್ಲ</string>
+    <string name="discover_rq_searching">ಹುಡುಕಲಾಗುತ್ತಿದೆ</string>
+    <string name="discover_rq_not_found">ಇನ್ನೂ ಸಿಕ್ಕಿಲ್ಲ</string>
+    <string name="discover_rq_by">%2$s ರಂದು %1$s ವಿನಂತಿಸಿದ್ದಾರೆ</string>
+    <string name="discover_rq_on">%1$s ರಂದು ವಿನಂತಿಸಲಾಗಿದೆ</string>
+    <string name="discover_rq_not_found_hint">ಇದುವರೆಗೆ ಯಾವುದೇ ರಿಲೀಸ್ ಸಿಕ್ಕಿಲ್ಲ: ಹುಡುಕಾಟ ಮುಂದುವರಿಯುತ್ತದೆ, ಒಂದು ಸಿಕ್ಕ ಕೂಡಲೇ ಡೌನ್‌ಲೋಡ್ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ.</string>
+    <string name="discover_rq_unreleased_hint">ಬಿಡುಗಡೆಯಾದ ತಕ್ಷಣ ಡೌನ್‌ಲೋಡ್ ತಾನಾಗಿ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ.</string>
+    <string name="discover_search_again">ಮತ್ತೆ ಹುಡುಕಿ</string>
+    <string name="discover_searching_again">ಮತ್ತೆ ಹುಡುಕಲಾಗುತ್ತಿದೆ</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">%1$d ಸೀಸನ್‌ಗಾಗಿ ಮತ್ತೆ ಹುಡುಕಲಾಗುತ್ತಿದೆ</item>
+        <item quantity="other">%1$d ಸೀಸನ್‌ಗಳಿಗಾಗಿ ಮತ್ತೆ ಹುಡುಕಲಾಗುತ್ತಿದೆ</item>
+    </plurals>
+    <string name="discover_close">ಮುಚ್ಚಿ</string>
+    <string name="discover_seasons_to_request">ವಿನಂತಿಸಬೇಕಾದ ಸೀಸನ್‌ಗಳು</string>
+    <string name="discover_request">ವಿನಂತಿಸಿ</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">%1$d ಸೀಸನ್ ವಿನಂತಿಸಿ</item>
+        <item quantity="other">%1$d ಸೀಸನ್‌ಗಳನ್ನು ವಿನಂತಿಸಿ</item>
+    </plurals>
+    <string name="discover_requesting">ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="discover_not_allowed">ವಿನಂತಿಗಳನ್ನು ಅನುಮತಿಸಲು ನಿರ್ವಾಹಕರನ್ನು ಕೇಳಿ.</string>
+    <string name="discover_request_sent">ವಿನಂತಿ ಕಳುಹಿಸಲಾಗಿದೆ</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d ಸೀಸನ್ ವಿನಂತಿಸಲಾಗಿದೆ</item>
+        <item quantity="other">%1$d ಸೀಸನ್‌ಗಳನ್ನು ವಿನಂತಿಸಲಾಗಿದೆ</item>
+    </plurals>
+    <string name="discover_request_forbidden">ಶೀರ್ಷಿಕೆಗಳನ್ನು ವಿನಂತಿಸಲು ನಿಮಗೆ ಅನುಮತಿ ಇಲ್ಲ: ನಿರ್ವಾಹಕರನ್ನು ಕೇಳಿ.</string>
+    <string name="discover_request_unavailable">ವಿನಂತಿಗಳು ಈಗ ಲಭ್ಯವಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="discover_request_failed">ವಿನಂತಿಯನ್ನು ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+</resources>

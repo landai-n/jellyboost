@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">एक्सप्लोर</string>
+    <string name="discover_movies">चित्रपट</string>
+    <string name="discover_series">मालिका</string>
+    <string name="discover_featured">निवडक</string>
+    <string name="discover_services_label">सेवा</string>
+    <string name="discover_type_label">चित्रपट किंवा मालिका</string>
+    <string name="discover_downloading_now">आता डाउनलोड होत आहे</string>
+    <string name="discover_requested_row">विनंती केलेले</string>
+    <string name="discover_for_you">तुमच्यासाठी शिफारस केलेले</string>
+    <string name="discover_row_top10">%1$s वर टॉप 10</string>
+    <string name="discover_row_new">%1$s वर नवीन</string>
+    <string name="discover_row_recent">%1$s वर नुकतेच जोडले</string>
+    <string name="discover_row_popular">%1$s वर लोकप्रिय</string>
+    <string name="discover_week_of">%1$s चा आठवडा</string>
+    <string name="discover_catalogue">संपूर्ण कॅटलॉग</string>
+    <string name="discover_all_genres">सर्व शैली</string>
+    <string name="discover_genres_label">शैली</string>
+    <string name="discover_sort_popular">लोकप्रिय</string>
+    <string name="discover_sort_recent">नवीनतम</string>
+    <string name="discover_sort_rated">सर्वोच्च रेटिंग</string>
+    <string name="discover_sort_label">क्रमवारी: %1$s</string>
+    <string name="discover_empty">इथे अजून काही नाही.</string>
+    <string name="discover_row_error">ही रांग लोड करता आली नाही. सर्व्हरने उत्तर दिले नाही.</string>
+    <string name="discover_back">मागे</string>
+    <string name="discover_not_in_library">तुमच्या लायब्ररीत नाही</string>
+    <string name="discover_other_seasons">इतर सीझनची विनंती करा</string>
+    <string name="discover_movie">चित्रपट</string>
+    <string name="discover_tv">मालिका</string>
+    <string name="discover_because">%1$s सारखे</string>
+    <string name="discover_because_favorite">आवडले: %1$s</string>
+    <string name="discover_play">Jellyfin वर प्ले करा</string>
+    <string name="discover_details">तपशील</string>
+    <string name="discover_status_available">तुमच्या लायब्ररीत आहे</string>
+    <string name="discover_status_partial">अंशतः तुमच्या लायब्ररीत</string>
+    <string name="discover_status_requested">विनंती केली</string>
+    <string name="discover_status_missing">Jellyfin वर नाही</string>
+    <string name="discover_dl_downloading">डाउनलोड होत आहे</string>
+    <string name="discover_dl_paused">थांबवले</string>
+    <string name="discover_dl_queued">रांगेत</string>
+    <string name="discover_dl_importing">इम्पोर्ट होत आहे</string>
+    <string name="discover_dl_stalled">अडकले</string>
+    <string name="discover_dl_failed">अयशस्वी</string>
+    <string name="discover_dl_of">%2$s पैकी %1$s</string>
+    <string name="discover_dl_minutes">%1$d मिनिटे बाकी</string>
+    <string name="discover_dl_hours">%1$d तास %2$s मिनिटे बाकी</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d दिवस बाकी</item>
+        <item quantity="other">%1$d दिवस बाकी</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, सुमारे %2$s वाजता</string>
+    <string name="discover_dl_soon">जवळजवळ पूर्ण</string>
+    <string name="discover_season">सीझन %1$d</string>
+    <string name="discover_season_pair">सीझन %1$d आणि सीझन %2$d</string>
+    <string name="discover_season_range">सीझन %1$d ते %2$d</string>
+    <string name="discover_season_list">सीझन %1$s आणि %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d सीझन</item>
+        <item quantity="other">%1$d सीझन</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d भाग</item>
+        <item quantity="other">%1$d भाग</item>
+    </plurals>
+    <string name="discover_runtime">%1$d मिनिटे</string>
+    <string name="discover_rq_unreleased">अजून प्रदर्शित झाले नाही</string>
+    <string name="discover_rq_searching">शोधत आहे</string>
+    <string name="discover_rq_not_found">अजून सापडले नाही</string>
+    <string name="discover_rq_by">%1$s यांनी %2$s रोजी विनंती केली</string>
+    <string name="discover_rq_on">%1$s रोजी विनंती केली</string>
+    <string name="discover_rq_not_found_hint">आतापर्यंत कोणतीही रिलीज सापडली नाही: शोध सुरू आहे आणि एखादी मिळताच डाउनलोड सुरू होईल.</string>
+    <string name="discover_rq_unreleased_hint">प्रदर्शित होताच डाउनलोड आपोआप सुरू होईल.</string>
+    <string name="discover_search_again">पुन्हा शोधा</string>
+    <string name="discover_searching_again">पुन्हा शोधत आहे</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">%1$d सीझनसाठी पुन्हा शोधत आहे</item>
+        <item quantity="other">%1$d सीझनसाठी पुन्हा शोधत आहे</item>
+    </plurals>
+    <string name="discover_close">बंद करा</string>
+    <string name="discover_seasons_to_request">विनंती करायचे सीझन</string>
+    <string name="discover_request">विनंती करा</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">%1$d सीझनची विनंती करा</item>
+        <item quantity="other">%1$d सीझनची विनंती करा</item>
+    </plurals>
+    <string name="discover_requesting">पाठवत आहे…</string>
+    <string name="discover_not_allowed">विनंत्यांना परवानगी देण्यासाठी प्रशासकाला सांगा.</string>
+    <string name="discover_request_sent">विनंती पाठवली</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d सीझनची विनंती केली</item>
+        <item quantity="other">%1$d सीझनची विनंती केली</item>
+    </plurals>
+    <string name="discover_request_forbidden">तुम्हाला शीर्षकांची विनंती करण्याची परवानगी नाही: प्रशासकाशी संपर्क साधा.</string>
+    <string name="discover_request_unavailable">विनंत्या सध्या उपलब्ध नाहीत. नंतर पुन्हा प्रयत्न करा.</string>
+    <string name="discover_request_failed">विनंती पाठवता आली नाही. नंतर पुन्हा प्रयत्न करा.</string>
+</resources>

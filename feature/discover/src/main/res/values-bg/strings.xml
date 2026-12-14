@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Открийте</string>
+    <string name="discover_movies">Филми</string>
+    <string name="discover_series">Сериали</string>
+    <string name="discover_featured">Избрани</string>
+    <string name="discover_services_label">Услуги</string>
+    <string name="discover_type_label">Филми или сериали</string>
+    <string name="discover_downloading_now">Изтегля се сега</string>
+    <string name="discover_requested_row">Заявени</string>
+    <string name="discover_for_you">Препоръчано за вас</string>
+    <string name="discover_row_top10">Топ 10 в %1$s</string>
+    <string name="discover_row_new">Ново в %1$s</string>
+    <string name="discover_row_recent">Наскоро добавено в %1$s</string>
+    <string name="discover_row_popular">Популярно в %1$s</string>
+    <string name="discover_week_of">Седмица от %1$s</string>
+    <string name="discover_catalogue">Пълен каталог</string>
+    <string name="discover_all_genres">Всички жанрове</string>
+    <string name="discover_genres_label">Жанрове</string>
+    <string name="discover_sort_popular">Популярни</string>
+    <string name="discover_sort_recent">Най-нови</string>
+    <string name="discover_sort_rated">Най-високо оценени</string>
+    <string name="discover_sort_label">Сортиране: %1$s</string>
+    <string name="discover_empty">Тук още няма нищо.</string>
+    <string name="discover_row_error">Този ред не можа да се зареди. Сървърът не отговори.</string>
+    <string name="discover_back">Назад</string>
+    <string name="discover_not_in_library">Не е във вашата библиотека</string>
+    <string name="discover_other_seasons">Заявете други сезони</string>
+    <string name="discover_movie">Филм</string>
+    <string name="discover_tv">Сериал</string>
+    <string name="discover_because">Като %1$s</string>
+    <string name="discover_because_favorite">Харесахте: %1$s</string>
+    <string name="discover_play">Пусни в Jellyfin</string>
+    <string name="discover_details">Подробности</string>
+    <string name="discover_status_available">Във вашата библиотека</string>
+    <string name="discover_status_partial">Частично във вашата библиотека</string>
+    <string name="discover_status_requested">Заявено</string>
+    <string name="discover_status_missing">Не е в Jellyfin</string>
+    <string name="discover_dl_downloading">Изтегля се</string>
+    <string name="discover_dl_paused">На пауза</string>
+    <string name="discover_dl_queued">На опашка</string>
+    <string name="discover_dl_importing">Импортира се</string>
+    <string name="discover_dl_stalled">Блокирано</string>
+    <string name="discover_dl_failed">Неуспешно</string>
+    <string name="discover_dl_of">%1$s от %2$s</string>
+    <string name="discover_dl_minutes">остават %1$d мин</string>
+    <string name="discover_dl_hours">остават %1$d ч %2$s</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">остава %1$d ден</item>
+        <item quantity="other">остават %1$d дни</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, към %2$s</string>
+    <string name="discover_dl_soon">почти готово</string>
+    <string name="discover_season">Сезон %1$d</string>
+    <string name="discover_season_pair">Сезон %1$d и сезон %2$d</string>
+    <string name="discover_season_range">Сезони от %1$d до %2$d</string>
+    <string name="discover_season_list">Сезони %1$s и %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d сезон</item>
+        <item quantity="other">%1$d сезона</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d епизод</item>
+        <item quantity="other">%1$d епизода</item>
+    </plurals>
+    <string name="discover_runtime">%1$d мин</string>
+    <string name="discover_rq_unreleased">Още не е излязло</string>
+    <string name="discover_rq_searching">Търсене</string>
+    <string name="discover_rq_not_found">Още не е намерено</string>
+    <string name="discover_rq_by">Заявено от %1$s на %2$s</string>
+    <string name="discover_rq_on">Заявено на %1$s</string>
+    <string name="discover_rq_not_found_hint">Засега не е намерено издание: търсенето продължава и изтеглянето ще започне веднага щом се появи.</string>
+    <string name="discover_rq_unreleased_hint">Изтеглянето ще започне само, когато излезе.</string>
+    <string name="discover_search_again">Търси отново</string>
+    <string name="discover_searching_again">Търсене отново</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Търсене отново за %1$d сезон</item>
+        <item quantity="other">Търсене отново за %1$d сезона</item>
+    </plurals>
+    <string name="discover_close">Затвори</string>
+    <string name="discover_seasons_to_request">Сезони за заявяване</string>
+    <string name="discover_request">Заяви</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Заяви %1$d сезон</item>
+        <item quantity="other">Заяви %1$d сезона</item>
+    </plurals>
+    <string name="discover_requesting">Изпращане…</string>
+    <string name="discover_not_allowed">Помолете администратор да разреши заявките.</string>
+    <string name="discover_request_sent">Заявката е изпратена</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">Заявен %1$d сезон</item>
+        <item quantity="other">Заявени %1$d сезона</item>
+    </plurals>
+    <string name="discover_request_forbidden">Нямате право да заявявате заглавия: обърнете се към администратор.</string>
+    <string name="discover_request_unavailable">Заявките не са налични в момента. Опитайте по-късно.</string>
+    <string name="discover_request_failed">Заявката не можа да бъде изпратена. Опитайте по-късно.</string>
+</resources>

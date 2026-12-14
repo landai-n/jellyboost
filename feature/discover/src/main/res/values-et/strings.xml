@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Avasta</string>
+    <string name="discover_movies">Filmid</string>
+    <string name="discover_series">Sarjad</string>
+    <string name="discover_featured">Esiletõstetud</string>
+    <string name="discover_services_label">Teenused</string>
+    <string name="discover_type_label">Filmid või sarjad</string>
+    <string name="discover_downloading_now">Praegu allalaadimisel</string>
+    <string name="discover_requested_row">Taotletud</string>
+    <string name="discover_for_you">Soovitatud sulle</string>
+    <string name="discover_row_top10">Top 10 – %1$s</string>
+    <string name="discover_row_new">Uut teenuses %1$s</string>
+    <string name="discover_row_recent">Hiljuti lisatud teenusesse %1$s</string>
+    <string name="discover_row_popular">Populaarne teenuses %1$s</string>
+    <string name="discover_week_of">%1$s nädal</string>
+    <string name="discover_catalogue">Kogu kataloog</string>
+    <string name="discover_all_genres">Kõik žanrid</string>
+    <string name="discover_genres_label">Žanrid</string>
+    <string name="discover_sort_popular">Populaarsemad</string>
+    <string name="discover_sort_recent">Uusimad</string>
+    <string name="discover_sort_rated">Kõrgeima hindega</string>
+    <string name="discover_sort_label">Järjestus: %1$s</string>
+    <string name="discover_empty">Siin pole veel midagi.</string>
+    <string name="discover_row_error">Seda rida ei õnnestunud laadida. Server ei vastanud.</string>
+    <string name="discover_back">Tagasi</string>
+    <string name="discover_not_in_library">Pole sinu meediakogus</string>
+    <string name="discover_other_seasons">Taotle teisi hooaegu</string>
+    <string name="discover_movie">Film</string>
+    <string name="discover_tv">Sari</string>
+    <string name="discover_because">Nagu %1$s</string>
+    <string name="discover_because_favorite">Meeldis: %1$s</string>
+    <string name="discover_play">Esita Jellyfinis</string>
+    <string name="discover_details">Üksikasjad</string>
+    <string name="discover_status_available">Sinu meediakogus</string>
+    <string name="discover_status_partial">Osaliselt sinu meediakogus</string>
+    <string name="discover_status_requested">Taotletud</string>
+    <string name="discover_status_missing">Pole Jellyfinis</string>
+    <string name="discover_dl_downloading">Allalaadimine</string>
+    <string name="discover_dl_paused">Peatatud</string>
+    <string name="discover_dl_queued">Järjekorras</string>
+    <string name="discover_dl_importing">Importimine</string>
+    <string name="discover_dl_stalled">Soikunud</string>
+    <string name="discover_dl_failed">Ebaõnnestus</string>
+    <string name="discover_dl_of">%1$s / %2$s</string>
+    <string name="discover_dl_minutes">Jäänud %1$d min</string>
+    <string name="discover_dl_hours">Jäänud %1$d h %2$s</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">Jäänud %1$d päev</item>
+        <item quantity="other">Jäänud %1$d päeva</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, umbes kell %2$s</string>
+    <string name="discover_dl_soon">peaaegu valmis</string>
+    <string name="discover_season">Hooaeg %1$d</string>
+    <string name="discover_season_pair">Hooajad %1$d ja %2$d</string>
+    <string name="discover_season_range">Hooajad %1$d kuni %2$d</string>
+    <string name="discover_season_list">Hooajad %1$s ja %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d hooaeg</item>
+        <item quantity="other">%1$d hooaega</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d osa</item>
+        <item quantity="other">%1$d osa</item>
+    </plurals>
+    <string name="discover_runtime">%1$d min</string>
+    <string name="discover_rq_unreleased">Pole veel ilmunud</string>
+    <string name="discover_rq_searching">Otsimine</string>
+    <string name="discover_rq_not_found">Pole veel leitud</string>
+    <string name="discover_rq_by">Taotles %1$s, %2$s</string>
+    <string name="discover_rq_on">Taotletud %1$s</string>
+    <string name="discover_rq_not_found_hint">Seni pole väljalaset leitud: otsing jätkub ja allalaadimine algab niipea, kui see ilmub.</string>
+    <string name="discover_rq_unreleased_hint">Allalaadimine algab ise, kui see ilmub.</string>
+    <string name="discover_search_again">Otsi uuesti</string>
+    <string name="discover_searching_again">Otsin uuesti</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Otsin uuesti %1$d hooaega</item>
+        <item quantity="other">Otsin uuesti %1$d hooaega</item>
+    </plurals>
+    <string name="discover_close">Sulge</string>
+    <string name="discover_seasons_to_request">Taotletavad hooajad</string>
+    <string name="discover_request">Taotle</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Taotle %1$d hooaeg</item>
+        <item quantity="other">Taotle %1$d hooaega</item>
+    </plurals>
+    <string name="discover_requesting">Saatmine…</string>
+    <string name="discover_not_allowed">Palu administraatoril taotlused lubada.</string>
+    <string name="discover_request_sent">Taotlus saadetud</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">Taotletud %1$d hooaeg</item>
+        <item quantity="other">Taotletud %1$d hooaega</item>
+    </plurals>
+    <string name="discover_request_forbidden">Sul pole õigust pealkirju taotleda: küsi administraatorilt.</string>
+    <string name="discover_request_unavailable">Taotlused pole praegu saadaval. Proovi hiljem uuesti.</string>
+    <string name="discover_request_failed">Taotlust ei õnnestunud saata. Proovi hiljem uuesti.</string>
+</resources>

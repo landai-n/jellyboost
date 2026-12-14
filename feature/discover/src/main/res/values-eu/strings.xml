@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Aurkitu</string>
+    <string name="discover_movies">Filmak</string>
+    <string name="discover_series">Serieak</string>
+    <string name="discover_featured">Nabarmenduak</string>
+    <string name="discover_services_label">Zerbitzuak</string>
+    <string name="discover_type_label">Filmak edo serieak</string>
+    <string name="discover_downloading_now">Orain deskargatzen</string>
+    <string name="discover_requested_row">Eskatuta</string>
+    <string name="discover_for_you">Zuretzako gomendioak</string>
+    <string name="discover_row_top10">Top 10 – %1$s</string>
+    <string name="discover_row_new">Berritasunak: %1$s</string>
+    <string name="discover_row_recent">Orain gehitua: %1$s</string>
+    <string name="discover_row_popular">Ezagunak: %1$s</string>
+    <string name="discover_week_of">%1$s aste</string>
+    <string name="discover_catalogue">Katalogo osoa</string>
+    <string name="discover_all_genres">Genero guztiak</string>
+    <string name="discover_genres_label">Generoak</string>
+    <string name="discover_sort_popular">Ezagunenak</string>
+    <string name="discover_sort_recent">Berrienak</string>
+    <string name="discover_sort_rated">Balorazio onenekoak</string>
+    <string name="discover_sort_label">Ordena: %1$s</string>
+    <string name="discover_empty">Oraindik ez dago ezer hemen.</string>
+    <string name="discover_row_error">Ezin izan da errenkada hau kargatu. Zerbitzariak ez du erantzun.</string>
+    <string name="discover_back">Atzera</string>
+    <string name="discover_not_in_library">Ez dago zure liburutegian</string>
+    <string name="discover_other_seasons">Eskatu beste denboraldi batzuk</string>
+    <string name="discover_movie">Filma</string>
+    <string name="discover_tv">Seriea</string>
+    <string name="discover_because">%1$s bezalakoa</string>
+    <string name="discover_because_favorite">Gustatu zitzaizun: %1$s</string>
+    <string name="discover_play">Erreproduzitu Jellyfin-en</string>
+    <string name="discover_details">Xehetasunak</string>
+    <string name="discover_status_available">Zure liburutegian</string>
+    <string name="discover_status_partial">Zure liburutegian zati batean</string>
+    <string name="discover_status_requested">Eskatuta</string>
+    <string name="discover_status_missing">Ez dago Jellyfin-en</string>
+    <string name="discover_dl_downloading">Deskargatzen</string>
+    <string name="discover_dl_paused">Pausatuta</string>
+    <string name="discover_dl_queued">Ilaran</string>
+    <string name="discover_dl_importing">Inportatzen</string>
+    <string name="discover_dl_stalled">Geldituta</string>
+    <string name="discover_dl_failed">Huts egin du</string>
+    <string name="discover_dl_of">%1$s / %2$s</string>
+    <string name="discover_dl_minutes">%1$d min falta dira</string>
+    <string name="discover_dl_hours">%1$d h %2$s falta dira</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">Egun %1$d falta da</item>
+        <item quantity="other">%1$d egun falta dira</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, %2$s inguruan</string>
+    <string name="discover_dl_soon">ia amaituta</string>
+    <string name="discover_season">%1$d. denboraldia</string>
+    <string name="discover_season_pair">%1$d. eta %2$d. denboraldiak</string>
+    <string name="discover_season_range">%1$d. denboraldiatik %2$d.era</string>
+    <string name="discover_season_list">%1$s. eta %2$d. denboraldiak</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">Denboraldi %1$d</item>
+        <item quantity="other">%1$d denboraldi</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">Atal %1$d</item>
+        <item quantity="other">%1$d atal</item>
+    </plurals>
+    <string name="discover_runtime">%1$d min</string>
+    <string name="discover_rq_unreleased">Oraindik ez da kaleratu</string>
+    <string name="discover_rq_searching">Bilatzen</string>
+    <string name="discover_rq_not_found">Oraindik ez da aurkitu</string>
+    <string name="discover_rq_by">%1$s erabiltzaileak eskatua, %2$s</string>
+    <string name="discover_rq_on">%1$s egunean eskatua</string>
+    <string name="discover_rq_not_found_hint">Oraingoz ez da kaleraldirik aurkitu: bilaketak jarraitzen du eta deskarga hasiko da bat agertu bezain laster.</string>
+    <string name="discover_rq_unreleased_hint">Deskarga bera hasiko da kaleratzen denean.</string>
+    <string name="discover_search_again">Bilatu berriro</string>
+    <string name="discover_searching_again">Berriro bilatzen</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Denboraldi %1$d berriro bilatzen</item>
+        <item quantity="other">%1$d denboraldi berriro bilatzen</item>
+    </plurals>
+    <string name="discover_close">Itxi</string>
+    <string name="discover_seasons_to_request">Eskatu beharreko denboraldiak</string>
+    <string name="discover_request">Eskatu</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Eskatu denboraldi %1$d</item>
+        <item quantity="other">Eskatu %1$d denboraldi</item>
+    </plurals>
+    <string name="discover_requesting">Bidaltzen…</string>
+    <string name="discover_not_allowed">Eskatu administratzaile bati eskaerak baimentzeko.</string>
+    <string name="discover_request_sent">Eskaera bidali da</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">Denboraldi %1$d eskatuta</item>
+        <item quantity="other">%1$d denboraldi eskatuta</item>
+    </plurals>
+    <string name="discover_request_forbidden">Ez duzu titulurik eskatzeko baimenik: galdetu administratzaile bati.</string>
+    <string name="discover_request_unavailable">Eskaerak ez daude erabilgarri une honetan. Saiatu berriro geroago.</string>
+    <string name="discover_request_failed">Ezin izan da eskaera bidali. Saiatu berriro geroago.</string>
+</resources>

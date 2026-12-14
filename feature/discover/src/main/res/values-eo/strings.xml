@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Malkovri</string>
+    <string name="discover_movies">Filmoj</string>
+    <string name="discover_series">Serioj</string>
+    <string name="discover_featured">Elstaraj</string>
+    <string name="discover_services_label">Servoj</string>
+    <string name="discover_type_label">Filmoj aŭ serioj</string>
+    <string name="discover_downloading_now">Elŝutatas nun</string>
+    <string name="discover_requested_row">Petitaj</string>
+    <string name="discover_for_you">Rekomendita por vi</string>
+    <string name="discover_row_top10">Supra 10 ĉe %1$s</string>
+    <string name="discover_row_new">Novaĵoj ĉe %1$s</string>
+    <string name="discover_row_recent">Ĵus aldonita al %1$s</string>
+    <string name="discover_row_popular">Populara ĉe %1$s</string>
+    <string name="discover_week_of">Semajno de %1$s</string>
+    <string name="discover_catalogue">Plena katalogo</string>
+    <string name="discover_all_genres">Ĉiuj ĝenroj</string>
+    <string name="discover_genres_label">Ĝenroj</string>
+    <string name="discover_sort_popular">Popularaj</string>
+    <string name="discover_sort_recent">Plej novaj</string>
+    <string name="discover_sort_rated">Plej alte taksitaj</string>
+    <string name="discover_sort_label">Ordigo: %1$s</string>
+    <string name="discover_empty">Ankoraŭ nenio ĉi tie.</string>
+    <string name="discover_row_error">Ne eblis ŝargi ĉi tiun vicon. La servilo ne respondis.</string>
+    <string name="discover_back">Reen</string>
+    <string name="discover_not_in_library">Ne en via biblioteko</string>
+    <string name="discover_other_seasons">Peti aliajn sezonojn</string>
+    <string name="discover_movie">Filmo</string>
+    <string name="discover_tv">Serio</string>
+    <string name="discover_because">Kiel %1$s</string>
+    <string name="discover_because_favorite">Plaĉis: %1$s</string>
+    <string name="discover_play">Ludi en Jellyfin</string>
+    <string name="discover_details">Detaloj</string>
+    <string name="discover_status_available">En via biblioteko</string>
+    <string name="discover_status_partial">Parte en via biblioteko</string>
+    <string name="discover_status_requested">Petita</string>
+    <string name="discover_status_missing">Ne en Jellyfin</string>
+    <string name="discover_dl_downloading">Elŝutatas</string>
+    <string name="discover_dl_paused">Paŭzigita</string>
+    <string name="discover_dl_queued">En vico</string>
+    <string name="discover_dl_importing">Enportatas</string>
+    <string name="discover_dl_stalled">Haltinta</string>
+    <string name="discover_dl_failed">Malsukcesis</string>
+    <string name="discover_dl_of">%1$s el %2$s</string>
+    <string name="discover_dl_minutes">restas %1$d min</string>
+    <string name="discover_dl_hours">restas %1$d h %2$s</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">restas %1$d tago</item>
+        <item quantity="other">restas %1$d tagoj</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, ĉirkaŭ %2$s</string>
+    <string name="discover_dl_soon">preskaŭ preta</string>
+    <string name="discover_season">Sezono %1$d</string>
+    <string name="discover_season_pair">Sezono %1$d kaj sezono %2$d</string>
+    <string name="discover_season_range">Sezonoj %1$d ĝis %2$d</string>
+    <string name="discover_season_list">Sezonoj %1$s kaj %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d sezono</item>
+        <item quantity="other">%1$d sezonoj</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d epizodo</item>
+        <item quantity="other">%1$d epizodoj</item>
+    </plurals>
+    <string name="discover_runtime">%1$d min</string>
+    <string name="discover_rq_unreleased">Ankoraŭ ne eldonita</string>
+    <string name="discover_rq_searching">Serĉatas</string>
+    <string name="discover_rq_not_found">Ankoraŭ ne trovita</string>
+    <string name="discover_rq_by">Petita de %1$s je %2$s</string>
+    <string name="discover_rq_on">Petita je %1$s</string>
+    <string name="discover_rq_not_found_hint">Ĝis nun neniu eldono trovita: la serĉo daŭras kaj la elŝuto komenciĝos tuj kiam unu aperos.</string>
+    <string name="discover_rq_unreleased_hint">La elŝuto komenciĝos mem kiam ĝi aperos.</string>
+    <string name="discover_search_again">Serĉi denove</string>
+    <string name="discover_searching_again">Denove serĉatas</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Denove serĉatas %1$d sezono</item>
+        <item quantity="other">Denove serĉatas %1$d sezonoj</item>
+    </plurals>
+    <string name="discover_close">Fermi</string>
+    <string name="discover_seasons_to_request">Petotaj sezonoj</string>
+    <string name="discover_request">Peti</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Peti %1$d sezonon</item>
+        <item quantity="other">Peti %1$d sezonojn</item>
+    </plurals>
+    <string name="discover_requesting">Sendatas…</string>
+    <string name="discover_not_allowed">Petu administranton permesi petojn.</string>
+    <string name="discover_request_sent">Peto sendita</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">Petita %1$d sezono</item>
+        <item quantity="other">Petitaj %1$d sezonoj</item>
+    </plurals>
+    <string name="discover_request_forbidden">Vi ne rajtas peti titolojn: demandu administranton.</string>
+    <string name="discover_request_unavailable">Petoj ne disponeblas nun. Reprovu poste.</string>
+    <string name="discover_request_failed">Ne eblis sendi la peton. Reprovu poste.</string>
+</resources>

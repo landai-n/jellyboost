@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Tuklasin</string>
+    <string name="discover_movies">Mga Pelikula</string>
+    <string name="discover_series">Mga Serye</string>
+    <string name="discover_featured">Itinatampok</string>
+    <string name="discover_services_label">Mga serbisyo</string>
+    <string name="discover_type_label">Pelikula o serye</string>
+    <string name="discover_downloading_now">Dina-download ngayon</string>
+    <string name="discover_requested_row">Mga hiniling</string>
+    <string name="discover_for_you">Inirerekomenda para sa iyo</string>
+    <string name="discover_row_top10">Top 10 sa %1$s</string>
+    <string name="discover_row_new">Bago sa %1$s</string>
+    <string name="discover_row_recent">Kaka-dagdag sa %1$s</string>
+    <string name="discover_row_popular">Sikat sa %1$s</string>
+    <string name="discover_week_of">Linggo ng %1$s</string>
+    <string name="discover_catalogue">Buong katalogo</string>
+    <string name="discover_all_genres">Lahat ng genre</string>
+    <string name="discover_genres_label">Mga genre</string>
+    <string name="discover_sort_popular">Sikat</string>
+    <string name="discover_sort_recent">Pinakabago</string>
+    <string name="discover_sort_rated">Pinakamataas ang rating</string>
+    <string name="discover_sort_label">Ayusin: %1$s</string>
+    <string name="discover_empty">Wala pang laman dito.</string>
+    <string name="discover_row_error">Hindi ma-load ang hanay na ito. Hindi sumagot ang server.</string>
+    <string name="discover_back">Bumalik</string>
+    <string name="discover_not_in_library">Wala sa iyong library</string>
+    <string name="discover_other_seasons">Humiling ng iba pang season</string>
+    <string name="discover_movie">Pelikula</string>
+    <string name="discover_tv">Serye</string>
+    <string name="discover_because">Tulad ng %1$s</string>
+    <string name="discover_because_favorite">Nagustuhan: %1$s</string>
+    <string name="discover_play">I-play sa Jellyfin</string>
+    <string name="discover_details">Mga detalye</string>
+    <string name="discover_status_available">Nasa iyong library</string>
+    <string name="discover_status_partial">Bahagyang nasa iyong library</string>
+    <string name="discover_status_requested">Hiniling</string>
+    <string name="discover_status_missing">Wala sa Jellyfin</string>
+    <string name="discover_dl_downloading">Dina-download</string>
+    <string name="discover_dl_paused">Naka-pause</string>
+    <string name="discover_dl_queued">Nakapila</string>
+    <string name="discover_dl_importing">Ini-import</string>
+    <string name="discover_dl_stalled">Natigil</string>
+    <string name="discover_dl_failed">Nabigo</string>
+    <string name="discover_dl_of">%1$s sa %2$s</string>
+    <string name="discover_dl_minutes">%1$d min na lang</string>
+    <string name="discover_dl_hours">%1$d oras %2$s na lang</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d araw na lang</item>
+        <item quantity="other">%1$d araw na lang</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, bandang %2$s</string>
+    <string name="discover_dl_soon">halos tapos na</string>
+    <string name="discover_season">Season %1$d</string>
+    <string name="discover_season_pair">Season %1$d at season %2$d</string>
+    <string name="discover_season_range">Season %1$d hanggang %2$d</string>
+    <string name="discover_season_list">Season %1$s at %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d season</item>
+        <item quantity="other">%1$d season</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episode</item>
+    </plurals>
+    <string name="discover_runtime">%1$d min</string>
+    <string name="discover_rq_unreleased">Hindi pa lumalabas</string>
+    <string name="discover_rq_searching">Naghahanap</string>
+    <string name="discover_rq_not_found">Wala pang nahanap</string>
+    <string name="discover_rq_by">Hiniling ni %1$s noong %2$s</string>
+    <string name="discover_rq_on">Hiniling noong %1$s</string>
+    <string name="discover_rq_not_found_hint">Wala pang nakitang release: patuloy ang paghahanap at magsisimula ang pag-download sa sandaling may lumabas.</string>
+    <string name="discover_rq_unreleased_hint">Kusang magsisimula ang pag-download kapag lumabas na ito.</string>
+    <string name="discover_search_again">Maghanap muli</string>
+    <string name="discover_searching_again">Naghahanap muli</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Naghahanap muli para sa %1$d season</item>
+        <item quantity="other">Naghahanap muli para sa %1$d season</item>
+    </plurals>
+    <string name="discover_close">Isara</string>
+    <string name="discover_seasons_to_request">Mga season na hihilingin</string>
+    <string name="discover_request">Humiling</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Humiling ng %1$d season</item>
+        <item quantity="other">Humiling ng %1$d season</item>
+    </plurals>
+    <string name="discover_requesting">Ipinapadala…</string>
+    <string name="discover_not_allowed">Hilingin sa admin na payagan ang mga kahilingan.</string>
+    <string name="discover_request_sent">Naipadala ang kahilingan</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">Hiniling ang %1$d season</item>
+        <item quantity="other">Hiniling ang %1$d season</item>
+    </plurals>
+    <string name="discover_request_forbidden">Hindi ka pinapayagang humiling ng mga titulo: magtanong sa administrator.</string>
+    <string name="discover_request_unavailable">Hindi available ang mga kahilingan ngayon. Subukan muli mamaya.</string>
+    <string name="discover_request_failed">Hindi naipadala ang kahilingan. Subukan muli mamaya.</string>
+</resources>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Löydä</string>
+    <string name="discover_movies">Elokuvat</string>
+    <string name="discover_series">Sarjat</string>
+    <string name="discover_featured">Esillä</string>
+    <string name="discover_services_label">Palvelut</string>
+    <string name="discover_type_label">Elokuvat tai sarjat</string>
+    <string name="discover_downloading_now">Ladataan nyt</string>
+    <string name="discover_requested_row">Pyydetty</string>
+    <string name="discover_for_you">Suositeltu sinulle</string>
+    <string name="discover_row_top10">Top 10: %1$s</string>
+    <string name="discover_row_new">Uutta: %1$s</string>
+    <string name="discover_row_recent">Lisätty äskettäin: %1$s</string>
+    <string name="discover_row_popular">Suosittua: %1$s</string>
+    <string name="discover_week_of">Viikko %1$s</string>
+    <string name="discover_catalogue">Koko valikoima</string>
+    <string name="discover_all_genres">Kaikki lajityypit</string>
+    <string name="discover_genres_label">Lajityypit</string>
+    <string name="discover_sort_popular">Suosituimmat</string>
+    <string name="discover_sort_recent">Uusimmat</string>
+    <string name="discover_sort_rated">Parhaiten arvioidut</string>
+    <string name="discover_sort_label">Järjestys: %1$s</string>
+    <string name="discover_empty">Täällä ei ole vielä mitään.</string>
+    <string name="discover_row_error">Riviä ei voitu ladata. Palvelin ei vastannut.</string>
+    <string name="discover_back">Takaisin</string>
+    <string name="discover_not_in_library">Ei kirjastossasi</string>
+    <string name="discover_other_seasons">Pyydä muita kausia</string>
+    <string name="discover_movie">Elokuva</string>
+    <string name="discover_tv">Sarja</string>
+    <string name="discover_because">Kuten %1$s</string>
+    <string name="discover_because_favorite">Tykkäsit: %1$s</string>
+    <string name="discover_play">Toista Jellyfinissä</string>
+    <string name="discover_details">Tiedot</string>
+    <string name="discover_status_available">Kirjastossasi</string>
+    <string name="discover_status_partial">Osittain kirjastossasi</string>
+    <string name="discover_status_requested">Pyydetty</string>
+    <string name="discover_status_missing">Ei Jellyfinissä</string>
+    <string name="discover_dl_downloading">Ladataan</string>
+    <string name="discover_dl_paused">Tauolla</string>
+    <string name="discover_dl_queued">Jonossa</string>
+    <string name="discover_dl_importing">Tuodaan</string>
+    <string name="discover_dl_stalled">Jumissa</string>
+    <string name="discover_dl_failed">Epäonnistui</string>
+    <string name="discover_dl_of">%1$s / %2$s</string>
+    <string name="discover_dl_minutes">%1$d min jäljellä</string>
+    <string name="discover_dl_hours">%1$d h %2$s jäljellä</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d päivä jäljellä</item>
+        <item quantity="other">%1$d päivää jäljellä</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, noin klo %2$s</string>
+    <string name="discover_dl_soon">melkein valmis</string>
+    <string name="discover_season">Kausi %1$d</string>
+    <string name="discover_season_pair">Kaudet %1$d ja %2$d</string>
+    <string name="discover_season_range">Kaudet %1$d–%2$d</string>
+    <string name="discover_season_list">Kaudet %1$s ja %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d kausi</item>
+        <item quantity="other">%1$d kautta</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d jakso</item>
+        <item quantity="other">%1$d jaksoa</item>
+    </plurals>
+    <string name="discover_runtime">%1$d min</string>
+    <string name="discover_rq_unreleased">Ei vielä julkaistu</string>
+    <string name="discover_rq_searching">Haetaan</string>
+    <string name="discover_rq_not_found">Ei vielä löytynyt</string>
+    <string name="discover_rq_by">Pyytäjä %1$s, %2$s</string>
+    <string name="discover_rq_on">Pyydetty %1$s</string>
+    <string name="discover_rq_not_found_hint">Julkaisua ei ole toistaiseksi löytynyt: haku jatkuu ja lataus alkaa heti, kun sellainen ilmestyy.</string>
+    <string name="discover_rq_unreleased_hint">Lataus alkaa itsestään, kun julkaisu ilmestyy.</string>
+    <string name="discover_search_again">Hae uudelleen</string>
+    <string name="discover_searching_again">Haetaan uudelleen</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Haetaan uudelleen %1$d kautta</item>
+        <item quantity="other">Haetaan uudelleen %1$d kautta</item>
+    </plurals>
+    <string name="discover_close">Sulje</string>
+    <string name="discover_seasons_to_request">Pyydettävät kaudet</string>
+    <string name="discover_request">Pyydä</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Pyydä %1$d kausi</item>
+        <item quantity="other">Pyydä %1$d kautta</item>
+    </plurals>
+    <string name="discover_requesting">Lähetetään…</string>
+    <string name="discover_not_allowed">Pyydä ylläpitäjää sallimaan pyynnöt.</string>
+    <string name="discover_request_sent">Pyyntö lähetetty</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">Pyydetty %1$d kausi</item>
+        <item quantity="other">Pyydetty %1$d kautta</item>
+    </plurals>
+    <string name="discover_request_forbidden">Sinulla ei ole oikeutta pyytää nimikkeitä: kysy ylläpitäjältä.</string>
+    <string name="discover_request_unavailable">Pyynnöt eivät ole nyt käytettävissä. Yritä myöhemmin uudelleen.</string>
+    <string name="discover_request_failed">Pyyntöä ei voitu lähettää. Yritä myöhemmin uudelleen.</string>
+</resources>

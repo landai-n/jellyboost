@@ -54,6 +54,7 @@ import dev.jellyboost.core.ui.R as CoreUiR
 @Composable
 internal fun GlassTopNav(
     currentDestination: NavDestination?,
+    tabs: List<TopLevelTab>,
     chrome: AppChromeState,
     actions: AppChromeActions,
     onSelectTab: (Any) -> Unit,
@@ -83,7 +84,7 @@ internal fun GlassTopNav(
         // A weighted box, not capsule + `Spacer(weight)`: it hands the capsule a *maximum* width
         // instead of letting the capsule's intrinsic width shove the actions off the edge.
         Box(modifier = Modifier.weight(1f)) {
-            TopNavTabs(currentDestination = currentDestination, onSelectTab = onSelectTab)
+            TopNavTabs(currentDestination = currentDestination, tabs = tabs, onSelectTab = onSelectTab)
         }
 
         AppActions(chrome = chrome, actions = actions)
@@ -100,6 +101,7 @@ internal fun GlassTopNav(
 @Composable
 private fun TopNavTabs(
     currentDestination: NavDestination?,
+    tabs: List<TopLevelTab>,
     onSelectTab: (Any) -> Unit,
 ) {
     Row(
@@ -112,7 +114,7 @@ private fun TopNavTabs(
         horizontalArrangement = Arrangement.spacedBy(TabGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TopLevelTab.entries.forEach { tab ->
+        tabs.forEach { tab ->
             val selected = currentDestination.isSelected(tab)
             TopNavTab(
                 tab = tab,
@@ -209,7 +211,7 @@ private val TabLabel =
 private fun TopNavTabsPreview() {
     JellyfinTheme {
         Row(modifier = Modifier.padding(BarHorizontalPadding)) {
-            TopNavTabs(currentDestination = null, onSelectTab = {})
+            TopNavTabs(currentDestination = null, tabs = visibleTabs(discoverShown = true), onSelectTab = {})
         }
     }
 }
@@ -234,7 +236,7 @@ private fun TopNavTabsFitPreview() {
         ) {
             listOf(TabsBoxAt560, TabsBoxAt640, TabsBoxAt740).forEach { width ->
                 Box(modifier = Modifier.width(width)) {
-                    TopNavTabs(currentDestination = null, onSelectTab = {})
+                    TopNavTabs(currentDestination = null, tabs = visibleTabs(discoverShown = true), onSelectTab = {})
                 }
             }
         }

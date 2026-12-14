@@ -46,6 +46,7 @@ import dev.jellyboost.core.ui.theme.popShadow
 @Composable
 internal fun GlassBottomNav(
     currentDestination: NavDestination?,
+    tabs: List<TopLevelTab>,
     onSelectTab: (Any) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -67,7 +68,7 @@ internal fun GlassBottomNav(
         horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TopLevelTab.entries.forEach { tab ->
+        tabs.forEach { tab ->
             BottomNavItem(
                 tab = tab,
                 selected = currentDestination.isSelected(tab),
@@ -183,6 +184,7 @@ private val UnselectedLabel =
 private fun GlassBottomNavPreview() {
     JellyfinTheme {
         // No destination is selected without a NavController: the selected capsule is device-only.
-        GlassBottomNav(currentDestination = null, onSelectTab = {}, modifier = Modifier.padding(vertical = 20.dp))
+        GlassBottomNav(currentDestination = null, tabs = visibleTabs(discoverShown = true), onSelectTab = {
+        }, modifier = Modifier.padding(vertical = 20.dp))
     }
 }

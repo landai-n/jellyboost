@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">探索</string>
+    <string name="discover_movies">電影</string>
+    <string name="discover_series">影集</string>
+    <string name="discover_featured">精選</string>
+    <string name="discover_services_label">服務</string>
+    <string name="discover_type_label">電影或影集</string>
+    <string name="discover_downloading_now">正在下載</string>
+    <string name="discover_requested_row">已請求</string>
+    <string name="discover_for_you">為你推薦</string>
+    <string name="discover_row_top10">%1$s 熱門 Top 10</string>
+    <string name="discover_row_new">%1$s 新片</string>
+    <string name="discover_row_recent">%1$s 最近上架</string>
+    <string name="discover_row_popular">%1$s 熱門</string>
+    <string name="discover_week_of">%1$s 當週</string>
+    <string name="discover_catalogue">完整片庫</string>
+    <string name="discover_all_genres">所有類型</string>
+    <string name="discover_genres_label">類型</string>
+    <string name="discover_sort_popular">熱門</string>
+    <string name="discover_sort_recent">最新</string>
+    <string name="discover_sort_rated">高評分</string>
+    <string name="discover_sort_label">排序：%1$s</string>
+    <string name="discover_empty">這裡尚無內容。</string>
+    <string name="discover_row_error">無法載入此列。伺服器沒有回應。</string>
+    <string name="discover_back">返回</string>
+    <string name="discover_not_in_library">不在你的媒體庫中</string>
+    <string name="discover_other_seasons">請求其他季</string>
+    <string name="discover_movie">電影</string>
+    <string name="discover_tv">影集</string>
+    <string name="discover_because">類似《%1$s》</string>
+    <string name="discover_because_favorite">喜歡：%1$s</string>
+    <string name="discover_play">在 Jellyfin 上播放</string>
+    <string name="discover_details">詳細資料</string>
+    <string name="discover_status_available">已在你的媒體庫中</string>
+    <string name="discover_status_partial">部分在你的媒體庫中</string>
+    <string name="discover_status_requested">已請求</string>
+    <string name="discover_status_missing">不在 Jellyfin 中</string>
+    <string name="discover_dl_downloading">正在下載</string>
+    <string name="discover_dl_paused">已暫停</string>
+    <string name="discover_dl_queued">排隊中</string>
+    <string name="discover_dl_importing">正在匯入</string>
+    <string name="discover_dl_stalled">已停滯</string>
+    <string name="discover_dl_failed">失敗</string>
+    <string name="discover_dl_of">%1$s / %2$s</string>
+    <string name="discover_dl_minutes">還剩 %1$d 分鐘</string>
+    <string name="discover_dl_hours">還剩 %1$d 小時 %2$s</string>
+    <plurals name="discover_dl_days">
+        <item quantity="other">還剩 %1$d 天</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s，約 %2$s 完成</string>
+    <string name="discover_dl_soon">即將完成</string>
+    <string name="discover_season">第 %1$d 季</string>
+    <string name="discover_season_pair">第 %1$d 季和第 %2$d 季</string>
+    <string name="discover_season_range">第 %1$d 至 %2$d 季</string>
+    <string name="discover_season_list">第 %1$s 和 %2$d 季</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="other">%1$d 季</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="other">%1$d 集</item>
+    </plurals>
+    <string name="discover_runtime">%1$d 分鐘</string>
+    <string name="discover_rq_unreleased">尚未上映</string>
+    <string name="discover_rq_searching">正在搜尋</string>
+    <string name="discover_rq_not_found">尚未找到</string>
+    <string name="discover_rq_by">%1$s 於 %2$s 請求</string>
+    <string name="discover_rq_on">請求於 %1$s</string>
+    <string name="discover_rq_not_found_hint">目前還沒有找到資源：搜尋會持續進行，一有資源就會開始下載。</string>
+    <string name="discover_rq_unreleased_hint">上映後將自動開始下載。</string>
+    <string name="discover_search_again">重新搜尋</string>
+    <string name="discover_searching_again">正在重新搜尋</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="other">正在重新搜尋 %1$d 季</item>
+    </plurals>
+    <string name="discover_close">關閉</string>
+    <string name="discover_seasons_to_request">要請求的季</string>
+    <string name="discover_request">請求</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="other">請求 %1$d 季</item>
+    </plurals>
+    <string name="discover_requesting">正在傳送…</string>
+    <string name="discover_not_allowed">請讓管理員允許請求。</string>
+    <string name="discover_request_sent">請求已傳送</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="other">已請求 %1$d 季</item>
+    </plurals>
+    <string name="discover_request_forbidden">你無權請求影片：請聯絡管理員。</string>
+    <string name="discover_request_unavailable">暫時無法請求。請稍後再試。</string>
+    <string name="discover_request_failed">無法傳送請求。請稍後再試。</string>
+</resources>

@@ -25,6 +25,7 @@ MODULES = [
     "data/downloads/src/main/res",
     "feature/auth/src/main/res",
     "feature/detail/src/main/res",
+    "feature/discover/src/main/res",
     "feature/downloads/src/main/res",
     "feature/home/src/main/res",
     "feature/library/src/main/res",

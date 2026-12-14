@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Keşfet</string>
+    <string name="discover_movies">Filmler</string>
+    <string name="discover_series">Diziler</string>
+    <string name="discover_featured">Öne çıkanlar</string>
+    <string name="discover_services_label">Hizmetler</string>
+    <string name="discover_type_label">Filmler veya diziler</string>
+    <string name="discover_downloading_now">Şu anda indiriliyor</string>
+    <string name="discover_requested_row">İstenenler</string>
+    <string name="discover_for_you">Sana özel öneriler</string>
+    <string name="discover_row_top10">%1$s\'de İlk 10</string>
+    <string name="discover_row_new">%1$s\'de yeni</string>
+    <string name="discover_row_recent">%1$s\'e yeni eklenenler</string>
+    <string name="discover_row_popular">%1$s\'de popüler</string>
+    <string name="discover_week_of">%1$s haftası</string>
+    <string name="discover_catalogue">Tüm katalog</string>
+    <string name="discover_all_genres">Tüm türler</string>
+    <string name="discover_genres_label">Türler</string>
+    <string name="discover_sort_popular">Popüler</string>
+    <string name="discover_sort_recent">En yeni</string>
+    <string name="discover_sort_rated">En yüksek puanlı</string>
+    <string name="discover_sort_label">Sırala: %1$s</string>
+    <string name="discover_empty">Burada henüz bir şey yok.</string>
+    <string name="discover_row_error">Bu satır yüklenemedi. Sunucu yanıt vermedi.</string>
+    <string name="discover_back">Geri</string>
+    <string name="discover_not_in_library">Kitaplığınızda yok</string>
+    <string name="discover_other_seasons">Diğer sezonları iste</string>
+    <string name="discover_movie">Film</string>
+    <string name="discover_tv">Dizi</string>
+    <string name="discover_because">%1$s gibi</string>
+    <string name="discover_because_favorite">Beğendiniz: %1$s</string>
+    <string name="discover_play">Jellyfin\'de oynat</string>
+    <string name="discover_details">Ayrıntılar</string>
+    <string name="discover_status_available">Kitaplığınızda</string>
+    <string name="discover_status_partial">Kısmen kitaplığınızda</string>
+    <string name="discover_status_requested">İstendi</string>
+    <string name="discover_status_missing">Jellyfin\'de yok</string>
+    <string name="discover_dl_downloading">İndiriliyor</string>
+    <string name="discover_dl_paused">Duraklatıldı</string>
+    <string name="discover_dl_queued">Sırada</string>
+    <string name="discover_dl_importing">İçe aktarılıyor</string>
+    <string name="discover_dl_stalled">Takıldı</string>
+    <string name="discover_dl_failed">Başarısız</string>
+    <string name="discover_dl_of">%1$s / %2$s</string>
+    <string name="discover_dl_minutes">%1$d dk kaldı</string>
+    <string name="discover_dl_hours">%1$d sa %2$s kaldı</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d gün kaldı</item>
+        <item quantity="other">%1$d gün kaldı</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, yaklaşık %2$s</string>
+    <string name="discover_dl_soon">neredeyse bitti</string>
+    <string name="discover_season">%1$d. sezon</string>
+    <string name="discover_season_pair">%1$d. ve %2$d. sezon</string>
+    <string name="discover_season_range">%1$d. – %2$d. sezonlar</string>
+    <string name="discover_season_list">%1$s ve %2$d. sezonlar</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d sezon</item>
+        <item quantity="other">%1$d sezon</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d bölüm</item>
+        <item quantity="other">%1$d bölüm</item>
+    </plurals>
+    <string name="discover_runtime">%1$d dk</string>
+    <string name="discover_rq_unreleased">Henüz yayınlanmadı</string>
+    <string name="discover_rq_searching">Aranıyor</string>
+    <string name="discover_rq_not_found">Henüz bulunamadı</string>
+    <string name="discover_rq_by">%1$s tarafından %2$s tarihinde istendi</string>
+    <string name="discover_rq_on">%1$s tarihinde istendi</string>
+    <string name="discover_rq_not_found_hint">Şimdiye kadar yayın bulunamadı: arama sürüyor, biri çıkar çıkmaz indirme başlayacak.</string>
+    <string name="discover_rq_unreleased_hint">Yayınlandığında indirme kendiliğinden başlayacak.</string>
+    <string name="discover_search_again">Yeniden ara</string>
+    <string name="discover_searching_again">Yeniden aranıyor</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">%1$d sezon için yeniden aranıyor</item>
+        <item quantity="other">%1$d sezon için yeniden aranıyor</item>
+    </plurals>
+    <string name="discover_close">Kapat</string>
+    <string name="discover_seasons_to_request">İstenecek sezonlar</string>
+    <string name="discover_request">İste</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">%1$d sezon iste</item>
+        <item quantity="other">%1$d sezon iste</item>
+    </plurals>
+    <string name="discover_requesting">Gönderiliyor…</string>
+    <string name="discover_not_allowed">Bir yöneticiden istekleri etkinleştirmesini isteyin.</string>
+    <string name="discover_request_sent">İstek gönderildi</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d sezon istendi</item>
+        <item quantity="other">%1$d sezon istendi</item>
+    </plurals>
+    <string name="discover_request_forbidden">Yapım istemeye izniniz yok: bir yöneticiye danışın.</string>
+    <string name="discover_request_unavailable">İstekler şu anda kullanılamıyor. Daha sonra tekrar deneyin.</string>
+    <string name="discover_request_failed">İstek gönderilemedi. Daha sonra tekrar deneyin.</string>
+</resources>

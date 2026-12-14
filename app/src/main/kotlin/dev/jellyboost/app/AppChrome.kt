@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.VideoLibrary
@@ -83,6 +84,9 @@ internal enum class TopLevelTab(
     HOME(Routes.Home, Icons.Filled.Home, R.string.nav_home),
     LIBRARIES(Routes.Libraries, Icons.Filled.VideoLibrary, R.string.nav_libraries),
     SEARCH(Routes.Search, Icons.Filled.Search, R.string.nav_search),
+
+    /** `oss` only, and only while the session has Discover: see [DiscoverFlavor.rememberTabShown]. */
+    DISCOVER(Routes.Discover, Icons.Filled.Explore, R.string.nav_discover),
     DOWNLOADS(Routes.Downloads, Icons.Filled.Download, R.string.nav_downloads),
 }
 
@@ -95,8 +99,13 @@ internal fun NavDestination?.isSelected(tab: TopLevelTab): Boolean =
         TopLevelTab.HOME -> this?.hasRoute<Routes.Home>() == true
         TopLevelTab.LIBRARIES -> this?.hasRoute<Routes.Libraries>() == true
         TopLevelTab.SEARCH -> this?.hasRoute<Routes.Search>() == true
+        TopLevelTab.DISCOVER -> this?.hasRoute<Routes.Discover>() == true
         TopLevelTab.DOWNLOADS -> this?.hasRoute<Routes.Downloads>() == true
     }
+
+/** The tabs both bars draw: Discover only when [discoverShown]. */
+internal fun visibleTabs(discoverShown: Boolean): List<TopLevelTab> =
+    TopLevelTab.entries.filter { it != TopLevelTab.DISCOVER || discoverShown }
 
 /** The chrome is hidden on every destination this is false for. */
 internal fun NavDestination?.isTopLevel(): Boolean = TopLevelTab.entries.any { isSelected(it) }

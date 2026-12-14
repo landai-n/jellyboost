@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Нээлт</string>
+    <string name="discover_movies">Кинонууд</string>
+    <string name="discover_series">Цувралууд</string>
+    <string name="discover_featured">Онцлох</string>
+    <string name="discover_services_label">Үйлчилгээ</string>
+    <string name="discover_type_label">Кино эсвэл цуврал</string>
+    <string name="discover_downloading_now">Одоо татаж байна</string>
+    <string name="discover_requested_row">Хүсэлт тавьсан</string>
+    <string name="discover_for_you">Танд санал болгох</string>
+    <string name="discover_row_top10">%1$s: Топ 10</string>
+    <string name="discover_row_new">%1$s: шинэ</string>
+    <string name="discover_row_recent">%1$s: дөнгөж нэмэгдсэн</string>
+    <string name="discover_row_popular">%1$s: алдартай</string>
+    <string name="discover_week_of">Долоо хоног: %1$s</string>
+    <string name="discover_catalogue">Бүрэн каталог</string>
+    <string name="discover_all_genres">Бүх төрөл</string>
+    <string name="discover_genres_label">Төрлүүд</string>
+    <string name="discover_sort_popular">Алдартай</string>
+    <string name="discover_sort_recent">Сүүлийн</string>
+    <string name="discover_sort_rated">Өндөр үнэлгээтэй</string>
+    <string name="discover_sort_label">Эрэмбэлэх: %1$s</string>
+    <string name="discover_empty">Энд одоохондоо юу ч алга.</string>
+    <string name="discover_row_error">Энэ мөрийг ачаалж чадсангүй. Сервер хариу өгсөнгүй.</string>
+    <string name="discover_back">Буцах</string>
+    <string name="discover_not_in_library">Таны сангид байхгүй</string>
+    <string name="discover_other_seasons">Бусад улирлыг хүсэх</string>
+    <string name="discover_movie">Кино</string>
+    <string name="discover_tv">Цуврал</string>
+    <string name="discover_because">%1$s шиг</string>
+    <string name="discover_because_favorite">Таалагдсан: %1$s</string>
+    <string name="discover_play">Jellyfin дээр тоглуулах</string>
+    <string name="discover_details">Дэлгэрэнгүй</string>
+    <string name="discover_status_available">Таны сангид бий</string>
+    <string name="discover_status_partial">Таны санд хэсэгчлэн бий</string>
+    <string name="discover_status_requested">Хүсэлт тавьсан</string>
+    <string name="discover_status_missing">Jellyfin дээр байхгүй</string>
+    <string name="discover_dl_downloading">Татаж байна</string>
+    <string name="discover_dl_paused">Түр зогссон</string>
+    <string name="discover_dl_queued">Дараалалд</string>
+    <string name="discover_dl_importing">Импортолж байна</string>
+    <string name="discover_dl_stalled">Гацсан</string>
+    <string name="discover_dl_failed">Амжилтгүй</string>
+    <string name="discover_dl_of">%1$s / %2$s</string>
+    <string name="discover_dl_minutes">%1$d мин үлдсэн</string>
+    <string name="discover_dl_hours">%1$d цаг %2$s мин үлдсэн</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d өдөр үлдсэн</item>
+        <item quantity="other">%1$d өдөр үлдсэн</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, ойролцоогоор %2$s</string>
+    <string name="discover_dl_soon">бараг дууссан</string>
+    <string name="discover_season">%1$d улирал</string>
+    <string name="discover_season_pair">%1$d ба %2$d улирал</string>
+    <string name="discover_season_range">%1$d–%2$d улирал</string>
+    <string name="discover_season_list">%1$s ба %2$d улирал</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d улирал</item>
+        <item quantity="other">%1$d улирал</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d анги</item>
+        <item quantity="other">%1$d анги</item>
+    </plurals>
+    <string name="discover_runtime">%1$d мин</string>
+    <string name="discover_rq_unreleased">Хараахан гараагүй</string>
+    <string name="discover_rq_searching">Хайж байна</string>
+    <string name="discover_rq_not_found">Хараахан олдоогүй</string>
+    <string name="discover_rq_by">%1$s хүсэлт тавьсан, %2$s</string>
+    <string name="discover_rq_on">Хүсэлт тавьсан огноо: %1$s</string>
+    <string name="discover_rq_not_found_hint">Одоогоор хувилбар олдсонгүй: хайлт үргэлжилнэ, олдсон даруйд татаж эхэлнэ.</string>
+    <string name="discover_rq_unreleased_hint">Гарсны дараа татаж автоматаар эхэлнэ.</string>
+    <string name="discover_search_again">Дахин хайх</string>
+    <string name="discover_searching_again">Дахин хайж байна</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">%1$d улирлыг дахин хайж байна</item>
+        <item quantity="other">%1$d улирлыг дахин хайж байна</item>
+    </plurals>
+    <string name="discover_close">Хаах</string>
+    <string name="discover_seasons_to_request">Хүсэх улирлууд</string>
+    <string name="discover_request">Хүсэх</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">%1$d улирал хүсэх</item>
+        <item quantity="other">%1$d улирал хүсэх</item>
+    </plurals>
+    <string name="discover_requesting">Илгээж байна…</string>
+    <string name="discover_not_allowed">Хүсэлтийг зөвшөөрөхийг админаас хүснэ үү.</string>
+    <string name="discover_request_sent">Хүсэлт илгээгдлээ</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d улирал хүсэлт тавьсан</item>
+        <item quantity="other">%1$d улирал хүсэлт тавьсан</item>
+    </plurals>
+    <string name="discover_request_forbidden">Та гарчиг хүсэх эрхгүй: админтай холбогдоно уу.</string>
+    <string name="discover_request_unavailable">Хүсэлт одоогоор боломжгүй. Дараа дахин оролдоно уу.</string>
+    <string name="discover_request_failed">Хүсэлтийг илгээж чадсангүй. Дараа дахин оролдоно уу.</string>
+</resources>

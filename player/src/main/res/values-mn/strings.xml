@@ -151,4 +151,12 @@
     <string name="player_error_unknown">Тоглуулалтыг эхлүүлэхэд алдаа гарлаа.</string>
     <string name="player_error_unsupported_source">Энэ зүйлийг энэ төхөөрөмж дээр тоглуулах боломжгүй.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Синкгүй</string>
+    <string name="player_out_of_sync_text">Jellyboost-ийн энэ файлд нэмсэн хадмал эсвэл дубляжийг устгах уу? Файл урьдын төлөвт орох бөгөөд тэр хадмал эсвэл дубляжийг энэ гарчигт дахин ашиглахгүй.</string>
+    <string name="player_out_of_sync_confirm">Устгах</string>
+    <string name="player_out_of_sync_removed">Устгагдлаа. Мэдэгдсэнд баярлалаа.</string>
+    <string name="player_out_of_sync_reverting">Өмнөх файлыг сэргээж байна. Хэдэн минут шаардана.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost энэ файлд юу ч нэмээгүй.</string>
+    <string name="player_out_of_sync_failed">Одоогоор буцаах боломжгүй байна. Дараа дахин оролдоно уу.</string>
 </resources>

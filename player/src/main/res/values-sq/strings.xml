@@ -151,4 +151,12 @@
     <string name="player_error_unknown">Diçka shkoi keq gjatë nisjes së riprodhimit.</string>
     <string name="player_error_unsupported_source">Ky artikull nuk mund të riprodhohet në këtë pajisje.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Jo në sinkron</string>
+    <string name="player_out_of_sync_text">Të hiqen titrat ose dublimi që Jellyboost shtoi në këtë skedar? Skedari kthehet siç ishte dhe ai titër ose dublim nuk do të përdoret më për këtë titull.</string>
+    <string name="player_out_of_sync_confirm">Hiqe</string>
+    <string name="player_out_of_sync_removed">U hoq. Faleminderit që na lajmërove.</string>
+    <string name="player_out_of_sync_reverting">Skedari i mëparshëm po rikthehet. Do disa minuta.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost nuk shtoi asgjë në këtë skedar.</string>
+    <string name="player_out_of_sync_failed">Nuk u zhbë dot tani. Provo përsëri më vonë.</string>
 </resources>

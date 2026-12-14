@@ -70,4 +70,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Io misfunkciis dum ŝargado de ĉi tiu ero.</string>
+
+    <string name="detail_tracks_title">Sono kaj subtitoloj</string>
+    <string name="detail_tracks_audio">Sono</string>
+    <string name="detail_tracks_subtitles">Subtitoloj</string>
+    <string name="detail_tracks_none">Neniu</string>
+    <string name="detail_tracks_original">Originala</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Pli bona versio povas aldoni %1$s</string>
+    <string name="detail_tracks_looking_for">Serĉado de %1$s</string>
+    <string name="detail_tracks_list_and">%1$s kaj %2$s</string>
+    <string name="detail_tracks_find_language">Serĉi %1$s</string>
+    <string name="detail_tracks_find_two">Serĉi %1$s kaj %2$s</string>
+    <string name="detail_tracks_find_original">Serĉi la originalon</string>
+    <string name="detail_tracks_find_better">Serĉi pli bonan version</string>
+    <string name="detail_tracks_find_spoken">Serĉi version kun %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Serĉi version kun %1$s por %2$d epizodo</item>
+        <item quantity="other">Serĉi version kun %1$s por %2$d epizodoj</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s sono</string>
+    <string name="detail_tracks_gain_subtitles">%1$s subtitoloj</string>
+    <string name="detail_tracks_gain_original">la originala sono</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d el %2$d epizodo</item>
+        <item quantity="other">%1$d el %2$d epizodoj</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Pretigado</string>
+    <string name="detail_tracks_status_searching">Serĉado</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Preskaŭ preta</string>
+    <string name="detail_tracks_status_spoken">Akirado de la pli bona versio</string>
+    <string name="detail_tracks_stop">Halti</string>
+    <string name="detail_tracks_stop_spoken">Ĉesi serĉi pli bonan version</string>
+    <string name="detail_tracks_updated">Ĝisdatigita</string>
+    <string name="detail_tracks_nothing_found">Neniu pli bona versio nuntempe. Via kopio restas neŝanĝita.</string>
+    <string name="detail_tracks_failed">Tio ne funkciis. Via kopio restas neŝanĝita; reprovu poste.</string>
+    <string name="detail_tracks_not_searched">Versioj en %1$s ankoraŭ ne estas serĉataj.</string>
+    <string name="detail_tracks_searching_message">Serĉado de pli bona versio. Vi povas daŭre spekti intertempe.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d mankas</item>
+        <item quantity="other">%d mankas</item>
+    </plurals>
+    <string name="detail_missing_badge">Mankas</string>
+    <string name="detail_missing_requested">Petita</string>
+    <string name="detail_missing_upcoming">Baldaŭ</string>
+    <string name="detail_missing_downloading">Elŝutado %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Tuŝu por peti</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d epizodo</item>
+        <item quantity="other">%d epizodoj</item>
+    </plurals>
+    <string name="detail_missing_season_title">Sezono %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Epizodo %1$d</string>
+    <string name="detail_missing_airs">Elsendiĝos je %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Mankas</string>
+    <string name="detail_missing_not_in_library">Ne en la biblioteko</string>
+    <string name="detail_missing_request">Peti</string>
+    <string name="detail_missing_request_spoken">Peti epizodon %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Peti epizodon %1$d</string>
+    <string name="detail_missing_request_season_spoken">Peti sezonon %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d epizodo mankas</item>
+        <item quantity="other">%d epizodoj mankas</item>
+    </plurals>
+    <string name="detail_missing_request_all">Peti ĉiujn %1$d</string>
+    <string name="detail_missing_request_season_episodes">Peti la mankantajn epizodojn</string>
+    <string name="detail_missing_requested_episode">Epizodo petita</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d epizodo petita</item>
+        <item quantity="other">%d epizodoj petitaj</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Sezono %1$d petita</string>
+    <string name="detail_missing_request_failed">La peto ne povis esti sendita.</string>
 </resources>

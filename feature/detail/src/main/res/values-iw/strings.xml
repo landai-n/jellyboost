@@ -81,4 +81,91 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">משהו השתבש בטעינת הפריט הזה.</string>
+
+    <string name="detail_tracks_title">שמע וכתוביות</string>
+    <string name="detail_tracks_audio">שמע</string>
+    <string name="detail_tracks_subtitles">כתוביות</string>
+    <string name="detail_tracks_none">ללא</string>
+    <string name="detail_tracks_original">מקורי</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">גרסה טובה יותר עשויה להוסיף: %1$s</string>
+    <string name="detail_tracks_looking_for">מחפש %1$s</string>
+    <string name="detail_tracks_list_and">%1$s ו%2$s</string>
+    <string name="detail_tracks_find_language">חפש %1$s</string>
+    <string name="detail_tracks_find_two">חפש %1$s ו%2$s</string>
+    <string name="detail_tracks_find_original">חפש את המקור</string>
+    <string name="detail_tracks_find_better">חפש גרסה טובה יותר</string>
+    <string name="detail_tracks_find_spoken">חפש גרסה עם %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">חפש גרסה עם %1$s עבור פרק אחד</item>
+        <item quantity="two">חפש גרסה עם %1$s עבור שני פרקים</item>
+        <item quantity="many">חפש גרסה עם %1$s עבור %2$d פרקים</item>
+        <item quantity="other">חפש גרסה עם %1$s עבור %2$d פרקים</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">שמע ב%1$s</string>
+    <string name="detail_tracks_gain_subtitles">כתוביות ב%1$s</string>
+    <string name="detail_tracks_gain_original">השמע המקורי</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d מתוך פרק אחד</item>
+        <item quantity="two">%1$d מתוך שני פרקים</item>
+        <item quantity="many">%1$d מתוך %2$d פרקים</item>
+        <item quantity="other">%1$d מתוך %2$d פרקים</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">מכין</string>
+    <string name="detail_tracks_status_searching">מחפש</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">כמעט מוכן</string>
+    <string name="detail_tracks_status_spoken">מקבל את הגרסה הטובה יותר</string>
+    <string name="detail_tracks_stop">עצור</string>
+    <string name="detail_tracks_stop_spoken">הפסק לחפש גרסה טובה יותר</string>
+    <string name="detail_tracks_updated">עודכן</string>
+    <string name="detail_tracks_nothing_found">אין כרגע גרסה טובה יותר. העותק שלך לא השתנה.</string>
+    <string name="detail_tracks_failed">זה לא עבד. העותק שלך לא השתנה; נסה שוב מאוחר יותר.</string>
+    <string name="detail_tracks_not_searched">גרסאות ב%1$s עדיין לא מחופשות.</string>
+    <string name="detail_tracks_searching_message">מחפש גרסה טובה יותר. אפשר להמשיך לצפות בינתיים.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">חסר %d</item>
+        <item quantity="two">חסרים %d</item>
+        <item quantity="many">חסרים %d</item>
+        <item quantity="other">חסרים %d</item>
+    </plurals>
+    <string name="detail_missing_badge">חסר</string>
+    <string name="detail_missing_requested">התבקש</string>
+    <string name="detail_missing_upcoming">בקרוב</string>
+    <string name="detail_missing_downloading">מוריד %1$d%%</string>
+    <string name="detail_missing_tap_to_request">הקש כדי לבקש</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">פרק %d</item>
+        <item quantity="two">%d פרקים</item>
+        <item quantity="many">%d פרקים</item>
+        <item quantity="other">%d פרקים</item>
+    </plurals>
+    <string name="detail_missing_season_title">עונה %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. פרק %1$d</string>
+    <string name="detail_missing_airs">ישודר ב-%1$s</string>
+    <string name="detail_missing_suffix">%1$s · חסר</string>
+    <string name="detail_missing_not_in_library">לא בספרייה</string>
+    <string name="detail_missing_request">בקש</string>
+    <string name="detail_missing_request_spoken">בקש את פרק %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">בקש את פרק %1$d</string>
+    <string name="detail_missing_request_season_spoken">בקש את עונה %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">חסר פרק %d</item>
+        <item quantity="two">חסרים %d פרקים</item>
+        <item quantity="many">חסרים %d פרקים</item>
+        <item quantity="other">חסרים %d פרקים</item>
+    </plurals>
+    <string name="detail_missing_request_all">בקש את כולם (%1$d)</string>
+    <string name="detail_missing_request_season_episodes">בקש את הפרקים החסרים</string>
+    <string name="detail_missing_requested_episode">הפרק התבקש</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">פרק %d התבקש</item>
+        <item quantity="two">%d פרקים התבקשו</item>
+        <item quantity="many">%d פרקים התבקשו</item>
+        <item quantity="other">%d פרקים התבקשו</item>
+    </plurals>
+    <string name="detail_missing_requested_season">עונה %1$d התבקשה</string>
+    <string name="detail_missing_request_failed">לא ניתן היה לשלוח את הבקשה.</string>
 </resources>

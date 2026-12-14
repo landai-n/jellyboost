@@ -70,4 +70,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Bu elementin yüklənməsi zamanı xəta baş verdi.</string>
+
+    <string name="detail_tracks_title">Səs və altyazılar</string>
+    <string name="detail_tracks_audio">Səs</string>
+    <string name="detail_tracks_subtitles">Altyazılar</string>
+    <string name="detail_tracks_none">Yoxdur</string>
+    <string name="detail_tracks_original">Orijinal</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Daha yaxşı versiya bunu əlavə edə bilər: %1$s</string>
+    <string name="detail_tracks_looking_for">Axtarılır: %1$s</string>
+    <string name="detail_tracks_list_and">%1$s və %2$s</string>
+    <string name="detail_tracks_find_language">Tap: %1$s</string>
+    <string name="detail_tracks_find_two">Tap: %1$s və %2$s</string>
+    <string name="detail_tracks_find_original">Orijinalı tap</string>
+    <string name="detail_tracks_find_better">Daha yaxşı versiya tap</string>
+    <string name="detail_tracks_find_spoken">%1$s olan versiya tap</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">%2$d bölüm üçün %1$s olan versiya tap</item>
+        <item quantity="other">%2$d bölüm üçün %1$s olan versiya tap</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s səs</string>
+    <string name="detail_tracks_gain_subtitles">%1$s altyazı</string>
+    <string name="detail_tracks_gain_original">orijinal səs</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%2$d bölümdən %1$d</item>
+        <item quantity="other">%2$d bölümdən %1$d</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Hazırlanır</string>
+    <string name="detail_tracks_status_searching">Axtarılır</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Demək olar ki, hazırdır</string>
+    <string name="detail_tracks_status_spoken">Daha yaxşı versiya alınır</string>
+    <string name="detail_tracks_stop">Dayandır</string>
+    <string name="detail_tracks_stop_spoken">Daha yaxşı versiya axtarışını dayandır</string>
+    <string name="detail_tracks_updated">Yeniləndi</string>
+    <string name="detail_tracks_nothing_found">Hələlik daha yaxşı versiya yoxdur. Nüsxəniz dəyişməyib.</string>
+    <string name="detail_tracks_failed">Alınmadı. Nüsxəniz dəyişməyib; sonra yenidən cəhd edin.</string>
+    <string name="detail_tracks_not_searched">%1$s dilindəki versiyalar hələ axtarılmır.</string>
+    <string name="detail_tracks_searching_message">Daha yaxşı versiya axtarılır. Bu müddətdə izləməyə davam edə bilərsiniz.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d çatışmır</item>
+        <item quantity="other">%d çatışmır</item>
+    </plurals>
+    <string name="detail_missing_badge">Çatışmır</string>
+    <string name="detail_missing_requested">Sorğu göndərildi</string>
+    <string name="detail_missing_upcoming">Tezliklə</string>
+    <string name="detail_missing_downloading">Endirilir %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Sorğu üçün toxunun</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d bölüm</item>
+        <item quantity="other">%d bölüm</item>
+    </plurals>
+    <string name="detail_missing_season_title">Sezon %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Bölüm %1$d</string>
+    <string name="detail_missing_airs">Yayım tarixi: %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Çatışmır</string>
+    <string name="detail_missing_not_in_library">Kitabxanada yoxdur</string>
+    <string name="detail_missing_request">Sorğu göndər</string>
+    <string name="detail_missing_request_spoken">%1$d-ci bölüm üçün sorğu göndər, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">%1$d-ci bölüm üçün sorğu göndər</string>
+    <string name="detail_missing_request_season_spoken">%1$d-ci sezon üçün sorğu göndər</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d bölüm çatışmır</item>
+        <item quantity="other">%d bölüm çatışmır</item>
+    </plurals>
+    <string name="detail_missing_request_all">Hamısı üçün (%1$d) sorğu göndər</string>
+    <string name="detail_missing_request_season_episodes">Çatışmayan bölümlər üçün sorğu göndər</string>
+    <string name="detail_missing_requested_episode">Bölüm üçün sorğu göndərildi</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d bölüm üçün sorğu göndərildi</item>
+        <item quantity="other">%d bölüm üçün sorğu göndərildi</item>
+    </plurals>
+    <string name="detail_missing_requested_season">%1$d-ci sezon üçün sorğu göndərildi</string>
+    <string name="detail_missing_request_failed">Sorğu göndərilə bilmədi.</string>
 </resources>

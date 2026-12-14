@@ -151,4 +151,12 @@
     <string name="player_error_unknown">Κάτι πήγε στραβά κατά την έναρξη της αναπαραγωγής.</string>
     <string name="player_error_unsupported_source">Αυτό το στοιχείο δεν μπορεί να αναπαραχθεί σε αυτή τη συσκευή.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Εκτός συγχρονισμού</string>
+    <string name="player_out_of_sync_text">Να αφαιρεθούν οι υπότιτλοι ή ο μεταγλωττισμός που πρόσθεσε το Jellyboost σε αυτό το αρχείο; Το αρχείο επανέρχεται όπως ήταν και αυτός ο υπότιτλος ή μεταγλωττισμός δεν θα χρησιμοποιηθεί ξανά για αυτόν τον τίτλο.</string>
+    <string name="player_out_of_sync_confirm">Αφαίρεση</string>
+    <string name="player_out_of_sync_removed">Αφαιρέθηκε. Ευχαριστούμε που μας ενημερώσατε.</string>
+    <string name="player_out_of_sync_reverting">Το προηγούμενο αρχείο επαναφέρεται. Χρειάζονται λίγα λεπτά.</string>
+    <string name="player_out_of_sync_nothing">Το Jellyboost δεν πρόσθεσε τίποτα σε αυτό το αρχείο.</string>
+    <string name="player_out_of_sync_failed">Η αναίρεση δεν ήταν δυνατή αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.</string>
 </resources>

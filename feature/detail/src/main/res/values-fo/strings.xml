@@ -75,4 +75,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Naka fór skeivt, tá hesin luturin varð heintur.</string>
+
+    <string name="detail_tracks_title">Ljóð og undirtekstir</string>
+    <string name="detail_tracks_audio">Ljóð</string>
+    <string name="detail_tracks_subtitles">Undirtekstir</string>
+    <string name="detail_tracks_none">Eingin</string>
+    <string name="detail_tracks_original">Upprunaligt</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Ein betri útgáva kann leggja afturat %1$s</string>
+    <string name="detail_tracks_looking_for">Leitar eftir %1$s</string>
+    <string name="detail_tracks_list_and">%1$s og %2$s</string>
+    <string name="detail_tracks_find_language">Finn %1$s</string>
+    <string name="detail_tracks_find_two">Finn %1$s og %2$s</string>
+    <string name="detail_tracks_find_original">Finn upprunaliga</string>
+    <string name="detail_tracks_find_better">Finn eina betri útgávu</string>
+    <string name="detail_tracks_find_spoken">Finn eina útgávu við %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Finn eina útgávu við %1$s til %2$d tátt</item>
+        <item quantity="other">Finn eina útgávu við %1$s til %2$d tættir</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s ljóð</string>
+    <string name="detail_tracks_gain_subtitles">%1$s undirtekstir</string>
+    <string name="detail_tracks_gain_original">upprunaliga ljóðið</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d av %2$d tátti</item>
+        <item quantity="other">%1$d av %2$d táttum</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Ger klárt</string>
+    <string name="detail_tracks_status_searching">Leitar</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Næstan klárt</string>
+    <string name="detail_tracks_status_spoken">Heintar betru útgávuna</string>
+    <string name="detail_tracks_stop">Steðga</string>
+    <string name="detail_tracks_stop_spoken">Steðga at leita eftir betri útgávu</string>
+    <string name="detail_tracks_updated">Dagført</string>
+    <string name="detail_tracks_nothing_found">Eingin betri útgáva í løtuni. Títt avrit er óbroytt.</string>
+    <string name="detail_tracks_failed">Tað riggaði ikki. Títt avrit er óbroytt; royn aftur seinni.</string>
+    <string name="detail_tracks_not_searched">Útgávur á %1$s verða ikki leitaðar enn.</string>
+    <string name="detail_tracks_searching_message">Leitar eftir betri útgávu. Tú kanst halda fram at hyggja í millumtíðini.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d manglar</item>
+        <item quantity="other">%d manglar</item>
+    </plurals>
+    <string name="detail_missing_badge">Manglar</string>
+    <string name="detail_missing_requested">Umbiðið</string>
+    <string name="detail_missing_upcoming">Komandi</string>
+    <string name="detail_missing_downloading">Heintar niður %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Trýst fyri at biðja um</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d táttur</item>
+        <item quantity="other">%d tættir</item>
+    </plurals>
+    <string name="detail_missing_season_title">Sesong %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Táttur %1$d</string>
+    <string name="detail_missing_airs">Sendur %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Manglar</string>
+    <string name="detail_missing_not_in_library">Ikki í savninum</string>
+    <string name="detail_missing_request">Bið um</string>
+    <string name="detail_missing_request_spoken">Bið um tátt %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Bið um tátt %1$d</string>
+    <string name="detail_missing_request_season_spoken">Bið um sesong %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d táttur manglar</item>
+        <item quantity="other">%d tættir manglar</item>
+    </plurals>
+    <string name="detail_missing_request_all">Bið um alt %1$d</string>
+    <string name="detail_missing_request_season_episodes">Bið um tættirnar sum manglar</string>
+    <string name="detail_missing_requested_episode">Táttur umbiðin</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d táttur umbiðin</item>
+        <item quantity="other">%d tættir umbidnir</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Sesong %1$d umbiðin</string>
+    <string name="detail_missing_request_failed">Umbønin kundi ikki sendast.</string>
 </resources>

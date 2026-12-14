@@ -70,4 +70,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">මෙම අයිතමය පූරණය කිරීමේදී යම් දෙයක් වැරදුණි.</string>
+
+    <string name="detail_tracks_title">ශ්‍රව්‍ය සහ උපසිරැසි</string>
+    <string name="detail_tracks_audio">ශ්‍රව්‍ය</string>
+    <string name="detail_tracks_subtitles">උපසිරැසි</string>
+    <string name="detail_tracks_none">කිසිවක් නැත</string>
+    <string name="detail_tracks_original">මුල්</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">වඩා හොඳ අනුවාදයකට %1$s එක් කළ හැක</string>
+    <string name="detail_tracks_looking_for">%1$s සොයමින්</string>
+    <string name="detail_tracks_list_and">%1$s සහ %2$s</string>
+    <string name="detail_tracks_find_language">%1$s සොයන්න</string>
+    <string name="detail_tracks_find_two">%1$s සහ %2$s සොයන්න</string>
+    <string name="detail_tracks_find_original">මුල් අනුවාදය සොයන්න</string>
+    <string name="detail_tracks_find_better">වඩා හොඳ අනුවාදයක් සොයන්න</string>
+    <string name="detail_tracks_find_spoken">%1$s සහිත අනුවාදයක් සොයන්න</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">කථාංග %2$dක් සඳහා %1$s සහිත අනුවාදයක් සොයන්න</item>
+        <item quantity="other">කථාංග %2$dක් සඳහා %1$s සහිත අනුවාදයක් සොයන්න</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s ශ්‍රව්‍ය</string>
+    <string name="detail_tracks_gain_subtitles">%1$s උපසිරැසි</string>
+    <string name="detail_tracks_gain_original">මුල් ශ්‍රව්‍යය</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">කථාංග %2$dන් %1$d</item>
+        <item quantity="other">කථාංග %2$dන් %1$d</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">සූදානම් වෙමින්</string>
+    <string name="detail_tracks_status_searching">සොයමින්</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">ආසන්න වශයෙන් සූදානම්</string>
+    <string name="detail_tracks_status_spoken">වඩා හොඳ අනුවාදය ලබා ගනිමින්</string>
+    <string name="detail_tracks_stop">නවත්වන්න</string>
+    <string name="detail_tracks_stop_spoken">වඩා හොඳ අනුවාදයක් සෙවීම නවත්වන්න</string>
+    <string name="detail_tracks_updated">යාවත්කාලීන කළා</string>
+    <string name="detail_tracks_nothing_found">දැනට වඩා හොඳ අනුවාදයක් නැත. ඔබගේ පිටපත වෙනස් වී නැත.</string>
+    <string name="detail_tracks_failed">එය සාර්ථක වූයේ නැත. ඔබගේ පිටපත වෙනස් වී නැත; පසුව නැවත උත්සාහ කරන්න.</string>
+    <string name="detail_tracks_not_searched">%1$s අනුවාද තවම සොයන්නේ නැත.</string>
+    <string name="detail_tracks_searching_message">වඩා හොඳ අනුවාදයක් සොයමින්. මේ අතරේ ඔබට නැරඹීම දිගටම කළ හැක.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d ක් අඩුයි</item>
+        <item quantity="other">%d ක් අඩුයි</item>
+    </plurals>
+    <string name="detail_missing_badge">අඩුයි</string>
+    <string name="detail_missing_requested">ඉල්ලා ඇත</string>
+    <string name="detail_missing_upcoming">ඉක්මනින්</string>
+    <string name="detail_missing_downloading">බාගනිමින් %1$d%%</string>
+    <string name="detail_missing_tap_to_request">ඉල්ලීමට තට්ටු කරන්න</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">කථාංග %d</item>
+        <item quantity="other">කථාංග %d</item>
+    </plurals>
+    <string name="detail_missing_season_title">කතාමාලාව %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. කථාංගය %1$d</string>
+    <string name="detail_missing_airs">%1$s ප්‍රචාරය වේ</string>
+    <string name="detail_missing_suffix">%1$s · අඩුයි</string>
+    <string name="detail_missing_not_in_library">පුස්තකාලයේ නැත</string>
+    <string name="detail_missing_request">ඉල්ලන්න</string>
+    <string name="detail_missing_request_spoken">කථාංගය %1$d, %2$s ඉල්ලන්න</string>
+    <string name="detail_missing_request_unnamed_spoken">කථාංගය %1$d ඉල්ලන්න</string>
+    <string name="detail_missing_request_season_spoken">කතාමාලාව %1$d ඉල්ලන්න</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">කථාංග %d ක් අඩුයි</item>
+        <item quantity="other">කථාංග %d ක් අඩුයි</item>
+    </plurals>
+    <string name="detail_missing_request_all">සියල්ල (%1$d) ඉල්ලන්න</string>
+    <string name="detail_missing_request_season_episodes">අඩු කථාංග ඉල්ලන්න</string>
+    <string name="detail_missing_requested_episode">කථාංගය ඉල්ලා ඇත</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">කථාංග %d ක් ඉල්ලා ඇත</item>
+        <item quantity="other">කථාංග %d ක් ඉල්ලා ඇත</item>
+    </plurals>
+    <string name="detail_missing_requested_season">කතාමාලාව %1$d ඉල්ලා ඇත</string>
+    <string name="detail_missing_request_failed">ඉල්ලීම යැවීමට නොහැකි විය.</string>
 </resources>

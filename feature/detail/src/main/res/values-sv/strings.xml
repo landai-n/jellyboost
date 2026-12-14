@@ -75,4 +75,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Något gick fel när objektet lästes in.</string>
+
+    <string name="detail_tracks_title">Ljud och undertexter</string>
+    <string name="detail_tracks_audio">Ljud</string>
+    <string name="detail_tracks_subtitles">Undertexter</string>
+    <string name="detail_tracks_none">Inga</string>
+    <string name="detail_tracks_original">Original</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">En bättre version kan lägga till %1$s</string>
+    <string name="detail_tracks_looking_for">Letar efter %1$s</string>
+    <string name="detail_tracks_list_and">%1$s och %2$s</string>
+    <string name="detail_tracks_find_language">Hitta %1$s</string>
+    <string name="detail_tracks_find_two">Hitta %1$s och %2$s</string>
+    <string name="detail_tracks_find_original">Hitta originalet</string>
+    <string name="detail_tracks_find_better">Hitta en bättre version</string>
+    <string name="detail_tracks_find_spoken">Hitta en version med %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Hitta en version med %1$s för %2$d avsnitt</item>
+        <item quantity="other">Hitta en version med %1$s för %2$d avsnitt</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s ljud</string>
+    <string name="detail_tracks_gain_subtitles">%1$s undertexter</string>
+    <string name="detail_tracks_gain_original">originalljudet</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d av %2$d avsnitt</item>
+        <item quantity="other">%1$d av %2$d avsnitt</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Förbereder</string>
+    <string name="detail_tracks_status_searching">Söker</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Nästan klar</string>
+    <string name="detail_tracks_status_spoken">Hämtar den bättre versionen</string>
+    <string name="detail_tracks_stop">Stoppa</string>
+    <string name="detail_tracks_stop_spoken">Sluta leta efter en bättre version</string>
+    <string name="detail_tracks_updated">Uppdaterad</string>
+    <string name="detail_tracks_nothing_found">Ingen bättre version just nu. Din kopia är oförändrad.</string>
+    <string name="detail_tracks_failed">Det fungerade inte. Din kopia är oförändrad; försök igen senare.</string>
+    <string name="detail_tracks_not_searched">Versioner på %1$s söks inte efter ännu.</string>
+    <string name="detail_tracks_searching_message">Letar efter en bättre version. Du kan fortsätta titta under tiden.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d saknas</item>
+        <item quantity="other">%d saknas</item>
+    </plurals>
+    <string name="detail_missing_badge">Saknas</string>
+    <string name="detail_missing_requested">Begärd</string>
+    <string name="detail_missing_upcoming">Kommande</string>
+    <string name="detail_missing_downloading">Laddar ner %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Tryck för att begära</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d avsnitt</item>
+        <item quantity="other">%d avsnitt</item>
+    </plurals>
+    <string name="detail_missing_season_title">Säsong %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Avsnitt %1$d</string>
+    <string name="detail_missing_airs">Sänds %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Saknas</string>
+    <string name="detail_missing_not_in_library">Finns inte i biblioteket</string>
+    <string name="detail_missing_request">Begär</string>
+    <string name="detail_missing_request_spoken">Begär avsnitt %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Begär avsnitt %1$d</string>
+    <string name="detail_missing_request_season_spoken">Begär säsong %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d avsnitt saknas</item>
+        <item quantity="other">%d avsnitt saknas</item>
+    </plurals>
+    <string name="detail_missing_request_all">Begär alla %1$d</string>
+    <string name="detail_missing_request_season_episodes">Begär de saknade avsnitten</string>
+    <string name="detail_missing_requested_episode">Avsnitt begärt</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d avsnitt begärt</item>
+        <item quantity="other">%d avsnitt begärda</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Säsong %1$d begärd</string>
+    <string name="detail_missing_request_failed">Begäran kunde inte skickas.</string>
 </resources>

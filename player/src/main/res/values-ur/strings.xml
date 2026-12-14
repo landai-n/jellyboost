@@ -151,4 +151,12 @@
     <string name="player_error_unknown">پلے بیک شروع کرتے وقت کچھ غلط ہو گیا۔</string>
     <string name="player_error_unsupported_source">یہ آئٹم اس ڈیوائس پر نہیں چلایا جا سکتا۔</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">ہم آہنگ نہیں</string>
+    <string name="player_out_of_sync_text">Jellyboost نے اس فائل میں جو سب ٹائٹلز یا ڈبنگ شامل کی ہے اسے ہٹائیں؟ فائل پہلے جیسی کر دی جائے گی، اور وہ سب ٹائٹل یا ڈبنگ اس عنوان کے لیے دوبارہ استعمال نہیں ہوگی۔</string>
+    <string name="player_out_of_sync_confirm">ہٹائیں</string>
+    <string name="player_out_of_sync_removed">ہٹا دیا گیا۔ بتانے کا شکریہ۔</string>
+    <string name="player_out_of_sync_reverting">پچھلی فائل بحال کی جا رہی ہے۔ اس میں چند منٹ لگتے ہیں۔</string>
+    <string name="player_out_of_sync_nothing">Jellyboost نے اس فائل میں کچھ شامل نہیں کیا۔</string>
+    <string name="player_out_of_sync_failed">ابھی واپس نہیں کیا جا سکا۔ بعد میں دوبارہ کوشش کریں۔</string>
 </resources>

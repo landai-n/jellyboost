@@ -161,4 +161,12 @@
     <string name="player_error_unknown">Pradedant leidimą kažkas nutiko ne taip.</string>
     <string name="player_error_unsupported_source">Šio elemento šiame įrenginyje paleisti negalima.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Nesinchronizuota</string>
+    <string name="player_out_of_sync_text">Pašalinti subtitrus ar dubliažą, kuriuos „Jellyboost“ pridėjo prie šio failo? Failas bus grąžintas į ankstesnę būseną, o tie subtitrai ar dubliažas šiam kūriniui daugiau nebus naudojami.</string>
+    <string name="player_out_of_sync_confirm">Pašalinti</string>
+    <string name="player_out_of_sync_removed">Pašalinta. Ačiū, kad pranešėte.</string>
+    <string name="player_out_of_sync_reverting">Ankstesnis failas atkuriamas. Tai užtruks kelias minutes.</string>
+    <string name="player_out_of_sync_nothing">„Jellyboost“ nieko nepridėjo prie šio failo.</string>
+    <string name="player_out_of_sync_failed">Dabar atšaukti nepavyko. Bandykite vėliau.</string>
 </resources>

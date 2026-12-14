@@ -97,6 +97,9 @@ import dev.jellyboost.core.ui.theme.glassSurface
 import dev.jellyboost.core.ui.theme.heroHalo
 import dev.jellyboost.core.ui.theme.pageInk
 import dev.jellyboost.core.ui.theme.popShadow
+import dev.jellyboost.feature.detail.releases.AudioSubtitlesSection
+import dev.jellyboost.feature.detail.releases.TracksHandlers
+import dev.jellyboost.feature.detail.releases.TracksSectionUi
 import dev.jellyboost.core.ui.R as CoreUiR
 
 /**
@@ -118,6 +121,8 @@ internal fun DetailHero(
     modifier: Modifier = Modifier,
     downloadedBytes: Long? = null,
     leaving: DetailLeavingUi = DetailLeavingUi(),
+    tracks: TracksSectionUi = TracksSectionUi(),
+    tracksHandlers: TracksHandlers = TracksHandlers.None,
 ) {
     if (layout == DetailLayout.WIDE) {
         WideStage(
@@ -129,6 +134,8 @@ internal fun DetailHero(
             onNavigateToItemId = onNavigateToItemId,
             downloadedBytes = downloadedBytes,
             leaving = leaving,
+            tracks = tracks,
+            tracksHandlers = tracksHandlers,
             modifier = modifier,
         )
     } else {
@@ -168,6 +175,7 @@ internal fun DetailHero(
                 )
                 DetailLeavingBlock(leaving = leaving, actions = actions)
                 DetailBody(item = item, clampOverview = layout.clampsOverview)
+                AudioSubtitlesSection(ui = tracks, handlers = tracksHandlers)
             }
         }
     }
@@ -191,6 +199,8 @@ private fun WideStage(
     modifier: Modifier = Modifier,
     downloadedBytes: Long? = null,
     leaving: DetailLeavingUi = DetailLeavingUi(),
+    tracks: TracksSectionUi = TracksSectionUi(),
+    tracksHandlers: TracksHandlers = TracksHandlers.None,
 ) {
     Box(modifier = modifier.fillMaxWidth()) {
         Box(modifier = Modifier.fillMaxWidth().height(backdropHeight)) {
@@ -236,6 +246,7 @@ private fun WideStage(
                 )
                 DetailLeavingBlock(leaving = leaving, actions = actions)
                 DetailBody(item = item, clampOverview = DetailLayout.WIDE.clampsOverview)
+                AudioSubtitlesSection(ui = tracks, handlers = tracksHandlers)
             }
         }
     }

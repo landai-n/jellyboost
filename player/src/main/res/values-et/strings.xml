@@ -151,4 +151,12 @@
     <string name="player_error_unknown">Esituse alustamisel läks midagi valesti.</string>
     <string name="player_error_unsupported_source">Seda üksust ei saa selles seadmes esitada.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Pole sünkroonis</string>
+    <string name="player_out_of_sync_text">Kas eemaldada subtiitrid või dubleering, mille Jellyboost sellesse faili lisas? Fail taastatakse endiseks ning seda subtiitrit või dubleeringut selle pealkirja jaoks enam ei kasutata.</string>
+    <string name="player_out_of_sync_confirm">Eemalda</string>
+    <string name="player_out_of_sync_removed">Eemaldatud. Aitäh, et teatasid.</string>
+    <string name="player_out_of_sync_reverting">Eelmist faili taastatakse. See võtab paar minutit.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost ei lisanud sellesse faili midagi.</string>
+    <string name="player_out_of_sync_failed">Praegu ei saa tagasi võtta. Proovi hiljem uuesti.</string>
 </resources>

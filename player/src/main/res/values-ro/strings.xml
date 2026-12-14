@@ -139,4 +139,12 @@
     <string name="player_error_unknown">Ceva nu a mers bine la pornirea redării.</string>
     <string name="player_error_unsupported_source">Acest element nu poate fi redat pe acest dispozitiv.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Desincronizat</string>
+    <string name="player_out_of_sync_text">Elimini subtitrările sau dublajul adăugate de Jellyboost în acest fișier? Fișierul este readus la forma inițială, iar acea subtitrare sau acel dublaj nu va mai fi folosit pentru acest titlu.</string>
+    <string name="player_out_of_sync_confirm">Elimină</string>
+    <string name="player_out_of_sync_removed">Eliminat. Mulțumim că ne-ai anunțat.</string>
+    <string name="player_out_of_sync_reverting">Fișierul anterior este în curs de restaurare. Durează câteva minute.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost nu a adăugat nimic în acest fișier.</string>
+    <string name="player_out_of_sync_failed">Momentan nu se poate anula. Încearcă din nou mai târziu.</string>
 </resources>

@@ -137,6 +137,31 @@ class SheetChipSpecTest {
     }
 
     @Test
+    fun `Out of sync is offered for a streamed film of a Jellyboost server, alone with it`() {
+        SheetChipId.OUT_OF_SYNC.isVisibleIn(state(offersOutOfSync = true)) shouldBe true
+        SheetChipId.OUT_OF_SYNC.isVisibleIn(state(offersOutOfSync = false)) shouldBe false
+        // The file it reverts is every member's; and casting or a local file are not this server's stream.
+        SheetChipId.OUT_OF_SYNC.isVisibleIn(state(offersOutOfSync = true, inGroup = true)) shouldBe false
+        SheetChipId.OUT_OF_SYNC.isVisibleIn(state(offersOutOfSync = true, isCasting = true)) shouldBe false
+        SheetChipId.OUT_OF_SYNC.isVisibleIn(state(offersOutOfSync = true, isLocalPlayback = true)) shouldBe false
+        val intro = IntroProgress(number = 1, count = 1)
+        SheetChipId.OUT_OF_SYNC.isVisibleIn(state(offersOutOfSync = true).copy(intro = intro)) shouldBe false
+    }
+
+    @Test
+    fun `solo with Out of sync, the bar holds the six the group's worst case does`() {
+        visibleSheetChips(state(offersOutOfSync = true)).map { it.id } shouldBe
+            listOf(
+                SheetChipId.AUDIO,
+                SheetChipId.SUBTITLES,
+                SheetChipId.SPEED,
+                SheetChipId.DISPLAY,
+                SheetChipId.QUALITY,
+                SheetChipId.OUT_OF_SYNC,
+            )
+    }
+
+    @Test
     fun `every chip opens a panel of its own, and every panel is one a chip opens`() {
         // A chip whose panel is shared with another would open the wrong picker; a panel no chip
         // names would be dead code in an exhaustive `when`.
@@ -222,13 +247,16 @@ class SheetChipSpecTest {
         sheetChipSpecs(state).single { it.id == this }.visible
 
     /**
-     * Every combination of the seven inputs the rules read — 128 states, impossible ones included.
+     * Every combination of the eight inputs the rules read — 256 states, impossible ones included.
      *
      * Deliberately unfiltered: casting while in a group cannot happen, but a maximum taken over a
      * *superset* of the reachable states can only over-estimate, which is the safe direction for
      * a width invariant.
      */
     private fun everyState(): List<PlayerUiState> =
+        BOOLEANS.flatMap { offersOutOfSync -> sevenInputStates(offersOutOfSync) }
+
+    private fun sevenInputStates(offersOutOfSync: Boolean): List<PlayerUiState> =
         BOOLEANS.flatMap { inGroup ->
             BOOLEANS.flatMap { hasQueue ->
                 BOOLEANS.flatMap { canSetSpeed ->
@@ -244,6 +272,7 @@ class SheetChipSpecTest {
                                         canSetSpeed = canSetSpeed,
                                         isCasting = isCasting,
                                         isLocalPlayback = isLocalPlayback,
+                                        offersOutOfSync = offersOutOfSync,
                                     )
                                 }
                             }
@@ -262,12 +291,14 @@ class SheetChipSpecTest {
         canSetSpeed: Boolean = true,
         isCasting: Boolean = false,
         isLocalPlayback: Boolean = false,
+        offersOutOfSync: Boolean = false,
     ) = PlayerUiState(
         audioTracks = List(audioTracks) { PlaybackTrack(index = it, label = "t$it", language = null, codec = null) },
         subtitleTracks =
             List(subtitleTracks) { PlaybackTrack(index = it, label = "s$it", language = null, codec = null) },
         canSetSpeed = canSetSpeed,
         isLocalPlayback = isLocalPlayback,
+        offersOutOfSync = offersOutOfSync,
         syncPlay = PlayerSyncPlayState(inGroup = inGroup, hasQueue = hasQueue),
         cast = PlayerCastState(isCasting = isCasting),
     )

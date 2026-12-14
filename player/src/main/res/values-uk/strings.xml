@@ -161,4 +161,12 @@
     <string name="player_error_unknown">Під час запуску відтворення сталася помилка.</string>
     <string name="player_error_unsupported_source">Цей елемент неможливо відтворити на цьому пристрої.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Розсинхрон</string>
+    <string name="player_out_of_sync_text">Видалити субтитри або дубляж, додані Jellyboost до цього файлу? Файл буде повернено до попереднього стану, і ці субтитри або дубляж більше не використовуватимуться для цього тайтлу.</string>
+    <string name="player_out_of_sync_confirm">Видалити</string>
+    <string name="player_out_of_sync_removed">Видалено. Дякуємо, що повідомили.</string>
+    <string name="player_out_of_sync_reverting">Попередній файл відновлюється. Це триватиме кілька хвилин.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost нічого не додавав до цього файлу.</string>
+    <string name="player_out_of_sync_failed">Зараз скасувати не вдалося. Спробуйте пізніше.</string>
 </resources>

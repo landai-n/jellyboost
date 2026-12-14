@@ -67,4 +67,73 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Terjadi kesalahan saat memuat item ini.</string>
+
+    <string name="detail_tracks_title">Audio dan subtitel</string>
+    <string name="detail_tracks_audio">Audio</string>
+    <string name="detail_tracks_subtitles">Subtitel</string>
+    <string name="detail_tracks_none">Tidak ada</string>
+    <string name="detail_tracks_original">Asli</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Versi yang lebih baik dapat menambahkan %1$s</string>
+    <string name="detail_tracks_looking_for">Mencari %1$s</string>
+    <string name="detail_tracks_list_and">%1$s dan %2$s</string>
+    <string name="detail_tracks_find_language">Cari %1$s</string>
+    <string name="detail_tracks_find_two">Cari %1$s dan %2$s</string>
+    <string name="detail_tracks_find_original">Cari yang asli</string>
+    <string name="detail_tracks_find_better">Cari versi yang lebih baik</string>
+    <string name="detail_tracks_find_spoken">Cari versi dengan %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="other">Cari versi dengan %1$s untuk %2$d episode</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">audio %1$s</string>
+    <string name="detail_tracks_gain_subtitles">subtitel %1$s</string>
+    <string name="detail_tracks_gain_original">audio asli</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="other">%1$d dari %2$d episode</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Menyiapkan</string>
+    <string name="detail_tracks_status_searching">Mencari</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Hampir siap</string>
+    <string name="detail_tracks_status_spoken">Mengambil versi yang lebih baik</string>
+    <string name="detail_tracks_stop">Berhenti</string>
+    <string name="detail_tracks_stop_spoken">Berhenti mencari versi yang lebih baik</string>
+    <string name="detail_tracks_updated">Diperbarui</string>
+    <string name="detail_tracks_nothing_found">Belum ada versi yang lebih baik. Salinan Anda tidak berubah.</string>
+    <string name="detail_tracks_failed">Gagal. Salinan Anda tidak berubah; coba lagi nanti.</string>
+    <string name="detail_tracks_not_searched">Versi dalam %1$s belum dicari.</string>
+    <string name="detail_tracks_searching_message">Mencari versi yang lebih baik. Anda dapat terus menonton sementara itu.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="other">%d hilang</item>
+    </plurals>
+    <string name="detail_missing_badge">Hilang</string>
+    <string name="detail_missing_requested">Diminta</string>
+    <string name="detail_missing_upcoming">Segera tayang</string>
+    <string name="detail_missing_downloading">Mengunduh %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Ketuk untuk meminta</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="other">%d episode</item>
+    </plurals>
+    <string name="detail_missing_season_title">Musim %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Episode %1$d</string>
+    <string name="detail_missing_airs">Tayang %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Hilang</string>
+    <string name="detail_missing_not_in_library">Tidak ada di pustaka</string>
+    <string name="detail_missing_request">Minta</string>
+    <string name="detail_missing_request_spoken">Minta episode %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Minta episode %1$d</string>
+    <string name="detail_missing_request_season_spoken">Minta musim %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="other">%d episode hilang</item>
+    </plurals>
+    <string name="detail_missing_request_all">Minta semua %1$d</string>
+    <string name="detail_missing_request_season_episodes">Minta episode yang hilang</string>
+    <string name="detail_missing_requested_episode">Episode diminta</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="other">%d episode diminta</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Musim %1$d diminta</string>
+    <string name="detail_missing_request_failed">Permintaan tidak dapat dikirim.</string>
 </resources>

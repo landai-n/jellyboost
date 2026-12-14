@@ -67,4 +67,73 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">เกิดข้อผิดพลาดขณะโหลดรายการนี้</string>
+
+    <string name="detail_tracks_title">เสียงและคำบรรยาย</string>
+    <string name="detail_tracks_audio">เสียง</string>
+    <string name="detail_tracks_subtitles">คำบรรยาย</string>
+    <string name="detail_tracks_none">ไม่มี</string>
+    <string name="detail_tracks_original">ต้นฉบับ</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">เวอร์ชันที่ดีกว่าอาจเพิ่ม %1$s</string>
+    <string name="detail_tracks_looking_for">กำลังค้นหา %1$s</string>
+    <string name="detail_tracks_list_and">%1$s และ %2$s</string>
+    <string name="detail_tracks_find_language">ค้นหา %1$s</string>
+    <string name="detail_tracks_find_two">ค้นหา %1$s และ %2$s</string>
+    <string name="detail_tracks_find_original">ค้นหาต้นฉบับ</string>
+    <string name="detail_tracks_find_better">ค้นหาเวอร์ชันที่ดีกว่า</string>
+    <string name="detail_tracks_find_spoken">ค้นหาเวอร์ชันที่มี%1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="other">ค้นหาเวอร์ชันที่มี%1$s สำหรับ %2$d ตอน</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">เสียง%1$s</string>
+    <string name="detail_tracks_gain_subtitles">คำบรรยาย%1$s</string>
+    <string name="detail_tracks_gain_original">เสียงต้นฉบับ</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="other">%1$d จาก %2$d ตอน</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">กำลังเตรียม</string>
+    <string name="detail_tracks_status_searching">กำลังค้นหา</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">เกือบพร้อมแล้ว</string>
+    <string name="detail_tracks_status_spoken">กำลังรับเวอร์ชันที่ดีกว่า</string>
+    <string name="detail_tracks_stop">หยุด</string>
+    <string name="detail_tracks_stop_spoken">หยุดค้นหาเวอร์ชันที่ดีกว่า</string>
+    <string name="detail_tracks_updated">อัปเดตแล้ว</string>
+    <string name="detail_tracks_nothing_found">ตอนนี้ยังไม่มีเวอร์ชันที่ดีกว่า สำเนาของคุณไม่เปลี่ยนแปลง</string>
+    <string name="detail_tracks_failed">ไม่สำเร็จ สำเนาของคุณไม่เปลี่ยนแปลง ลองอีกครั้งในภายหลัง</string>
+    <string name="detail_tracks_not_searched">ยังไม่มีการค้นหาเวอร์ชันภาษา%1$s</string>
+    <string name="detail_tracks_searching_message">กำลังค้นหาเวอร์ชันที่ดีกว่า คุณดูต่อไปได้ระหว่างนี้</string>
+    <plurals name="detail_missing_count">
+        <item quantity="other">ขาด %d</item>
+    </plurals>
+    <string name="detail_missing_badge">ขาด</string>
+    <string name="detail_missing_requested">ขอแล้ว</string>
+    <string name="detail_missing_upcoming">เร็วๆ นี้</string>
+    <string name="detail_missing_downloading">กำลังดาวน์โหลด %1$d%%</string>
+    <string name="detail_missing_tap_to_request">แตะเพื่อขอ</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="other">%d ตอน</item>
+    </plurals>
+    <string name="detail_missing_season_title">ซีซัน %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. ตอนที่ %1$d</string>
+    <string name="detail_missing_airs">ออกอากาศ %1$s</string>
+    <string name="detail_missing_suffix">%1$s · ขาด</string>
+    <string name="detail_missing_not_in_library">ไม่อยู่ในคลัง</string>
+    <string name="detail_missing_request">ขอ</string>
+    <string name="detail_missing_request_spoken">ขอตอนที่ %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">ขอตอนที่ %1$d</string>
+    <string name="detail_missing_request_season_spoken">ขอซีซัน %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="other">ขาด %d ตอน</item>
+    </plurals>
+    <string name="detail_missing_request_all">ขอทั้งหมด %1$d</string>
+    <string name="detail_missing_request_season_episodes">ขอตอนที่ขาด</string>
+    <string name="detail_missing_requested_episode">ขอตอนแล้ว</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="other">ขอแล้ว %d ตอน</item>
+    </plurals>
+    <string name="detail_missing_requested_season">ขอซีซัน %1$d แล้ว</string>
+    <string name="detail_missing_request_failed">ส่งคำขอไม่ได้</string>
 </resources>

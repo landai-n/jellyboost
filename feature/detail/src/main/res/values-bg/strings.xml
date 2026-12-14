@@ -75,4 +75,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Нещо се обърка при зареждането на този елемент.</string>
+
+    <string name="detail_tracks_title">Звук и субтитри</string>
+    <string name="detail_tracks_audio">Звук</string>
+    <string name="detail_tracks_subtitles">Субтитри</string>
+    <string name="detail_tracks_none">Няма</string>
+    <string name="detail_tracks_original">Оригинал</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">По-добра версия може да добави: %1$s</string>
+    <string name="detail_tracks_looking_for">Търсене: %1$s</string>
+    <string name="detail_tracks_list_and">%1$s и %2$s</string>
+    <string name="detail_tracks_find_language">Намери: %1$s</string>
+    <string name="detail_tracks_find_two">Намери: %1$s и %2$s</string>
+    <string name="detail_tracks_find_original">Намери оригинала</string>
+    <string name="detail_tracks_find_better">Намери по-добра версия</string>
+    <string name="detail_tracks_find_spoken">Намери версия с %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Намери версия с %1$s за %2$d епизод</item>
+        <item quantity="other">Намери версия с %1$s за %2$d епизода</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">звук: %1$s</string>
+    <string name="detail_tracks_gain_subtitles">субтитри: %1$s</string>
+    <string name="detail_tracks_gain_original">оригиналния звук</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d от %2$d епизод</item>
+        <item quantity="other">%1$d от %2$d епизода</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Подготовка</string>
+    <string name="detail_tracks_status_searching">Търсене</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Почти готово</string>
+    <string name="detail_tracks_status_spoken">Получаване на по-добрата версия</string>
+    <string name="detail_tracks_stop">Спри</string>
+    <string name="detail_tracks_stop_spoken">Спри търсенето на по-добра версия</string>
+    <string name="detail_tracks_updated">Обновено</string>
+    <string name="detail_tracks_nothing_found">Засега няма по-добра версия. Вашето копие е непроменено.</string>
+    <string name="detail_tracks_failed">Не се получи. Вашето копие е непроменено; опитайте отново по-късно.</string>
+    <string name="detail_tracks_not_searched">Версии на %1$s още не се търсят.</string>
+    <string name="detail_tracks_searching_message">Търсим по-добра версия. Междувременно можете да продължите да гледате.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">Липсва %d</item>
+        <item quantity="other">Липсват %d</item>
+    </plurals>
+    <string name="detail_missing_badge">Липсва</string>
+    <string name="detail_missing_requested">Заявено</string>
+    <string name="detail_missing_upcoming">Предстои</string>
+    <string name="detail_missing_downloading">Изтегляне %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Докоснете, за да заявите</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d епизод</item>
+        <item quantity="other">%d епизода</item>
+    </plurals>
+    <string name="detail_missing_season_title">Сезон %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Епизод %1$d</string>
+    <string name="detail_missing_airs">Излъчване на %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Липсва</string>
+    <string name="detail_missing_not_in_library">Не е в библиотеката</string>
+    <string name="detail_missing_request">Заяви</string>
+    <string name="detail_missing_request_spoken">Заяви епизод %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Заяви епизод %1$d</string>
+    <string name="detail_missing_request_season_spoken">Заяви сезон %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">Липсва %d епизод</item>
+        <item quantity="other">Липсват %d епизода</item>
+    </plurals>
+    <string name="detail_missing_request_all">Заяви всички %1$d</string>
+    <string name="detail_missing_request_season_episodes">Заяви липсващите епизоди</string>
+    <string name="detail_missing_requested_episode">Епизодът е заявен</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">Заявен %d епизод</item>
+        <item quantity="other">Заявени %d епизода</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Сезон %1$d е заявен</string>
+    <string name="detail_missing_request_failed">Заявката не можа да бъде изпратена.</string>
 </resources>

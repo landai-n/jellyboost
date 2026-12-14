@@ -8,12 +8,15 @@ import dev.jellyboost.core.common.model.LibraryView
 import dev.jellyboost.core.common.model.Person
 import dev.jellyboost.core.common.model.PersonKind
 import dev.jellyboost.core.common.model.UserData
+import dev.jellyboost.core.common.tracks.LanguageCodes
 import dev.jellyboost.core.network.toSdkInstant
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.BaseItemPerson
 import org.jellyfin.sdk.model.api.CollectionType
 import org.jellyfin.sdk.model.api.ImageType
+import org.jellyfin.sdk.model.api.MediaStream
+import org.jellyfin.sdk.model.api.MediaStreamType
 import org.jellyfin.sdk.model.api.NameGuidPair
 import org.jellyfin.sdk.model.api.UserItemDataDto
 import javax.inject.Inject
@@ -80,7 +83,7 @@ internal class ItemMapper
                 // A `PlaybackInfo`-shaped response leaves this null and names the container on the
                 // media source instead.
                 container = dto.container ?: dto.mediaSources?.firstOrNull()?.container,
-            )
+            ).withTrackLanguages(dto.mediaSources?.firstOrNull()?.mediaStreams ?: dto.mediaStreams)
 
         /** Preserves server order — the rows are already sorted server-side. */
         fun toDomain(dtos: List<BaseItemDto>): List<JellyfinItem> = dtos.map(::toDomain)
@@ -214,3 +217,22 @@ private fun UserItemDataDto?.toDomain(): UserData =
             lastPlayedDate = lastPlayedDate?.toSdkInstant(),
         )
     }
+
+/**
+ * The file's audio and subtitle languages (`releases/tracks.ts`' `tracksOf`): one code per language, in track
+ * order, forced subtitles left out. No stream at all leaves both unknown.
+ */
+internal fun JellyfinItem.withTrackLanguages(streams: List<MediaStream>?): JellyfinItem {
+    if (streams.isNullOrEmpty()) return this
+    return copy(
+        audioLanguages =
+            LanguageCodes.distinctCodes(streams.filter { it.type == MediaStreamType.AUDIO }.map { it.language }),
+        subtitleLanguages =
+            LanguageCodes.distinctCodes(
+                streams
+                    .filter { it.type == MediaStreamType.SUBTITLE }
+                    .filterNot { LanguageCodes.isForcedSubtitle(it.isForced, it.title) }
+                    .map { it.language },
+            ),
+    )
+}

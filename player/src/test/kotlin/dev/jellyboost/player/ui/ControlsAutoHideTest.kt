@@ -181,6 +181,7 @@ class PlayerActionsInteractionTest {
                 "repeat:None" to { actions.onSetGroupRepeat(SyncPlayRepeatMode.None) },
                 "leaveGroup" to { actions.onLeaveGroup() },
                 "skipIntros" to { actions.onSkipIntros() },
+                "outOfSync" to { actions.onOutOfSync() },
             )
 
         invocations.forEach { (_, invoke) -> invoke() }
@@ -207,5 +208,6 @@ class PlayerActionsInteractionTest {
             onSetGroupRepeat = { mode -> forwarded += "repeat:$mode" },
             onLeaveGroup = { forwarded += "leaveGroup" },
             onSkipIntros = { forwarded += "skipIntros" },
+            onOutOfSync = { forwarded += "outOfSync" },
         )
 }

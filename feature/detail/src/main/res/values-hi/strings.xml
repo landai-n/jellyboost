@@ -80,4 +80,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">इस आइटम को लोड करने में कुछ गड़बड़ हुई।</string>
+
+    <string name="detail_tracks_title">ऑडियो और सबटाइटल</string>
+    <string name="detail_tracks_audio">ऑडियो</string>
+    <string name="detail_tracks_subtitles">सबटाइटल</string>
+    <string name="detail_tracks_none">कोई नहीं</string>
+    <string name="detail_tracks_original">मूल</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">बेहतर संस्करण में %1$s जुड़ सकता है</string>
+    <string name="detail_tracks_looking_for">%1$s खोजा जा रहा है</string>
+    <string name="detail_tracks_list_and">%1$s और %2$s</string>
+    <string name="detail_tracks_find_language">%1$s खोजें</string>
+    <string name="detail_tracks_find_two">%1$s और %2$s खोजें</string>
+    <string name="detail_tracks_find_original">मूल खोजें</string>
+    <string name="detail_tracks_find_better">बेहतर संस्करण खोजें</string>
+    <string name="detail_tracks_find_spoken">%1$s वाला संस्करण खोजें</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">%2$d एपिसोड के लिए %1$s वाला संस्करण खोजें</item>
+        <item quantity="other">%2$d एपिसोड के लिए %1$s वाला संस्करण खोजें</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s ऑडियो</string>
+    <string name="detail_tracks_gain_subtitles">%1$s सबटाइटल</string>
+    <string name="detail_tracks_gain_original">मूल ऑडियो</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%2$d में से %1$d एपिसोड</item>
+        <item quantity="other">%2$d में से %1$d एपिसोड</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">तैयार हो रहा है</string>
+    <string name="detail_tracks_status_searching">खोजा जा रहा है</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">लगभग तैयार</string>
+    <string name="detail_tracks_status_spoken">बेहतर संस्करण लिया जा रहा है</string>
+    <string name="detail_tracks_stop">रोकें</string>
+    <string name="detail_tracks_stop_spoken">बेहतर संस्करण खोजना रोकें</string>
+    <string name="detail_tracks_updated">अपडेट हो गया</string>
+    <string name="detail_tracks_nothing_found">फ़िलहाल कोई बेहतर संस्करण नहीं है। आपकी कॉपी में कोई बदलाव नहीं हुआ।</string>
+    <string name="detail_tracks_failed">यह नहीं हो पाया। आपकी कॉपी में कोई बदलाव नहीं हुआ; बाद में दोबारा कोशिश करें।</string>
+    <string name="detail_tracks_not_searched">%1$s के संस्करण अभी नहीं खोजे जाते।</string>
+    <string name="detail_tracks_searching_message">बेहतर संस्करण खोजा जा रहा है। इस बीच आप देखना जारी रख सकते हैं।</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d गायब</item>
+        <item quantity="other">%d गायब</item>
+    </plurals>
+    <string name="detail_missing_badge">गायब</string>
+    <string name="detail_missing_requested">अनुरोध किया गया</string>
+    <string name="detail_missing_upcoming">जल्द आ रहा है</string>
+    <string name="detail_missing_downloading">डाउनलोड हो रहा है %1$d%%</string>
+    <string name="detail_missing_tap_to_request">अनुरोध करने के लिए टैप करें</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d एपिसोड</item>
+        <item quantity="other">%d एपिसोड</item>
+    </plurals>
+    <string name="detail_missing_season_title">सीज़न %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. एपिसोड %1$d</string>
+    <string name="detail_missing_airs">%1$s को प्रसारित होगा</string>
+    <string name="detail_missing_suffix">%1$s · गायब</string>
+    <string name="detail_missing_not_in_library">लाइब्रेरी में नहीं है</string>
+    <string name="detail_missing_request">अनुरोध करें</string>
+    <string name="detail_missing_request_spoken">एपिसोड %1$d, %2$s का अनुरोध करें</string>
+    <string name="detail_missing_request_unnamed_spoken">एपिसोड %1$d का अनुरोध करें</string>
+    <string name="detail_missing_request_season_spoken">सीज़न %1$d का अनुरोध करें</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d एपिसोड गायब</item>
+        <item quantity="other">%d एपिसोड गायब</item>
+    </plurals>
+    <string name="detail_missing_request_all">सभी %1$d का अनुरोध करें</string>
+    <string name="detail_missing_request_season_episodes">गायब एपिसोड का अनुरोध करें</string>
+    <string name="detail_missing_requested_episode">एपिसोड का अनुरोध किया गया</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d एपिसोड का अनुरोध किया गया</item>
+        <item quantity="other">%d एपिसोड का अनुरोध किया गया</item>
+    </plurals>
+    <string name="detail_missing_requested_season">सीज़न %1$d का अनुरोध किया गया</string>
+    <string name="detail_missing_request_failed">अनुरोध भेजा नहीं जा सका।</string>
 </resources>

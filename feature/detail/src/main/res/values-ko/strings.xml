@@ -72,4 +72,73 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">이 항목을 불러오는 중 문제가 발생했습니다.</string>
+
+    <string name="detail_tracks_title">오디오 및 자막</string>
+    <string name="detail_tracks_audio">오디오</string>
+    <string name="detail_tracks_subtitles">자막</string>
+    <string name="detail_tracks_none">없음</string>
+    <string name="detail_tracks_original">원본</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">더 나은 버전에서 %1$s 항목이 추가될 수 있습니다</string>
+    <string name="detail_tracks_looking_for">%1$s 검색 중</string>
+    <string name="detail_tracks_list_and">%1$s 및 %2$s</string>
+    <string name="detail_tracks_find_language">%1$s 찾기</string>
+    <string name="detail_tracks_find_two">%1$s 및 %2$s 찾기</string>
+    <string name="detail_tracks_find_original">원본 찾기</string>
+    <string name="detail_tracks_find_better">더 나은 버전 찾기</string>
+    <string name="detail_tracks_find_spoken">%1$s 포함 버전 찾기</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="other">%2$d개 에피소드용 %1$s 포함 버전 찾기</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s 오디오</string>
+    <string name="detail_tracks_gain_subtitles">%1$s 자막</string>
+    <string name="detail_tracks_gain_original">원본 오디오</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="other">에피소드 %2$d개 중 %1$d개</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">준비 중</string>
+    <string name="detail_tracks_status_searching">검색 중</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">거의 완료</string>
+    <string name="detail_tracks_status_spoken">더 나은 버전 가져오는 중</string>
+    <string name="detail_tracks_stop">중지</string>
+    <string name="detail_tracks_stop_spoken">더 나은 버전 찾기 중지</string>
+    <string name="detail_tracks_updated">업데이트됨</string>
+    <string name="detail_tracks_nothing_found">현재는 더 나은 버전이 없습니다. 사본은 변경되지 않았습니다.</string>
+    <string name="detail_tracks_failed">실패했습니다. 사본은 변경되지 않았습니다. 나중에 다시 시도하세요.</string>
+    <string name="detail_tracks_not_searched">%1$s 버전은 아직 검색하지 않습니다.</string>
+    <string name="detail_tracks_searching_message">더 나은 버전을 찾는 중입니다. 그동안 계속 시청할 수 있습니다.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="other">%d개 누락</item>
+    </plurals>
+    <string name="detail_missing_badge">누락</string>
+    <string name="detail_missing_requested">요청됨</string>
+    <string name="detail_missing_upcoming">공개 예정</string>
+    <string name="detail_missing_downloading">다운로드 중 %1$d%%</string>
+    <string name="detail_missing_tap_to_request">탭하여 요청</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="other">에피소드 %d개</item>
+    </plurals>
+    <string name="detail_missing_season_title">시즌 %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. 에피소드 %1$d</string>
+    <string name="detail_missing_airs">%1$s 방송</string>
+    <string name="detail_missing_suffix">%1$s · 누락</string>
+    <string name="detail_missing_not_in_library">라이브러리에 없음</string>
+    <string name="detail_missing_request">요청</string>
+    <string name="detail_missing_request_spoken">에피소드 %1$d, %2$s 요청</string>
+    <string name="detail_missing_request_unnamed_spoken">에피소드 %1$d 요청</string>
+    <string name="detail_missing_request_season_spoken">시즌 %1$d 요청</string>
+    <plurals name="detail_missing_header">
+        <item quantity="other">에피소드 %d개 누락</item>
+    </plurals>
+    <string name="detail_missing_request_all">%1$d개 모두 요청</string>
+    <string name="detail_missing_request_season_episodes">누락된 에피소드 요청</string>
+    <string name="detail_missing_requested_episode">에피소드를 요청했습니다</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="other">에피소드 %d개를 요청했습니다</item>
+    </plurals>
+    <string name="detail_missing_requested_season">시즌 %1$d을(를) 요청했습니다</string>
+    <string name="detail_missing_request_failed">요청을 보내지 못했습니다.</string>
 </resources>

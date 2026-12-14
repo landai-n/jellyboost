@@ -137,4 +137,12 @@
     <string name="player_error_unknown">Une erreur est survenue au démarrage de la lecture.</string>
     <string name="player_error_unsupported_source">Cet élément ne peut pas être lu sur cet appareil.</string>
     <string name="player_error_foreign_not_castable">Ce téléchargement appartient à un autre serveur, que la TV ne peut pas lire. Déconnectez-vous de la TV pour le lire sur cet appareil.</string>
+
+    <string name="player_out_of_sync">Désynchronisé</string>
+    <string name="player_out_of_sync_text">Supprimer les sous-titres ou le doublage ajoutés par Jellyboost à ce fichier ? Le fichier est remis tel quel, et ce sous-titre ou ce doublage ne sera plus utilisé pour ce titre.</string>
+    <string name="player_out_of_sync_confirm">Supprimer</string>
+    <string name="player_out_of_sync_removed">Supprimé. Merci de nous l\'avoir signalé.</string>
+    <string name="player_out_of_sync_reverting">Le fichier précédent est en cours de restauration. Cela prend quelques minutes.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost n\'a rien ajouté à ce fichier.</string>
+    <string name="player_out_of_sync_failed">Impossible d\'annuler pour le moment. Réessayez plus tard.</string>
 </resources>

@@ -202,6 +202,27 @@ sealed interface UserMessage {
     data class BatchFinished(
         val report: BatchReport,
     ) : UserMessage
+
+    /** The better version search and the missing requests, which only a Jellyboost server answers. */
+    sealed interface Jellyboost : UserMessage
+
+    /** The server took the better version search; the page keeps playing what it has meanwhile. */
+    data object BetterVersionSearching : Jellyboost
+
+    data object EpisodeRequested : Jellyboost
+
+    data class EpisodesRequested(
+        val count: Int,
+    ) : Jellyboost
+
+    data class SeasonRequested(
+        val number: Int,
+    ) : Jellyboost
+
+    /** [serverMessage] is the server's own sentence, shown as it is; `null` reads "The request could not be sent." */
+    data class RequestFailed(
+        val serverMessage: String?,
+    ) : Jellyboost
 }
 
 /**

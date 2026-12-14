@@ -7,6 +7,7 @@ import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.HighQuality
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.SyncProblem
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -24,6 +25,7 @@ internal enum class SheetChipId {
     QUEUE,
     DISPLAY,
     QUALITY,
+    OUT_OF_SYNC,
 }
 
 /**
@@ -50,6 +52,15 @@ internal fun sheetChipSpecs(state: PlayerUiState): List<SheetChipSpec> =
         SheetChipSpec(SheetChipId.QUEUE, state.syncPlay.inGroup && state.syncPlay.hasQueue),
         SheetChipSpec(SheetChipId.DISPLAY, !state.cast.isCasting),
         SheetChipSpec(SheetChipId.QUALITY, !state.isLocalPlayback),
+        // Not in a group: the file it reverts is the one every member is watching.
+        SheetChipSpec(
+            SheetChipId.OUT_OF_SYNC,
+            state.offersOutOfSync &&
+                !state.syncPlay.inGroup &&
+                !state.cast.isCasting &&
+                !state.isLocalPlayback &&
+                state.intro == null,
+        ),
     )
 
 internal fun visibleSheetChips(state: PlayerUiState): List<SheetChipSpec> = sheetChipSpecs(state).filter { it.visible }
@@ -70,6 +81,7 @@ internal val SheetChipId.icon: ImageVector
             SheetChipId.QUEUE -> Icons.AutoMirrored.Outlined.PlaylistPlay
             SheetChipId.DISPLAY -> Icons.Outlined.Tune
             SheetChipId.QUALITY -> Icons.Outlined.HighQuality
+            SheetChipId.OUT_OF_SYNC -> Icons.Outlined.SyncProblem
         }
 
 @Composable
@@ -82,6 +94,7 @@ internal fun SheetChipId.label(state: PlayerUiState): String =
         SheetChipId.QUEUE -> stringResource(R.string.player_syncplay_queue)
         SheetChipId.DISPLAY -> stringResource(R.string.player_display)
         SheetChipId.QUALITY -> stringResource(R.string.player_quality)
+        SheetChipId.OUT_OF_SYNC -> stringResource(R.string.player_out_of_sync)
     }
 
 /** Feeds the chip's `stateDescription`. */
@@ -95,6 +108,8 @@ internal fun SheetChipId.value(values: SheetChipValues): String? =
         // Two sliders rather than a selection: there is no single current value to speak.
         SheetChipId.DISPLAY -> null
         SheetChipId.QUALITY -> values.quality
+        // An action, not a setting.
+        SheetChipId.OUT_OF_SYNC -> null
     }
 
 /**
@@ -111,6 +126,7 @@ internal val SheetChipId.panel: PlayerPanel
             SheetChipId.GROUP -> PlayerPanel.GROUP
             SheetChipId.QUEUE -> PlayerPanel.QUEUE
             SheetChipId.DISPLAY -> PlayerPanel.DISPLAY
+            SheetChipId.OUT_OF_SYNC -> PlayerPanel.OUT_OF_SYNC
         }
 
 internal class SheetChipValues(

@@ -78,4 +78,85 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Došlo je do pogreške prilikom učitavanja ove stavke.</string>
+
+    <string name="detail_tracks_title">Zvuk i titlovi</string>
+    <string name="detail_tracks_audio">Zvuk</string>
+    <string name="detail_tracks_subtitles">Titlovi</string>
+    <string name="detail_tracks_none">Nema</string>
+    <string name="detail_tracks_original">Izvornik</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Bolja verzija može dodati: %1$s</string>
+    <string name="detail_tracks_looking_for">Traži se: %1$s</string>
+    <string name="detail_tracks_list_and">%1$s i %2$s</string>
+    <string name="detail_tracks_find_language">Pronađi: %1$s</string>
+    <string name="detail_tracks_find_two">Pronađi: %1$s i %2$s</string>
+    <string name="detail_tracks_find_original">Pronađi izvornik</string>
+    <string name="detail_tracks_find_better">Pronađi bolju verziju</string>
+    <string name="detail_tracks_find_spoken">Pronađi verziju s %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Pronađi verziju s %1$s za %2$d epizodu</item>
+        <item quantity="few">Pronađi verziju s %1$s za %2$d epizode</item>
+        <item quantity="other">Pronađi verziju s %1$s za %2$d epizoda</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">zvukom: %1$s</string>
+    <string name="detail_tracks_gain_subtitles">titlovima: %1$s</string>
+    <string name="detail_tracks_gain_original">izvornim zvukom</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d od %2$d epizode</item>
+        <item quantity="few">%1$d od %2$d epizode</item>
+        <item quantity="other">%1$d od %2$d epizoda</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Priprema</string>
+    <string name="detail_tracks_status_searching">Traženje</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Gotovo spremno</string>
+    <string name="detail_tracks_status_spoken">Dohvaćanje bolje verzije</string>
+    <string name="detail_tracks_stop">Zaustavi</string>
+    <string name="detail_tracks_stop_spoken">Prestani tražiti bolju verziju</string>
+    <string name="detail_tracks_updated">Ažurirano</string>
+    <string name="detail_tracks_nothing_found">Za sada nema bolje verzije. Vaša kopija ostaje nepromijenjena.</string>
+    <string name="detail_tracks_failed">Nije uspjelo. Vaša kopija ostaje nepromijenjena; pokušajte ponovno kasnije.</string>
+    <string name="detail_tracks_not_searched">Verzije na jeziku %1$s još se ne traže.</string>
+    <string name="detail_tracks_searching_message">Tražimo bolju verziju. U međuvremenu možete nastaviti gledati.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">Nedostaje: %d</item>
+        <item quantity="few">Nedostaje: %d</item>
+        <item quantity="other">Nedostaje: %d</item>
+    </plurals>
+    <string name="detail_missing_badge">Nedostaje</string>
+    <string name="detail_missing_requested">Zatraženo</string>
+    <string name="detail_missing_upcoming">Uskoro</string>
+    <string name="detail_missing_downloading">Preuzimanje %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Dodirnite za zahtjev</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d epizoda</item>
+        <item quantity="few">%d epizode</item>
+        <item quantity="other">%d epizoda</item>
+    </plurals>
+    <string name="detail_missing_season_title">Sezona %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Epizoda %1$d</string>
+    <string name="detail_missing_airs">Emitira se %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Nedostaje</string>
+    <string name="detail_missing_not_in_library">Nije u biblioteci</string>
+    <string name="detail_missing_request">Zatraži</string>
+    <string name="detail_missing_request_spoken">Zatraži epizodu %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Zatraži epizodu %1$d</string>
+    <string name="detail_missing_request_season_spoken">Zatraži sezonu %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">Nedostaje %d epizoda</item>
+        <item quantity="few">Nedostaju %d epizode</item>
+        <item quantity="other">Nedostaje %d epizoda</item>
+    </plurals>
+    <string name="detail_missing_request_all">Zatraži sve (%1$d)</string>
+    <string name="detail_missing_request_season_episodes">Zatraži epizode koje nedostaju</string>
+    <string name="detail_missing_requested_episode">Epizoda zatražena</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">Zatražena %d epizoda</item>
+        <item quantity="few">Zatražene %d epizode</item>
+        <item quantity="other">Zatraženo %d epizoda</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Sezona %1$d zatražena</string>
+    <string name="detail_missing_request_failed">Zahtjev nije bilo moguće poslati.</string>
 </resources>

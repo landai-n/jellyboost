@@ -137,4 +137,12 @@
     <string name="player_error_unknown">Algo deu errado ao iniciar a reprodução.</string>
     <string name="player_error_unsupported_source">Este item não pode ser reproduzido neste dispositivo.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Fora de sincronia</string>
+    <string name="player_out_of_sync_text">Remover as legendas ou a dublagem que o Jellyboost adicionou a este arquivo? O arquivo volta ao que era, e essa legenda ou dublagem não será mais usada para este título.</string>
+    <string name="player_out_of_sync_confirm">Remover</string>
+    <string name="player_out_of_sync_removed">Removido. Obrigado por avisar.</string>
+    <string name="player_out_of_sync_reverting">O arquivo anterior está sendo restaurado. Leva alguns minutos.</string>
+    <string name="player_out_of_sync_nothing">O Jellyboost não adicionou nada a este arquivo.</string>
+    <string name="player_out_of_sync_failed">Não foi possível desfazer agora. Tente novamente mais tarde.</string>
 </resources>

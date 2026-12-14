@@ -70,4 +70,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Zerbait gaizki joan da elementu hau kargatzean.</string>
+
+    <string name="detail_tracks_title">Audioa eta azpitituluak</string>
+    <string name="detail_tracks_audio">Audioa</string>
+    <string name="detail_tracks_subtitles">Azpitituluak</string>
+    <string name="detail_tracks_none">Bat ere ez</string>
+    <string name="detail_tracks_original">Jatorrizkoa</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Bertsio hobe batek hau gehi dezake: %1$s</string>
+    <string name="detail_tracks_looking_for">Bilatzen: %1$s</string>
+    <string name="detail_tracks_list_and">%1$s eta %2$s</string>
+    <string name="detail_tracks_find_language">Bilatu: %1$s</string>
+    <string name="detail_tracks_find_two">Bilatu: %1$s eta %2$s</string>
+    <string name="detail_tracks_find_original">Bilatu jatorrizkoa</string>
+    <string name="detail_tracks_find_better">Bilatu bertsio hobea</string>
+    <string name="detail_tracks_find_spoken">Bilatu %1$s duen bertsioa</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Bilatu %1$s duen bertsioa %2$d atalerako</item>
+        <item quantity="other">Bilatu %1$s duen bertsioa %2$d atalerako</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s audioa</string>
+    <string name="detail_tracks_gain_subtitles">%1$s azpitituluak</string>
+    <string name="detail_tracks_gain_original">jatorrizko audioa</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%2$d atalen %1$d</item>
+        <item quantity="other">%2$d atalen %1$d</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Prestatzen</string>
+    <string name="detail_tracks_status_searching">Bilatzen</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Ia prest</string>
+    <string name="detail_tracks_status_spoken">Bertsio hobea lortzen</string>
+    <string name="detail_tracks_stop">Gelditu</string>
+    <string name="detail_tracks_stop_spoken">Utzi bertsio hobea bilatzeari</string>
+    <string name="detail_tracks_updated">Eguneratuta</string>
+    <string name="detail_tracks_nothing_found">Oraingoz ez dago bertsio hoberik. Zure kopia ez da aldatu.</string>
+    <string name="detail_tracks_failed">Ez da funtzionatu. Zure kopia ez da aldatu; saiatu berriro geroago.</string>
+    <string name="detail_tracks_not_searched">%1$s hizkuntzako bertsioak ez dira oraindik bilatzen.</string>
+    <string name="detail_tracks_searching_message">Bertsio hobea bilatzen. Bitartean ikusten jarrai dezakezu.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d falta da</item>
+        <item quantity="other">%d falta dira</item>
+    </plurals>
+    <string name="detail_missing_badge">Falta da</string>
+    <string name="detail_missing_requested">Eskatuta</string>
+    <string name="detail_missing_upcoming">Laster</string>
+    <string name="detail_missing_downloading">Deskargatzen %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Ukitu eskatzeko</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d atal</item>
+        <item quantity="other">%d atal</item>
+    </plurals>
+    <string name="detail_missing_season_title">%1$d. denboraldia</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. %1$d. atala</string>
+    <string name="detail_missing_airs">%1$s(e)an emititzen da</string>
+    <string name="detail_missing_suffix">%1$s · Falta da</string>
+    <string name="detail_missing_not_in_library">Ez dago liburutegian</string>
+    <string name="detail_missing_request">Eskatu</string>
+    <string name="detail_missing_request_spoken">Eskatu %1$d. atala, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Eskatu %1$d. atala</string>
+    <string name="detail_missing_request_season_spoken">Eskatu %1$d. denboraldia</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d atal falta da</item>
+        <item quantity="other">%d atal falta dira</item>
+    </plurals>
+    <string name="detail_missing_request_all">Eskatu %1$d guztiak</string>
+    <string name="detail_missing_request_season_episodes">Eskatu falta diren atalak</string>
+    <string name="detail_missing_requested_episode">Atala eskatuta</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d atal eskatuta</item>
+        <item quantity="other">%d atal eskatuta</item>
+    </plurals>
+    <string name="detail_missing_requested_season">%1$d. denboraldia eskatuta</string>
+    <string name="detail_missing_request_failed">Ezin izan da eskaera bidali.</string>
 </resources>

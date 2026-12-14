@@ -134,4 +134,12 @@
     <string name="player_error_unknown">Oynatma başlatılırken bir şeyler ters gitti.</string>
     <string name="player_error_unsupported_source">Bu öğe bu cihazda oynatılamıyor.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Senkron dışı</string>
+    <string name="player_out_of_sync_text">Jellyboost\'un bu dosyaya eklediği altyazılar veya dublaj kaldırılsın mı? Dosya eski haline getirilir ve bu altyazı veya dublaj bu yapım için bir daha kullanılmaz.</string>
+    <string name="player_out_of_sync_confirm">Kaldır</string>
+    <string name="player_out_of_sync_removed">Kaldırıldı. Bildirdiğiniz için teşekkürler.</string>
+    <string name="player_out_of_sync_reverting">Önceki dosya geri yükleniyor. Birkaç dakika sürer.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost bu dosyaya hiçbir şey eklemedi.</string>
+    <string name="player_out_of_sync_failed">Şu anda geri alınamadı. Daha sonra tekrar deneyin.</string>
 </resources>

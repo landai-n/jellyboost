@@ -151,4 +151,12 @@
     <string name="player_error_unknown">Ойнатуды бастау кезінде бірдеңе дұрыс болмады.</string>
     <string name="player_error_unsupported_source">Бұл элементті осы құрылғыда ойнату мүмкін емес.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Үйлесімсіз</string>
+    <string name="player_out_of_sync_text">Jellyboost осы файлға қосқан субтитрлерді немесе дубляжды жою керек пе? Файл бұрынғы күйіне қайтарылады, ал бұл субтитр немесе дубляж осы тақырып үшін қайта қолданылмайды.</string>
+    <string name="player_out_of_sync_confirm">Жою</string>
+    <string name="player_out_of_sync_removed">Жойылды. Хабарлағаныңызға рахмет.</string>
+    <string name="player_out_of_sync_reverting">Алдыңғы файл қалпына келтірілуде. Бірнеше минут алады.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost бұл файлға ештеңе қоспаған.</string>
+    <string name="player_out_of_sync_failed">Қазір болдырмау мүмкін болмады. Кейінірек қайталап көріңіз.</string>
 </resources>

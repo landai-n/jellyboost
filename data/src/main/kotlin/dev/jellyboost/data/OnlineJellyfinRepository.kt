@@ -308,7 +308,7 @@ internal class OnlineJellyfinRepository
                         GetEpisodesRequest(
                             seriesId = UUID.fromString(seriesId),
                             seasonId = UUID.fromString(seasonId),
-                            fields = EPISODE_FIELDS,
+                            fields = SEASON_EPISODE_FIELDS,
                             enableImageTypes = CARD_IMAGE_TYPES,
                             imageTypeLimit = 1,
                             enableUserData = true,
@@ -553,6 +553,9 @@ internal class OnlineJellyfinRepository
 
             /** Episode rows draw a synopsis, so this is the one list request that pays for `OVERVIEW`. */
             val EPISODE_FIELDS = listOf(ItemFields.PRIMARY_IMAGE_ASPECT_RATIO, ItemFields.OVERVIEW)
+
+            /** A season's own list also names each episode's tracks: the page shows the season's languages. */
+            val SEASON_EPISODE_FIELDS = EPISODE_FIELDS + ItemFields.MEDIA_STREAMS
 
             /**
              * What `mediaTypes = [AUDIO]` names. One set for both resume rows, so *Continue watching*

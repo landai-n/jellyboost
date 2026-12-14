@@ -134,4 +134,12 @@
     <string name="player_error_unknown">Io misfunkciis dum komenco de ludado.</string>
     <string name="player_error_unsupported_source">Ĉi tiu ero ne ludeblas sur ĉi tiu aparato.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Nesinkrona</string>
+    <string name="player_out_of_sync_text">Ĉu forigi la subtitolojn aŭ la dublon, kiujn Jellyboost aldonis al ĉi tiu dosiero? La dosiero estos restarigita kiel antaŭe, kaj tiu subtitolo aŭ dublo ne plu estos uzata por ĉi tiu titolo.</string>
+    <string name="player_out_of_sync_confirm">Forigi</string>
+    <string name="player_out_of_sync_removed">Forigita. Dankon pro la sciigo.</string>
+    <string name="player_out_of_sync_reverting">La antaŭa dosiero estas restarigata. Tio daŭras kelkajn minutojn.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost aldonis nenion al ĉi tiu dosiero.</string>
+    <string name="player_out_of_sync_failed">Ne eblis malfari nun. Reprovu poste.</string>
 </resources>

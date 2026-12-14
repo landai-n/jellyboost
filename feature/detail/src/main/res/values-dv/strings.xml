@@ -75,4 +75,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">މި އައިޓަމް ލޯޑްކުރުމުގައި ގޯހެއް ދިމާވެއްޖެ.</string>
+
+    <string name="detail_tracks_title">އޯޑިއޯ އަދި ސަބްޓައިޓަލް</string>
+    <string name="detail_tracks_audio">އޯޑިއޯ</string>
+    <string name="detail_tracks_subtitles">ސަބްޓައިޓަލް</string>
+    <string name="detail_tracks_none">ނެތް</string>
+    <string name="detail_tracks_original">އަސްލު</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">ރަނގަޅު ވަރޝަނަކުން %1$s އިތުރުވެދާނެ</string>
+    <string name="detail_tracks_looking_for">%1$s ހޯދަމުން</string>
+    <string name="detail_tracks_list_and">%1$s އަދި %2$s</string>
+    <string name="detail_tracks_find_language">%1$s ހޯދާ</string>
+    <string name="detail_tracks_find_two">%1$s އަދި %2$s ހޯދާ</string>
+    <string name="detail_tracks_find_original">އަސްލު ހޯދާ</string>
+    <string name="detail_tracks_find_better">ރަނގަޅު ވަރޝަނެއް ހޯދާ</string>
+    <string name="detail_tracks_find_spoken">%1$s ހުރި ވަރޝަނެއް ހޯދާ</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">އެޕިސޯޑް %2$d އަށް %1$s ހުރި ވަރޝަނެއް ހޯދާ</item>
+        <item quantity="other">އެޕިސޯޑް %2$d އަށް %1$s ހުރި ވަރޝަނެއް ހޯދާ</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s އޯޑިއޯ</string>
+    <string name="detail_tracks_gain_subtitles">%1$s ސަބްޓައިޓަލް</string>
+    <string name="detail_tracks_gain_original">އަސްލު އޯޑިއޯ</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">އެޕިސޯޑް %2$d ގެ ތެރެއިން %1$d</item>
+        <item quantity="other">އެޕިސޯޑް %2$d ގެ ތެރެއިން %1$d</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">ތައްޔާރުވަނީ</string>
+    <string name="detail_tracks_status_searching">ހޯދަނީ</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">ގާތްގަނޑަކަށް ތައްޔާރު</string>
+    <string name="detail_tracks_status_spoken">ރަނގަޅު ވަރޝަން ލިބެމުން</string>
+    <string name="detail_tracks_stop">ހުއްޓާލާ</string>
+    <string name="detail_tracks_stop_spoken">ރަނގަޅު ވަރޝަން ހޯދުން ހުއްޓާލާ</string>
+    <string name="detail_tracks_updated">އަޕްޑޭޓްކުރެވިއްޖެ</string>
+    <string name="detail_tracks_nothing_found">މިހާރު ރަނގަޅު ވަރޝަނެއް ނެތް. ތިޔަބައިމީހުންގެ ކޮޕީ ބަދަލެއް ނުވޭ.</string>
+    <string name="detail_tracks_failed">ނާކާމިޔާބު. ތިޔަބައިމީހުންގެ ކޮޕީ ބަދަލެއް ނުވޭ؛ ފަހުން އަލުން މަސައްކަތް ކުރައްވާ.</string>
+    <string name="detail_tracks_not_searched">%1$s ގެ ވަރޝަންތައް އަދި ނުހޯދެއެވެ.</string>
+    <string name="detail_tracks_searching_message">ރަނގަޅު ވަރޝަނެއް ހޯދަނީ. މިދެވަނީ ބެލުން ކުރިއަށް ގެންދެވިދާނެ.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d ނެތް</item>
+        <item quantity="other">%d ނެތް</item>
+    </plurals>
+    <string name="detail_missing_badge">ނެތް</string>
+    <string name="detail_missing_requested">އެދިފައި</string>
+    <string name="detail_missing_upcoming">ކުރިއަށް އަންނަނީ</string>
+    <string name="detail_missing_downloading">ޑައުންލޯޑުވަނީ %1$d%%</string>
+    <string name="detail_missing_tap_to_request">އެދުމަށް ޓެޕްކުރައްވާ</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">އެޕިސޯޑް %d</item>
+        <item quantity="other">އެޕިސޯޑް %d</item>
+    </plurals>
+    <string name="detail_missing_season_title">ސީޒަން %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. އެޕިސޯޑް %1$d</string>
+    <string name="detail_missing_airs">%1$s ގައި ނަޝްރުވާނެ</string>
+    <string name="detail_missing_suffix">%1$s · ނެތް</string>
+    <string name="detail_missing_not_in_library">ލައިބްރަރީގައި ނެތް</string>
+    <string name="detail_missing_request">އެދެއްވާ</string>
+    <string name="detail_missing_request_spoken">އެޕިސޯޑް %1$d، %2$s އަށް އެދެއްވާ</string>
+    <string name="detail_missing_request_unnamed_spoken">އެޕިސޯޑް %1$d އަށް އެދެއްވާ</string>
+    <string name="detail_missing_request_season_spoken">ސީޒަން %1$d އަށް އެދެއްވާ</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">އެޕިސޯޑް %d ނެތް</item>
+        <item quantity="other">އެޕިސޯޑް %d ނެތް</item>
+    </plurals>
+    <string name="detail_missing_request_all">ހުރިހާ %1$d އަށް އެދެއްވާ</string>
+    <string name="detail_missing_request_season_episodes">ނެތް އެޕިސޯޑްތަކަށް އެދެއްވާ</string>
+    <string name="detail_missing_requested_episode">އެޕިސޯޑަށް އެދިފައި</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">އެޕިސޯޑް %d އަށް އެދިފައި</item>
+        <item quantity="other">އެޕިސޯޑް %d އަށް އެދިފައި</item>
+    </plurals>
+    <string name="detail_missing_requested_season">ސީޒަން %1$d އަށް އެދިފައި</string>
+    <string name="detail_missing_request_failed">އެދުން ފޮނުވޭކަށް ނުޖެހުނު.</string>
 </resources>

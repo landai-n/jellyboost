@@ -151,4 +151,12 @@
     <string name="player_error_unknown">Beim Starte vun der Widderginn ass eppes schif gelaf.</string>
     <string name="player_error_unsupported_source">Dëst Element kann op dësem Apparat net ofgespillt ginn.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Net synchron</string>
+    <string name="player_out_of_sync_text">Déi Ënnertitelen oder d\'Synchroniséierung, déi Jellyboost an dës Datei bäigesat huet, ewechhuelen? D\'Datei gëtt zréckgesat, wéi se war, an deen Ënnertitel oder déi Synchroniséierung gëtt fir dësen Titel net méi benotzt.</string>
+    <string name="player_out_of_sync_confirm">Ewechhuelen</string>
+    <string name="player_out_of_sync_removed">Ewechgeholl. Merci fir d\'Message.</string>
+    <string name="player_out_of_sync_reverting">Déi viregt Datei gëtt zréckgesat. Dat dauert e puer Minutten.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost huet näischt an dës Datei bäigesat.</string>
+    <string name="player_out_of_sync_failed">Konnt et elo net réckgängeg maachen. Probéier méi spéit nach eng Kéier.</string>
 </resources>

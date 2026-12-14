@@ -75,4 +75,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Diçka shkoi keq gjatë ngarkimit të këtij artikulli.</string>
+
+    <string name="detail_tracks_title">Audio dhe titrat</string>
+    <string name="detail_tracks_audio">Audio</string>
+    <string name="detail_tracks_subtitles">Titrat</string>
+    <string name="detail_tracks_none">Asnjë</string>
+    <string name="detail_tracks_original">Origjinal</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Një version më i mirë mund të shtojë %1$s</string>
+    <string name="detail_tracks_looking_for">Po kërkohet %1$s</string>
+    <string name="detail_tracks_list_and">%1$s dhe %2$s</string>
+    <string name="detail_tracks_find_language">Gjej %1$s</string>
+    <string name="detail_tracks_find_two">Gjej %1$s dhe %2$s</string>
+    <string name="detail_tracks_find_original">Gjej origjinalin</string>
+    <string name="detail_tracks_find_better">Gjej një version më të mirë</string>
+    <string name="detail_tracks_find_spoken">Gjej një version me %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Gjej një version me %1$s për %2$d episod</item>
+        <item quantity="other">Gjej një version me %1$s për %2$d episode</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">audio në %1$s</string>
+    <string name="detail_tracks_gain_subtitles">titra në %1$s</string>
+    <string name="detail_tracks_gain_original">audion origjinale</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d nga %2$d episod</item>
+        <item quantity="other">%1$d nga %2$d episode</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Po përgatitet</string>
+    <string name="detail_tracks_status_searching">Po kërkohet</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Pothuajse gati</string>
+    <string name="detail_tracks_status_spoken">Po merret versioni më i mirë</string>
+    <string name="detail_tracks_stop">Ndalo</string>
+    <string name="detail_tracks_stop_spoken">Ndalo kërkimin e një versioni më të mirë</string>
+    <string name="detail_tracks_updated">U përditësua</string>
+    <string name="detail_tracks_nothing_found">Asnjë version më i mirë për momentin. Kopja jote nuk ka ndryshuar.</string>
+    <string name="detail_tracks_failed">Nuk funksionoi. Kopja jote nuk ka ndryshuar; provo përsëri më vonë.</string>
+    <string name="detail_tracks_not_searched">Versionet në %1$s nuk kërkohen ende.</string>
+    <string name="detail_tracks_searching_message">Po kërkohet një version më i mirë. Mund të vazhdosh të shikosh ndërkohë.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d mungon</item>
+        <item quantity="other">%d mungojnë</item>
+    </plurals>
+    <string name="detail_missing_badge">Mungon</string>
+    <string name="detail_missing_requested">Kërkuar</string>
+    <string name="detail_missing_upcoming">Së shpejti</string>
+    <string name="detail_missing_downloading">Po shkarkohet %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Prek për të kërkuar</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d episod</item>
+        <item quantity="other">%d episode</item>
+    </plurals>
+    <string name="detail_missing_season_title">Sezoni %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Episodi %1$d</string>
+    <string name="detail_missing_airs">Transmetohet më %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Mungon</string>
+    <string name="detail_missing_not_in_library">Nuk është në bibliotekë</string>
+    <string name="detail_missing_request">Kërko</string>
+    <string name="detail_missing_request_spoken">Kërko episodin %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Kërko episodin %1$d</string>
+    <string name="detail_missing_request_season_spoken">Kërko sezonin %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">Mungon %d episod</item>
+        <item quantity="other">Mungojnë %d episode</item>
+    </plurals>
+    <string name="detail_missing_request_all">Kërko të gjitha %1$d</string>
+    <string name="detail_missing_request_season_episodes">Kërko episodet që mungojnë</string>
+    <string name="detail_missing_requested_episode">Episodi u kërkua</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d episod i kërkuar</item>
+        <item quantity="other">%d episode të kërkuara</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Sezoni %1$d u kërkua</string>
+    <string name="detail_missing_request_failed">Kërkesa nuk u dërgua dot.</string>
 </resources>

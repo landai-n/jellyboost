@@ -151,4 +151,12 @@
     <string name="player_error_unknown">Naka fór skeivt, tá avspælingin skuldi byrja.</string>
     <string name="player_error_unsupported_source">Hesin luturin kann ikki spælast á hesum tólinum.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Ikki samstilt</string>
+    <string name="player_out_of_sync_text">Strika undirtekstirnar ella talsetingina, sum Jellyboost legði afturat hesi fílu? Fílan verður sett aftur, sum hon var, og tann undirtekstur ella talseting verður ikki brúkt aftur til henda titulin.</string>
+    <string name="player_out_of_sync_confirm">Strika</string>
+    <string name="player_out_of_sync_removed">Strikað. Takk fyri boðini.</string>
+    <string name="player_out_of_sync_reverting">Undanfarna fílan verður sett aftur. Tað tekur nakrar minuttir.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost legði einki afturat hesi fílu.</string>
+    <string name="player_out_of_sync_failed">Kundi ikki angra júst nú. Royn aftur seinni.</string>
 </resources>

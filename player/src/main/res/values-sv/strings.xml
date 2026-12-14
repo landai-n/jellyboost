@@ -151,4 +151,12 @@
     <string name="player_error_unknown">Något gick fel när uppspelningen skulle starta.</string>
     <string name="player_error_unsupported_source">Det här objektet kan inte spelas upp på den här enheten.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Osynkad</string>
+    <string name="player_out_of_sync_text">Ta bort undertexterna eller dubbningen som Jellyboost lade till i den här filen? Filen återställs som den var, och den undertexten eller dubbningen används inte igen för den här titeln.</string>
+    <string name="player_out_of_sync_confirm">Ta bort</string>
+    <string name="player_out_of_sync_removed">Borttaget. Tack för att du sa till.</string>
+    <string name="player_out_of_sync_reverting">Den tidigare filen återställs. Det tar några minuter.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost lade inte till något i den här filen.</string>
+    <string name="player_out_of_sync_failed">Det gick inte att ångra just nu. Försök igen senare.</string>
 </resources>

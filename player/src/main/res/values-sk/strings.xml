@@ -161,4 +161,12 @@
     <string name="player_error_unknown">Pri spúšťaní prehrávania sa niečo pokazilo.</string>
     <string name="player_error_unsupported_source">Túto položku nie je možné na tomto zariadení prehrať.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Mimo synchronizácie</string>
+    <string name="player_out_of_sync_text">Odstrániť titulky alebo dabing, ktoré Jellyboost pridal do tohto súboru? Súbor sa vráti do pôvodného stavu a tieto titulky alebo tento dabing sa už pre tento titul nepoužijú.</string>
+    <string name="player_out_of_sync_confirm">Odstrániť</string>
+    <string name="player_out_of_sync_removed">Odstránené. Ďakujeme za upozornenie.</string>
+    <string name="player_out_of_sync_reverting">Predchádzajúci súbor sa obnovuje. Potrvá to niekoľko minút.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost do tohto súboru nič nepridal.</string>
+    <string name="player_out_of_sync_failed">Teraz sa to nedá vrátiť späť. Skúste to neskôr.</string>
 </resources>

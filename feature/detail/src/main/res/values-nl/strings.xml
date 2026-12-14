@@ -75,4 +75,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Er ging iets mis bij het laden van dit item.</string>
+
+    <string name="detail_tracks_title">Audio en ondertitels</string>
+    <string name="detail_tracks_audio">Audio</string>
+    <string name="detail_tracks_subtitles">Ondertitels</string>
+    <string name="detail_tracks_none">Geen</string>
+    <string name="detail_tracks_original">Origineel</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Een betere versie kan %1$s toevoegen</string>
+    <string name="detail_tracks_looking_for">Zoeken naar %1$s</string>
+    <string name="detail_tracks_list_and">%1$s en %2$s</string>
+    <string name="detail_tracks_find_language">%1$s zoeken</string>
+    <string name="detail_tracks_find_two">%1$s en %2$s zoeken</string>
+    <string name="detail_tracks_find_original">Het origineel zoeken</string>
+    <string name="detail_tracks_find_better">Een betere versie zoeken</string>
+    <string name="detail_tracks_find_spoken">Een versie met %1$s zoeken</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Een versie met %1$s zoeken voor %2$d aflevering</item>
+        <item quantity="other">Een versie met %1$s zoeken voor %2$d afleveringen</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s audio</string>
+    <string name="detail_tracks_gain_subtitles">%1$s ondertitels</string>
+    <string name="detail_tracks_gain_original">de originele audio</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d van %2$d aflevering</item>
+        <item quantity="other">%1$d van %2$d afleveringen</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Voorbereiden</string>
+    <string name="detail_tracks_status_searching">Zoeken</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Bijna klaar</string>
+    <string name="detail_tracks_status_spoken">De betere versie ophalen</string>
+    <string name="detail_tracks_stop">Stoppen</string>
+    <string name="detail_tracks_stop_spoken">Stoppen met zoeken naar een betere versie</string>
+    <string name="detail_tracks_updated">Bijgewerkt</string>
+    <string name="detail_tracks_nothing_found">Voorlopig geen betere versie. Je kopie is ongewijzigd.</string>
+    <string name="detail_tracks_failed">Dat is niet gelukt. Je kopie is ongewijzigd; probeer het later opnieuw.</string>
+    <string name="detail_tracks_not_searched">Er wordt nog niet naar versies in het %1$s gezocht.</string>
+    <string name="detail_tracks_searching_message">Zoeken naar een betere versie. Je kunt ondertussen blijven kijken.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d ontbreekt</item>
+        <item quantity="other">%d ontbreken</item>
+    </plurals>
+    <string name="detail_missing_badge">Ontbreekt</string>
+    <string name="detail_missing_requested">Aangevraagd</string>
+    <string name="detail_missing_upcoming">Binnenkort</string>
+    <string name="detail_missing_downloading">Downloaden %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Tik om aan te vragen</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d aflevering</item>
+        <item quantity="other">%d afleveringen</item>
+    </plurals>
+    <string name="detail_missing_season_title">Seizoen %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Aflevering %1$d</string>
+    <string name="detail_missing_airs">Uitzending op %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Ontbreekt</string>
+    <string name="detail_missing_not_in_library">Niet in de bibliotheek</string>
+    <string name="detail_missing_request">Aanvragen</string>
+    <string name="detail_missing_request_spoken">Aflevering %1$d aanvragen, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Aflevering %1$d aanvragen</string>
+    <string name="detail_missing_request_season_spoken">Seizoen %1$d aanvragen</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d aflevering ontbreekt</item>
+        <item quantity="other">%d afleveringen ontbreken</item>
+    </plurals>
+    <string name="detail_missing_request_all">Alle %1$d aanvragen</string>
+    <string name="detail_missing_request_season_episodes">De ontbrekende afleveringen aanvragen</string>
+    <string name="detail_missing_requested_episode">Aflevering aangevraagd</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d aflevering aangevraagd</item>
+        <item quantity="other">%d afleveringen aangevraagd</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Seizoen %1$d aangevraagd</string>
+    <string name="detail_missing_request_failed">De aanvraag kon niet worden verzonden.</string>
 </resources>

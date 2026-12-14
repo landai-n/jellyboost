@@ -151,4 +151,12 @@
     <string name="player_error_unknown">Jokin meni pieleen toistoa aloitettaessa.</string>
     <string name="player_error_unsupported_source">Tätä kohdetta ei voi toistaa tällä laitteella.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Ei synkassa</string>
+    <string name="player_out_of_sync_text">Poistetaanko tekstitykset tai dubbaus, jotka Jellyboost lisäsi tähän tiedostoon? Tiedosto palautetaan entiselleen, eikä kyseistä tekstitystä tai dubbausta käytetä enää tälle nimikkeelle.</string>
+    <string name="player_out_of_sync_confirm">Poista</string>
+    <string name="player_out_of_sync_removed">Poistettu. Kiitos ilmoituksesta.</string>
+    <string name="player_out_of_sync_reverting">Edellistä tiedostoa palautetaan. Se kestää muutaman minuutin.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost ei lisännyt tähän tiedostoon mitään.</string>
+    <string name="player_out_of_sync_failed">Peruuttaminen ei onnistu juuri nyt. Yritä myöhemmin uudelleen.</string>
 </resources>

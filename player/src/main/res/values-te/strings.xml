@@ -151,4 +151,12 @@
     <string name="player_error_unknown">ప్లేబ్యాక్ ప్రారంభించడంలో ఏదో తప్పు జరిగింది.</string>
     <string name="player_error_unsupported_source">ఈ అంశాన్ని ఈ పరికరంలో ప్లే చేయలేరు.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">సింక్ కాలేదు</string>
+    <string name="player_out_of_sync_text">ఈ ఫైల్‌కు Jellyboost జోడించిన ఉపశీర్షికలు లేదా డబ్‌ను తొలగించాలా? ఫైల్ మునుపటి స్థితికి తిరిగి వస్తుంది, ఆ ఉపశీర్షిక లేదా డబ్ ఈ శీర్షికకు మళ్లీ ఉపయోగించబడదు.</string>
+    <string name="player_out_of_sync_confirm">తొలగించండి</string>
+    <string name="player_out_of_sync_removed">తొలగించబడింది. తెలియజేసినందుకు ధన్యవాదాలు.</string>
+    <string name="player_out_of_sync_reverting">మునుపటి ఫైల్ తిరిగి ఉంచబడుతోంది. దీనికి కొన్ని నిమిషాలు పడుతుంది.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost ఈ ఫైల్‌కు ఏమీ జోడించలేదు.</string>
+    <string name="player_out_of_sync_failed">ఇప్పుడు రద్దు చేయలేకపోయాము. తర్వాత మళ్లీ ప్రయత్నించండి.</string>
 </resources>

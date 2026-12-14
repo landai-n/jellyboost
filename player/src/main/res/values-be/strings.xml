@@ -161,4 +161,12 @@
     <string name="player_error_unknown">Пры запуску прайгравання нешта пайшло не так.</string>
     <string name="player_error_unsupported_source">Гэты элемент немагчыма прайграць на гэтай прыладзе.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Рассінхрон</string>
+    <string name="player_out_of_sync_text">Выдаліць субцітры або дубляж, дададзеныя Jellyboost у гэты файл? Файл будзе вернуты да папярэдняга стану, і гэтыя субцітры або дубляж больш не будуць выкарыстоўвацца для гэтага тайтла.</string>
+    <string name="player_out_of_sync_confirm">Выдаліць</string>
+    <string name="player_out_of_sync_removed">Выдалена. Дзякуй, што паведамілі.</string>
+    <string name="player_out_of_sync_reverting">Папярэдні файл аднаўляецца. Гэта зойме некалькі хвілін.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost нічога не дадаваў у гэты файл.</string>
+    <string name="player_out_of_sync_failed">Цяпер адмяніць не ўдалося. Паспрабуйце пазней.</string>
 </resources>

@@ -1,5 +1,6 @@
 package dev.jellyboost.core.network.jellyboost
 
+import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.runCatchingUnlessCancelled
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -63,3 +64,17 @@ private fun JsonObject.stringField(name: String): String? =
         .firstOrNull { it.isNotEmpty() }
 
 private val MESSAGE_FIELDS = listOf("message", "detail", "title")
+
+/**
+ * The sentence a Jellyboost server gave with a refusal (`{message}`, `{reason, message}`), to show as it is; `null`
+ * when it gave none or the failure did not come from the server.
+ */
+internal fun AppError.jellyboostServerMessage(): String? {
+    val cause =
+        when (this) {
+            is AppError.Server -> cause
+            is AppError.Unauthorized -> cause
+            else -> null
+        }
+    return (cause as? JellyboostHttpException)?.serverMessage?.takeIf { it.isNotBlank() }
+}

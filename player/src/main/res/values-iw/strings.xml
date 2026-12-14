@@ -158,4 +158,12 @@
     <string name="player_error_unknown">משהו השתבש בהתחלת ההפעלה.</string>
     <string name="player_error_unsupported_source">לא ניתן להפעיל את הפריט הזה במכשיר הזה.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">לא מסונכרן</string>
+    <string name="player_out_of_sync_text">להסיר את הכתוביות או הדיבוב ש-Jellyboost הוסיף לקובץ הזה? הקובץ יוחזר למצבו הקודם, והכתוביות או הדיבוב האלה לא ישמשו שוב עבור התוכן הזה.</string>
+    <string name="player_out_of_sync_confirm">הסר</string>
+    <string name="player_out_of_sync_removed">הוסר. תודה שהודעת לנו.</string>
+    <string name="player_out_of_sync_reverting">הקובץ הקודם משוחזר. זה לוקח כמה דקות.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost לא הוסיף דבר לקובץ הזה.</string>
+    <string name="player_out_of_sync_failed">לא ניתן לבטל כרגע. נסה שוב מאוחר יותר.</string>
 </resources>

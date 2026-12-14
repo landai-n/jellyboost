@@ -156,4 +156,12 @@
     <string name="player_error_unknown">Došlo je do pogreške prilikom pokretanja reprodukcije.</string>
     <string name="player_error_unsupported_source">Ova se stavka ne može reproducirati na ovom uređaju.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Nije sinkronizirano</string>
+    <string name="player_out_of_sync_text">Ukloniti titlove ili sinkronizaciju koje je Jellyboost dodao ovoj datoteci? Datoteka će se vratiti u prvotno stanje, a ti titlovi ili ta sinkronizacija više se neće koristiti za ovaj naslov.</string>
+    <string name="player_out_of_sync_confirm">Ukloni</string>
+    <string name="player_out_of_sync_removed">Uklonjeno. Hvala na dojavi.</string>
+    <string name="player_out_of_sync_reverting">Prethodna datoteka se vraća. To traje nekoliko minuta.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost nije dodao ništa ovoj datoteci.</string>
+    <string name="player_out_of_sync_failed">Trenutačno nije moguće poništiti. Pokušajte ponovno kasnije.</string>
 </resources>

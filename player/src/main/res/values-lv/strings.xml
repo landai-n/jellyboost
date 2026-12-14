@@ -156,4 +156,12 @@
     <string name="player_error_unknown">Sākot atskaņošanu, kaut kas nogāja greizi.</string>
     <string name="player_error_unsupported_source">Šo vienumu šajā ierīcē nevar atskaņot.</string>
     <string name="player_error_foreign_not_castable">This download belongs to another server, which the TV can’t play from. Disconnect from the TV to play it on this device.</string>
+
+    <string name="player_out_of_sync">Nav sinhronizēts</string>
+    <string name="player_out_of_sync_text">Vai noņemt subtitrus vai dublāžu, ko Jellyboost pievienoja šim failam? Fails tiks atjaunots tādā, kāds tas bija, un šie subtitri vai dublāža šim nosaukumam vairs netiks izmantoti.</string>
+    <string name="player_out_of_sync_confirm">Noņemt</string>
+    <string name="player_out_of_sync_removed">Noņemts. Paldies, ka pastāstījāt.</string>
+    <string name="player_out_of_sync_reverting">Iepriekšējais fails tiek atjaunots. Tas aizņem dažas minūtes.</string>
+    <string name="player_out_of_sync_nothing">Jellyboost šim failam neko nepievienoja.</string>
+    <string name="player_out_of_sync_failed">Pašlaik atsaukt neizdevās. Mēģiniet vēlāk vēlreiz.</string>
 </resources>

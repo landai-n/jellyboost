@@ -81,4 +81,91 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Pri načítavaní tejto položky sa niečo pokazilo.</string>
+
+    <string name="detail_tracks_title">Zvuk a titulky</string>
+    <string name="detail_tracks_audio">Zvuk</string>
+    <string name="detail_tracks_subtitles">Titulky</string>
+    <string name="detail_tracks_none">Žiadne</string>
+    <string name="detail_tracks_original">Pôvodný</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Lepšia verzia môže pridať: %1$s</string>
+    <string name="detail_tracks_looking_for">Hľadanie: %1$s</string>
+    <string name="detail_tracks_list_and">%1$s a %2$s</string>
+    <string name="detail_tracks_find_language">Nájsť: %1$s</string>
+    <string name="detail_tracks_find_two">Nájsť: %1$s a %2$s</string>
+    <string name="detail_tracks_find_original">Nájsť originál</string>
+    <string name="detail_tracks_find_better">Nájsť lepšiu verziu</string>
+    <string name="detail_tracks_find_spoken">Nájsť verziu s %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Nájsť verziu s %1$s pre %2$d epizódu</item>
+        <item quantity="few">Nájsť verziu s %1$s pre %2$d epizódy</item>
+        <item quantity="many">Nájsť verziu s %1$s pre %2$d epizódy</item>
+        <item quantity="other">Nájsť verziu s %1$s pre %2$d epizód</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">zvukom: %1$s</string>
+    <string name="detail_tracks_gain_subtitles">titulkami: %1$s</string>
+    <string name="detail_tracks_gain_original">pôvodným zvukom</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d z %2$d epizódy</item>
+        <item quantity="few">%1$d z %2$d epizód</item>
+        <item quantity="many">%1$d z %2$d epizódy</item>
+        <item quantity="other">%1$d z %2$d epizód</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Príprava</string>
+    <string name="detail_tracks_status_searching">Hľadanie</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Takmer hotovo</string>
+    <string name="detail_tracks_status_spoken">Získavanie lepšej verzie</string>
+    <string name="detail_tracks_stop">Zastaviť</string>
+    <string name="detail_tracks_stop_spoken">Prestať hľadať lepšiu verziu</string>
+    <string name="detail_tracks_updated">Aktualizované</string>
+    <string name="detail_tracks_nothing_found">Zatiaľ žiadna lepšia verzia. Vaša kópia zostáva nezmenená.</string>
+    <string name="detail_tracks_failed">Nepodarilo sa. Vaša kópia zostáva nezmenená; skúste to neskôr.</string>
+    <string name="detail_tracks_not_searched">Verzie v jazyku %1$s sa zatiaľ nehľadajú.</string>
+    <string name="detail_tracks_searching_message">Hľadáme lepšiu verziu. Medzitým môžete pokračovať v sledovaní.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">Chýba: %d</item>
+        <item quantity="few">Chýba: %d</item>
+        <item quantity="many">Chýba: %d</item>
+        <item quantity="other">Chýba: %d</item>
+    </plurals>
+    <string name="detail_missing_badge">Chýba</string>
+    <string name="detail_missing_requested">Vyžiadané</string>
+    <string name="detail_missing_upcoming">Pripravuje sa</string>
+    <string name="detail_missing_downloading">Sťahovanie %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Ťuknutím vyžiadate</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d epizóda</item>
+        <item quantity="few">%d epizódy</item>
+        <item quantity="many">%d epizódy</item>
+        <item quantity="other">%d epizód</item>
+    </plurals>
+    <string name="detail_missing_season_title">Séria %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Epizóda %1$d</string>
+    <string name="detail_missing_airs">Vysielanie: %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Chýba</string>
+    <string name="detail_missing_not_in_library">Nie je v knižnici</string>
+    <string name="detail_missing_request">Vyžiadať</string>
+    <string name="detail_missing_request_spoken">Vyžiadať epizódu %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Vyžiadať epizódu %1$d</string>
+    <string name="detail_missing_request_season_spoken">Vyžiadať sériu %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">Chýba %d epizóda</item>
+        <item quantity="few">Chýbajú %d epizódy</item>
+        <item quantity="many">Chýba %d epizódy</item>
+        <item quantity="other">Chýba %d epizód</item>
+    </plurals>
+    <string name="detail_missing_request_all">Vyžiadať všetko (%1$d)</string>
+    <string name="detail_missing_request_season_episodes">Vyžiadať chýbajúce epizódy</string>
+    <string name="detail_missing_requested_episode">Epizóda vyžiadaná</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">Vyžiadaná %d epizóda</item>
+        <item quantity="few">Vyžiadané %d epizódy</item>
+        <item quantity="many">Vyžiadané %d epizódy</item>
+        <item quantity="other">Vyžiadaných %d epizód</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Séria %1$d vyžiadaná</string>
+    <string name="detail_missing_request_failed">Požiadavku sa nepodarilo odoslať.</string>
 </resources>

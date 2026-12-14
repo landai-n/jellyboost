@@ -134,6 +134,69 @@ internal class JellyboostApi
             )
         }
 
+        /** 403 not allowed to search; 404 an item the server does not rank; 503 the grab service not set up or down. */
+        suspend fun releases(
+            identity: SessionIdentity,
+            itemId: String,
+        ): AppResult<JellyboostReleasesItemDto> =
+            send(identity, { "$RELEASES/${idSegment(itemId)}" }, body = null, JellyboostReleasesItemDto.serializer())
+
+        /** 409 with reason `no-files` or `already-best`; otherwise as [releases]. */
+        suspend fun searchRelease(
+            identity: SessionIdentity,
+            itemId: String,
+        ): AppResult<JellyboostReleasesSearchDto> =
+            send(
+                identity,
+                { "$RELEASES/${idSegment(itemId)}/Search" },
+                body = EMPTY_BODY,
+                JellyboostReleasesSearchDto.serializer(),
+            )
+
+        suspend fun cancelReleaseSearch(
+            identity: SessionIdentity,
+            itemId: String,
+        ): AppResult<JellyboostReleasesCancelDto> =
+            send(
+                identity,
+                { "$RELEASES/${idSegment(itemId)}/Search" },
+                body = null,
+                JellyboostReleasesCancelDto.serializer(),
+                method = Method.DELETE,
+            )
+
+        /** Any signed-in account; 404 with reason `nothing-to-undo` when Jellyboost added nothing to the file. */
+        suspend fun outOfSync(
+            identity: SessionIdentity,
+            itemId: String,
+        ): AppResult<JellyboostReleasesRevertDto> =
+            send(
+                identity,
+                { "$RELEASES/${idSegment(itemId)}/OutOfSync" },
+                body = EMPTY_BODY,
+                JellyboostReleasesRevertDto.serializer(),
+            )
+
+        /** A series or a season; 401/404/502/503 mean nothing to show. */
+        suspend fun missing(
+            identity: SessionIdentity,
+            itemId: String,
+        ): AppResult<JellyboostMissingDto> =
+            send(identity, { "$MISSING/${idSegment(itemId)}" }, body = null, JellyboostMissingDto.serializer())
+
+        /** 400 nothing to ask for; 403 may not request; 409 a sentence saying why not (the error's message). */
+        suspend fun requestMissing(
+            identity: SessionIdentity,
+            itemId: String,
+            request: JellyboostMissingRequestDto,
+        ): AppResult<JellyboostMessageDto> =
+            send(
+                identity,
+                { "$MISSING/${idSegment(itemId)}/Request" },
+                body = JellyboostRequestJson.encodeToString(JellyboostMissingRequestDto.serializer(), request),
+                JellyboostMessageDto.serializer(),
+            )
+
         /**
          * The method defaults to `GET` when [body] is `null`, else `POST` of that JSON; a `DELETE` carries no body.
          */
@@ -182,6 +245,8 @@ internal class JellyboostApi
             /** What jellyfin-web sends: the server's `CamelCaseJsonProfileFormatter` keys on the profile. */
             const val CAMEL_CASE_JSON = "application/json; profile=\"CamelCase\""
             const val PRUNE = "/Jellyboost/Prune"
+            const val RELEASES = "/Jellyboost/Releases"
+            const val MISSING = "/Jellyboost/Discover/Missing"
             const val EMPTY_BODY = ""
             val JSON = "application/json".toMediaType()
             val HTTP_SUCCESS = 200..299

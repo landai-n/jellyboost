@@ -91,9 +91,15 @@ style:
     active: true
     includes:
       - '**/app/src/main/**'
+      - '**/app/src/oss/**'
+      - '**/app/src/play/**'
       - '**/core/ui/src/main/**'
       - '**/feature/*/src/main/**'
+      - '**/feature/*/src/oss/**'
+      - '**/feature/*/src/play/**'
       - '**/player/src/main/**/ui/**'
+      - '**/player/src/oss/**/ui/**'
+      - '**/player/src/play/**/ui/**'
     excludes:
       # The two pre-existing violations the ARCH-3 extension uncovered, each with its fix:
       #  - `TrickplayPreview.kt` reads `ApiClient.QUERY_ACCESS_TOKEN` to strip the access token out

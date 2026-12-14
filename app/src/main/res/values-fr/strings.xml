@@ -11,6 +11,7 @@
     <string name="nav_downloads">Téléchargements</string>
     <string name="offline_no_network">Aucun réseau — affichage des contenus téléchargés</string>
     <string name="offline_server_unreachable">Impossible de joindre le serveur — affichage des contenus téléchargés</string>
+    <string name="offline_server_incompatible">%1$s utilise Jellyfin %2$s. Cette application nécessite la version %3$s ou ultérieure — affichage des contenus téléchargés</string>
     <string name="offline_forced">Le mode hors ligne est activé — affichage des contenus téléchargés</string>
     <string name="offline_go_online">Se reconnecter</string>
     <string name="syncplay_groups_action">Groupes SyncPlay</string>

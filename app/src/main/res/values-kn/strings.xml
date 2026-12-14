@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">ನೆಟ್‌ವರ್ಕ್ ಇಲ್ಲ — ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಮಾಧ್ಯಮವನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ</string>
     <string name="offline_server_unreachable">ಸರ್ವರ್ ಅನ್ನು ತಲುಪಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ — ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಮಾಧ್ಯಮವನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ</string>
+    <string name="offline_server_incompatible">%1$s Jellyfin %2$s ಅನ್ನು ಚಲಾಯಿಸುತ್ತಿದೆ. ಈ ಆ್ಯಪ್‌ಗೆ %3$s ಅಥವಾ ನಂತರದ ಆವೃತ್ತಿ ಬೇಕು — ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಮಾಧ್ಯಮವನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ</string>
     <string name="offline_forced">ಆಫ್‌ಲೈನ್ ಮೋಡ್ ಆನ್ ಆಗಿದೆ — ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಮಾಧ್ಯಮವನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ</string>
     <string name="offline_go_online">ಆನ್‌ಲೈನ್‌ಗೆ ಹೋಗಿ</string>
 

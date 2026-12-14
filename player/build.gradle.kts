@@ -55,4 +55,9 @@ dependencies {
     // `TrickplayPreview` builds its own `ImageRequest` (a token-stripped cache key), so it names
     // `coil3` types directly. Declared here since `:core:ui` does not export Coil as `api`.
     implementation(libs.coil.compose)
+
+    // The SDK's inline request helpers (`ApiClient.delete`, used by `SdkPlayerApi`) build a kotlin-logging
+    // logger in this module's own bytecode; local unit tests lose slf4j-api with the excluded Android binding
+    // (root build file), so the no-op provider puts it back, as in `:core:network`.
+    testRuntimeOnly(libs.slf4j.nop)
 }

@@ -111,7 +111,7 @@ class ConnectionStateProviderTest {
 
     @BeforeEach
     fun setUp() {
-        coEvery { probe.isServerReachable() } returns true
+        coEvery { probe.probeServer() } returns ServerProbeResult.Reachable
     }
 
     @AfterEach
@@ -199,7 +199,7 @@ class ConnectionStateProviderTest {
     @Test
     fun `reports the server unreachable when the network is up but the probe fails`() =
         connectivityTest {
-            coEvery { probe.isServerReachable() } returns false
+            coEvery { probe.probeServer() } returns ServerProbeResult.Unreachable
 
             val provider = newSignedInProvider()
 
@@ -232,7 +232,7 @@ class ConnectionStateProviderTest {
     @Test
     fun `no network outranks an unreachable server`() =
         connectivityTest {
-            coEvery { probe.isServerReachable() } returns false
+            coEvery { probe.probeServer() } returns ServerProbeResult.Unreachable
             val provider = newSignedInProvider()
             provider.state.value shouldBe ConnectionState.OFFLINE_SERVER_UNREACHABLE
 
@@ -260,7 +260,7 @@ class ConnectionStateProviderTest {
         connectivityTest {
             newSignedInProvider()
 
-            coVerify(exactly = 1) { probe.isServerReachable() }
+            coVerify(exactly = 1) { probe.probeServer() }
         }
 
     @Test
@@ -273,7 +273,7 @@ class ConnectionStateProviderTest {
             hasNetworkFlow.value = true
             settle()
 
-            coVerify(exactly = 2) { probe.isServerReachable() }
+            coVerify(exactly = 2) { probe.probeServer() }
         }
 
     @Test
@@ -287,7 +287,7 @@ class ConnectionStateProviderTest {
             settle()
 
             // Restored-session probe + the first failure + one for the whole burst — not ten.
-            coVerify(exactly = 3) { probe.isServerReachable() }
+            coVerify(exactly = 3) { probe.probeServer() }
         }
 
     @Test
@@ -301,21 +301,21 @@ class ConnectionStateProviderTest {
             advanceTimeBy(ConnectionStateProvider.PROBE_DEBOUNCE_MS / 2)
             runCurrent()
 
-            coVerify(exactly = 2) { probe.isServerReachable() }
+            coVerify(exactly = 2) { probe.probeServer() }
 
             settle()
 
-            coVerify(exactly = 3) { probe.isServerReachable() }
+            coVerify(exactly = 3) { probe.probeServer() }
         }
 
     @Test
     fun `recovers to online when a refresh finds the server again`() =
         connectivityTest {
-            coEvery { probe.isServerReachable() } returns false
+            coEvery { probe.probeServer() } returns ServerProbeResult.Unreachable
             val provider = newSignedInProvider()
             provider.state.value shouldBe ConnectionState.OFFLINE_SERVER_UNREACHABLE
 
-            coEvery { probe.isServerReachable() } returns true
+            coEvery { probe.probeServer() } returns ServerProbeResult.Reachable
             provider.refresh()
             settle()
 
@@ -325,37 +325,37 @@ class ConnectionStateProviderTest {
     @Test
     fun `re-probes when a session appears, with no connectivity change at all`() =
         connectivityTest {
-            coEvery { probe.isServerReachable() } returns false
+            coEvery { probe.probeServer() } returns ServerProbeResult.Unreachable
             val provider = newProvider()
             settle()
             sessionStateHolder.update(SessionState.LoggedOut)
             settle()
             provider.state.value shouldBe ConnectionState.OFFLINE_SERVER_UNREACHABLE
 
-            coEvery { probe.isServerReachable() } returns true
+            coEvery { probe.probeServer() } returns ServerProbeResult.Reachable
             sessionStateHolder.update(loggedIn())
             settle()
 
             provider.state.value shouldBe ConnectionState.ONLINE
-            coVerify(exactly = 2) { probe.isServerReachable() }
+            coVerify(exactly = 2) { probe.probeServer() }
         }
 
     @Test
     fun `keeps the launch optimism while the session is still unknown`() =
         connectivityTest {
-            coEvery { probe.isServerReachable() } returns false
+            coEvery { probe.probeServer() } returns ServerProbeResult.Unreachable
 
             val provider = newProvider()
             settle()
 
             provider.state.value shouldBe ConnectionState.ONLINE
-            coVerify(exactly = 0) { probe.isServerReachable() }
+            coVerify(exactly = 0) { probe.probeServer() }
         }
 
     @Test
     fun `probes as soon as the restore publishes a session, and applies the verdict`() =
         connectivityTest {
-            coEvery { probe.isServerReachable() } returns false
+            coEvery { probe.probeServer() } returns ServerProbeResult.Unreachable
             val provider = newProvider()
             settle()
 
@@ -363,7 +363,7 @@ class ConnectionStateProviderTest {
             settle()
 
             provider.state.value shouldBe ConnectionState.OFFLINE_SERVER_UNREACHABLE
-            coVerify(exactly = 1) { probe.isServerReachable() }
+            coVerify(exactly = 1) { probe.probeServer() }
         }
 
     @Test
@@ -372,12 +372,12 @@ class ConnectionStateProviderTest {
             val provider = newSignedInProvider()
             provider.state.value shouldBe ConnectionState.ONLINE
 
-            coEvery { probe.isServerReachable() } returns false
+            coEvery { probe.probeServer() } returns ServerProbeResult.Unreachable
             sessionStateHolder.update(SessionState.LoggedOut)
             settle()
 
             provider.state.value shouldBe ConnectionState.OFFLINE_SERVER_UNREACHABLE
-            coVerify(exactly = 2) { probe.isServerReachable() }
+            coVerify(exactly = 2) { probe.probeServer() }
         }
 
     @Test
@@ -388,7 +388,7 @@ class ConnectionStateProviderTest {
             sessionStateHolder.update(loggedIn(serverVersion = "10.11.1"))
             settle()
 
-            coVerify(exactly = 1) { probe.isServerReachable() }
+            coVerify(exactly = 1) { probe.probeServer() }
         }
 
     @Test
@@ -400,21 +400,21 @@ class ConnectionStateProviderTest {
             repeat(SCREENFUL_OF_REQUESTS) { sessionStateHolder.update(loggedIn(serverVersion = "10.11.$it")) }
             settle()
 
-            coVerify(exactly = 1) { probe.isServerReachable() }
+            coVerify(exactly = 1) { probe.probeServer() }
         }
 
     @Test
     fun `survives a probe that throws and keeps answering later ones`() =
         connectivityTest {
-            coEvery { probe.isServerReachable() } throws IllegalStateException("probe blew up")
+            coEvery { probe.probeServer() } throws IllegalStateException("probe blew up")
             val provider = newSignedInProvider()
 
-            coEvery { probe.isServerReachable() } returns false
+            coEvery { probe.probeServer() } returns ServerProbeResult.Unreachable
             provider.refresh()
             settle()
 
             provider.state.value shouldBe ConnectionState.OFFLINE_SERVER_UNREACHABLE
-            coVerify(exactly = 2) { probe.isServerReachable() }
+            coVerify(exactly = 2) { probe.probeServer() }
         }
 
     @Test
@@ -423,7 +423,7 @@ class ConnectionStateProviderTest {
             val provider = newSignedInProvider()
             provider.state.value shouldBe ConnectionState.ONLINE
 
-            coEvery { probe.isServerReachable() } throws IllegalStateException("probe blew up")
+            coEvery { probe.probeServer() } throws IllegalStateException("probe blew up")
             provider.refresh()
             settle()
 
@@ -433,7 +433,7 @@ class ConnectionStateProviderTest {
     @Test
     fun `leaves the state flow alive and collectable after a throwing probe`() =
         connectivityTest {
-            coEvery { probe.isServerReachable() } throws IllegalStateException("probe blew up")
+            coEvery { probe.probeServer() } throws IllegalStateException("probe blew up")
             val provider = newSignedInProvider()
 
             provider.state.test {
@@ -485,14 +485,14 @@ class ConnectionStateProviderTest {
     @Test
     fun `stays quiet when the probe answering the failure also changes the verdict`() =
         connectivityTest {
-            coEvery { probe.isServerReachable() } returns false
+            coEvery { probe.probeServer() } returns ServerProbeResult.Unreachable
             val provider = newSignedInProvider()
             provider.state.value shouldBe ConnectionState.OFFLINE_SERVER_UNREACHABLE
 
             provider.serverReconfirmed.test {
                 runCurrent()
 
-                coEvery { probe.isServerReachable() } returns true
+                coEvery { probe.probeServer() } returns ServerProbeResult.Reachable
                 provider.reportFailure()
                 settle()
 
@@ -511,12 +511,12 @@ class ConnectionStateProviderTest {
             provider.serverReconfirmed.test {
                 runCurrent()
 
-                coEvery { probe.isServerReachable() } throws IllegalStateException("probe blew up")
+                coEvery { probe.probeServer() } throws IllegalStateException("probe blew up")
                 provider.reportFailure()
                 settle()
                 expectNoEvents()
 
-                coEvery { probe.isServerReachable() } returns true
+                coEvery { probe.probeServer() } returns ServerProbeResult.Reachable
                 provider.refresh()
                 settle()
 
@@ -528,11 +528,11 @@ class ConnectionStateProviderTest {
     @Test
     fun `comes back online by itself when a later re-probe finds the server`() =
         connectivityTest {
-            coEvery { probe.isServerReachable() } returns false
+            coEvery { probe.probeServer() } returns ServerProbeResult.Unreachable
             val provider = newSignedInProvider()
             provider.state.value shouldBe ConnectionState.OFFLINE_SERVER_UNREACHABLE
 
-            coEvery { probe.isServerReachable() } returns true
+            coEvery { probe.probeServer() } returns ServerProbeResult.Reachable
             advancePastReprobe()
 
             provider.state.value shouldBe ConnectionState.ONLINE
@@ -541,18 +541,73 @@ class ConnectionStateProviderTest {
     @Test
     fun `keeps re-probing when the re-probe fails as well`() =
         connectivityTest {
-            coEvery { probe.isServerReachable() } returns false
+            coEvery { probe.probeServer() } returns ServerProbeResult.Unreachable
             val provider = newSignedInProvider()
 
             advancePastReprobe()
 
-            coVerify(exactly = 2) { probe.isServerReachable() }
+            coVerify(exactly = 2) { probe.probeServer() }
 
             // A failed re-probe writes `false` over `false` and moves no state — the ticking has to survive that.
             advancePastReprobe()
 
             provider.state.value shouldBe ConnectionState.OFFLINE_SERVER_UNREACHABLE
-            coVerify(exactly = 3) { probe.isServerReachable() }
+            coVerify(exactly = 3) { probe.probeServer() }
+        }
+
+    @Test
+    fun `a server answering only below the minimum version is incompatible, not unreachable`() =
+        connectivityTest {
+            coEvery { probe.probeServer() } returns TOO_OLD
+
+            val provider = newSignedInProvider()
+
+            provider.state.value shouldBe ConnectionState.OFFLINE_SERVER_INCOMPATIBLE
+            provider.state.value.isOnline shouldBe false
+            provider.incompatibleServer.value shouldBe TOO_OLD
+        }
+
+    @Test
+    fun `the incompatibility details clear once the server answers usably`() =
+        connectivityTest {
+            coEvery { probe.probeServer() } returns TOO_OLD
+            val provider = newSignedInProvider()
+
+            coEvery { probe.probeServer() } returns ServerProbeResult.Unreachable
+            provider.refresh()
+            settle()
+
+            provider.state.value shouldBe ConnectionState.OFFLINE_SERVER_UNREACHABLE
+            provider.incompatibleServer.value shouldBe null
+        }
+
+    @Test
+    fun `no network outranks an incompatible server`() =
+        connectivityTest {
+            coEvery { probe.probeServer() } returns TOO_OLD
+            val provider = newSignedInProvider()
+
+            hasNetworkFlow.value = false
+            settle()
+
+            provider.state.value shouldBe ConnectionState.OFFLINE_NO_NETWORK
+        }
+
+    @Test
+    fun `an incompatible server is re-probed, and recovers once upgraded`() =
+        connectivityTest {
+            coEvery { probe.probeServer() } returns TOO_OLD
+            val provider = newSignedInProvider()
+
+            advancePastReprobe()
+            coVerify(exactly = 2) { probe.probeServer() }
+            provider.state.value shouldBe ConnectionState.OFFLINE_SERVER_INCOMPATIBLE
+
+            coEvery { probe.probeServer() } returns ServerProbeResult.Reachable
+            advancePastReprobe()
+
+            provider.state.value shouldBe ConnectionState.ONLINE
+            provider.incompatibleServer.value shouldBe null
         }
 
     private companion object {
@@ -561,5 +616,8 @@ class ConnectionStateProviderTest {
 
         /** Two debounce windows: enough for a couple of chained probes, far short of a re-probe. */
         const val SETTLE_MS = ConnectionStateProvider.PROBE_DEBOUNCE_MS * 2
+
+        val TOO_OLD =
+            ServerProbeResult.Incompatible(serverName = SERVER_NAME, version = "10.11.11", requiredVersion = "12.0")
     }
 }

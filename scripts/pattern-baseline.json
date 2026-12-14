@@ -116,7 +116,7 @@
     "core/network/src/main/kotlin/dev/jellyboost/core/network/connectivity/ConnectionStateProvider.kt": 1,
     "core/network/src/main/kotlin/dev/jellyboost/core/network/connectivity/ConnectivityEdges.kt": 1,
     "core/network/src/main/kotlin/dev/jellyboost/core/network/connectivity/ConnectivityMonitor.kt": 1,
-    "core/network/src/main/kotlin/dev/jellyboost/core/network/connectivity/ServerProbeApi.kt": 1,
+    "core/network/src/main/kotlin/dev/jellyboost/core/network/connectivity/ServerProbeResult.kt": 1,
     "core/network/src/main/kotlin/dev/jellyboost/core/network/connectivity/ServerReachabilityProbe.kt": 1,
     "core/network/src/main/kotlin/dev/jellyboost/core/network/languages/LanguagesModels.kt": 4,
     "core/network/src/main/kotlin/dev/jellyboost/core/network/languages/LanguagesRepository.kt": 1,

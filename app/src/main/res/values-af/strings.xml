@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">Geen netwerk nie — wys afgelaaide media</string>
     <string name="offline_server_unreachable">Kan nie die bediener bereik nie — wys afgelaaide media</string>
+    <string name="offline_server_incompatible">%1$s gebruik Jellyfin %2$s. Hierdie app benodig %3$s of nuwer — wys afgelaaide media</string>
     <string name="offline_forced">Vanlynmodus is aan — wys afgelaaide media</string>
     <string name="offline_go_online">Gaan aanlyn</string>
 

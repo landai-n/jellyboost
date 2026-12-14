@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import dev.jellyboost.core.datastore.AppPreferences
 import dev.jellyboost.core.network.ConnectionState
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
+import dev.jellyboost.core.network.connectivity.ServerProbeResult
 import io.kotest.matchers.shouldBe
 import io.mockk.coVerify
 import io.mockk.every
@@ -25,9 +26,11 @@ class ConnectionViewModelTest {
     val mainDispatcher = MainDispatcherExtension()
 
     private val stateFlow = MutableStateFlow(ConnectionState.ONLINE)
+    private val incompatibleFlow = MutableStateFlow<ServerProbeResult.Incompatible?>(null)
     private val connectionStateProvider =
         mockk<ConnectionStateProvider> {
             every { state } returns stateFlow
+            every { incompatibleServer } returns incompatibleFlow
             justRun { refresh() }
         }
     private val appPreferences = mockk<AppPreferences>(relaxed = true)
@@ -46,6 +49,25 @@ class ConnectionViewModelTest {
 
                 stateFlow.value = ConnectionState.OFFLINE_FORCED
                 awaitItem() shouldBe ConnectionState.OFFLINE_FORCED
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    @DisplayName("the incompatible server's details are passed straight through")
+    fun passesIncompatibleServerThrough() =
+        runTest {
+            viewModel().incompatibleServer.test {
+                awaitItem() shouldBe null
+
+                val tooOld =
+                    ServerProbeResult.Incompatible(
+                        serverName = "test-server",
+                        version = "10.11.11",
+                        requiredVersion = "12.0",
+                    )
+                incompatibleFlow.value = tooOld
+                awaitItem() shouldBe tooOld
                 cancelAndIgnoreRemainingEvents()
             }
         }

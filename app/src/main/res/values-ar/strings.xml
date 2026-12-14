@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">لا يوجد اتصال بالشبكة — يتم عرض الوسائط التي تم تنزيلها</string>
     <string name="offline_server_unreachable">تعذّر الوصول إلى الخادم — يتم عرض الوسائط التي تم تنزيلها</string>
+    <string name="offline_server_incompatible">يعمل %1$s بإصدار Jellyfin %2$s. يتطلب هذا التطبيق الإصدار %3$s أو أحدث — يتم عرض الوسائط التي تم تنزيلها</string>
     <string name="offline_forced">وضع عدم الاتصال مفعّل — يتم عرض الوسائط التي تم تنزيلها</string>
     <string name="offline_go_online">الاتصال بالإنترنت</string>
 

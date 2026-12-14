@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">Nincs hálózat – letöltött tartalom megjelenítése</string>
     <string name="offline_server_unreachable">A szerver nem érhető el – letöltött tartalom megjelenítése</string>
+    <string name="offline_server_incompatible">%1$s Jellyfin %2$s verziót futtat. Ehhez az alkalmazáshoz %3$s vagy újabb verzió szükséges – letöltött tartalom megjelenítése</string>
     <string name="offline_forced">Az offline mód be van kapcsolva – letöltött tartalom megjelenítése</string>
     <string name="offline_go_online">Online mód</string>
 

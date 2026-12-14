@@ -44,7 +44,7 @@ class ConnectionStateProvider
         @ApplicationScope private val scope: CoroutineScope,
     ) {
         /** Optimistic until a probe says otherwise; starting pessimistic shows every user a banner on launch. */
-        private val serverReachable = MutableStateFlow(true)
+        private val verdict = MutableStateFlow<ServerProbeResult>(ServerProbeResult.Reachable)
 
         private val probeRequests = Channel<Unit>(Channel.CONFLATED)
 
@@ -66,16 +66,26 @@ class ConnectionStateProvider
         val state: StateFlow<ConnectionState> =
             combine(
                 connectivityMonitor.hasNetwork,
-                serverReachable,
+                verdict,
                 appPreferences.forceOffline,
-            ) { hasNetwork, reachable, forced ->
+            ) { hasNetwork, probed, forced ->
                 when {
                     forced -> ConnectionState.OFFLINE_FORCED
                     !hasNetwork -> ConnectionState.OFFLINE_NO_NETWORK
-                    !reachable -> ConnectionState.OFFLINE_SERVER_UNREACHABLE
+                    probed is ServerProbeResult.Incompatible -> ConnectionState.OFFLINE_SERVER_INCOMPATIBLE
+                    probed == ServerProbeResult.Unreachable -> ConnectionState.OFFLINE_SERVER_UNREACHABLE
                     else -> ConnectionState.ONLINE
                 }
             }.stateIn(scope, SharingStarted.Eagerly, ConnectionState.ONLINE)
+
+        /**
+         * The details behind [ConnectionState.OFFLINE_SERVER_INCOMPATIBLE]; `null` under every other verdict. A
+         * separate flow, so it can lag [state] by an emission: readers fall back to the unreachable copy then.
+         */
+        val incompatibleServer: StateFlow<ServerProbeResult.Incompatible?> =
+            verdict
+                .map { it as? ServerProbeResult.Incompatible }
+                .stateIn(scope, SharingStarted.Eagerly, null)
 
         init {
             scope.launch { consumeProbeRequests() }
@@ -110,10 +120,13 @@ class ConnectionStateProvider
                     continue
                 }
                 try {
-                    val wasReachable = serverReachable.value
-                    val reachable = probe.isServerReachable()
-                    serverReachable.value = reachable
-                    announceReconfirmation(reachable = reachable, wasReachable = wasReachable)
+                    val wasReachable = verdict.value == ServerProbeResult.Reachable
+                    val probed = probe.probeServer()
+                    verdict.value = probed
+                    announceReconfirmation(
+                        reachable = probed == ServerProbeResult.Reachable,
+                        wasReachable = wasReachable,
+                    )
                 } catch (cancellation: CancellationException) {
                     throw cancellation
                 } catch (
@@ -143,11 +156,14 @@ class ConnectionStateProvider
         /**
          * Nothing else would ask: an offline state routes every call to Room, so no request can fail at the
          * transport level and [reportFailure] never fires again. The inner loop is needed because a re-probe
-         * that fails writes `false` over `false` — no emission, so nothing would restart a one-shot delay.
+         * that fails writes the same verdict again — no emission, so nothing would restart a one-shot delay.
+         * An incompatible server is re-probed too: it recovers the moment the server is upgraded.
          */
         private suspend fun reprobeWhileUnreachable() {
             state.collectLatest { current ->
-                while (current == ConnectionState.OFFLINE_SERVER_UNREACHABLE) {
+                while (current == ConnectionState.OFFLINE_SERVER_UNREACHABLE ||
+                    current == ConnectionState.OFFLINE_SERVER_INCOMPATIBLE
+                ) {
                     delay(UNREACHABLE_REPROBE_MS)
                     Timber.d("Server still unreachable; re-probing")
                     refresh()

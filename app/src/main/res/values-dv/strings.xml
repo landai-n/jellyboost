@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">ނެޓްވޯކް ނެތް — ޑައުންލޯޑްކޮށްފައިވާ މީޑިއާ ދައްކަނީ</string>
     <string name="offline_server_unreachable">ސަރވަރއަށް ނުދެވުނު — ޑައުންލޯޑްކޮށްފައިވާ މީޑިއާ ދައްކަނީ</string>
+    <string name="offline_server_incompatible">%1$s ގައި ހިންގަމުން ދަނީ Jellyfin %2$s. މި އެޕަށް %3$s ނުވަތަ އޭގެ ފަހުގެ ވަރޝަނެއް ބޭނުންވޭ — ޑައުންލޯޑްކޮށްފައިވާ މީޑިއާ ދައްކަނީ</string>
     <string name="offline_forced">އޮފްލައިން މޯޑް އޮން — ޑައުންލޯޑްކޮށްފައިވާ މީޑިއާ ދައްކަނީ</string>
     <string name="offline_go_online">އޮންލައިންވޭ</string>
 

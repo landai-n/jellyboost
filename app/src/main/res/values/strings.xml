@@ -20,6 +20,8 @@
     <!-- Offline banner -->
     <string name="offline_no_network">No network — showing downloaded media</string>
     <string name="offline_server_unreachable">Can\'t reach the server — showing downloaded media</string>
+    <!-- %1$s is the server's name, %2$s the Jellyfin version it reports, %3$s the oldest version this app supports ("12.0"). -->
+    <string name="offline_server_incompatible">%1$s runs Jellyfin %2$s. This app needs %3$s or later — showing downloaded media</string>
     <string name="offline_forced">Offline mode is on — showing downloaded media</string>
     <string name="offline_go_online">Go online</string>
 

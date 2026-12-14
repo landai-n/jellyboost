@@ -11,6 +11,7 @@
     <string name="nav_downloads">ดาวน์โหลด</string>
     <string name="offline_no_network">ไม่มีเครือข่าย — แสดงสื่อที่ดาวน์โหลดไว้</string>
     <string name="offline_server_unreachable">ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ — แสดงสื่อที่ดาวน์โหลดไว้</string>
+    <string name="offline_server_incompatible">%1$s ใช้ Jellyfin %2$s แอปนี้ต้องใช้เวอร์ชัน %3$s ขึ้นไป — แสดงสื่อที่ดาวน์โหลดไว้</string>
     <string name="offline_forced">โหมดออฟไลน์เปิดอยู่ — แสดงสื่อที่ดาวน์โหลดไว้</string>
     <string name="offline_go_online">กลับสู่ออนไลน์</string>
     <string name="syncplay_groups_action">กลุ่ม SyncPlay</string>

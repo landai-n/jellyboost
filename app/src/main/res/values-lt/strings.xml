@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">Nėra tinklo – rodomas atsisiųstas turinys</string>
     <string name="offline_server_unreachable">Nepavyksta pasiekti serverio – rodomas atsisiųstas turinys</string>
+    <string name="offline_server_incompatible">%1$s veikia Jellyfin %2$s. Šiai programai reikia %3$s ar naujesnės versijos – rodomas atsisiųstas turinys</string>
     <string name="offline_forced">Įjungtas neprisijungimo režimas – rodomas atsisiųstas turinys</string>
     <string name="offline_go_online">Prisijungti prie tinklo</string>
 

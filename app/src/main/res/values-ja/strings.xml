@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">ネットワークがありません — ダウンロード済みのメディアを表示しています</string>
     <string name="offline_server_unreachable">サーバーに接続できません — ダウンロード済みのメディアを表示しています</string>
+    <string name="offline_server_incompatible">%1$s は Jellyfin %2$s で動作しています。このアプリには %3$s 以降が必要です — ダウンロード済みのメディアを表示しています</string>
     <string name="offline_forced">オフラインモードがオンです — ダウンロード済みのメディアを表示しています</string>
     <string name="offline_go_online">オンラインに戻る</string>
 

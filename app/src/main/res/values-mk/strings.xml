@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">Нема мрежа — се прикажува преземена содржина</string>
     <string name="offline_server_unreachable">Серверот не е достапен — се прикажува преземена содржина</string>
+    <string name="offline_server_incompatible">%1$s работи на Jellyfin %2$s. На оваа апликација ѝ треба %3$s или понова верзија — се прикажува преземена содржина</string>
     <string name="offline_forced">Офлајн режимот е вклучен — се прикажува преземена содржина</string>
     <string name="offline_go_online">Премини на мрежа</string>
 

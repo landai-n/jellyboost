@@ -15,6 +15,7 @@ import dev.jellyboost.core.network.TestFixtures.USER_NAME
 import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.core.network.model.SwitchResult
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
@@ -65,6 +66,25 @@ internal class SessionRepositoryTest : SessionRepositoryFixtures() {
 
             coVerify(exactly = 1) { apiClientProvider.useSession(SERVER_ADDRESS, ACCESS_TOKEN, IDENTITY) }
             coVerify(exactly = 0) { secureCredentialStore.clear() }
+        }
+
+    @Test
+    @DisplayName("a stored version below the minimum still restores: it may be stale, and restore is offline")
+    fun restoresDespiteAnOutdatedStoredVersion() =
+        runTest {
+            // The stored version is written at sign-in only, so "10.11.11" here proves nothing about the server
+            // today. The reachability probe, which asks the live server, is what refuses an outdated one.
+            val repository = repository()
+            coEvery { secureCredentialStore.read() } returns storedSession
+            givenCompleteDatabaseRows()
+            coEvery { serverDao.getServer(SERVER_ID) } returns
+                ServerEntity(id = SERVER_ID, name = SERVER_NAME, version = "10.11.11")
+
+            repository.restoreSession()
+
+            val restored = repository.sessionState.value.shouldBeInstanceOf<SessionState.LoggedIn>()
+            restored.serverVersion shouldBe "10.11.11"
+            coVerify(exactly = 1) { apiClientProvider.useSession(SERVER_ADDRESS, ACCESS_TOKEN, IDENTITY) }
         }
 
     @Test

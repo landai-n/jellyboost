@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">Brak sieci — wyświetlane są pobrane multimedia</string>
     <string name="offline_server_unreachable">Nie można połączyć się z serwerem — wyświetlane są pobrane multimedia</string>
+    <string name="offline_server_incompatible">%1$s działa na Jellyfin %2$s. Ta aplikacja wymaga wersji %3$s lub nowszej — wyświetlane są pobrane multimedia</string>
     <string name="offline_forced">Tryb offline jest włączony — wyświetlane są pobrane multimedia</string>
     <string name="offline_go_online">Przejdź online</string>
 

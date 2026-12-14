@@ -11,6 +11,7 @@
     <string name="nav_downloads">Tải xuống</string>
     <string name="offline_no_network">Không có mạng — đang hiển thị media đã tải xuống</string>
     <string name="offline_server_unreachable">Không thể kết nối máy chủ — đang hiển thị media đã tải xuống</string>
+    <string name="offline_server_incompatible">%1$s đang chạy Jellyfin %2$s. Ứng dụng này cần phiên bản %3$s trở lên — đang hiển thị media đã tải xuống</string>
     <string name="offline_forced">Chế độ ngoại tuyến đang bật — đang hiển thị media đã tải xuống</string>
     <string name="offline_go_online">Chuyển sang trực tuyến</string>
     <string name="syncplay_groups_action">Nhóm SyncPlay</string>

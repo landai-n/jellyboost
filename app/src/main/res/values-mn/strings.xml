@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">Сүлжээ алга — татсан медиаг харуулж байна</string>
     <string name="offline_server_unreachable">Серверт холбогдож чадсангүй — татсан медиаг харуулж байна</string>
+    <string name="offline_server_incompatible">%1$s нь Jellyfin %2$s ажиллуулж байна. Энэ апп %3$s буюу түүнээс хойшхи хувилбар шаарддаг — татсан медиаг харуулж байна</string>
     <string name="offline_forced">Оффлайн горим асаалттай байна — татсан медиаг харуулж байна</string>
     <string name="offline_go_online">Онлайн болох</string>
 

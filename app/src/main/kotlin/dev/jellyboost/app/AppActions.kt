@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.jellyboost.core.network.ConnectionState
+import dev.jellyboost.core.network.connectivity.ServerProbeResult
 import dev.jellyboost.core.ui.component.GlassIconButton
 import dev.jellyboost.core.ui.component.GlassIconTint
 import dev.jellyboost.core.ui.theme.Dimens
@@ -47,6 +48,7 @@ import dev.jellyboost.player.ui.CastRouteButton
 internal data class AppChromeState(
     val connectionState: ConnectionState,
     val hasActiveSyncPlayGroup: Boolean,
+    val incompatibleServer: ServerProbeResult.Incompatible? = null,
 )
 
 /**
@@ -84,7 +86,7 @@ internal fun AppActions(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ConnectionStatusAction(
-            status = chrome.connectionState.toStatus(),
+            status = chrome.connectionState.toStatusCopy(chrome.incompatibleServer),
             onClick = actions.onConnectionStatusClick,
             glass = glass,
         )
@@ -210,20 +212,20 @@ internal fun AppActionCluster(
     )
 }
 
-/** Each reason gets its own icon *and* content description, so the three states are told apart without text. */
+/** Each reason gets its own icon *and* content description, so the states are told apart without text. */
 @Composable
 private fun ConnectionStatusAction(
-    status: ConnectionStatus?,
+    status: ConnectionStatusCopy?,
     onClick: () -> Unit,
     glass: ChromeGlass,
 ) {
     if (status == null) return
 
     GlassIconButton(
-        icon = status.icon(),
-        contentDescription = stringResource(status.messageRes),
+        icon = status.status.icon(),
+        contentDescription = status.message(),
         onClick = onClick,
-        tint = if (status == ConnectionStatus.FORCED) glass.content else glass.error,
+        tint = if (status.status == ConnectionStatus.FORCED) glass.content else glass.error,
         surfaceTint = glass.fill,
         borderColor = glass.border,
     )

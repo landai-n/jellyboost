@@ -60,7 +60,6 @@ import dev.chrisbanes.haze.hazeSource
 import dev.jellyboost.core.common.Routes
 import dev.jellyboost.core.common.music.MusicMessage
 import dev.jellyboost.core.common.music.MusicPlaybackState
-import dev.jellyboost.core.network.ConnectionState
 import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.core.ui.component.JellyboostSnackbarHost
 import dev.jellyboost.core.ui.component.LocalNetworkAvailable
@@ -139,6 +138,7 @@ internal fun AppScaffold(
 
     val connectionViewModel: ConnectionViewModel = hiltViewModel()
     val connectionState by connectionViewModel.connectionState.collectAsStateWithLifecycle()
+    val incompatibleServer by connectionViewModel.incompatibleServer.collectAsStateWithLifecycle()
 
     val syncPlayBadgeViewModel: SyncPlayBadgeViewModel = hiltViewModel()
     val activeSyncPlayGroup by syncPlayBadgeViewModel.activeGroup.collectAsStateWithLifecycle()
@@ -172,7 +172,7 @@ internal fun AppScaffold(
     val snackbarHostState = remember { SnackbarHostState() }
     val showConnectionStatus =
         rememberConnectionStatusExplainer(
-            state = connectionState,
+            status = connectionState.toStatusCopy(incompatibleServer),
             snackbarHostState = snackbarHostState,
             onRetry = connectionViewModel::refresh,
             onLeaveOfflineMode = { connectionViewModel.setForceOffline(false) },
@@ -198,7 +198,12 @@ internal fun AppScaffold(
     val hazeState = remember { HazeState() }
     val chromeBackdrop = remember { ChromeBackdrop() }
 
-    val chrome = AppChromeState(connectionState = connectionState, hasActiveSyncPlayGroup = activeSyncPlayGroup != null)
+    val chrome =
+        AppChromeState(
+            connectionState = connectionState,
+            hasActiveSyncPlayGroup = activeSyncPlayGroup != null,
+            incompatibleServer = incompatibleServer,
+        )
     val chromeActions =
         remember(navController, connectionViewModel, showConnectionStatus) {
             AppChromeActions(
@@ -715,21 +720,20 @@ internal class AnimatedChromePadding(
  */
 @Composable
 private fun rememberConnectionStatusExplainer(
-    state: ConnectionState,
+    status: ConnectionStatusCopy?,
     snackbarHostState: SnackbarHostState,
     onRetry: () -> Unit,
     onLeaveOfflineMode: () -> Unit,
 ): () -> Unit {
     val scope = rememberCoroutineScope()
-    val status = state.toStatus()
-    val message = stringResource((status ?: ConnectionStatus.NO_NETWORK).messageRes)
-    val actionLabel = status?.actionLabelRes?.let { stringResource(it) }
+    val message = (status ?: ConnectionStatusCopy(ConnectionStatus.NO_NETWORK)).message()
+    val actionLabel = status?.status?.actionLabelRes?.let { stringResource(it) }
     val pending = remember { mutableStateOf<Job?>(null) }
 
     return {
         val action =
-            when (status) {
-                ConnectionStatus.SERVER_UNREACHABLE -> onRetry
+            when (status?.status) {
+                ConnectionStatus.SERVER_UNREACHABLE, ConnectionStatus.SERVER_INCOMPATIBLE -> onRetry
                 ConnectionStatus.FORCED -> onLeaveOfflineMode
                 else -> null
             }

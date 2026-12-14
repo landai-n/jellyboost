@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">Žiadne pripojenie — zobrazujú sa stiahnuté médiá</string>
     <string name="offline_server_unreachable">Server nie je dostupný — zobrazujú sa stiahnuté médiá</string>
+    <string name="offline_server_incompatible">%1$s používa Jellyfin %2$s. Táto aplikácia vyžaduje verziu %3$s alebo novšiu — zobrazujú sa stiahnuté médiá</string>
     <string name="offline_forced">Režim offline je zapnutý — zobrazujú sa stiahnuté médiá</string>
     <string name="offline_go_online">Prejsť online</string>
 

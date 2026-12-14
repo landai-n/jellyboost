@@ -11,6 +11,7 @@
     <string name="nav_downloads">Elŝutoj</string>
     <string name="offline_no_network">Neniu reto — montrante elŝutitajn enhavojn</string>
     <string name="offline_server_unreachable">Ne eblas atingi la servilon — montrante elŝutitajn enhavojn</string>
+    <string name="offline_server_incompatible">%1$s uzas Jellyfin %2$s. Ĉi tiu aplikaĵo bezonas %3$s aŭ pli novan — montrante elŝutitajn enhavojn</string>
     <string name="offline_forced">Malreta reĝimo estas ŝaltita — montrante elŝutitajn enhavojn</string>
     <string name="offline_go_online">Konektiĝi rete</string>
     <string name="syncplay_groups_action">SyncPlay-grupoj</string>

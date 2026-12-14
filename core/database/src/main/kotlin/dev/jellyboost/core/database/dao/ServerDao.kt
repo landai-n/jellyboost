@@ -8,6 +8,12 @@ import dev.jellyboost.core.database.entities.ServerEntity
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
+/** A constant rather than an inline string so the JVM test runs the very same SQL against a real SQLite. */
+internal object ServerSql {
+    const val UPDATE_VERSION =
+        "UPDATE servers SET version = :version WHERE id = :id AND (version IS NULL OR version != :version)"
+}
+
 @Dao
 interface ServerDao {
     @Upsert
@@ -15,6 +21,13 @@ interface ServerDao {
 
     @Query("SELECT * FROM servers WHERE id = :id")
     suspend fun getServer(id: UUID): ServerEntity?
+
+    /** Guarded in SQL rather than read-then-written: `0` rows changed when the stored version is already current. */
+    @Query(ServerSql.UPDATE_VERSION)
+    suspend fun updateVersion(
+        id: UUID,
+        version: String,
+    ): Int
 
     @Query("SELECT * FROM servers ORDER BY name COLLATE NOCASE ASC")
     suspend fun getServers(): List<ServerEntity>

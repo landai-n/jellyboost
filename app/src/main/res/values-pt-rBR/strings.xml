@@ -11,6 +11,7 @@
     <string name="nav_downloads">Downloads</string>
     <string name="offline_no_network">Sem rede — mostrando mídia baixada</string>
     <string name="offline_server_unreachable">Não foi possível conectar ao servidor — mostrando mídia baixada</string>
+    <string name="offline_server_incompatible">%1$s executa o Jellyfin %2$s. Este app requer a versão %3$s ou posterior — mostrando mídia baixada</string>
     <string name="offline_forced">O modo offline está ativado — mostrando mídia baixada</string>
     <string name="offline_go_online">Ficar online</string>
     <string name="syncplay_groups_action">Grupos SyncPlay</string>

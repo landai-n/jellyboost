@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">Χωρίς δίκτυο — εμφανίζονται τα ληφθέντα μέσα</string>
     <string name="offline_server_unreachable">Ο διακομιστής δεν είναι προσβάσιμος — εμφανίζονται τα ληφθέντα μέσα</string>
+    <string name="offline_server_incompatible">Ο διακομιστής %1$s εκτελεί Jellyfin %2$s. Αυτή η εφαρμογή απαιτεί %3$s ή νεότερη έκδοση — εμφανίζονται τα ληφθέντα μέσα</string>
     <string name="offline_forced">Η λειτουργία εκτός σύνδεσης είναι ενεργή — εμφανίζονται τα ληφθέντα μέσα</string>
     <string name="offline_go_online">Σύνδεση στο δίκτυο</string>
 

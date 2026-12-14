@@ -27,15 +27,17 @@ AppPreferences ──────┘
 | class | question it answers |
 |---|---|
 | `ConnectivityMonitor` / `AndroidConnectivityMonitor` | Is there a network at all (`hasNetwork`), and is it metered (`isMetered`)? One `registerDefaultNetworkCallback`, `NET_CAPABILITY_INTERNET` and `NET_CAPABILITY_NOT_METERED` off the same capabilities object. `isMetered` is `false` while there is no network — see [downloads](downloads.md#waiting-for-wi-fi), its only consumer. |
-| `ServerReachabilityProbe` | Does *our* server answer? 3 s `getPublicSystemInfo` per candidate address. |
+| `ServerReachabilityProbe` | Does *our* server answer, on a version this app can use? 3 s `getPublicSystemInfo` per candidate address; answers `ServerProbeResult.Reachable` / `Unreachable` / `Incompatible`. |
 | `ConnectionStateProvider` | The single `StateFlow<ConnectionState>` everything reads. |
 
 `ConnectionState` resolves in a fixed priority order:
 
 1. `OFFLINE_FORCED` — the user pinned offline mode; outranks everything, including a perfect network.
 2. `OFFLINE_NO_NETWORK` — the monitor says there is no usable network.
-3. `OFFLINE_SERVER_UNREACHABLE` — network up, server silent.
-4. `ONLINE`.
+3. `OFFLINE_SERVER_INCOMPATIBLE` — network up, our server answered, but only below the SDK's minimum
+   version (12.0). Behaves exactly as unreachable; only the copy differs.
+4. `OFFLINE_SERVER_UNREACHABLE` — network up, server silent.
+5. `ONLINE`.
 
 **Deliberately not `NET_CAPABILITY_VALIDATED`.** A self-hosted Jellyfin on a LAN with no internet
 uplink is the app's bread-and-butter case; treating an unvalidated Wi-Fi as "no network" would lock
@@ -47,6 +49,17 @@ every other candidate, and re-points the shared `ApiClient` at whichever one ans
 (`ApiClientProvider.useAddress`, which keeps the access token — unlike `useServer`, which drops it).
 Walking out of the house is therefore "use the other address", not "go offline".
 
+**Version gate.** An address counts only when it reports the session's server id *and* a version at or
+above `Jellyfin.minimumVersion` (a missing or unparseable version counts as supported). A copy of the
+same server on an older Jellyfin — a staging twin sharing its id — is skipped like a stranger: SDK 1.9
+cannot decode its `MediaStream`s, so every detail page there would fail as "offline". When such copies
+are all that answered, the verdict is `Incompatible`, not `Unreachable`. An accepted answer also writes
+its version over the stored `ServerEntity.version` (a SQL-guarded `ServerDao.updateVersion`), which is
+otherwise written at sign-in only and goes stale after a server upgrade. Session restore and account
+switches deliberately do **not** gate on that stored version: it may be stale, and restore must stay
+offline-capable — the first failing request triggers this probe, which refuses the outdated address
+(DECISIONS.md, 2026-12-14).
+
 **Probing is requested, never run inline.** A conflated `Channel` feeds a single consumer that runs
 one probe and then waits `PROBE_DEBOUNCE_MS` (2 s), so a screenful of ViewModels all reporting the
 same failed request produces one `getPublicSystemInfo`, not twelve. Probes are triggered by:
@@ -56,7 +69,8 @@ same failed request produces one `getPublicSystemInfo`, not twelve. Probes are t
   derived from the session, so a verdict reached under one says nothing about the next),
 - `refresh()` — app resume (`LifecycleResumeEffect` in `AppScaffold`) and the status icon's *Retry*,
 - `reportFailure()` — the delegating repository, after a transport-level failure,
-- a 15 s timer, but only while the state is `OFFLINE_SERVER_UNREACHABLE` — an offline verdict
+- a 15 s timer, but only while the state is `OFFLINE_SERVER_UNREACHABLE` or
+  `OFFLINE_SERVER_INCOMPATIBLE` (which recovers by itself once the server is upgraded) — an offline verdict
   routes every call straight to Room, so `reportFailure()` can never fire again and a wrong
   "unreachable" would otherwise be permanent for the rest of a foreground session. (That state
   implies the network is up: `OFFLINE_NO_NETWORK` outranks it.)
@@ -401,10 +415,14 @@ are offline — tapping the icon shows the message, with the action, in a snackb
 |---|---|---|---|
 | `OFFLINE_NO_NETWORK` | `WifiOff` | "No network — showing downloaded media" | — |
 | `OFFLINE_SERVER_UNREACHABLE` | `CloudOff` | "Can't reach the server — showing downloaded media" | **Retry** → re-probe |
+| `OFFLINE_SERVER_INCOMPATIBLE` | `Upgrade` | "test-server runs Jellyfin 10.11.11. This app needs 12.0 or later — showing downloaded media" | **Retry** → re-probe |
 | `OFFLINE_FORCED` | `AirplanemodeActive` | "Offline mode is on — showing downloaded media" | **Go online** → clears the preference |
 
 The `ConnectionState → ConnectionStatus` mapping is a plain function, pinned by
-`app/src/test/kotlin/dev/jellyboost/app/ConnectionStatusTest.kt`.
+`app/src/test/kotlin/dev/jellyboost/app/ConnectionStatusTest.kt`. The incompatible message's details
+(server name, its version, the minimum) come from `ConnectionStateProvider.incompatibleServer`, a
+separate flow that can lag the state by an emission; until they arrive the status reads as unreachable
+(`toStatusCopy`).
 
 `AppPreferences.forceOffline` (DataStore, `:core:datastore`) is the persisted setting; it feeds
 `ConnectionStateProvider` and is toggled either from the app bar's overflow menu or from the

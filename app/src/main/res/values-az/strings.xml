@@ -11,6 +11,7 @@
     <string name="nav_downloads">Yükləmələr</string>
     <string name="offline_no_network">Şəbəkə yoxdur — yüklənmiş media göstərilir</string>
     <string name="offline_server_unreachable">Serverə çatmaq mümkün deyil — yüklənmiş media göstərilir</string>
+    <string name="offline_server_incompatible">%1$s Jellyfin %2$s işlədir. Bu tətbiq %3$s və ya daha yeni versiya tələb edir — yüklənmiş media göstərilir</string>
     <string name="offline_forced">Oflayn rejim aktivdir — yüklənmiş media göstərilir</string>
     <string name="offline_go_online">Onlayn ol</string>
     <string name="syncplay_groups_action">SyncPlay qrupları</string>

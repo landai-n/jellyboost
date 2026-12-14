@@ -126,7 +126,7 @@ class UserDataRepositoryImplTest {
         coEvery { userDataDao.getUserData(any(), any()) } returns null
         coEvery { userDataDao.upsert(any()) } just Runs
         coEvery { userDataDao.clearPendingSync(any(), any(), any()) } returns 1
-        coEvery { userDataDao.keepPendingFields(any(), any(), any(), any()) } returns 1
+        coEvery { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) } returns 1
 
         coEvery { playStateApi.markPlayedItem(any(), any(), any()) } returns userDataResponse()
         coEvery { playStateApi.markUnplayedItem(any(), any()) } returns userDataResponse()
@@ -237,8 +237,17 @@ class UserDataRepositoryImplTest {
         runTest {
             repository.setPlayed(itemId, played = true)
 
-            // Guarded on the row's own timestamp so a newer local toggle is not declared synced.
-            coVerify(exactly = 1) { userDataDao.clearPendingSync(itemUuid, userId, now) }
+            // The fields it sent, at the values it sent: a newer write of either stays owed.
+            coVerify(exactly = 1) {
+                userDataDao.settlePushedFields(
+                    itemUuid,
+                    userId,
+                    UserDataEntity.PLAYED or UserDataEntity.POSITION,
+                    true,
+                    false,
+                    0L,
+                )
+            }
             verify(exactly = 0) { syncScheduler.enqueue() }
         }
 
@@ -250,6 +259,7 @@ class UserDataRepositoryImplTest {
             repository.setPlayed(itemId, played = true)
 
             coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) }
             verify(exactly = 1) { syncScheduler.enqueue() }
         }
 
@@ -447,7 +457,7 @@ class UserDataRepositoryImplTest {
     fun `a cancelled pending-flag clear propagates instead of being swallowed as best effort`() =
         runTest {
             // Best effort — the row stays pending — but not to the point of eating a cancellation.
-            coEvery { userDataDao.clearPendingSync(any(), any(), any()) } throws
+            coEvery { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) } throws
                 CancellationException("scope cancelled")
 
             shouldThrow<CancellationException> { repository.setPlayed(itemId, played = true) }
@@ -490,6 +500,26 @@ class UserDataRepositoryImplTest {
         }
 
     @Test
+    fun `a played or position write stamps the play state, a heart leaves the stamp as it was`() =
+        runTest {
+            val stored = slot<UserDataEntity>()
+            coEvery { userDataDao.upsert(capture(stored)) } just Runs
+
+            repository.setFavorite(itemId, favorite = true)
+            stored.captured.playStateChangedAt shouldBe null
+            repository.setPosition(itemId, positionTicks = 5L)
+            stored.captured.playStateChangedAt shouldBe now
+
+            val earlier = now.minusSeconds(600)
+            coEvery { userDataDao.getUserData(any(), any()) } returns storedRow().copy(playStateChangedAt = earlier)
+            repository.setFavorite(itemId, favorite = true)
+            stored.captured.playStateChangedAt shouldBe earlier
+            // Unwatched leaves `lastPlayedDate` alone; the stamp still moves.
+            repository.setPlayed(itemId, played = false)
+            stored.captured.playStateChangedAt shouldBe now
+        }
+
+    @Test
     fun `a write on a pending row adds its fields to the ones still owed`() =
         runTest {
             coEvery { userDataDao.getUserData(any(), any()) } returns
@@ -526,7 +556,7 @@ class UserDataRepositoryImplTest {
             coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(itemUuid, userId) }
             coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
             coVerify(exactly = 1) {
-                userDataDao.keepPendingFields(itemUuid, userId, now, UserDataEntity.PLAYED or UserDataEntity.POSITION)
+                userDataDao.settlePushedFields(itemUuid, userId, UserDataEntity.FAVORITE, true, true, 0L)
             }
             verify(exactly = 1) { syncScheduler.enqueue() }
         }
@@ -539,7 +569,7 @@ class UserDataRepositoryImplTest {
             repository.setFavorite(itemId, favorite = true)
 
             coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
-            coVerify(exactly = 0) { userDataDao.keepPendingFields(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) }
             verify(exactly = 1) { syncScheduler.enqueue() }
         }
 
@@ -572,6 +602,7 @@ class UserDataRepositoryImplTest {
             // Redundant: the trigger drains on the OFFLINE -> ONLINE edge and at app start.
             verify(exactly = 0) { syncScheduler.enqueue() }
             coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) }
         }
 
     @Test
@@ -614,7 +645,9 @@ class UserDataRepositoryImplTest {
             repository.setPosition(itemId, positionTicks = 5L)
 
             coVerify(exactly = 1) { itemsApi.updateItemUserData(itemUuid, userId, any()) }
-            coVerify(exactly = 1) { userDataDao.clearPendingSync(itemUuid, userId, now) }
+            coVerify(exactly = 1) {
+                userDataDao.settlePushedFields(itemUuid, userId, UserDataEntity.POSITION, false, false, 5L)
+            }
         }
 
     // ---- one identity's rows -------------------------------------------------------------------
@@ -644,6 +677,7 @@ class UserDataRepositoryImplTest {
             result.shouldBeInstanceOf<AppResult.Success<UserData>>()
             coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
             coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) }
             verify(exactly = 1) { syncScheduler.enqueue() }
         }
 
@@ -667,6 +701,7 @@ class UserDataRepositoryImplTest {
 
             coVerify(exactly = 1) { playStateApi.markPlayedItem(any(), any(), any()) }
             coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) }
             verify(exactly = 1) { syncScheduler.enqueue() }
         }
 
@@ -681,6 +716,7 @@ class UserDataRepositoryImplTest {
 
             coVerify(exactly = 1) { playStateApi.markPlayedItem(any(), any(), any()) }
             coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) }
             verify(exactly = 1) { syncScheduler.enqueue() }
         }
 

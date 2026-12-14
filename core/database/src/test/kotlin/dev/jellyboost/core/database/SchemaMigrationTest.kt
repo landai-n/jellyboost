@@ -387,6 +387,31 @@ class SchemaMigrationTest {
         (tables(16) - "user_data").forEach { table -> columns(17, table) shouldBe columns(16, table) }
     }
 
+    @Test
+    fun `v17 to v18 adds the play-state stamp to user_data and touches nothing else`() {
+        val before = columns(17, "user_data")
+        val after = columns(18, "user_data")
+
+        (after.keys - before.keys) shouldContainExactly setOf("playStateChangedAt")
+        (before.keys - after.keys).shouldBeEmpty()
+        before.forEach { (name, column) -> after.getValue(name) shouldBe column }
+    }
+
+    @Test
+    fun `playStateChangedAt is a nullable integer, null on every row written before it`() {
+        val column = columns(18, "user_data").getValue("playStateChangedAt")
+
+        column.affinity shouldBe "INTEGER"
+        column.notNull shouldBe false
+        column.defaultValue shouldBe null
+    }
+
+    @Test
+    fun `v18 adds no table, removes none and changes no other table's columns`() {
+        tables(18) shouldContainExactly tables(17)
+        (tables(17) - "user_data").forEach { table -> columns(18, table) shouldBe columns(17, table) }
+    }
+
     private fun schema(version: Int): JsonObject {
         val file = File(SCHEMA_DIR, "$version.json")
         check(file.exists()) { "No exported schema at ${file.absolutePath}; run a build first." }

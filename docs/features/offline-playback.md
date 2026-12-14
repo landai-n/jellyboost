@@ -276,20 +276,25 @@ three lines of mapping; the rule lives in `UserDataSyncer`, which runs on the JV
 server = GET /Users/{userId}/Items/{itemId} → userData
 ```
 
-| Server state | Decision |
-|---|---|
-| `lastPlayedDate` **after** `row.updatedAt` | **adopt** — upsert the server's values with `toBeSynced = false`, publish on the event bus; a favourite the row changed is still **pushed**, the rest taken from the server |
-| exactly equal | **adopt** — the server already holds this instant; adopting is idempotent |
-| `lastPlayedDate` **before** `row.updatedAt` | **push**, then `clearPendingSync(itemId, userId, updatedAt)` |
-| `lastPlayedDate` is `null` | **push** — a server that never played it cannot outrank a local change |
-| no `userData` at all | **push** |
-| transport failure (fetch or push) | **keep the flag**, drain returns `Result.retry()` |
-| `404` | **abandon** — clear the flag, log; the item is gone from the server |
+Per field, for a row that records what it changed (`dirtyFields`):
 
-The comparison is the local `updatedAt` against the server's `lastPlayedDate`, deliberately not the
-two `lastPlayedDate`s: a favourite toggle never touches `lastPlayedDate`, so comparing those would
-make every offline favourite lose to a film watched last week. Both instants go through
-`SdkDateTime`'s helpers — the SDK's `LocalDateTime` is local wall-clock time in both directions.
+| Field the row changed | Decision |
+|---|---|
+| favourite | **push**, whatever the server's `lastPlayedDate` — it stamps playing, never favouriting |
+| played / position, written here (`playStateChangedAt`) **after** the server's `lastPlayedDate` | **push** |
+| played / position, written here **at or before** it (a tie goes to the server) | **adopt** the server's |
+| played / position, server has no `lastPlayedDate` or no `userData` | **push** |
+| anything the row did not change | **adopt** the server's |
+
+A row written before the mask existed is decided whole on its `updatedAt`: **adopt** when the server's
+`lastPlayedDate` is at or after it, **push** otherwise. A transport failure (fetch or push) **keeps the
+flag** and the drain returns `Result.retry()`; a `404` **abandons** the row (flag cleared, logged).
+
+The play-state stamp is not `updatedAt`, which a heart moves too: a heart tapped after a newer play on the web
+would otherwise make this device's older position look newer and push it back over the web's. Both instants
+go through `SdkDateTime`'s helpers — the SDK's `LocalDateTime` is local wall-clock time in both directions.
+Each row is reconciled under `UserDataSyncLock`, which an online write's push and settle share. See
+`docs/features/user-data.md` for the settle and the passes.
 
 One row failing never abandons the rest. A drain in which *any* row failed returns
 `SyncOutcome.RETRY` → `Result.retry()` → WorkManager's exponential backoff; the rows that succeeded

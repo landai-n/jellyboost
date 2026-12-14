@@ -16,7 +16,7 @@ class DownloadOwnerUserDataSqlTest {
     private val db = JdbcSqlite()
 
     @BeforeEach
-    fun schema() = db.createSchema(version = 17)
+    fun schema() = db.createSchema(version = 18)
 
     @AfterEach
     fun close() = db.close()
@@ -139,28 +139,92 @@ class DownloadOwnerUserDataSqlTest {
     }
 
     @Test
-    fun `a single-field push narrows the row to what it left unsent, never a newer write's mask`() {
-        db.exec(
-            "INSERT INTO user_data (itemId, userId, serverId, played, isFavorite, playbackPositionTicks, " +
-                "toBeSynced, updatedAt, dirtyFields) VALUES (?, ?, ?, 1, 1, 0, 1, 5, 7), (?, ?, ?, 1, 1, 0, 1, 50, 7)",
-            ITEM,
-            USER_B,
-            SERVER_B,
-            OTHER_ITEM,
-            USER_B,
-            SERVER_B,
-        )
+    fun `a push settles the fields it sent and leaves the row owing the rest`() {
+        // Owes played, favourite and position; the heart alone was sent.
+        pendingRow(ITEM, played = 1, favourite = 1, position = 0, dirty = 7)
 
-        listOf(ITEM, OTHER_ITEM).forEach { item ->
-            db.execNamed(
-                UserDataSql.KEEP_PENDING_FIELDS,
-                mapOf("fields" to 5, "itemId" to item, "userId" to USER_B, "syncedAt" to 5),
-            )
-        }
+        settle(ITEM, sent = 2, played = 1, favourite = 1, position = 0)
 
-        settled().map { listOf(it[0], it[5], it[6]) } shouldContainExactly
-            listOf(listOf(ITEM, "1", "5"), listOf(OTHER_ITEM, "1", "7"))
+        settled().map { listOf(it[0], it[5], it[6]) } shouldContainExactly listOf(listOf(ITEM, "1", "5"))
     }
+
+    @Test
+    fun `a push that sent everything the row owed clears its flag`() {
+        pendingRow(ITEM, played = 1, favourite = 0, position = 0, dirty = 5)
+
+        settle(ITEM, sent = 5, played = 1, favourite = 0, position = 0)
+
+        settled().map { listOf(it[0], it[5], it[6]) } shouldContainExactly listOf(listOf(ITEM, "0", "0"))
+    }
+
+    @Test
+    fun `a later write of another field does not keep a sent field owed`() {
+        // Watched was sent; the heart landed after it (a newer row), its own push still to come.
+        pendingRow(ITEM, played = 1, favourite = 1, position = 0, dirty = 7, updatedAt = 50)
+
+        settle(ITEM, sent = 5, played = 1, favourite = 0, position = 0)
+
+        settled().map { listOf(it[0], it[5], it[6]) } shouldContainExactly listOf(listOf(ITEM, "1", "2"))
+    }
+
+    @Test
+    fun `a later write of a sent field keeps that field owed, and only that one`() {
+        // Position 9 and watched were sent; a tick has since moved the position to 12.
+        pendingRow(ITEM, played = 1, favourite = 0, position = 12, dirty = 5, updatedAt = 50)
+
+        settle(ITEM, sent = 5, played = 1, favourite = 0, position = 9)
+
+        settled().map { listOf(it[0], it[5], it[6]) } shouldContainExactly listOf(listOf(ITEM, "1", "4"))
+    }
+
+    @Test
+    fun `a row written before the mask existed is left whole`() {
+        pendingRow(ITEM, played = 1, favourite = 0, position = 0, dirty = 0)
+
+        settle(ITEM, sent = 1, played = 1, favourite = 0, position = 0)
+
+        settled().map { listOf(it[0], it[5], it[6]) } shouldContainExactly listOf(listOf(ITEM, "1", "0"))
+    }
+
+    @Suppress("LongParameterList")
+    private fun pendingRow(
+        item: String,
+        played: Int,
+        favourite: Int,
+        position: Long,
+        dirty: Int,
+        updatedAt: Long = 5,
+    ) = db.exec(
+        "INSERT INTO user_data (itemId, userId, serverId, played, isFavorite, playbackPositionTicks, " +
+            "toBeSynced, updatedAt, dirtyFields) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)",
+        item,
+        USER_B,
+        SERVER_B,
+        played,
+        favourite,
+        position,
+        updatedAt,
+        dirty,
+    )
+
+    @Suppress("LongParameterList")
+    private fun settle(
+        item: String,
+        sent: Int,
+        played: Int,
+        favourite: Int,
+        position: Long,
+    ) = db.execNamed(
+        UserDataSql.SETTLE_PUSHED_FIELDS,
+        mapOf(
+            "played" to played,
+            "sent" to sent,
+            "isFavorite" to favourite,
+            "positionTicks" to position,
+            "itemId" to item,
+            "userId" to USER_B,
+        ),
+    )
 
     private fun settled(): List<List<String>> =
         db

@@ -256,7 +256,8 @@ A download of a server other than the signed-in one:
   to the owner while online (most-recent-wins). The push sends only the fields this device changed
   (`UserDataEntity.dirtyFields`) and takes the rest from the server, so a heart tapped on a copy older than a
   web watch leaves the film watched, and a heart tapped there is pushed even if the owner played the item
-  elsewhere since (`lastPlayedDate` outranks played and position only). Removing the owner's account, forgetting its server, and deleting
+  elsewhere since (`lastPlayedDate` outranks only the played state and position, weighed against when this
+  device wrote them, `playStateChangedAt`). Removing the owner's account, forgetting its server, and deleting
   its downloads drop synced `user_data` only: a pending row waits for that account to sign in again.
 - The player titles it from cached metadata and does not ask the signed-in server for segments, up-next or
   the item. A foreign music track plays as a one-track queue.
@@ -345,7 +346,7 @@ Each claim and the test that pins it:
 | metadata refresh after a switch | `DownloadedMetadataRefresherTest` |
 | saved tabs dropped on switch | instrumented `SwitchClearsSavedTabsTest` |
 | a11y, fontScale 2.0, compact and wide, live regions, one sentence per row | instrumented `SavedAccountsA11yTest`, `AccountSwitcherA11yTest`; `AccountChipSpeechTest`; the Account page rows ride `SettingsCategoryPagesA11yTest` |
-| schema v16, v17 (`user_data.dirtyFields`) | `SchemaMigrationTest` |
+| schema v16, v17 (`user_data.dirtyFields`), v18 (`user_data.playStateChangedAt`) | `SchemaMigrationTest` |
 
 The instrumented tests are not part of `/verify`, and the test tablet's OEM ROM refuses test APKs, so they
 run only where a device accepts them.

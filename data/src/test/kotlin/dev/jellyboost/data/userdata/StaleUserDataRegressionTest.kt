@@ -103,6 +103,15 @@ class StaleUserDataRegressionTest {
         coEvery { userDataDao.getPendingSyncIds(any(), any()) } answers {
             firstArg<List<UUID>>().filter { stored[it to secondArg<UUID>()]?.toBeSynced == true }
         }
+        coEvery { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) } answers {
+            val row = stored[firstArg<UUID>() to secondArg<UUID>()]
+            if (row != null && row.toBeSynced && row.dirtyFields != 0) {
+                stored[row.itemId to row.userId] = row.settled(arg(2), arg(3), arg(4), arg(5))
+                1
+            } else {
+                0
+            }
+        }
         coEvery { userDataDao.clearPendingSync(any(), any(), any()) } answers {
             val row = stored[firstArg<UUID>() to secondArg<UUID>()]
             if (row != null && !row.updatedAt.isAfter(thirdArg())) {

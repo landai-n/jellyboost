@@ -274,6 +274,30 @@ class PlaybackReporterIntroTest {
             coVerify(exactly = 0) { api.reportPlaybackStart(any()) }
         }
 
+    @Test
+    fun `an intro opened under one account sends no start once another is current`() =
+        runTest {
+            var current: SessionIdentity? = ACCOUNT_A
+            val reporter = reporter(ReportSessionGuard { current })
+            reporter.sessionOpened(intro.itemId)
+
+            current = ACCOUNT_B
+            reporter.reportIntroStart(intro)
+
+            coVerify(exactly = 0) { api.reportPlaybackStart(any()) }
+        }
+
+    @Test
+    fun `an intro still under the account that opened it starts as before`() =
+        runTest {
+            val reporter = reporter(ReportSessionGuard { ACCOUNT_A })
+            reporter.sessionOpened(intro.itemId)
+
+            reporter.reportIntroStart(intro)
+
+            coVerify(exactly = 1) { api.reportPlaybackStart(match { it.itemId == INTRO_ID }) }
+        }
+
     private fun introReading(positionMs: Long) =
         PlaybackSnapshot(positionMs = positionMs, isPlaying = true, mediaId = INTRO_ID.toString())
 

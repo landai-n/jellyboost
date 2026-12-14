@@ -36,7 +36,7 @@ jellyfin-web stores Settings → Home in **DisplayPreferences**, as `homesection
 inside `customPrefs`. `HomeLayoutRepository` reads it with one call:
 
 ```kotlin
-apiClient.displayPreferencesApi.getDisplayPreferences(
+apiClient.displayPreferenceApi.getDisplayPreferences(
     displayPreferencesId = "usersettings", // any other id is MD5-hashed into an unrelated record
     client = "emby",                       // legacy partition key — every client that shares the
 )                                          // web-configured layout passes this literal

@@ -60,8 +60,8 @@ internal class DownloadOwnerWriteTest : UserDataSenderHarness() {
             row.toBeSynced shouldBe true
             row.playbackPositionTicks shouldBe POSITION
             rows.row(ITEM, IDENTITY_A).shouldBeNull()
-            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), any(), any()) }
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markPlayedItem(any(), any(), any()) }
             verify(exactly = 0) { syncScheduler.enqueue() }
         }
 
@@ -76,8 +76,8 @@ internal class DownloadOwnerWriteTest : UserDataSenderHarness() {
             row.played shouldBe true
             row.lastPlayedDate shouldBe NOW
             row.dirtyFields shouldBe (UserDataEntity.FAVORITE or UserDataEntity.PLAYED or UserDataEntity.POSITION)
-            coVerify(exactly = 0) { userLibraryApi.markFavoriteItem(any(), any()) }
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markFavoriteItem(any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markPlayedItem(any(), any(), any()) }
         }
 
     @Test
@@ -152,19 +152,19 @@ internal class DownloadOwnerWriteTest : UserDataSenderHarness() {
             writePosition(POSITION)
             // A's own pending row, gone from A's server: the 404 abandons it and only it.
             rows.upsert(pendingRow(IDENTITY_A, OTHER_ITEM))
-            coEvery { userLibraryApi.getItem(OTHER_ITEM, IDENTITY_A.userId) } throws InvalidStatusException(404)
+            coEvery { libraryApi.getItem(OTHER_ITEM, IDENTITY_A.userId) } throws InvalidStatusException(404)
 
             syncer.sync(IDENTITY_A) shouldBe SyncOutcome.DRAINED
 
             rows.row(OTHER_ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false
             rows.row(ITEM, IDENTITY_B).shouldNotBeNull().toBeSynced shouldBe true
-            coVerify(exactly = 0) { userLibraryApi.getItem(ITEM, any()) }
-            coVerify(exactly = 0) { itemsApi.updateItemUserData(ITEM, any(), any()) }
+            coVerify(exactly = 0) { libraryApi.getItem(ITEM, any()) }
+            coVerify(exactly = 0) { userDataApi.updateItemUserData(ITEM, any(), any()) }
 
             current = IDENTITY_B
             serverHolds(serverData(), IDENTITY_B)
             val pushed = slot<UpdateUserItemDataDto>()
-            coEvery { itemsApi.updateItemUserData(ITEM, IDENTITY_B.userId, capture(pushed)) } returns
+            coEvery { userDataApi.updateItemUserData(ITEM, IDENTITY_B.userId, capture(pushed)) } returns
                 userDataResponse()
 
             syncer.sync(IDENTITY_B) shouldBe SyncOutcome.DRAINED
@@ -186,7 +186,7 @@ internal class DownloadOwnerWriteTest : UserDataSenderHarness() {
 
             syncer.sync(IDENTITY_B) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 1) { userLibraryApi.getItem(ITEM, IDENTITY_B.userId) }
+            coVerify(exactly = 1) { libraryApi.getItem(ITEM, IDENTITY_B.userId) }
             serverNow(IDENTITY_B).isFavorite shouldBe true
             serverNow(IDENTITY_B).played shouldBe true
             serverNow(IDENTITY_B).playbackPositionTicks shouldBe POSITION
@@ -219,9 +219,9 @@ internal class DownloadOwnerWriteTest : UserDataSenderHarness() {
 
             val pushed = drainAsOwner(server = serverData(played = true, lastPlayed = NOW.minusSeconds(3_600)))
 
-            coVerify(exactly = 0) { playStateApi.markUnplayedItem(any(), any()) }
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_B.userId) }
+            coVerify(exactly = 0) { userDataApi.markUnplayedItem(any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(ITEM, IDENTITY_B.userId) }
             pushed.played shouldBe true
             pushed.isFavorite shouldBe true
             val settled = rows.row(ITEM, IDENTITY_B).shouldNotBeNull()
@@ -240,10 +240,10 @@ internal class DownloadOwnerWriteTest : UserDataSenderHarness() {
                     server = serverData(played = true, isFavorite = true, lastPlayed = NOW.minusSeconds(3_600)),
                 )
 
-            coVerify(exactly = 0) { playStateApi.markUnplayedItem(any(), any()) }
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
-            coVerify(exactly = 0) { userLibraryApi.unmarkFavoriteItem(any(), any()) }
-            coVerify(exactly = 0) { userLibraryApi.markFavoriteItem(any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markUnplayedItem(any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataApi.unmarkFavoriteItem(any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markFavoriteItem(any(), any()) }
             pushed.playbackPositionTicks shouldBe POSITION
             pushed.played shouldBe true
             pushed.isFavorite shouldBe true
@@ -256,8 +256,8 @@ internal class DownloadOwnerWriteTest : UserDataSenderHarness() {
 
             val pushed = drainAsOwner(server = serverData(played = true, lastPlayed = NOW.plusSeconds(3_600)))
 
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_B.userId) }
-            coVerify(exactly = 0) { playStateApi.markUnplayedItem(any(), any()) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(ITEM, IDENTITY_B.userId) }
+            coVerify(exactly = 0) { userDataApi.markUnplayedItem(any(), any()) }
             pushed.isFavorite shouldBe true
             pushed.played shouldBe true
             val settled = rows.row(ITEM, IDENTITY_B).shouldNotBeNull()
@@ -271,7 +271,7 @@ internal class DownloadOwnerWriteTest : UserDataSenderHarness() {
         current = IDENTITY_B
         serverHolds(server, IDENTITY_B)
         val pushed = slot<UpdateUserItemDataDto>()
-        coEvery { itemsApi.updateItemUserData(ITEM, IDENTITY_B.userId, capture(pushed)) } returns userDataResponse()
+        coEvery { userDataApi.updateItemUserData(ITEM, IDENTITY_B.userId, capture(pushed)) } returns userDataResponse()
 
         syncer.sync(IDENTITY_B) shouldBe SyncOutcome.DRAINED
         return pushed.captured

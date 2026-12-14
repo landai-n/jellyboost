@@ -693,7 +693,7 @@ private val PreviewPublicUsers =
 private val PreviewLoginState =
     LoginUiState(
         serverName = "Living Room",
-        serverVersion = "10.11.0",
+        serverVersion = "12.4.0",
         isLoadingContext = false,
         publicUsers = PreviewPublicUsers,
         quickConnectEnabled = true,

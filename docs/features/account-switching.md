@@ -175,7 +175,9 @@ Departures are in DECISIONS.md 2026-12-12.
    failed row delete is logged and the forget goes on, a failed forget keeps the card and shows a banner.
    The `servers` row stays while any of its downloads remain, so Downloads can still name it.
 2. **Saved accounts** (`SavedAccountsScreen`, `Routes.SavedAccounts`). One chip per saved account: held token
-   (one tap switches), needs sign-in (opens `Routes.SignInAs` with the username prefilled), long-press
+   (one tap switches), needs sign-in (opens `Routes.SignInAs` with the username prefilled — which first
+   re-checks the saved address live through `ServerDiscoveryRepository`, so a server below 12.0 shows the
+   "Unsupported version or product" error with *Retry* / *Use a different server* instead of Login), long-press
    removes after a second confirming tap (the active account cannot be removed; removing a server's last
    account leaves the screen). "Sign in as someone else" and "Use a different server" are the exits. A
    switch lands on Home via `navigateClearingBackStack`.
@@ -347,6 +349,7 @@ Each claim and the test that pins it:
 | foreign download refused while casting | `PlaybackSessionControllerTest` (…asked for while casting is refused before anything is prepared) |
 | confirm-and-stop on every surface; declining switches nothing | `AccountSwitcherViewModelTest`, `SavedAccountsViewModelTest`, `LoginViewModelTest` (`signInOverPlaybackAsksFirst`, `signInOverPlaybackDeclined`, `quickConnectOverPlaybackAsksFirst`) |
 | refused token lands on sign-in with the username prefilled | `AccountSwitcherViewModelTest`, `SavedAccountsViewModelTest`, `LoginViewModelTest` (`prefilledUserNameSeedsTheField`), `SignInAsViewModelTest` |
+| sign-in on a saved server re-checks it live; an outdated or replaced server never reaches Login; a stored version below 12.0 still restores and switches | `SignInAsViewModelTest`, instrumented `SignInAsA11yTest`; `SessionRepositoryTest.restoresDespiteAnOutdatedStoredVersion`, `SessionRepositorySwitchTest.outdatedStoredVersionStillSwitches` |
 | saved servers: ordering, forget rules, downloads kept or deleted | `SavedAccountsRepositoryTest`, `SavedServersViewModelTest`, `SavedServerTest` |
 | Downloads provenance and "Waiting for" | `DownloadsViewModelTest`, `DownloadSpeedTrackerTest`, `DownloadProgressRatchetTest`, `NotificationProgressTest` |
 | foreign row opens its detail page; tracks and own rows play | `DownloadedRowTapTest`, `ItemRouteTest` |

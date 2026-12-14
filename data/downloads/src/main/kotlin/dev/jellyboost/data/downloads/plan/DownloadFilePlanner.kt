@@ -365,7 +365,7 @@ internal class DownloadFilePlanner
             val bestWidth =
                 item.trickplay
                     ?.values
-                    ?.flatMap { byWidth -> byWidth.entries }
+                    ?.flatMap { byWidth -> byWidth?.entries.orEmpty() }
                     ?.maxByOrNull { it.value.width }
                     ?: return emptyList()
 

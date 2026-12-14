@@ -2,6 +2,7 @@ package dev.jellyboost.core.network
 
 import app.cash.turbine.test
 import dev.jellyboost.core.database.entities.ItemSource
+import dev.jellyboost.core.database.entities.ServerEntity
 import dev.jellyboost.core.network.TestFixtures.ACCESS_TOKEN
 import dev.jellyboost.core.network.TestFixtures.SERVER_ADDRESS
 import dev.jellyboost.core.network.TestFixtures.SERVER_ID
@@ -168,6 +169,20 @@ internal class SessionRepositorySwitchTest : SessionRepositoryFixtures() {
 
             coVerify(exactly = 1) { secureCredentialStore.forget(OTHER_SERVER_ID, OTHER_USER_ID) }
             repository.sessionState.value shouldBe before
+        }
+
+    @Test
+    @DisplayName("a stored version below the minimum does not stop a switch: it may be stale since an upgrade")
+    fun outdatedStoredVersionStillSwitches() =
+        runTest {
+            val repository = signedIn()
+            givenOtherAccountRows()
+            coEvery { serverDao.getServer(OTHER_SERVER_ID) } returns
+                ServerEntity(id = OTHER_SERVER_ID, name = "test-server-2", version = "10.11.11")
+
+            repository.switchTo(OTHER_SERVER_ID, OTHER_USER_ID) shouldBe SwitchResult.Switched
+
+            coVerify { apiClientProvider.useSession(OTHER_ADDRESS, "other-token", any()) }
         }
 
     @Test

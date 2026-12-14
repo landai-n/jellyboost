@@ -14,7 +14,7 @@ A debounced text field over one server query, rendered as one row per item type.
 
 ## Endpoint
 
-`itemsApi.getItems` with `searchTerm`, `includeItemTypes = [MOVIE, SERIES, EPISODE]`,
+`libraryApi.getItems` with `searchTerm`, `includeItemTypes = [MOVIE, SERIES, EPISODE]`,
 `recursive = true`, `limit = 50`, plus the same lean card field set the home rows use
 (`fields=[PRIMARY_IMAGE_ASPECT_RATIO]`, `enableImageTypes=[PRIMARY, BACKDROP, THUMB]`,
 `imageTypeLimit=1`, `enableUserData=true`, `enableTotalRecordCount=false`).

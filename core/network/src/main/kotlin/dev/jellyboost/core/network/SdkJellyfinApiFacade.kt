@@ -6,8 +6,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.api.client.ApiClient
+import org.jellyfin.sdk.api.client.extensions.authenticationApi
 import org.jellyfin.sdk.api.client.extensions.brandingApi
-import org.jellyfin.sdk.api.client.extensions.quickConnectApi
 import org.jellyfin.sdk.api.client.extensions.sessionApi
 import org.jellyfin.sdk.api.client.extensions.userApi
 import org.jellyfin.sdk.discovery.RecommendedServerInfo
@@ -70,7 +70,7 @@ internal class SdkJellyfinApiFacade
 
         override suspend fun getQuickConnectEnabled(): Boolean =
             withContext(ioDispatcher) {
-                authApi.quickConnectApi.getQuickConnectEnabled().content
+                authApi.authenticationApi.getQuickConnectEnabled().content
             }
 
         override suspend fun authenticateUserByName(
@@ -78,7 +78,7 @@ internal class SdkJellyfinApiFacade
             password: String,
         ): AuthenticationResult =
             withContext(ioDispatcher) {
-                authApi.userApi
+                authApi.authenticationApi
                     .authenticateUserByName(
                         AuthenticateUserByName(username = username, pw = password),
                     ).content
@@ -86,17 +86,17 @@ internal class SdkJellyfinApiFacade
 
         override suspend fun initiateQuickConnect(): QuickConnectResult =
             withContext(ioDispatcher) {
-                authApi.quickConnectApi.initiateQuickConnect().content
+                authApi.authenticationApi.initiateQuickConnect().content
             }
 
         override suspend fun getQuickConnectState(secret: String): QuickConnectResult =
             withContext(ioDispatcher) {
-                authApi.quickConnectApi.getQuickConnectState(secret).content
+                authApi.authenticationApi.getQuickConnectState(secret).content
             }
 
         override suspend fun authenticateWithQuickConnect(secret: String): AuthenticationResult =
             withContext(ioDispatcher) {
-                authApi.userApi.authenticateWithQuickConnect(QuickConnectDto(secret = secret)).content
+                authApi.authenticationApi.authenticateWithQuickConnect(QuickConnectDto(secret = secret)).content
             }
 
         override suspend fun reportSessionEnded() {

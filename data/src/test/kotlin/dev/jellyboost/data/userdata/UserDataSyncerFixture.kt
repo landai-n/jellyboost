@@ -20,14 +20,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.Response
-import org.jellyfin.sdk.api.client.extensions.itemsApi
-import org.jellyfin.sdk.api.client.extensions.playStateApi
+import org.jellyfin.sdk.api.client.extensions.libraryApi
 import org.jellyfin.sdk.api.client.extensions.userApi
-import org.jellyfin.sdk.api.client.extensions.userLibraryApi
-import org.jellyfin.sdk.api.operations.ItemsApi
-import org.jellyfin.sdk.api.operations.PlayStateApi
+import org.jellyfin.sdk.api.client.extensions.userDataApi
+import org.jellyfin.sdk.api.operations.LibraryApi
 import org.jellyfin.sdk.api.operations.UserApi
-import org.jellyfin.sdk.api.operations.UserLibraryApi
+import org.jellyfin.sdk.api.operations.UserDataApi
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.UserDto
@@ -50,9 +48,8 @@ import java.util.UUID
 internal abstract class UserDataSyncerFixture {
     protected val userDataDao = mockk<UserDataDao>()
     protected val apiClient = mockk<ApiClient>()
-    protected val playStateApi = mockk<PlayStateApi>()
-    protected val userLibraryApi = mockk<UserLibraryApi>()
-    protected val itemsApi = mockk<ItemsApi>()
+    protected val libraryApi = mockk<LibraryApi>()
+    protected val userDataApi = mockk<UserDataApi>()
     protected val userApi = mockk<UserApi>()
     protected val eventBus = UserDataEventBus()
     protected val sessionGate = mockk<SessionGate>()
@@ -113,9 +110,8 @@ internal abstract class UserDataSyncerFixture {
     fun setUp() {
         TimeZone.setDefault(TimeZone.getTimeZone(TEST_ZONE))
         mockkStatic("org.jellyfin.sdk.api.client.extensions.ApiClientExtensionsKt")
-        every { apiClient.playStateApi } returns playStateApi
-        every { apiClient.userLibraryApi } returns userLibraryApi
-        every { apiClient.itemsApi } returns itemsApi
+        every { apiClient.libraryApi } returns libraryApi
+        every { apiClient.userDataApi } returns userDataApi
         every { apiClient.userApi } returns userApi
         // The session check a run makes when 403s are all it saw: the session is fine.
         coEvery { userApi.getCurrentUser() } returns
@@ -156,11 +152,11 @@ internal abstract class UserDataSyncerFixture {
             }
             1
         }
-        coEvery { playStateApi.markPlayedItem(any(), any(), any()) } returns userDataResponse()
-        coEvery { playStateApi.markUnplayedItem(any(), any()) } returns userDataResponse()
-        coEvery { userLibraryApi.markFavoriteItem(any(), any()) } returns userDataResponse()
-        coEvery { userLibraryApi.unmarkFavoriteItem(any(), any()) } returns userDataResponse()
-        coEvery { itemsApi.updateItemUserData(any(), any(), any()) } returns userDataResponse()
+        coEvery { userDataApi.markPlayedItem(any(), any(), any()) } returns userDataResponse()
+        coEvery { userDataApi.markUnplayedItem(any(), any()) } returns userDataResponse()
+        coEvery { userDataApi.markFavoriteItem(any(), any()) } returns userDataResponse()
+        coEvery { userDataApi.unmarkFavoriteItem(any(), any()) } returns userDataResponse()
+        coEvery { userDataApi.updateItemUserData(any(), any(), any()) } returns userDataResponse()
     }
 
     @AfterEach
@@ -194,7 +190,7 @@ internal abstract class UserDataSyncerFixture {
         played: Boolean = false,
         isFavorite: Boolean = false,
     ) {
-        coEvery { userLibraryApi.getItem(any(), any()) } returns
+        coEvery { libraryApi.getItem(any(), any()) } returns
             itemResponse(
                 serverData(
                     lastPlayedDate = lastPlayedDate,

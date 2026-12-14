@@ -72,7 +72,7 @@ Plan: `docs/notes/jellyboost-m15-plan.md`; PLAN.md M15; DECISIONS 2026-12-11.
 - **Next:** Phase 0 — close the backlog in order: M11 SyncPlay device DoD → `m11`; M12
   Chromecast walks → `m12`; M13 Music DoD → `m13`; M14 open tracks 1/2/3/5 (designs in
   `design/`) + track 6's owed checks → `m14`. Device walks are run by the agent over adb.
-- **Known prerequisites:** a stock Jellyfin 10.11 server for the two-server walks; M15
+- **Known prerequisites:** a stock Jellyfin 12.x server for the two-server walks (10.11 until the `port/12.4` merge); M15
   Claude Design canvases (Discover, Leaving soon / Keep forever, Better version, missing
   episodes, Languages settings, trailer preview).
 
@@ -118,6 +118,86 @@ Known issues / owed:
   (the player has no media items). Not fixed here.
 - Flaky: `MusicPlaybackViewModelTest` ("play forwards the track list …") failed once in a
   local gate run on this tree and passed on every other run the same day; not investigated.
+
+## Jellyfin 12.x port — branch `port/12.4` (2026-12-13/14; pushed, NOT merged)
+
+SDK 1.8.12 → 1.9.4, 12.x servers only (DECISIONS 2026-12-13 and 2026-12-14). **Merge precondition:**
+the dev server runs Jellyboost 12.4, and the owner says so — this build refuses 10.11 servers.
+M15 waves 4–6 wait for this merge. "Stock" now means stock Jellyfin 12.x (the public demo server
+runs 12.4.0).
+
+**Rebased onto main `f3ad159a` (2026-12-14, M14 surface 6: schema v21, single-sender user-data
+sync).** Conflicts were the 1.8→1.9 user-data call names only. Main's sender and its new tests
+took the renames (`userDataApi` for played/favourite/full-state writes, `libraryApi.getItem` for
+the pre-push read), and main's docs wording was kept with the new names. Gate green on the rebased
+tree: 4,189 unit tests re-run, 0 failures; all 8 guardrails ok. The device walk below predates the
+rebase, apart from the user-data sync re-walk next.
+
+**User-data sync re-walk (test tablet, rebased build `8d199e04`, 2026-12-14, 12.4 staging copy):**
+upgraded in place over the v16 database, which migrated to v21. The item is the signed-in server's
+own download, and offline means the tablet's Wi-Fi is off. Every request went to staging.
+
+| # | Offline change, then reconnect | Queued fields | Requests on reconnect | Server afterwards (fresh read) | Result |
+|---|---|---|---|---|---|
+| 1 | Heart + watched set online, then 25 s offline play | position | `GET /Items/{id}`, then one position `POST …/UserData`; no `DELETE` | watched and favourite kept (also left Latest) | PASS |
+| 2 | Heart removed | favourite | `GET`, `DELETE /UserFavoriteItems`, `POST …/UserData` | unfavourited, watched kept | PASS |
+| 3 | Marked unwatched | played | `GET`, `DELETE /UserPlayedItems`, `POST …/UserData` | unwatched | PASS |
+| 3b | Heart set online, then marked watched offline | played + position | `GET`, `POST /UserPlayedItems`, `POST …/UserData`; no favourite request | watched, favourite kept | PASS |
+
+This morning's walk had a short offline play push `DELETE /UserPlayedItems` and `DELETE
+/UserFavoriteItems` on reconnect. That no longer happens. Online taps send one request each (no
+full-state push), and progress saves while continuously online skip the read. Not walked: a change
+from a second client while this device is offline (needs another signed-in client); unit tests
+cover it. The app's pre-walk database and prefs were restored afterwards (live's address, no walk
+rows).
+
+**Device walk (test tablet, build `7ab5bf5d`, 2026-12-14, against the dev server's 12.4 staging
+copy; upgraded in place over a main build, the saved admin session restored):**
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Upgrade in place: the saved session restores onto the 12.4 server; Home, libraries, Films grid load | PASS |
+| 2 | Download made by the 1.8 build (stored blob without `IsOriginal`), offline: detail page renders and it plays | PASS |
+| 3 | Same for a download from a second server (stock 12.4 demo), offline from Downloads | PASS |
+| 4 | Movie, direct play 1080p; the Jellyboost intro plays first with "Skip to the film", then the film | PASS |
+| 5 | Audio French → English and subtitles Off → English while direct playing; stays direct play | PASS |
+| 6 | Quality Low 3 Mbps → transcode; leaving sends `DELETE /Videos/ActiveEncodings` with `deviceId` and `playSessionId` | PASS |
+| 7 | Older title on the read-only archive disk: direct play | PASS |
+| 8 | Episode download (786 MB) completes; plays offline in airplane mode, direct, from its resume point | PASS |
+| 9 | Episode streaming: HEVC Main 10 episodes (1080p SDR; 4K Dolby Vision) transcode to H.264, as the M10 decoder facts predict (no Main 10 decoder, 1440p cap); the H.264 episode direct plays (row 8) | PASS (expected transcode) |
+| 10 | Trickplay preview while scrubbing | NOT TESTABLE — the dev server has never generated trickplay (no trickplay rows on either instance); the empty map correctly shows none. Owed once one title has trickplay |
+| 11 | Languages settings load (library default, languages understood) | PASS |
+| 12 | Keep forever toggles on and off on a film | PASS |
+| 13 | SyncPlay: create a group (`GetUtcTime` + pings), leave | PASS (one client; no second client) |
+
+Every request of the walk went to the 12.4 server (the app's request log lists them). **Found:** the
+previous build had stored both the production and the staging address under their shared server id;
+restore takes the first stored address and the reachability probe accepted either, so a session
+silently ran against the 10.11 server. Fixed for 12.x by the 2026-12-14 gate (probe skips same-id
+answers below 12.0, `Incompatible` state with its own copy; SignInAs checks live) — unit-tested,
+**not yet walked** (walking it needs a 10.11 server the walk may touch). For this walk the
+production address was removed from the debug app's database before upgrading.
+
+- **Adversarial review (2026-12-14):** 3 lenses, 8 findings; 5 confirmed, all one root cause (the
+  12.x gate sat in discovery only) plus STATUS not updated — fixed as above; 3 refuted (the
+  `ActiveEncodings` test, the M15 DoD wording, trickplay null-map tests; the first was added anyway).
+- **Re-measure on 12.x** (recorded against 10.11.11 and not yet re-checked): codec profiles emitted
+  containerless (DV transcode sizing), the 20 Mbps Auto transcode ceiling, `/Audio` ignoring
+  `audioStreamIndex`, SyncPlay membership ending on a websocket drop, and jellyfin-web's single-episode
+  `SetNewQueue` crash.
+- **Instrumented run (2026-12-14, build `214929d8`, `connectedDebugAndroidTest` with
+  `-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true`, which keeps the app under test and its
+  sign-ins and downloads):** only `:core:ui` installed — 32 tests, 30 pass, 2 fail, both wave 3's
+  `LeavingA11yTest` (`aPanelLineSaysItsSeasonAndCountdownAndAnnouncesIt`: no node described "Season 2,
+  Leaves today"; `offlineEveryControlSaysWhyItDoesNothing`: the offline Keep button has an empty state
+  description). The port touches nothing in `:core:ui`, so they are main's, handed to the M15 session.
+  Every other module's test APK was refused with `INSTALL_FAILED_USER_RESTRICTED` (the OEM ROM's
+  on-screen USB-install confirmation, unanswered): `SignInAsA11yTest` and `ConnectionStatusSemanticsTest`
+  are compiled, not run — owed to a run with someone at the tablet to confirm each install.
+- **Known gaps:** walk rows 10 and 13 (second SyncPlay client); the instrumented modules above; the
+  68 drafted translations of the new offline string (dv, fo, si, mn least certain);
+  `check_identifiers.py` resolves its denylist from the repo's parent, so from a worktree it passes
+  without checking (the denylist was run by hand over this branch's changes).
 
 ## Current milestone: M15 — Jellyboost parity (started 2026-12-12)
 

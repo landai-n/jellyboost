@@ -32,7 +32,7 @@ internal class UserDataSessionCheckTest : UserDataSyncerFixture() {
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
             // Written inside the stretch the failed check ended: no longer vouched for, so it is fetched first.
-            coVerify(exactly = 1) { userLibraryApi.getItem(otherItemUuid, userId) }
+            coVerify(exactly = 1) { libraryApi.getItem(otherItemUuid, userId) }
             // Never counted by the failed check; counted once, in the second run, after the heart vouched for it.
             stored.getValue(itemUuid to userId).syncFailures shouldBe 1
         }
@@ -45,8 +45,8 @@ internal class UserDataSessionCheckTest : UserDataSyncerFixture() {
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
             // Still vouched for: the heart goes through its own endpoint, with no fetch.
-            coVerify(exactly = 0) { userLibraryApi.getItem(otherItemUuid, any()) }
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(otherItemUuid, userId) }
+            coVerify(exactly = 0) { libraryApi.getItem(otherItemUuid, any()) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(otherItemUuid, userId) }
             stored.getValue(itemUuid to userId).syncFailures shouldBe 2
         }
 
@@ -54,7 +54,7 @@ internal class UserDataSessionCheckTest : UserDataSyncerFixture() {
     fun `a switch during the session check voids it and ends the run as a switch, counting nothing`() =
         runTest {
             pending(row(lastPlayedDate = now))
-            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
+            coEvery { libraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
             coEvery { userApi.getCurrentUser() } answers {
                 every { sessionGate.currentIdentity() } returns otherIdentity
                 Response(content = mockk<UserDto>(), status = 200, headers = emptyMap())
@@ -82,8 +82,8 @@ internal class UserDataSessionCheckTest : UserDataSyncerFixture() {
             stored.values.filter { it.toBeSynced }.sortedBy { it.updatedAt }
         }
         serverUserData(lastPlayedDate = null)
-        coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
-        coEvery { userLibraryApi.getItem(otherItemUuid, userId) } throws InvalidStatusException(status = 403)
+        coEvery { libraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
+        coEvery { libraryApi.getItem(otherItemUuid, userId) } throws InvalidStatusException(status = 403)
         coEvery { userApi.getCurrentUser() } answers {
             if (check == OK) {
                 Response(content = mockk<UserDto>(), status = 200, headers = emptyMap())
@@ -95,12 +95,12 @@ internal class UserDataSessionCheckTest : UserDataSyncerFixture() {
         // The second 403 before any accepted row is what stops it; the check only decides what they count.
         syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
-        coVerify(exactly = 0) { userLibraryApi.getItem(third, any()) }
+        coVerify(exactly = 0) { libraryApi.getItem(third, any()) }
         stored.getValue(third to userId).toBeSynced shouldBe true
 
         syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
-        coVerify(exactly = 1) { userLibraryApi.getItem(third, userId) }
+        coVerify(exactly = 1) { libraryApi.getItem(third, userId) }
         stored.getValue(third to userId).toBeSynced shouldBe false
     }
 
@@ -114,7 +114,7 @@ internal class UserDataSessionCheckTest : UserDataSyncerFixture() {
         coEvery { userDataDao.getPendingSync(serverId, userId) } answers {
             stored.values.filter { it.toBeSynced }.sortedBy { it.updatedAt }
         }
-        coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
+        coEvery { libraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
         coEvery { userApi.getCurrentUser() } answers { check() }
         clock.now = now.plusSeconds(10)
         syncer.sync(identity) shouldBe SyncOutcome.RETRY
@@ -123,7 +123,7 @@ internal class UserDataSessionCheckTest : UserDataSyncerFixture() {
             row(itemId = otherItemUuid, isFavorite = true, updatedAt = now.plusSeconds(5))
                 .copy(dirtyFields = UserDataEntity.FAVORITE, favoriteChangedAt = now.plusSeconds(5))
         serverUserData(lastPlayedDate = null)
-        coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
+        coEvery { libraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
         clock.now = now.plusSeconds(20)
     }
 

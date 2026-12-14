@@ -6,9 +6,8 @@ import org.jellyfin.sdk.api.client.extensions.audioApi
 import org.jellyfin.sdk.api.client.extensions.imageApi
 import org.jellyfin.sdk.api.client.extensions.libraryApi
 import org.jellyfin.sdk.api.client.extensions.subtitleApi
-import org.jellyfin.sdk.api.client.extensions.trickplayApi
-import org.jellyfin.sdk.api.client.extensions.videoAttachmentsApi
-import org.jellyfin.sdk.api.client.extensions.videosApi
+import org.jellyfin.sdk.api.client.extensions.trickPlayApi
+import org.jellyfin.sdk.api.client.extensions.videoApi
 import org.jellyfin.sdk.model.api.EncodingContext
 import org.jellyfin.sdk.model.api.ImageFormat
 import org.jellyfin.sdk.model.api.ImageType
@@ -126,7 +125,7 @@ internal class SdkDownloadUrlFactory
             itemId: UUID,
             mediaSourceId: String?,
         ): String =
-            apiClient.videosApi.getVideoStreamUrl(
+            apiClient.videoApi.getVideoStreamUrl(
                 itemId = itemId,
                 static = true,
                 mediaSourceId = mediaSourceId,
@@ -150,7 +149,7 @@ internal class SdkDownloadUrlFactory
             quality: DownloadQuality,
             audioStreamIndex: Int?,
         ): String =
-            apiClient.videosApi.getVideoStreamByContainerUrl(
+            apiClient.videoApi.getVideoStreamByContainerUrl(
                 itemId = itemId,
                 // `/Videos/{id}/stream.mkv` rather than `?container=mkv`: the extension is part of
                 // the path, so the response is one progressive file and not an HLS playlist.
@@ -210,7 +209,7 @@ internal class SdkDownloadUrlFactory
             width: Int,
             tileIndex: Int,
         ): String =
-            apiClient.trickplayApi.getTrickplayTileImageUrl(
+            apiClient.trickPlayApi.getTrickplayTileImageUrl(
                 itemId = itemId,
                 width = width,
                 index = tileIndex,
@@ -221,7 +220,7 @@ internal class SdkDownloadUrlFactory
             mediaSourceId: String?,
             streamIndex: Int,
         ): String =
-            apiClient.videosApi.getVideoStreamByContainerUrl(
+            apiClient.videoApi.getVideoStreamByContainerUrl(
                 itemId = itemId,
                 // `/Videos`, not `/Audio`: the audio-only endpoint ignores audioStreamIndex on 10.11
                 // (see the interface KDoc), so a specific extra track can only be named here.
@@ -254,7 +253,7 @@ internal class SdkDownloadUrlFactory
             mediaSourceId: String,
             index: Int,
         ): String =
-            apiClient.videoAttachmentsApi.getAttachmentUrl(
+            apiClient.videoApi.getAttachmentUrl(
                 videoId = itemId,
                 mediaSourceId = mediaSourceId,
                 index = index,

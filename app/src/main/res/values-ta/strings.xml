@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">நெட்வொர்க் இல்லை — பதிவிறக்கப்பட்ட மீடியா காட்டப்படுகிறது</string>
     <string name="offline_server_unreachable">சேவையகத்தை அடைய முடியவில்லை — பதிவிறக்கப்பட்ட மீடியா காட்டப்படுகிறது</string>
+    <string name="offline_server_incompatible">%1$s Jellyfin %2$s-ஐ இயக்குகிறது. இந்தப் பயன்பாட்டுக்கு %3$s அல்லது அதற்குப் பிந்தைய பதிப்பு தேவை — பதிவிறக்கப்பட்ட மீடியா காட்டப்படுகிறது</string>
     <string name="offline_forced">ஆஃப்லைன் பயன்முறை இயக்கத்தில் உள்ளது — பதிவிறக்கப்பட்ட மீடியா காட்டப்படுகிறது</string>
     <string name="offline_go_online">ஆன்லைனுக்குச் செல்</string>
 

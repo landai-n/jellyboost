@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">నెట్‌వర్క్ లేదు — డౌన్‌లోడ్ చేసిన మీడియా చూపిస్తోంది</string>
     <string name="offline_server_unreachable">సర్వర్‌ను చేరుకోలేకపోయాం — డౌన్‌లోడ్ చేసిన మీడియా చూపిస్తోంది</string>
+    <string name="offline_server_incompatible">%1$s Jellyfin %2$sను నడుపుతోంది. ఈ యాప్‌కు %3$s లేదా తర్వాతి వెర్షన్ అవసరం — డౌన్‌లోడ్ చేసిన మీడియా చూపిస్తోంది</string>
     <string name="offline_forced">ఆఫ్‌లైన్ మోడ్ ఆన్‌లో ఉంది — డౌన్‌లోడ్ చేసిన మీడియా చూపిస్తోంది</string>
     <string name="offline_go_online">ఆన్‌లైన్‌కు వెళ్లండి</string>
 

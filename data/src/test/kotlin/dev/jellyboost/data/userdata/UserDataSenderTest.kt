@@ -101,8 +101,8 @@ internal class UserDataSenderTest : UserDataSenderHarness() {
             val stored = rows.row(ITEM, IDENTITY_A).shouldNotBeNull()
             stored.played shouldBe false
             stored.playbackPositionTicks shouldBe 12_000_000_000L
-            coVerify(exactly = 1) { playStateApi.markUnplayedItem(ITEM, IDENTITY_A.userId) }
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 1) { userDataApi.markUnplayedItem(ITEM, IDENTITY_A.userId) }
+            coVerify(exactly = 0) { userDataApi.markPlayedItem(any(), any(), any()) }
         }
 
     /**
@@ -113,7 +113,7 @@ internal class UserDataSenderTest : UserDataSenderHarness() {
     fun `sends the played date so the server receives the correct instant`() =
         runTest {
             val sent = slot<LocalDateTime>()
-            coEvery { playStateApi.markPlayedItem(any(), any(), capture(sent)) } returns userDataResponse()
+            coEvery { userDataApi.markPlayedItem(any(), any(), capture(sent)) } returns userDataResponse()
 
             repository.setPlayed(ITEM.toString(), played = true)
 
@@ -126,7 +126,7 @@ internal class UserDataSenderTest : UserDataSenderHarness() {
     fun `sends the position write's last-played date as the same instant`() =
         runTest {
             val pushed = slot<UpdateUserItemDataDto>()
-            coEvery { itemsApi.updateItemUserData(any(), any(), capture(pushed)) } returns userDataResponse()
+            coEvery { userDataApi.updateItemUserData(any(), any(), capture(pushed)) } returns userDataResponse()
 
             repository.setPosition(ITEM.toString(), positionTicks = 5L)
 
@@ -142,7 +142,7 @@ internal class UserDataSenderTest : UserDataSenderHarness() {
 
             rows.row(ITEM, IDENTITY_A).shouldNotBeNull().isFavorite shouldBe true
             (result as AppResult.Success).value.isFavorite shouldBe true
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
         }
 
     @Test
@@ -153,7 +153,7 @@ internal class UserDataSenderTest : UserDataSenderHarness() {
 
             repository.setFavorite(ITEM.toString(), favorite = false)
 
-            coVerify(exactly = 1) { userLibraryApi.unmarkFavoriteItem(ITEM, IDENTITY_A.userId) }
+            coVerify(exactly = 1) { userDataApi.unmarkFavoriteItem(ITEM, IDENTITY_A.userId) }
         }
 
     @Test
@@ -162,7 +162,7 @@ internal class UserDataSenderTest : UserDataSenderHarness() {
             rows.upsert(syncedRow(isFavorite = true))
             serverHolds(serverData(isFavorite = true))
             val pushed = slot<UpdateUserItemDataDto>()
-            coEvery { itemsApi.updateItemUserData(any(), any(), capture(pushed)) } returns userDataResponse()
+            coEvery { userDataApi.updateItemUserData(any(), any(), capture(pushed)) } returns userDataResponse()
 
             repository.setPosition(ITEM.toString(), positionTicks = 9_000_000_000L)
 
@@ -177,7 +177,7 @@ internal class UserDataSenderTest : UserDataSenderHarness() {
         runTest {
             repository.setPosition(ITEM.toString(), positionTicks = 5L)
 
-            coVerify(exactly = 1) { itemsApi.updateItemUserData(ITEM, IDENTITY_A.userId, any()) }
+            coVerify(exactly = 1) { userDataApi.updateItemUserData(ITEM, IDENTITY_A.userId, any()) }
             val settled = rows.row(ITEM, IDENTITY_A).shouldNotBeNull()
             settled.toBeSynced shouldBe false
             settled.dirtyFields shouldBe 0
@@ -192,8 +192,8 @@ internal class UserDataSenderTest : UserDataSenderHarness() {
 
             repository.setFavorite(ITEM.toString(), favorite = true)
 
-            coVerify(exactly = 1) { playStateApi.markPlayedItem(ITEM, IDENTITY_A.userId, any()) }
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
+            coVerify(exactly = 1) { userDataApi.markPlayedItem(ITEM, IDENTITY_A.userId, any()) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
             val settled = rows.row(ITEM, IDENTITY_A).shouldNotBeNull()
             settled.toBeSynced shouldBe false
             settled.played shouldBe true
@@ -208,9 +208,9 @@ internal class UserDataSenderTest : UserDataSenderHarness() {
 
             repository.setFavorite(ITEM.toString(), favorite = true)
 
-            coVerify(exactly = 1) { playStateApi.markUnplayedItem(ITEM, IDENTITY_A.userId) }
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
-            coVerify(exactly = 1) { itemsApi.updateItemUserData(ITEM, IDENTITY_A.userId, any()) }
+            coVerify(exactly = 1) { userDataApi.markUnplayedItem(ITEM, IDENTITY_A.userId) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
+            coVerify(exactly = 1) { userDataApi.updateItemUserData(ITEM, IDENTITY_A.userId, any()) }
             rows.row(ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false
         }
 
@@ -219,7 +219,7 @@ internal class UserDataSenderTest : UserDataSenderHarness() {
     @Test
     fun `publishes the change on the event bus even when the server push fails`() =
         runTest {
-            coEvery { playStateApi.markPlayedItem(any(), any(), any()) } throws IOException("offline")
+            coEvery { userDataApi.markPlayedItem(any(), any(), any()) } throws IOException("offline")
 
             eventBus.changes.test {
                 val result = repository.setPlayed(ITEM.toString(), played = true)
@@ -236,7 +236,7 @@ internal class UserDataSenderTest : UserDataSenderHarness() {
     @Test
     fun `keeps the pending flag and enqueues the sync worker when the push fails`() =
         runTest {
-            coEvery { playStateApi.markPlayedItem(any(), any(), any()) } throws IOException("offline")
+            coEvery { userDataApi.markPlayedItem(any(), any(), any()) } throws IOException("offline")
 
             repository.setPlayed(ITEM.toString(), played = true)
 
@@ -249,7 +249,7 @@ internal class UserDataSenderTest : UserDataSenderHarness() {
     @Test
     fun `a server rejection is still only a scheduled retry, never a failed operation`() =
         runTest {
-            coEvery { playStateApi.markPlayedItem(any(), any(), any()) } throws IOException("offline")
+            coEvery { userDataApi.markPlayedItem(any(), any(), any()) } throws IOException("offline")
 
             val result = repository.setPlayed(ITEM.toString(), played = true)
 
@@ -269,8 +269,8 @@ internal class UserDataSenderTest : UserDataSenderHarness() {
 
             repository.setPosition(ITEM.toString(), positionTicks = 5L)
 
-            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), any(), any()) }
-            coVerify(exactly = 0) { userLibraryApi.getItem(any(), any()) }
+            coVerify(exactly = 0) { userDataApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = 0) { libraryApi.getItem(any(), any()) }
         }
 
     @Test
@@ -325,7 +325,7 @@ internal class UserDataSenderTest : UserDataSenderHarness() {
             val result = repository.setPlayed(ITEM.toString(), played = true)
 
             result.shouldBeInstanceOf<AppResult.Success<UserData>>()
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markPlayedItem(any(), any(), any()) }
             rows.row(ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe true
             verify(exactly = 1) { syncScheduler.enqueue() }
         }
@@ -337,21 +337,21 @@ internal class UserDataSenderTest : UserDataSenderHarness() {
 
             repository.setPlayed(ITEM.toString(), played = true)
 
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataApi.markPlayedItem(any(), any(), any()) }
             verify(exactly = 1) { syncScheduler.enqueue() }
         }
 
     @Test
     fun `a push answered after the session moved does not clear the pending flag`() =
         runTest {
-            coEvery { playStateApi.markPlayedItem(any(), any(), any()) } answers {
+            coEvery { userDataApi.markPlayedItem(any(), any(), any()) } answers {
                 current = IDENTITY_B
                 userDataResponse()
             }
 
             repository.setPlayed(ITEM.toString(), played = true)
 
-            coVerify(exactly = 1) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 1) { userDataApi.markPlayedItem(any(), any(), any()) }
             rows.row(ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe true
             verify(exactly = 1) { syncScheduler.enqueue() }
         }
@@ -361,14 +361,14 @@ internal class UserDataSenderTest : UserDataSenderHarness() {
         runTest {
             // A → B → A: the same account again, but not the session the push went out under.
             current = IDENTITY_A.copy(generation = 1)
-            coEvery { playStateApi.markPlayedItem(any(), any(), any()) } answers {
+            coEvery { userDataApi.markPlayedItem(any(), any(), any()) } answers {
                 current = IDENTITY_A.copy(generation = 2)
                 userDataResponse()
             }
 
             repository.setPlayed(ITEM.toString(), played = true)
 
-            coVerify(exactly = 1) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 1) { userDataApi.markPlayedItem(any(), any(), any()) }
             rows.row(ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe true
             verify(exactly = 1) { syncScheduler.enqueue() }
         }

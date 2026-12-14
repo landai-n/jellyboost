@@ -20,7 +20,7 @@ internal object TestFixtures {
     val IDENTITY = SessionIdentity(serverId = SERVER_ID, userId = USER_ID)
     const val SERVER_ADDRESS = "https://media.example.com"
     const val SERVER_NAME = "Living Room"
-    const val SERVER_VERSION = "10.11.0"
+    const val SERVER_VERSION = "12.4.0"
     const val USER_NAME = "casey"
     const val ACCESS_TOKEN = "super-secret-token-value"
 

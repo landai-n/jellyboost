@@ -11,6 +11,7 @@
     <string name="nav_downloads">Transferências</string>
     <string name="offline_no_network">Sem rede — a mostrar conteúdo transferido</string>
     <string name="offline_server_unreachable">Não é possível contactar o servidor — a mostrar conteúdo transferido</string>
+    <string name="offline_server_incompatible">%1$s executa o Jellyfin %2$s. Esta aplicação requer a versão %3$s ou posterior — a mostrar conteúdo transferido</string>
     <string name="offline_forced">O modo offline está ativado — a mostrar conteúdo transferido</string>
     <string name="offline_go_online">Ligar</string>
     <string name="syncplay_groups_action">Grupos SyncPlay</string>

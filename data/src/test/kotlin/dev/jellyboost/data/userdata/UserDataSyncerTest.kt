@@ -37,7 +37,7 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
 
             syncer.sync(identity) shouldBe SyncOutcome.NOTHING_PENDING
 
-            coVerify(exactly = 0) { userLibraryApi.getItem(any(), any()) }
+            coVerify(exactly = 0) { libraryApi.getItem(any(), any()) }
         }
 
     // ---- local newer -----------------------------------------------------------------------
@@ -50,7 +50,7 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 1) { itemsApi.updateItemUserData(itemUuid, userId, any()) }
+            coVerify(exactly = 1) { userDataApi.updateItemUserData(itemUuid, userId, any()) }
             coVerify(exactly = 1) { userDataDao.clearPendingSync(itemUuid, userId, now) }
             coVerify(exactly = 0) { userDataDao.upsert(any()) }
         }
@@ -68,7 +68,7 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
             )
             serverUserData(lastPlayedDate = null)
             val pushed = slot<UpdateUserItemDataDto>()
-            coEvery { itemsApi.updateItemUserData(any(), any(), capture(pushed)) } returns userDataResponse()
+            coEvery { userDataApi.updateItemUserData(any(), any(), capture(pushed)) } returns userDataResponse()
 
             syncer.sync(identity)
 
@@ -89,9 +89,9 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
             // `markPlayedItem` clears the server's resume position, so `updateItemUserData` must be
             // the last word.
             coVerifyOrder {
-                playStateApi.markPlayedItem(any(), any(), any())
-                userLibraryApi.markFavoriteItem(any(), any())
-                itemsApi.updateItemUserData(any(), any(), any())
+                userDataApi.markPlayedItem(any(), any(), any())
+                userDataApi.markFavoriteItem(any(), any())
+                userDataApi.updateItemUserData(any(), any(), any())
             }
         }
 
@@ -103,9 +103,9 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
 
             syncer.sync(identity)
 
-            coVerify(exactly = 1) { playStateApi.markUnplayedItem(itemUuid, userId) }
-            coVerify(exactly = 1) { userLibraryApi.unmarkFavoriteItem(itemUuid, userId) }
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 1) { userDataApi.markUnplayedItem(itemUuid, userId) }
+            coVerify(exactly = 1) { userDataApi.unmarkFavoriteItem(itemUuid, userId) }
+            coVerify(exactly = 0) { userDataApi.markPlayedItem(any(), any(), any()) }
         }
 
     @Test
@@ -115,7 +115,7 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
             pending(row(played = true, lastPlayedDate = now))
             serverUserData(lastPlayedDate = null)
             val sent = slot<LocalDateTime>()
-            coEvery { playStateApi.markPlayedItem(any(), any(), capture(sent)) } returns userDataResponse()
+            coEvery { userDataApi.markPlayedItem(any(), any(), capture(sent)) } returns userDataResponse()
 
             syncer.sync(identity)
 
@@ -131,7 +131,7 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 1) { itemsApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = 1) { userDataApi.updateItemUserData(any(), any(), any()) }
             coVerify(exactly = 0) { userDataDao.upsert(any()) }
         }
 
@@ -139,11 +139,11 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
     fun `an item the server reports no user data for is pushed rather than adopted`() =
         runTest {
             pending(row(lastPlayedDate = now))
-            coEvery { userLibraryApi.getItem(itemUuid, userId) } returns itemResponse(userData = null)
+            coEvery { libraryApi.getItem(itemUuid, userId) } returns itemResponse(userData = null)
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 1) { itemsApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = 1) { userDataApi.updateItemUserData(any(), any(), any()) }
         }
 
     // ---- server newer ----------------------------------------------------------------------
@@ -172,7 +172,7 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
             adopted.captured.userId shouldBe userId
             adopted.captured.lastPlayedDate shouldBe now
             adopted.captured.updatedAt shouldBe now
-            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataApi.updateItemUserData(any(), any(), any()) }
         }
 
     @Test
@@ -200,7 +200,7 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
             coVerify(exactly = 1) { userDataDao.upsert(any()) }
-            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataApi.updateItemUserData(any(), any(), any()) }
         }
 
     @Test
@@ -213,7 +213,7 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(itemUuid, userId) }
+            coVerify(exactly = 1) { userDataApi.markFavoriteItem(itemUuid, userId) }
             coVerify(exactly = 0) { userDataDao.upsert(any()) }
         }
 
@@ -223,7 +223,7 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
     fun `a server that cannot be reached leaves the row pending and asks for a retry`() =
         runTest {
             pending(row(lastPlayedDate = now))
-            coEvery { userLibraryApi.getItem(any(), any()) } throws IOException("offline")
+            coEvery { libraryApi.getItem(any(), any()) } throws IOException("offline")
 
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
@@ -236,7 +236,7 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
         runTest {
             pending(row(lastPlayedDate = now))
             serverUserData(lastPlayedDate = null)
-            coEvery { itemsApi.updateItemUserData(any(), any(), any()) } throws IOException("offline")
+            coEvery { userDataApi.updateItemUserData(any(), any(), any()) } throws IOException("offline")
 
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
@@ -247,7 +247,7 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
     fun `an item that no longer exists on the server is dropped rather than retried forever`() =
         runTest {
             pending(row(lastPlayedDate = now))
-            coEvery { userLibraryApi.getItem(any(), any()) } throws InvalidStatusException(status = 404)
+            coEvery { libraryApi.getItem(any(), any()) } throws InvalidStatusException(status = 404)
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
@@ -260,8 +260,8 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
             val good = row(lastPlayedDate = now)
             val bad = row(itemId = otherItemUuid, lastPlayedDate = now)
             pending(good, bad)
-            coEvery { userLibraryApi.getItem(itemUuid, userId) } returns itemResponse(serverData(null))
-            coEvery { userLibraryApi.getItem(otherItemUuid, userId) } throws IOException("offline")
+            coEvery { libraryApi.getItem(itemUuid, userId) } returns itemResponse(serverData(null))
+            coEvery { libraryApi.getItem(otherItemUuid, userId) } throws IOException("offline")
 
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
@@ -274,11 +274,11 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
     fun `an unreachable server stops the pass before the next row's request`() =
         runTest {
             pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
-            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws IOException("offline")
+            coEvery { libraryApi.getItem(itemUuid, userId) } throws IOException("offline")
 
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
-            coVerify(exactly = 0) { userLibraryApi.getItem(otherItemUuid, any()) }
+            coVerify(exactly = 0) { libraryApi.getItem(otherItemUuid, any()) }
             coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
         }
 
@@ -286,13 +286,13 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
     fun `every pending row is visited, oldest first`() =
         runTest {
             pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
-            coEvery { userLibraryApi.getItem(any(), any()) } returns itemResponse(serverData(null))
+            coEvery { libraryApi.getItem(any(), any()) } returns itemResponse(serverData(null))
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
             coVerifyOrder {
-                userLibraryApi.getItem(itemUuid, userId)
-                userLibraryApi.getItem(otherItemUuid, userId)
+                libraryApi.getItem(itemUuid, userId)
+                libraryApi.getItem(otherItemUuid, userId)
             }
         }
 
@@ -306,9 +306,9 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
-            coVerify(exactly = 1) { userLibraryApi.getItem(itemUuid, userId) }
-            coVerify(exactly = 0) { userLibraryApi.getItem(any(), otherIdentity.userId) }
-            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), otherIdentity.userId, any()) }
+            coVerify(exactly = 1) { libraryApi.getItem(itemUuid, userId) }
+            coVerify(exactly = 0) { libraryApi.getItem(any(), otherIdentity.userId) }
+            coVerify(exactly = 0) { userDataApi.updateItemUserData(any(), otherIdentity.userId, any()) }
             coVerify(exactly = 0) { userDataDao.getPendingSync(otherIdentity.serverId, otherIdentity.userId) }
             coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), otherIdentity.userId, any()) }
         }
@@ -317,7 +317,7 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
     fun `another identity's row is never abandoned, whatever the current server answers`() =
         runTest {
             pendingForBoth(row(lastPlayedDate = now), row(lastPlayedDate = now, owner = otherIdentity))
-            coEvery { userLibraryApi.getItem(any(), any()) } throws InvalidStatusException(status = 404)
+            coEvery { libraryApi.getItem(any(), any()) } throws InvalidStatusException(status = 404)
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
 
@@ -334,7 +334,7 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
             syncer.sync(identity) shouldBe SyncOutcome.IDENTITY_CHANGED
 
             coVerify(exactly = 0) { userDataDao.getPendingSync(any(), any()) }
-            coVerify(exactly = 0) { userLibraryApi.getItem(any(), any()) }
+            coVerify(exactly = 0) { libraryApi.getItem(any(), any()) }
         }
 
     @Test
@@ -343,14 +343,14 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
             pending(row(lastPlayedDate = now))
             // Drain start, before the request, after the answer.
             every { sessionGate.currentIdentity() } returnsMany listOf(identity, identity, otherIdentity)
-            coEvery { userLibraryApi.getItem(any(), any()) } throws InvalidStatusException(status = 404)
+            coEvery { libraryApi.getItem(any(), any()) } throws InvalidStatusException(status = 404)
 
             syncer.sync(identity) shouldBe SyncOutcome.IDENTITY_CHANGED
 
             // That 404 is the other server not knowing the item — not this one having deleted it.
             coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
             coVerify(exactly = 0) { userDataDao.upsert(any()) }
-            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataApi.updateItemUserData(any(), any(), any()) }
         }
 
     @Test
@@ -374,7 +374,7 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
             // Start; around the read; before the push; after the push.
             every { sessionGate.currentIdentity() } returnsMany
                 listOf(identity, identity, identity, identity, otherIdentity)
-            coEvery { itemsApi.updateItemUserData(any(), any(), any()) } throws InvalidStatusException(status = 404)
+            coEvery { userDataApi.updateItemUserData(any(), any(), any()) } throws InvalidStatusException(status = 404)
 
             syncer.sync(identity) shouldBe SyncOutcome.IDENTITY_CHANGED
 
@@ -393,7 +393,7 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
             syncer.sync(identity) shouldBe SyncOutcome.IDENTITY_CHANGED
 
             coVerify(exactly = 1) { userDataDao.clearPendingSync(itemUuid, userId, now) }
-            coVerify(exactly = 0) { userLibraryApi.getItem(otherItemUuid, any()) }
+            coVerify(exactly = 0) { libraryApi.getItem(otherItemUuid, any()) }
             coVerify(exactly = 0) { userDataDao.clearPendingSync(otherItemUuid, any(), any()) }
         }
 }

@@ -5,7 +5,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.extensions.instantMixApi
-import org.jellyfin.sdk.api.client.extensions.lyricsApi
+import org.jellyfin.sdk.api.client.extensions.lyricApi
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.ImageType
 import org.jellyfin.sdk.model.api.ItemFields
@@ -46,7 +46,7 @@ internal class SdkMusicApi
 
         override suspend fun getLyrics(itemId: UUID): LyricDto =
             withContext(ioDispatcher) {
-                apiClient.lyricsApi.getLyrics(itemId).content
+                apiClient.lyricApi.getLyrics(itemId).content
             }
 
         private companion object {

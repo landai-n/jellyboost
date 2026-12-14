@@ -27,9 +27,9 @@ import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.Response
 import org.jellyfin.sdk.api.client.exception.InvalidStatusException
 import org.jellyfin.sdk.api.client.extensions.filterApi
-import org.jellyfin.sdk.api.client.extensions.itemsApi
+import org.jellyfin.sdk.api.client.extensions.libraryApi
 import org.jellyfin.sdk.api.operations.FilterApi
-import org.jellyfin.sdk.api.operations.ItemsApi
+import org.jellyfin.sdk.api.operations.LibraryApi
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemDtoQueryResult
 import org.jellyfin.sdk.model.api.BaseItemKind
@@ -51,7 +51,7 @@ import org.jellyfin.sdk.model.api.SortOrder as SdkSortOrder
 @OptIn(ExperimentalCoroutinesApi::class)
 class OnlineJellyfinRepositoryPagingTest {
     private val apiClient = mockk<ApiClient>()
-    private val itemsApi = mockk<ItemsApi>()
+    private val libraryApi = mockk<LibraryApi>()
     private val filterApi = mockk<FilterApi>()
 
     private val repository =
@@ -77,7 +77,7 @@ class OnlineJellyfinRepositoryPagingTest {
     @BeforeEach
     fun setUp() {
         mockkStatic("org.jellyfin.sdk.api.client.extensions.ApiClientExtensionsKt")
-        every { apiClient.itemsApi } returns itemsApi
+        every { apiClient.libraryApi } returns libraryApi
         every { apiClient.filterApi } returns filterApi
     }
 
@@ -92,7 +92,7 @@ class OnlineJellyfinRepositoryPagingTest {
     fun `getItems translates the domain query into one lean server request`() =
         runTest {
             val request = slot<GetItemsRequest>()
-            coEvery { itemsApi.getItems(capture(request)) } returns
+            coEvery { libraryApi.getItems(capture(request)) } returns
                 queryResponse(listOf(itemDto(BaseItemKind.MOVIE, "Dune")))
 
             val result =
@@ -125,7 +125,7 @@ class OnlineJellyfinRepositoryPagingTest {
     fun `getItems carries a search term for the search screen`() =
         runTest {
             val request = slot<GetItemsRequest>()
-            coEvery { itemsApi.getItems(capture(request)) } returns queryResponse(emptyList())
+            coEvery { libraryApi.getItems(capture(request)) } returns queryResponse(emptyList())
 
             repository.getItems(
                 ItemQuery(
@@ -145,7 +145,7 @@ class OnlineJellyfinRepositoryPagingTest {
     @Test
     fun `getItems maps a transport failure onto Network`() =
         runTest {
-            coEvery { itemsApi.getItems(any<GetItemsRequest>()) } throws IOException("socket closed")
+            coEvery { libraryApi.getItems(any<GetItemsRequest>()) } throws IOException("socket closed")
 
             val result = repository.getItems(ItemQuery())
 
@@ -223,7 +223,7 @@ class OnlineJellyfinRepositoryPagingTest {
     @Test
     fun `an empty library pages to nothing`() =
         runTest {
-            coEvery { itemsApi.getItems(any<GetItemsRequest>()) } returns queryResponse(emptyList())
+            coEvery { libraryApi.getItems(any<GetItemsRequest>()) } returns queryResponse(emptyList())
 
             repository.getItemsPaged(libraryQuery()).asSnapshot().shouldBeEmpty()
         }
@@ -248,7 +248,7 @@ class OnlineJellyfinRepositoryPagingTest {
         runTest {
             // Unlike `stubPagedLibrary`, this reports the *library* size rather than the page's —
             // what a real total record count is.
-            coEvery { itemsApi.getItems(any<GetItemsRequest>()) } answers {
+            coEvery { libraryApi.getItems(any<GetItemsRequest>()) } answers {
                 val request = firstArg<GetItemsRequest>()
                 requests += request
                 val start = request.startIndex ?: 0
@@ -327,7 +327,7 @@ class OnlineJellyfinRepositoryPagingTest {
         )
 
     private fun stubPagedLibrary() {
-        coEvery { itemsApi.getItems(any<GetItemsRequest>()) } answers {
+        coEvery { libraryApi.getItems(any<GetItemsRequest>()) } answers {
             val request = firstArg<GetItemsRequest>()
             requests += request
             val start = request.startIndex ?: 0

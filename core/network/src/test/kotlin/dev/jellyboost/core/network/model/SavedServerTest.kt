@@ -34,6 +34,7 @@ class SavedServerTest {
 
         url shouldBe "http://192.168.1.10:8096/Users/$user/Images/Primary?tag=abc&maxWidth=168"
         url.orEmpty() shouldNotContain "api_key"
+        url.orEmpty() shouldNotContain "ApiKey"
         url.orEmpty() shouldNotContain "Token"
     }
 

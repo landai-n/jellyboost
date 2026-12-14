@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">Nuk ka rrjet — po shfaqet media e shkarkuar</string>
     <string name="offline_server_unreachable">Serveri nuk mund të arrihet — po shfaqet media e shkarkuar</string>
+    <string name="offline_server_incompatible">%1$s përdor Jellyfin %2$s. Ky aplikacion kërkon %3$s ose më të ri — po shfaqet media e shkarkuar</string>
     <string name="offline_forced">Mënyra jashtë linje është aktive — po shfaqet media e shkarkuar</string>
     <string name="offline_go_online">Kalo në linjë</string>
 

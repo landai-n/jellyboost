@@ -18,8 +18,8 @@ import kotlinx.coroutines.test.runTest
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.Response
 import org.jellyfin.sdk.api.client.exception.TimeoutException
-import org.jellyfin.sdk.api.client.extensions.displayPreferencesApi
-import org.jellyfin.sdk.api.operations.DisplayPreferencesApi
+import org.jellyfin.sdk.api.client.extensions.displayPreferenceApi
+import org.jellyfin.sdk.api.operations.DisplayPreferenceApi
 import org.jellyfin.sdk.model.api.DisplayPreferencesDto
 import org.jellyfin.sdk.model.api.ScrollDirection
 import org.jellyfin.sdk.model.api.SortOrder
@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeLayoutRepositoryTest {
     private val apiClient = mockk<ApiClient>()
-    private val displayPreferencesApi = mockk<DisplayPreferencesApi>()
+    private val displayPreferenceApi = mockk<DisplayPreferenceApi>()
     private val store = mockk<HomeLayoutStore>(relaxed = true)
 
     private var online = true
@@ -51,7 +51,7 @@ class HomeLayoutRepositoryTest {
     @BeforeEach
     fun setUp() {
         mockkStatic("org.jellyfin.sdk.api.client.extensions.ApiClientExtensionsKt")
-        every { apiClient.displayPreferencesApi } returns displayPreferencesApi
+        every { apiClient.displayPreferenceApi } returns displayPreferenceApi
         every { store.read() } returns null
     }
 
@@ -90,7 +90,7 @@ class HomeLayoutRepositoryTest {
             val id = slot<String>()
             val client = slot<String>()
             coEvery {
-                displayPreferencesApi.getDisplayPreferences(capture(id), any(), capture(client))
+                displayPreferenceApi.getDisplayPreferences(capture(id), any(), capture(client))
             } returns Response(content = displayPreferences(emptyMap()), status = 200, headers = emptyMap())
 
             repository.getHomeSections()
@@ -114,7 +114,7 @@ class HomeLayoutRepositoryTest {
         runTest {
             val persisted = listOf(HomeSectionType.NEXT_UP, HomeSectionType.RESUME)
             every { store.read() } returns persisted
-            coEvery { displayPreferencesApi.getDisplayPreferences(any(), any(), any()) } throws
+            coEvery { displayPreferenceApi.getDisplayPreferences(any(), any(), any()) } throws
                 TimeoutException("timed out")
 
             repository.getHomeSections() shouldContainExactly persisted
@@ -125,7 +125,7 @@ class HomeLayoutRepositoryTest {
     @Test
     fun `a failed fetch with nothing cached still renders the defaults`() =
         runTest {
-            coEvery { displayPreferencesApi.getDisplayPreferences(any(), any(), any()) } throws
+            coEvery { displayPreferenceApi.getDisplayPreferences(any(), any(), any()) } throws
                 TimeoutException("timed out")
 
             repository.getHomeSections() shouldContainExactly DEFAULT_HOME_SECTIONS
@@ -140,7 +140,7 @@ class HomeLayoutRepositoryTest {
 
             repository.getHomeSections() shouldContainExactly persisted
 
-            coVerify(exactly = 0) { displayPreferencesApi.getDisplayPreferences(any(), any(), any()) }
+            coVerify(exactly = 0) { displayPreferenceApi.getDisplayPreferences(any(), any(), any()) }
         }
 
     @Test
@@ -152,7 +152,7 @@ class HomeLayoutRepositoryTest {
         }
 
     private fun stubServer(customPrefs: Map<String, String>) {
-        coEvery { displayPreferencesApi.getDisplayPreferences(any(), any(), any()) } returns
+        coEvery { displayPreferenceApi.getDisplayPreferences(any(), any(), any()) } returns
             Response(content = displayPreferences(customPrefs), status = 200, headers = emptyMap())
     }
 

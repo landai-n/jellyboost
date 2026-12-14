@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">沒有網路連線——正在顯示已下載的媒體</string>
     <string name="offline_server_unreachable">無法連線伺服器——正在顯示已下載的媒體</string>
+    <string name="offline_server_incompatible">%1$s 執行的是 Jellyfin %2$s。此應用程式需要 %3$s 或更新版本——正在顯示已下載的媒體</string>
     <string name="offline_forced">離線模式已開啟——正在顯示已下載的媒體</string>
     <string name="offline_go_online">恢復連線</string>
 

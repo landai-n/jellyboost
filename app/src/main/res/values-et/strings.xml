@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">Võrku pole – kuvatakse allalaaditud sisu</string>
     <string name="offline_server_unreachable">Serveriga ei saa ühendust – kuvatakse allalaaditud sisu</string>
+    <string name="offline_server_incompatible">%1$s kasutab Jellyfini versiooni %2$s. See rakendus vajab versiooni %3$s või uuemat – kuvatakse allalaaditud sisu</string>
     <string name="offline_forced">Võrguühenduseta režiim on sees – kuvatakse allalaaditud sisu</string>
     <string name="offline_go_online">Mine võrku</string>
 

@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">ਕੋਈ ਨੈੱਟਵਰਕ ਨਹੀਂ — ਡਾਊਨਲੋਡ ਕੀਤੀ ਮੀਡੀਆ ਦਿਖਾਈ ਜਾ ਰਹੀ ਹੈ</string>
     <string name="offline_server_unreachable">ਸਰਵਰ ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਹੋ ਸਕੀ — ਡਾਊਨਲੋਡ ਕੀਤੀ ਮੀਡੀਆ ਦਿਖਾਈ ਜਾ ਰਹੀ ਹੈ</string>
+    <string name="offline_server_incompatible">%1$s Jellyfin %2$s ਚਲਾ ਰਿਹਾ ਹੈ। ਇਸ ਐਪ ਨੂੰ %3$s ਜਾਂ ਨਵਾਂ ਸੰਸਕਰਣ ਚਾਹੀਦਾ ਹੈ — ਡਾਊਨਲੋਡ ਕੀਤੀ ਮੀਡੀਆ ਦਿਖਾਈ ਜਾ ਰਹੀ ਹੈ</string>
     <string name="offline_forced">ਆਫਲਾਈਨ ਮੋਡ ਚਾਲੂ ਹੈ — ਡਾਊਨਲੋਡ ਕੀਤੀ ਮੀਡੀਆ ਦਿਖਾਈ ਜਾ ਰਹੀ ਹੈ</string>
     <string name="offline_go_online">ਆਨਲਾਈਨ ਜਾਓ</string>
 

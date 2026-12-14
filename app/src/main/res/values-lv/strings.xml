@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">Nav tīkla — tiek rādīts lejupielādētais saturs</string>
     <string name="offline_server_unreachable">Nevar sasniegt serveri — tiek rādīts lejupielādētais saturs</string>
+    <string name="offline_server_incompatible">%1$s darbojas ar Jellyfin %2$s. Šai lietotnei nepieciešama versija %3$s vai jaunāka — tiek rādīts lejupielādētais saturs</string>
     <string name="offline_forced">Bezsaistes režīms ir ieslēgts — tiek rādīts lejupielādētais saturs</string>
     <string name="offline_go_online">Pāriet tiešsaistē</string>
 

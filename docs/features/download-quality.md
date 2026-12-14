@@ -169,7 +169,7 @@ honest about.
 
 ## The transcode URL
 
-Requested through `videosApi.getVideoStreamByContainerUrl` as `/Videos/{id}/stream.mkv`, never as
+Requested through `videoApi.getVideoStreamByContainerUrl` as `/Videos/{id}/stream.mkv`, never as
 `/Videos/{id}/stream?container=mkv`. **The container is in the path, not a query parameter** — that
 is what makes the response one progressive `.mkv` file rather than an HLS playlist the download
 pipeline has no way to reassemble.

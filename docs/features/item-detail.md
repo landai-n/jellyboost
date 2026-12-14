@@ -22,7 +22,7 @@ A related row that fails is simply absent — the page still renders.
 ## Detail is a full re-fetch
 
 The screen never reuses the lean item a list handed it. `getItem` calls
-`userLibraryApi.getItem(itemId)`, the one endpoint that always serialises the complete field set —
+`libraryApi.getItem(itemId)`, the one endpoint that always serialises the complete field set —
 overview, taglines, genres, people, media sources, streams, chapters, trickplay. That is the
 "lists are lean, detail is full" half of the Swiftfin pattern the plan adopts; it also pre-loads
 everything M5's playback resolver will need.

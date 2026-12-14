@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">Kein Netzwerk – zeigt heruntergeladene Medien</string>
     <string name="offline_server_unreachable">Server nicht erreichbar – zeigt heruntergeladene Medien</string>
+    <string name="offline_server_incompatible">%1$s läuft mit Jellyfin %2$s. Diese App benötigt %3$s oder neuer – zeigt heruntergeladene Medien</string>
     <string name="offline_forced">Offlinemodus ist aktiv – zeigt heruntergeladene Medien</string>
     <string name="offline_go_online">Online gehen</string>
 

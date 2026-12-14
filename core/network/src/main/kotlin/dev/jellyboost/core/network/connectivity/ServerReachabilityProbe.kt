@@ -6,6 +6,8 @@ import dev.jellyboost.core.database.dao.ServerDao
 import dev.jellyboost.core.network.ApiClientProvider
 import dev.jellyboost.core.network.SessionStateHolder
 import dev.jellyboost.core.network.hostForLog
+import dev.jellyboost.core.network.isSupportedServerVersion
+import dev.jellyboost.core.network.minimumServerVersionLabel
 import dev.jellyboost.core.network.model.SessionState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -23,6 +25,10 @@ import javax.inject.Singleton
  * id. Stored addresses are routinely private LAN ones that mean a different machine on a different network,
  * and the shared client carries the access token — re-pointing it at whatever 200s `/System/Info/Public`
  * would hand that token to any host squatting the address. A mismatched id is treated as unreachable.
+ *
+ * Nor does the right id alone make an address usable: a copy of the same server below the SDK's minimum version
+ * (a staging twin sharing its id) is skipped too. When such copies are all that answered, the verdict is
+ * [ServerProbeResult.Incompatible] rather than unreachable.
  */
 @Singleton
 class ServerReachabilityProbe
@@ -35,28 +41,28 @@ class ServerReachabilityProbe
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) {
         /**
-         * `false` when nobody is signed in: there is no server to be reachable, and reporting "online" would send
-         * the delegating repository down a path with no credentials.
+         * [ServerProbeResult.Unreachable] when nobody is signed in: there is no server to be reachable, and
+         * reporting "online" would send the delegating repository down a path with no credentials.
          */
-        suspend fun isServerReachable(): Boolean =
+        suspend fun probeServer(): ServerProbeResult =
             withContext(ioDispatcher) {
                 val session =
                     sessionStateHolder.state.value as? SessionState.LoggedIn
-                        ?: return@withContext false
+                        ?: return@withContext ServerProbeResult.Unreachable
                 // Captured before any request goes out, so an answer that arrives after a switch cannot re-point it.
                 val probedFor = apiClientProvider.sessionIdentity?.takeIf { it.serverId == session.serverId }
                 val candidates = candidateAddresses(session)
                 if (candidates.isEmpty()) {
                     Timber.d("No server address to probe")
-                    return@withContext false
+                    return@withContext ServerProbeResult.Unreachable
                 }
 
+                var rejectedVersion: String? = null
                 for (address in candidates) {
-                    val probedId =
-                        withTimeoutOrNull(PROBE_TIMEOUT_MS) { probeApi.reachableServerId(address) }
+                    val answer = withTimeoutOrNull(PROBE_TIMEOUT_MS) { probeApi.probe(address) }
                     when {
-                        probedId == null -> Unit // Nothing (usable) answered; try the next one.
-                        probedId != session.serverId ->
+                        answer == null -> Unit // Nothing (usable) answered; try the next one.
+                        answer.id != session.serverId ->
                             // Somebody answered, but not our server — a different instance, or anything
                             // squatting a reused LAN address. Never switch to it.
                             //
@@ -65,21 +71,51 @@ class ServerReachabilityProbe
                             Timber.d(
                                 "Host %s answered as server %s, not ours; skipping it",
                                 hostForLog(address),
-                                probedId,
+                                answer.id,
                             )
+                        !isSupportedServerVersion(answer.version) -> {
+                            // Our id, but a copy too old to decode (a staging twin sharing the id): every
+                            // response with media streams would fail there, so it is as unusable as a stranger.
+                            Timber.d(
+                                "Host %s runs unsupported version %s; skipping it",
+                                hostForLog(address),
+                                answer.version,
+                            )
+                            rejectedVersion = rejectedVersion ?: answer.version
+                        }
                         else -> {
                             if (address != apiClientProvider.apiClient.baseUrl && probedFor != null) {
                                 Timber.d("Server reachable at %s; switching the client over", hostForLog(address))
                                 apiClientProvider.useAddress(address, probedFor)
                             }
-                            return@withContext true
+                            answer.version?.let { version -> refreshStoredVersion(session, version) }
+                            return@withContext ServerProbeResult.Reachable
                         }
                     }
                 }
 
-                Timber.d("None of the %d known server addresses answered", candidates.size)
-                false
+                Timber.d("None of the %d known server addresses answered usably", candidates.size)
+                rejectedVersion?.let { version ->
+                    ServerProbeResult.Incompatible(
+                        serverName = session.serverName,
+                        version = version,
+                        requiredVersion = minimumServerVersionLabel,
+                    )
+                } ?: ServerProbeResult.Unreachable
             }
+
+        /**
+         * The stored version is written at sign-in only, so without this a server upgraded since still reads
+         * as its old version. Non-fatal: the verdict stands whatever the database does.
+         */
+        private suspend fun refreshStoredVersion(
+            session: SessionState.LoggedIn,
+            version: String,
+        ) {
+            runCatchingUnlessCancelled { serverDao.updateVersion(session.serverId, version) }
+                .onSuccess { changed -> if (changed > 0) Timber.d("Stored server version refreshed to %s", version) }
+                .onFailure { Timber.w(it, "Could not refresh the stored server version") }
+        }
 
         /** The address the client is already using first; rotating only matters once that one failed. */
         private suspend fun candidateAddresses(session: SessionState.LoggedIn): List<String> {

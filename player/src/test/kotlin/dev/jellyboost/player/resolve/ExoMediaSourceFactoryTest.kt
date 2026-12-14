@@ -143,13 +143,13 @@ class ExoMediaSourceFactoryTest {
             factory.create(
                 PlayerFixtures.remoteSource(
                     playMethod = PlayMethod.TRANSCODE,
-                    transcodingUrl = "/videos/x/master.m3u8?api_key=abc",
+                    transcodingUrl = "/videos/x/master.m3u8?ApiKey=abc",
                     transcodingSubProtocol = MediaStreamProtocol.HLS,
                 ),
             )
 
         spec.shouldNotBeNull()
-        spec.uri shouldBe "https://server/videos/x/master.m3u8?api_key=abc"
+        spec.uri shouldBe "https://server/videos/x/master.m3u8?ApiKey=abc"
         // The URL's extension is not enough — the query string hides it from the sniffer.
         spec.mimeType shouldBe MimeTypes.APPLICATION_M3U8
     }

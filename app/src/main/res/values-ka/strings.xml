@@ -11,6 +11,7 @@
     <string name="nav_downloads">გადმოწერები</string>
     <string name="offline_no_network">ქსელი არ არის — ნაჩვენებია გადმოწერილი მედია</string>
     <string name="offline_server_unreachable">სერვერთან დაკავშირება ვერ ხერხდება — ნაჩვენებია გადმოწერილი მედია</string>
+    <string name="offline_server_incompatible">%1$s იყენებს Jellyfin %2$s-ს. ამ აპს სჭირდება %3$s ან უფრო ახალი ვერსია — ნაჩვენებია გადმოწერილი მედია</string>
     <string name="offline_forced">ოფლაინ რეჟიმი ჩართულია — ნაჩვენებია გადმოწერილი მედია</string>
     <string name="offline_go_online">ონლაინში გადასვლა</string>
     <string name="syncplay_groups_action">SyncPlay ჯგუფები</string>

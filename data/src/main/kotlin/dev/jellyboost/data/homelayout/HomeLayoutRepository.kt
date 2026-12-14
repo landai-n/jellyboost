@@ -9,7 +9,7 @@ import dev.jellyboost.data.ConnectivityRefresher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.api.client.ApiClient
-import org.jellyfin.sdk.api.client.extensions.displayPreferencesApi
+import org.jellyfin.sdk.api.client.extensions.displayPreferenceApi
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -53,7 +53,7 @@ class HomeLayoutRepository
          */
         private suspend fun fetchCustomPrefs(): AppResult<Map<String, String?>> =
             runCatchingApi {
-                apiClient.displayPreferencesApi
+                apiClient.displayPreferenceApi
                     .getDisplayPreferences(
                         displayPreferencesId = USER_SETTINGS_RECORD,
                         client = LEGACY_WEB_CLIENT,

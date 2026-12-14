@@ -11,6 +11,7 @@
     <string name="nav_downloads">Unduhan</string>
     <string name="offline_no_network">Tidak ada jaringan — menampilkan media yang diunduh</string>
     <string name="offline_server_unreachable">Tidak dapat menjangkau server — menampilkan media yang diunduh</string>
+    <string name="offline_server_incompatible">%1$s menjalankan Jellyfin %2$s. Aplikasi ini memerlukan %3$s atau yang lebih baru — menampilkan media yang diunduh</string>
     <string name="offline_forced">Mode luring aktif — menampilkan media yang diunduh</string>
     <string name="offline_go_online">Sambungkan kembali</string>
     <string name="syncplay_groups_action">Grup SyncPlay</string>

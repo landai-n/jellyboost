@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">Нет сети — показаны загруженные материалы</string>
     <string name="offline_server_unreachable">Не удалось связаться с сервером — показаны загруженные материалы</string>
+    <string name="offline_server_incompatible">%1$s работает на Jellyfin %2$s. Для этого приложения нужна версия %3$s или новее — показаны загруженные материалы</string>
     <string name="offline_forced">Включён автономный режим — показаны загруженные материалы</string>
     <string name="offline_go_online">Выйти в сеть</string>
 

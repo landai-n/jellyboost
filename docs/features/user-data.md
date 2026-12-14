@@ -33,9 +33,9 @@ plus a scheduled retry, never a failed operation.
 
 | Operation | Local effect | Server call, when the sender pushes the field |
 |---|---|---|
-| `setPlayed(itemId, played)` | `played`, clears the resume position and stamps `lastPlayedDate` when marking watched | `playStateApi.markPlayedItem` / `markUnplayedItem`, then the full state |
-| `setFavorite(itemId, favorite)` | `isFavorite` | `userLibraryApi.markFavoriteItem` / `unmarkFavoriteItem`, then the full state |
-| `setPosition(itemId, ticks)` | `playbackPositionTicks`, `lastPlayedDate` | `itemsApi.updateItemUserData` with the item's **full** desired state |
+| `setPlayed(itemId, played)` | `played`, clears the resume position and stamps `lastPlayedDate` when marking watched | `userDataApi.markPlayedItem` / `markUnplayedItem`, then the full state |
+| `setFavorite(itemId, favorite)` | `isFavorite` | `userDataApi.markFavoriteItem` / `unmarkFavoriteItem`, then the full state |
+| `setPosition(itemId, ticks)` | `playbackPositionTicks`, `lastPlayedDate` | `userDataApi.updateItemUserData` with the item's **full** desired state |
 
 The plan specifies `updateItemUserData` for all three; using the dedicated endpoints for played and
 favourite is logged in `DECISIONS.md` (2026-07-28). Every push ends with the full state

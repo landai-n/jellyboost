@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">شبکه‌ای در دسترس نیست — رسانه‌های دانلودشده نمایش داده می‌شوند</string>
     <string name="offline_server_unreachable">دسترسی به سرور ممکن نیست — رسانه‌های دانلودشده نمایش داده می‌شوند</string>
+    <string name="offline_server_incompatible">%1$s از Jellyfin %2$s استفاده می‌کند. این برنامه به نسخهٔ %3$s یا جدیدتر نیاز دارد — رسانه‌های دانلودشده نمایش داده می‌شوند</string>
     <string name="offline_forced">حالت آفلاین روشن است — رسانه‌های دانلودشده نمایش داده می‌شوند</string>
     <string name="offline_go_online">اتصال به اینترنت</string>
 

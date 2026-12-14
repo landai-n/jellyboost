@@ -39,9 +39,9 @@ internal class UserDataSenderLimitsScenarioTest : UserDataSenderHarness() {
 
             repository.setPosition(ITEM.toString(), POSITION)
 
-            coVerify(exactly = 0) { userLibraryApi.getItem(any(), any()) }
+            coVerify(exactly = 0) { libraryApi.getItem(any(), any()) }
             coVerify(exactly = 1) {
-                itemsApi.updateItemUserData(
+                userDataApi.updateItemUserData(
                     ITEM,
                     IDENTITY_A.userId,
                     match {
@@ -77,7 +77,7 @@ internal class UserDataSenderLimitsScenarioTest : UserDataSenderHarness() {
                     syncFailingSince = NOW.minusSeconds(7_200),
                 ),
             )
-            coEvery { userLibraryApi.getItem(any(), any()) } throws InvalidStatusException(status = 500)
+            coEvery { libraryApi.getItem(any(), any()) } throws InvalidStatusException(status = 500)
 
             repository.setFavorite(ITEM.toString(), favorite = false)
             repeat(2) { run ->
@@ -121,9 +121,9 @@ internal class UserDataSenderLimitsScenarioTest : UserDataSenderHarness() {
     fun `a minute of 502s during playback parks nothing, and the heart goes out once the server is back`() =
         runTest {
             val gateway = InvalidStatusException(status = 502)
-            coEvery { userLibraryApi.getItem(any(), any()) } throws gateway
-            coEvery { userLibraryApi.markFavoriteItem(any(), any()) } throws gateway
-            coEvery { itemsApi.updateItemUserData(any(), any(), any()) } throws gateway
+            coEvery { libraryApi.getItem(any(), any()) } throws gateway
+            coEvery { userDataApi.markFavoriteItem(any(), any()) } throws gateway
+            coEvery { userDataApi.updateItemUserData(any(), any(), any()) } throws gateway
             repository.setFavorite(ITEM.toString(), favorite = true)
             repeat(MINUTE_OF_TICKS) { tick ->
                 clock.now = NOW.plusSeconds(TICK_SECONDS * (tick + 1))
@@ -157,7 +157,7 @@ internal class UserDataSenderLimitsScenarioTest : UserDataSenderHarness() {
             repository.setReportedPosition(ITEM.toString(), NINETY_MINUTES)
             syncer.sync(IDENTITY_A) shouldBe SyncOutcome.NOTHING_PENDING
 
-            coVerify(exactly = 1) { itemsApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = 1) { userDataApi.updateItemUserData(any(), any(), any()) }
             serverNow().played shouldBe true
             serverNow().playbackPositionTicks shouldBe 0L
             rows.row(ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false

@@ -33,12 +33,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.extensions.filterApi
-import org.jellyfin.sdk.api.client.extensions.itemsApi
 import org.jellyfin.sdk.api.client.extensions.libraryApi
-import org.jellyfin.sdk.api.client.extensions.playlistsApi
-import org.jellyfin.sdk.api.client.extensions.tvShowsApi
-import org.jellyfin.sdk.api.client.extensions.userLibraryApi
-import org.jellyfin.sdk.api.client.extensions.userViewsApi
+import org.jellyfin.sdk.api.client.extensions.playlistApi
+import org.jellyfin.sdk.api.client.extensions.showApi
+import org.jellyfin.sdk.api.client.extensions.userViewApi
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.ImageType
 import org.jellyfin.sdk.model.api.ItemFields
@@ -81,7 +79,7 @@ internal class OnlineJellyfinRepository
     ) : JellyfinRepository {
         override suspend fun getUserViews(): AppResult<List<LibraryView>> =
             onIo { fetchedAs ->
-                val response = apiClient.userViewsApi.getUserViews(includeHidden = false)
+                val response = apiClient.userViewApi.getUserViews(includeHidden = false)
                 browseCache.cacheViews(fetchedAs, response.content.items)
                 val views = mapper.toLibraryViews(response.content.items)
                 coroutineScope {
@@ -105,7 +103,7 @@ internal class OnlineJellyfinRepository
             kind: CollectionKind,
         ): Int? =
             try {
-                apiClient.itemsApi
+                apiClient.libraryApi
                     .getItems(
                         GetItemsRequest(
                             parentId = UUID.fromString(libraryId),
@@ -133,7 +131,7 @@ internal class OnlineJellyfinRepository
         override suspend fun getResumeItems(limit: Int): AppResult<List<JellyfinItem>> =
             onIo { fetchedAs ->
                 val response =
-                    apiClient.itemsApi.getResumeItems(
+                    apiClient.libraryApi.getResumeItems(
                         GetResumeItemsRequest(
                             limit = limit,
                             fields = CARD_FIELDS,
@@ -155,7 +153,7 @@ internal class OnlineJellyfinRepository
         override suspend fun getNextUp(limit: Int): AppResult<List<JellyfinItem>> =
             onIo { fetchedAs ->
                 val response =
-                    apiClient.tvShowsApi.getNextUp(
+                    apiClient.showApi.getNextUp(
                         GetNextUpRequest(
                             limit = limit,
                             fields = CARD_FIELDS,
@@ -179,7 +177,7 @@ internal class OnlineJellyfinRepository
         ): AppResult<List<JellyfinItem>> =
             onIo { fetchedAs ->
                 val response =
-                    apiClient.userLibraryApi.getLatestMedia(
+                    apiClient.libraryApi.getLatestMedia(
                         GetLatestMediaRequest(
                             parentId = UUID.fromString(parentId),
                             limit = limit,
@@ -236,7 +234,7 @@ internal class OnlineJellyfinRepository
         private suspend fun getItemsPage(query: ItemQuery): AppResult<ItemPage> =
             onIo { fetchedAs ->
                 val response =
-                    apiClient.itemsApi.getItems(
+                    apiClient.libraryApi.getItems(
                         query.toGetItemsRequest(fields = CARD_FIELDS, imageTypes = CARD_IMAGE_TYPES),
                     )
                 browseCache.cacheItems(fetchedAs, response.content.items)
@@ -274,7 +272,7 @@ internal class OnlineJellyfinRepository
          */
         override suspend fun getItem(id: String): AppResult<JellyfinItem> =
             onIo { fetchedAs ->
-                val response = apiClient.userLibraryApi.getItem(itemId = UUID.fromString(id))
+                val response = apiClient.libraryApi.getItem(itemId = UUID.fromString(id))
                 // The only complete DTO, so the only write allowed to replace a downloaded item's
                 // stored blob. Every other write here is lean and must preserve it.
                 browseCache.cacheItems(fetchedAs, listOf(response.content), full = true)
@@ -284,7 +282,7 @@ internal class OnlineJellyfinRepository
         override suspend fun getSeasons(seriesId: String): AppResult<List<JellyfinItem>> =
             onIo { fetchedAs ->
                 val response =
-                    apiClient.tvShowsApi.getSeasons(
+                    apiClient.showApi.getSeasons(
                         GetSeasonsRequest(
                             seriesId = UUID.fromString(seriesId),
                             fields = CARD_FIELDS,
@@ -306,7 +304,7 @@ internal class OnlineJellyfinRepository
         ): AppResult<List<JellyfinItem>> =
             onIo { fetchedAs ->
                 val response =
-                    apiClient.tvShowsApi.getEpisodes(
+                    apiClient.showApi.getEpisodes(
                         GetEpisodesRequest(
                             seriesId = UUID.fromString(seriesId),
                             seasonId = UUID.fromString(seasonId),
@@ -328,7 +326,7 @@ internal class OnlineJellyfinRepository
         override suspend fun getSeriesEpisodes(seriesId: String): AppResult<List<JellyfinItem>> =
             onIo { fetchedAs ->
                 val response =
-                    apiClient.tvShowsApi.getEpisodes(
+                    apiClient.showApi.getEpisodes(
                         GetEpisodesRequest(
                             seriesId = UUID.fromString(seriesId),
                             fields = EPISODE_FIELDS,
@@ -345,7 +343,7 @@ internal class OnlineJellyfinRepository
         override suspend fun getNextUpForSeries(seriesId: String): AppResult<JellyfinItem?> =
             onIo {
                 val response =
-                    apiClient.tvShowsApi.getNextUp(
+                    apiClient.showApi.getNextUp(
                         GetNextUpRequest(
                             seriesId = UUID.fromString(seriesId),
                             limit = 1,
@@ -385,7 +383,7 @@ internal class OnlineJellyfinRepository
         override suspend fun getAlbumTracks(albumId: String): AppResult<List<JellyfinItem>> =
             onIo { fetchedAs ->
                 val response =
-                    apiClient.itemsApi.getItems(
+                    apiClient.libraryApi.getItems(
                         GetItemsRequest(
                             parentId = UUID.fromString(albumId),
                             includeItemTypes = listOf(BaseItemKind.AUDIO),
@@ -406,7 +404,7 @@ internal class OnlineJellyfinRepository
         override suspend fun getArtistAlbums(artistId: String): AppResult<List<JellyfinItem>> =
             onIo { fetchedAs ->
                 val response =
-                    apiClient.itemsApi.getItems(
+                    apiClient.libraryApi.getItems(
                         GetItemsRequest(
                             albumArtistIds = listOf(UUID.fromString(artistId)),
                             includeItemTypes = listOf(BaseItemKind.MUSIC_ALBUM),
@@ -431,7 +429,7 @@ internal class OnlineJellyfinRepository
         ): AppResult<List<JellyfinItem>> =
             onIo { fetchedAs ->
                 val response =
-                    apiClient.itemsApi.getItems(
+                    apiClient.libraryApi.getItems(
                         GetItemsRequest(
                             artistIds = listOf(UUID.fromString(artistId)),
                             includeItemTypes = listOf(BaseItemKind.AUDIO),
@@ -458,7 +456,7 @@ internal class OnlineJellyfinRepository
         override suspend fun getPlaylistItems(playlistId: String): AppResult<List<JellyfinItem>> =
             onIo { fetchedAs ->
                 val response =
-                    apiClient.playlistsApi.getPlaylistItems(
+                    apiClient.playlistApi.getPlaylistItems(
                         GetPlaylistItemsRequest(
                             playlistId = UUID.fromString(playlistId),
                             fields = CARD_FIELDS,
@@ -480,7 +478,7 @@ internal class OnlineJellyfinRepository
         override suspend fun getResumeAudioItems(limit: Int): AppResult<List<JellyfinItem>> =
             onIo { fetchedAs ->
                 val response =
-                    apiClient.itemsApi.getResumeItems(
+                    apiClient.libraryApi.getResumeItems(
                         GetResumeItemsRequest(
                             limit = limit,
                             fields = CARD_FIELDS,

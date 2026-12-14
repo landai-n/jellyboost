@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">Intet netværk – viser downloadet indhold</string>
     <string name="offline_server_unreachable">Kan ikke få forbindelse til serveren – viser downloadet indhold</string>
+    <string name="offline_server_incompatible">%1$s kører Jellyfin %2$s. Denne app kræver %3$s eller nyere – viser downloadet indhold</string>
     <string name="offline_forced">Offlinetilstand er slået til – viser downloadet indhold</string>
     <string name="offline_go_online">Gå online</string>
 

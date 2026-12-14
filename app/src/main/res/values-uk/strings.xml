@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">Немає мережі — показано завантажені медіа</string>
     <string name="offline_server_unreachable">Не вдалося з’єднатися із сервером — показано завантажені медіа</string>
+    <string name="offline_server_incompatible">%1$s працює на Jellyfin %2$s. Цьому застосунку потрібна версія %3$s або новіша — показано завантажені медіа</string>
     <string name="offline_forced">Увімкнено автономний режим — показано завантажені медіа</string>
     <string name="offline_go_online">Перейти в мережу</string>
 

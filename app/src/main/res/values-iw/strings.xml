@@ -14,6 +14,7 @@
 
     <string name="offline_no_network">אין רשת — מוצג תוכן שהורד</string>
     <string name="offline_server_unreachable">לא ניתן להתחבר לשרת — מוצג תוכן שהורד</string>
+    <string name="offline_server_incompatible">%1$s מריץ את Jellyfin %2$s. האפליקציה הזו דורשת גרסה %3$s ומעלה — מוצג תוכן שהורד</string>
     <string name="offline_forced">מצב לא מקוון פעיל — מוצג תוכן שהורד</string>
     <string name="offline_go_online">התחברות לאינטרנט</string>
 

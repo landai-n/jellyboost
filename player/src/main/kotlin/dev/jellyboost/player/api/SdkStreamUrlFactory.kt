@@ -1,8 +1,8 @@
 package dev.jellyboost.player.api
 
 import org.jellyfin.sdk.api.client.ApiClient
-import org.jellyfin.sdk.api.client.extensions.trickplayApi
-import org.jellyfin.sdk.api.client.extensions.videosApi
+import org.jellyfin.sdk.api.client.extensions.trickPlayApi
+import org.jellyfin.sdk.api.client.extensions.videoApi
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,7 +22,7 @@ internal class SdkStreamUrlFactory
             mediaSourceId: String,
             playSessionId: String,
         ): String =
-            apiClient.videosApi.getVideoStreamUrl(
+            apiClient.videoApi.getVideoStreamUrl(
                 itemId = itemId,
                 static = true,
                 playSessionId = playSessionId,
@@ -36,7 +36,7 @@ internal class SdkStreamUrlFactory
             mediaSourceId: String,
             playSessionId: String,
         ): String =
-            apiClient.videosApi.getVideoStreamByContainerUrl(
+            apiClient.videoApi.getVideoStreamByContainerUrl(
                 itemId = itemId,
                 container = container,
                 playSessionId = playSessionId,
@@ -57,7 +57,7 @@ internal class SdkStreamUrlFactory
             mediaSourceId: String?,
         ): String =
             withApiKey(
-                apiClient.trickplayApi.getTrickplayTileImageUrl(
+                apiClient.trickPlayApi.getTrickplayTileImageUrl(
                     itemId = itemId,
                     width = width,
                     index = tileIndex,

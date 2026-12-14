@@ -338,9 +338,11 @@ one. A `countPendingSync()` guard keeps a normal launch at one indexed `COUNT(*)
 work. `JellyboostApplication.onCreate` starts it — from the `Application`, not a ViewModel,
 because a device coming back online with the app backgrounded is the case that matters.
 
-Scheduling itself is unchanged from M4: unique work named `user-data-sync`, `ExistingWorkPolicy.KEEP`
-(the worker drains whatever is pending when it runs, so a burst of failed toggles must not push the
-one scheduled run further out), `NetworkType.CONNECTED`, exponential backoff from 30 s.
+Scheduling: unique work named `user-data-sync`, `ExistingWorkPolicy.KEEP` for a failed run (the worker
+drains whatever is pending when it runs, so a burst of failed toggles must not push the one scheduled run
+further out), `NetworkType.CONNECTED`, exponential backoff from 30 s. A return to the network replaces a drain
+parked in backoff, and a drain running when it happens hands over to a fresh one rather than retrying with its
+backoff (`docs/features/user-data.md`).
 
 ## 4. The detail screen offline
 

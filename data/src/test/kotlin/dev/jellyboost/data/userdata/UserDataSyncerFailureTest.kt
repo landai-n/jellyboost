@@ -126,7 +126,7 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
         }
 
     @Test
-    fun `two 403s before any row goes through end the run with nothing counted, and go last next time`() =
+    fun `two 403s before any row goes through, the session itself refused, count nothing and go last next time`() =
         runTest {
             val third = UUID.fromString("77777777-7777-7777-7777-777777777777")
             pending(
@@ -140,10 +140,12 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
             serverUserData(lastPlayedDate = null)
             coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
             coEvery { userLibraryApi.getItem(otherItemUuid, userId) } throws InvalidStatusException(status = 403)
+            coEvery { userApi.getCurrentUser() } throws InvalidStatusException(status = 403)
 
             syncer.sync(identity) shouldBe SyncOutcome.RETRY
 
             coVerify(exactly = 0) { userLibraryApi.getItem(third, any()) }
+            coVerify(exactly = 1) { userApi.getCurrentUser() }
             stored.getValue(itemUuid to userId).syncFailures shouldBe 0
             stored.getValue(otherItemUuid to userId).syncFailures shouldBe 0
 
@@ -156,6 +158,67 @@ internal class UserDataSyncerFailureTest : UserDataSyncerFixture() {
             }
             stored.getValue(third to userId).toBeSynced shouldBe false
             stored.getValue(itemUuid to userId).syncFailures shouldBe 1
+            stored.getValue(otherItemUuid to userId).syncFailures shouldBe 1
+        }
+
+    @Test
+    fun `two 403s before any row goes through, the session still allowed, count against their rows`() =
+        runTest {
+            pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
+            coEvery { userLibraryApi.getItem(any(), userId) } throws InvalidStatusException(status = 403)
+
+            syncer.sync(identity) shouldBe SyncOutcome.RETRY
+
+            coVerify(exactly = 1) { userApi.getCurrentUser() }
+            stored.getValue(itemUuid to userId).syncFailures shouldBe 1
+            stored.getValue(otherItemUuid to userId).syncFailures shouldBe 1
+        }
+
+    @Test
+    fun `a lone 403 row is counted once the session proves allowed, and rests after the window`() =
+        runTest {
+            pending(row(lastPlayedDate = now))
+            coEvery { userDataDao.getPendingSync(serverId, userId) } answers {
+                stored.values.filter { it.toBeSynced }.sortedBy { it.updatedAt }
+            }
+            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
+
+            repeat(3) { run ->
+                clock.now = now.plus(Duration.ofMinutes(20L * run))
+                syncer.sync(identity) shouldBe SyncOutcome.RETRY
+            }
+            syncer.sync(identity) shouldBe SyncOutcome.DRAINED
+
+            coVerify(exactly = 3) { userLibraryApi.getItem(itemUuid, userId) }
+            val resting = stored.getValue(itemUuid to userId)
+            resting.toBeSynced shouldBe true
+            resting.syncFailures shouldBe 3
+            resting.syncRetryAfter shouldBe now.plus(Duration.ofMinutes(40)).plus(Duration.ofHours(6))
+        }
+
+    @Test
+    fun `a lone 403 whose session check is refused counts nothing and stops the run`() =
+        runTest {
+            pending(row(lastPlayedDate = now))
+            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 403)
+            coEvery { userApi.getCurrentUser() } throws InvalidStatusException(status = 401)
+
+            syncer.sync(identity) shouldBe SyncOutcome.RETRY
+
+            coVerify(exactly = 1) { userApi.getCurrentUser() }
+            stored.getValue(itemUuid to userId).syncFailures shouldBe 0
+        }
+
+    @Test
+    fun `a 403 vouched for by an accepted row needs no session check`() =
+        runTest {
+            pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
+            serverUserData(lastPlayedDate = null)
+            coEvery { userLibraryApi.getItem(otherItemUuid, userId) } throws InvalidStatusException(status = 403)
+
+            syncer.sync(identity) shouldBe SyncOutcome.RETRY
+
+            coVerify(exactly = 0) { userApi.getCurrentUser() }
             stored.getValue(otherItemUuid to userId).syncFailures shouldBe 1
         }
 

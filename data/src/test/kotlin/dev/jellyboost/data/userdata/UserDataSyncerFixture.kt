@@ -22,12 +22,15 @@ import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.Response
 import org.jellyfin.sdk.api.client.extensions.itemsApi
 import org.jellyfin.sdk.api.client.extensions.playStateApi
+import org.jellyfin.sdk.api.client.extensions.userApi
 import org.jellyfin.sdk.api.client.extensions.userLibraryApi
 import org.jellyfin.sdk.api.operations.ItemsApi
 import org.jellyfin.sdk.api.operations.PlayStateApi
+import org.jellyfin.sdk.api.operations.UserApi
 import org.jellyfin.sdk.api.operations.UserLibraryApi
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemKind
+import org.jellyfin.sdk.model.api.UserDto
 import org.jellyfin.sdk.model.api.UserItemDataDto
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -50,6 +53,7 @@ internal abstract class UserDataSyncerFixture {
     protected val playStateApi = mockk<PlayStateApi>()
     protected val userLibraryApi = mockk<UserLibraryApi>()
     protected val itemsApi = mockk<ItemsApi>()
+    protected val userApi = mockk<UserApi>()
     protected val eventBus = UserDataEventBus()
     protected val sessionGate = mockk<SessionGate>()
     protected val scheduler = mockk<UserDataSyncScheduler>(relaxUnitFun = true)
@@ -112,6 +116,10 @@ internal abstract class UserDataSyncerFixture {
         every { apiClient.playStateApi } returns playStateApi
         every { apiClient.userLibraryApi } returns userLibraryApi
         every { apiClient.itemsApi } returns itemsApi
+        every { apiClient.userApi } returns userApi
+        // The session check a run makes when 403s are all it saw: the session is fine.
+        coEvery { userApi.getCurrentUser() } returns
+            Response(content = mockk<UserDto>(), status = 200, headers = emptyMap())
         every { sessionGate.currentIdentity() } returns identity
 
         coEvery { userDataDao.upsert(any()) } answers {

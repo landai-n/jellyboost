@@ -692,6 +692,30 @@ class HomeViewModelTest {
         }
 
     @Test
+    fun `the first position the server holds for an item only Latest shows brings it into Continue watching`() =
+        runTest(dispatcher) {
+            val movie = movie("m1", "Dune")
+            stubEverythingEmpty()
+            coEvery { repository.getUserViews() } returns AppResult.Success(listOf(movies))
+            coEvery { repository.getLatestMedia(any(), any()) } returns AppResult.Success(listOf(movie))
+
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
+            advanceUntilIdle()
+
+            coEvery { repository.getResumeItems(any()) } returns AppResult.Success(listOf(movie))
+            repeat(3) {
+                eventBus.emitSynced(synced(positions = setOf("m1")))
+                advanceTimeBy(BEYOND_DEBOUNCE_MS)
+            }
+            advanceUntilIdle()
+
+            viewModel.uiState.value.resume
+                .map { it.id }
+                .shouldContainExactly(listOf("m1"))
+            coVerify(exactly = 2) { repository.getResumeItems(any()) }
+        }
+
+    @Test
     fun `positions of an item the refreshed rows still leave out do not turn into a poll`() =
         runTest(dispatcher) {
             stubEverythingEmpty()

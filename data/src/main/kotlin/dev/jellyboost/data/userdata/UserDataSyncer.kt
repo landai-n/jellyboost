@@ -24,6 +24,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.exception.InvalidStatusException
+import org.jellyfin.sdk.api.client.extensions.userApi
 import org.jellyfin.sdk.api.client.extensions.userLibraryApi
 import timber.log.Timber
 import java.net.HttpURLConnection
@@ -98,15 +99,15 @@ internal enum class SyncResolution {
  * offline, before the process started, under another session (a download owner's write included) or before a
  * transport failure is fetched first.
  *
- * **Failures.** The server not being there — a transport failure, a `401`, or the statuses a proxy or a restarting
- * server answers for everything (`408`, `429`, `502`, `503`, `504`) — stops the run: every row behind it would
- * fail the same way, and the worker retries with backoff. Any other error the server answers about one item marks
- * that row and the run goes on; after [ITEM_FAILURE_LIMIT] such runs in a row spanning at least
- * [ITEM_FAILURE_SPAN], the row is left until [ITEM_RETRY_INTERVAL] has passed or it is written again, still
- * pending. A `403` counts against its row only once another row of the run went through; two before that end the
- * run with nothing counted, and the refused rows go to the back of later runs. A `404` drops the row (the item is
- * gone) — only for the identity the client is signed in as, since [SessionGate.currentIdentity] is re-checked
- * before every request and before acting on its answer.
+ * **Failures.** The server not being there — a transport failure, a `401`, or a `408`, `429`, `502`, `503` or
+ * `504` — stops the run: every row behind it would fail the same way, and the worker retries with backoff. Any
+ * other error the server answers about one item marks that row and the run goes on; after [ITEM_FAILURE_LIMIT]
+ * such runs in a row spanning at least [ITEM_FAILURE_SPAN], the row is left until [ITEM_RETRY_INTERVAL] has passed
+ * or it is written again, still pending. A `403` counts against its row once another row of the run went through;
+ * a run that ends with `403`s no row vouched for (two in a row end it) asks the server whether the session itself
+ * is still allowed (`GET /Users/Me`), and counts them only if it is. Refused rows go to the back of later runs. A
+ * `404` drops the row (the item is gone) — only for the identity the client is signed in as, since
+ * [SessionGate.currentIdentity] is re-checked before every request and before acting on its answer.
  *
  * A run that settles a played state or a position announces it ([UserDataEventBus.synced]), so a screen showing
  * server-derived membership refreshes once the server holds the change, not when it was only written here.
@@ -235,6 +236,7 @@ internal class UserDataSyncer
                             ?: continue
                     step(row)?.let { stopped -> return stopped }
                 }
+                proveRefusals()
                 return outcome
             }
 
@@ -246,7 +248,7 @@ internal class UserDataSyncer
                     SyncResolution.ITEM_FAILED -> null.also { outcome = SyncOutcome.RETRY }
                     SyncResolution.FORBIDDEN -> {
                         outcome = SyncOutcome.RETRY
-                        if (refused(row)) SyncOutcome.RETRY else null
+                        if (refused(row)) SyncOutcome.RETRY.also { proveRefusals() } else null
                     }
                     SyncResolution.PUSHED, SyncResolution.ADOPTED -> null.also { settledOne(row) }
                     SyncResolution.ABANDONED -> null
@@ -254,7 +256,7 @@ internal class UserDataSyncer
 
             /**
              * A `403` once another row of this run went through is about its item, and counts against it. Before
-             * that it could be the session's: two in a row end the run with nothing counted.
+             * that it could be the session's: two in a row end the run, and [proveRefusals] decides.
              *
              * @return whether the run stops here.
              */
@@ -266,6 +268,24 @@ internal class UserDataSyncer
                 }
                 unprovenRefusals += row
                 return unprovenRefusals.size >= SESSION_REFUSALS
+            }
+
+            /**
+             * `403`s no accepted row of this run could vouch for: one `GET /Users/Me` tells whether the session is
+             * still allowed. Accepted, they were about their items and count; refused, or unanswered, nothing does.
+             */
+            private suspend fun proveRefusals() {
+                if (unprovenRefusals.isEmpty()) return
+                val proof = requestAs(identity) { runCatchingApi { apiClient.userApi.getCurrentUser() } }
+                when {
+                    proof is AppResult.Success -> unprovenRefusals.forEach { recordItemFailure(it) }
+                    proof is AppResult.Failure && proof.error.failureKind() == FailureKind.UNREACHABLE -> {
+                        Timber.w("The session check after a 403 could not go through: %s", proof.error)
+                        stretch.restart()
+                    }
+                    else -> Timber.w("The session itself is refused; %d row(s) wait", unprovenRefusals.size)
+                }
+                unprovenRefusals.clear()
             }
 
             private suspend fun settledOne(read: UserDataEntity) {
@@ -544,9 +564,10 @@ private enum class FailureKind {
 }
 
 /**
- * Transport failures, a `401`, and the statuses a proxy or a restarting server answers for every request (`408`,
- * `429`, `502`, `503`, `504` — the ones `DelegatingJellyfinRepository` also treats as the server not being there)
- * say nothing about one item. Any other status does.
+ * Transport failures, a `401`, and the statuses a proxy or a restarting server answers for every request (`502`,
+ * `503`, `504`, which `DelegatingJellyfinRepository` also reads as the server not being there; `408` and `429` by
+ * this sender's own choice, since a timed-out or throttled request says nothing about its item either) say
+ * nothing about one item. Any other status does.
  */
 private fun AppError.failureKind(): FailureKind =
     when (this) {

@@ -58,7 +58,9 @@ internal enum class SyncResolution {
  * (its only timestamp for this state) against the local `updatedAt`, because a favourite toggle
  * never touches `lastPlayedDate` and comparing those two would make every offline favourite lose to
  * a film watched last week. A server row with no `lastPlayedDate` is never newer; a tie goes to the
- * server, since adopting is idempotent and pushing is a wasted round trip.
+ * server, since adopting is idempotent and pushing is a wasted round trip. A newer server wins the
+ * played state and the position only: a favourite the row changed is not covered by that timestamp
+ * and is pushed over it. A row written before the mask existed is decided whole.
  *
  * A push asserts what the row **changed** ([UserDataEntity.dirtyFields]: an offline session may have
  * batched several operations into it) and takes the fields it did not change from the server state it has
@@ -138,9 +140,14 @@ internal class UserDataSyncer
                     is AppResult.Success -> fetched.value
                 }
 
+            val newer = server?.takeIf { it.isNewerThan(row) }
+            // The server's `lastPlayedDate` outranks the played state and the position, which are what it
+            // stamps; it says nothing about a favourite, so a favourite the row changed is pushed regardless.
+            val favourite = row.dirtyFields and UserDataEntity.FAVORITE
             return when {
-                server != null && server.isNewerThan(row) -> adopt(row, server)
-                else -> push(identity, row, server)
+                newer == null -> push(identity, row, server)
+                favourite == 0 -> adopt(row, newer)
+                else -> push(identity, row.copy(dirtyFields = favourite), newer)
             }
         }
 

@@ -550,6 +550,7 @@ internal class MusicPlaybackController
          */
         private fun markSessionOpen(index: Int): MusicReportTarget? {
             val target = entries.getOrNull(index)?.toReportTarget() ?: return null
+            reporter.sessionOpened(target.itemId)
             openSession = target
             openIndex = index
             return target

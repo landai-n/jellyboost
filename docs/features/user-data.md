@@ -12,7 +12,8 @@ every operation, in this order (docs/PLAN.md, "Data layer"):
 1. **Upsert Room** — `UserDataEntity` with `toBeSynced = true` and a fresh `updatedAt`.
 2. **Publish** on `UserDataEventBus` — every list ViewModel patches its items in place.
 3. **Push** to the server — *only while online* (see "The offline push gate" below).
-4. **Settle** — on success clear `toBeSynced`; on failure leave it set and enqueue
+4. **Settle** — on success clear `toBeSynced` (or, when the row still owes fields this push did not
+   send, narrow it to those and enqueue the drain); on failure leave it set and enqueue
    `UserDataSyncWorker`.
 
 Steps 1–2 are the contract; steps 3–4 are best effort. Consequently the returned `AppResult`
@@ -230,7 +231,7 @@ row:
 
 | Server state | Decision |
 |---|---|
-| `lastPlayedDate` **after** `row.updatedAt` | **adopt** — upsert with `toBeSynced = false`, publish on the event bus |
+| `lastPlayedDate` **after** `row.updatedAt` | **adopt** — upsert with `toBeSynced = false`, publish on the event bus; but a favourite the row changed is still **pushed**, with the server's played state and position (below) |
 | exactly equal | **adopt** — the server already holds this instant; adopting is idempotent |
 | `lastPlayedDate` **before** `row.updatedAt` | **push**, then `clearPendingSync(itemId, userId, updatedAt)` |
 | `lastPlayedDate` is `null` | **push** — a server that never played it cannot outrank a local change |
@@ -240,7 +241,10 @@ row:
 
 The comparison is the local `updatedAt` against the server's `lastPlayedDate`, deliberately not the
 two `lastPlayedDate`s: a favourite toggle never touches `lastPlayedDate`, so comparing those would
-make every offline favourite lose to a film watched last week. Both go through `SdkDateTime`.
+make every offline favourite lose to a film watched last week. Both go through `SdkDateTime`. For the
+same reason a newer server wins only what `lastPlayedDate` stamps — the played state and the position: a
+favourite the row changed (`dirtyFields`) is pushed over it, and the rest adopted from the server. A row
+written before v17 is decided whole (`DECISIONS.md`, 2026-12-14, *Most-recent-wins per field*).
 
 A push sends what the row **changed** — `UserDataEntity.dirtyFields` (schema v17), the union of the
 fields every local write since the last sync touched (played, favourite, position; marking watched
@@ -250,8 +254,10 @@ just-fetched values for every field the row did not change (`mergedOver`), in th
 (`markPlayedItem` clears the server's resume position, so the position has to be asserted after it).
 Those server values are written back to the row (`adoptUnchangedFields`, guarded on `updatedAt`) before
 the flag is cleared, which also resets the mask. A pending row written before v17 (mask `0`) is pushed
-whole, as every row was before. The immediate push of an online write is unchanged: it sends only its
-own request. See `DECISIONS.md`, 2026-07-29 and 2026-12-14.
+whole, as every row was before. The immediate push of an online write sends only its own request and
+settles only the fields it sent: whatever else the row still owes (an offline watch under an online
+heart) stays pending, narrowed to those fields (`keepPendingFields`), and the drain is scheduled; a
+pre-v17 pending row stays pending whole. See `DECISIONS.md`, 2026-07-29 and 2026-12-14.
 
 One row failing never abandons the rest; the rows that succeeded are already clear and do not come
 back on the retry.

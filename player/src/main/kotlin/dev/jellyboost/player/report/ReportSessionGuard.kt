@@ -11,10 +11,10 @@ import javax.inject.Inject
  * through a client re-pointed at the next account — writing one account's position into another's
  * resume state, on the server and in `user_data`.
  *
- * Keyed by item: a start records who is current, and every later report for that item asks whether that
- * is still so — a stop included, and anything after it, until the item is started again. An item never
- * started here is not refused — there is nothing to compare against, and refusing would silence reports
- * that predate the guard.
+ * Keyed by item: the point a session commits to playing it ([PlaybackReporter.sessionOpened]) records who is
+ * current, synchronously, and every later report for that item asks whether that is still so — its start, a
+ * stop, and anything after the stop, until the item is opened again. An item never opened here is not refused —
+ * there is nothing to compare against, and refusing would silence reports that predate the guard.
  */
 internal class ReportSessionGuard(
     private val currentIdentity: () -> SessionIdentity?,

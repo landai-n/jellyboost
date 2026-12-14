@@ -4,6 +4,7 @@ import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.UserData
 import dev.jellyboost.core.network.ConnectionState
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
+import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.data.userdata.UserDataRepository
 import dev.jellyboost.player.PlayMethod
 import dev.jellyboost.player.PlayerFixtures
@@ -219,18 +220,80 @@ class PlaybackReporterIntroTest {
             sent shouldContainExactly listOf("stop", "start")
         }
 
+    // ---- the account a play opened under, across an intro handover ----------------------------------
+
+    @Test
+    fun `a film released while its start waits behind an intro's stop is still stopped, after a switch`() =
+        runTest {
+            var current: SessionIdentity? = ACCOUNT_A
+            val reporter = reporter(ReportSessionGuard { current })
+            val film = feature.copy(playMethod = PlayMethod.TRANSCODE, playSessionId = "film")
+            // The same film, played once under the account before.
+            reporter.sessionOpened(film.itemId)
+            reporter.reportStop(film.copy(playSessionId = "earlier"), filmReading(film, positionMs = 10_000L))
+            current = ACCOUNT_B
+            val introStopSent = CompletableDeferred<Unit>()
+            coEvery { api.reportPlaybackStopped(match { it.itemId == INTRO_ID }) } coAnswers { introStopSent.await() }
+
+            // `enterFeature`: the intro's close, the film opened, its start launched behind the close.
+            reporter.closeIntrosDetached(intro, introReading(positionMs = 3_000L), abandoned = emptyList())
+            reporter.sessionOpened(film.itemId)
+            val start = launch { reporter.reportStart(film, PlaybackSnapshot(isPlaying = true)) }
+            advanceUntilIdle()
+            // The screen goes while the start still waits: its scope with it, the stop detached.
+            start.cancel()
+            reporter.reportStopDetached(film, filmReading(film, positionMs = 20_000L))
+            advanceUntilIdle()
+            introStopSent.complete(Unit)
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) {
+                api.reportPlaybackStopped(match { it.itemId == film.itemId && it.positionTicks == 200_000_000L })
+            }
+            coVerify(exactly = 1) { api.stopEncodingProcess("device-1", "film") }
+            coVerify(exactly = 1) { userDataRepository.setPosition(film.itemId.toString(), 200_000_000L) }
+            coVerify(exactly = 0) { api.reportPlaybackStart(any()) }
+        }
+
+    @Test
+    fun `a start still waiting behind an intro's stop when a switch lands is never sent`() =
+        runTest {
+            var current: SessionIdentity? = ACCOUNT_A
+            val reporter = reporter(ReportSessionGuard { current })
+            val introStopSent = CompletableDeferred<Unit>()
+            coEvery { api.reportPlaybackStopped(any()) } coAnswers { introStopSent.await() }
+
+            reporter.closeIntrosDetached(intro, introReading(positionMs = 3_000L), abandoned = emptyList())
+            reporter.sessionOpened(feature.itemId)
+            launch { reporter.reportStart(feature, PlaybackSnapshot(isPlaying = true)) }
+            advanceUntilIdle()
+            current = ACCOUNT_B
+            introStopSent.complete(Unit)
+            advanceUntilIdle()
+
+            coVerify(exactly = 0) { api.reportPlaybackStart(any()) }
+        }
+
     private fun introReading(positionMs: Long) =
         PlaybackSnapshot(positionMs = positionMs, isPlaying = true, mediaId = INTRO_ID.toString())
 
-    private fun TestScope.reporter() =
+    private fun filmReading(
+        film: RemotePlaybackMediaSource,
+        positionMs: Long,
+    ) = PlaybackSnapshot(positionMs = positionMs, isPlaying = true, mediaId = film.itemId.toString())
+
+    private fun TestScope.reporter(guard: ReportSessionGuard = ReportSessionGuard.Unguarded) =
         PlaybackReporter(
             api = api,
             userDataRepository = userDataRepository,
             connectionState = connectionState,
             detachedScope = this,
+            guard = guard,
         )
 
     private companion object {
+        val ACCOUNT_A = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
+        val ACCOUNT_B = SessionIdentity(UUID(0L, 1L), UUID(0L, 3L), generation = 2)
         val INTRO_ID: UUID = UUID.fromString("44444444-4444-4444-8444-444444444444")
         const val INTRO_SESSION = "intro-session"
         const val INTRO_RUN_TIME_TICKS = 900_000_000L

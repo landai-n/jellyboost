@@ -98,8 +98,8 @@ class DownloadOwnerWriteTest {
                 )
             }
         }
-    private val connectionState =
-        mockk<ConnectionStateProvider> { every { state } returns MutableStateFlow(ConnectionState.ONLINE) }
+    private val connection = MutableStateFlow(ConnectionState.ONLINE)
+    private val connectionState = mockk<ConnectionStateProvider> { every { state } returns connection }
 
     private val repository =
         UserDataRepositoryImpl(
@@ -337,6 +337,57 @@ class DownloadOwnerWriteTest {
             pushed.isFavorite shouldBe true
         }
 
+    @Test
+    fun `a heart tapped for the owner survives the owner playing the item elsewhere before the drain`() =
+        runTest {
+            write(UserDataRepository.Write.Favorite(true))
+
+            val pushed = drainAsOwner(server = serverData(played = true, lastPlayed = NOW.plusSeconds(3_600)))
+
+            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_B.userId) }
+            coVerify(exactly = 0) { playStateApi.markUnplayedItem(any(), any()) }
+            pushed.isFavorite shouldBe true
+            pushed.played shouldBe true
+            val settled = rows.row(ITEM, IDENTITY_B).shouldNotBeNull()
+            settled.isFavorite shouldBe true
+            settled.played shouldBe true
+            settled.toBeSynced shouldBe false
+        }
+
+    // ---- the signed-in account's own row, around an immediate push ---------------------------------
+
+    @Test
+    fun `an online heart leaves an offline watch pending, and the drain still sends the watch`() =
+        runTest {
+            connection.value = ConnectionState.OFFLINE_NO_NETWORK
+            repository.setPlayed(ITEM.toString(), played = true)
+            connection.value = ConnectionState.ONLINE
+            repository.setFavorite(ITEM.toString(), favorite = true)
+
+            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
+            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            val owed = rows.row(ITEM, IDENTITY_A).shouldNotBeNull()
+            owed.toBeSynced shouldBe true
+            owed.dirtyFields shouldBe (UserDataEntity.PLAYED or UserDataEntity.POSITION)
+            verify(exactly = 1) { syncScheduler.enqueue() }
+
+            val server = serverData(isFavorite = true)
+            coEvery { userLibraryApi.getItem(ITEM, IDENTITY_A.userId) } returns
+                Response(
+                    content = BaseItemDto(id = ITEM, type = BaseItemKind.MOVIE, userData = server),
+                    status = 200,
+                    headers = emptyMap(),
+                )
+            syncer.sync(IDENTITY_A) shouldBe SyncOutcome.DRAINED
+
+            coVerify(exactly = 1) { playStateApi.markPlayedItem(ITEM, IDENTITY_A.userId, any()) }
+            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(any(), any()) }
+            val settled = rows.row(ITEM, IDENTITY_A).shouldNotBeNull()
+            settled.toBeSynced shouldBe false
+            settled.played shouldBe true
+            settled.isFavorite shouldBe true
+        }
+
     /** Switches to the owner and drains with [server] as its server's state; answers what the merge pushed. */
     private suspend fun drainAsOwner(server: UserItemDataDto): UpdateUserItemDataDto {
         current = IDENTITY_B
@@ -465,6 +516,18 @@ private class FakeUserDataDao : UserDataDao {
     ): Int {
         val row = table[itemId to userId]?.takeIf { !it.updatedAt.isAfter(syncedAt) } ?: return 0
         table[itemId to userId] = row.copy(toBeSynced = false, dirtyFields = 0)
+        return 1
+    }
+
+    override suspend fun keepPendingFields(
+        itemId: UUID,
+        userId: UUID,
+        syncedAt: Instant,
+        fields: Int,
+    ): Int {
+        val row =
+            table[itemId to userId]?.takeIf { it.toBeSynced && !it.updatedAt.isAfter(syncedAt) } ?: return 0
+        table[itemId to userId] = row.copy(dirtyFields = fields)
         return 1
     }
 

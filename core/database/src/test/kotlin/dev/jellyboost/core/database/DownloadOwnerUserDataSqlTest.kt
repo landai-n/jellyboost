@@ -103,6 +103,72 @@ class DownloadOwnerUserDataSqlTest {
         } shouldContainExactly listOf(listOf(ITEM, "0", "0"), listOf(OTHER_ITEM, "1", "4"))
     }
 
+    @Test
+    fun `a drain writes the server's values back over the row it pushed, never over a newer write`() {
+        db.exec(
+            "INSERT INTO user_data (itemId, userId, serverId, played, isFavorite, playbackPositionTicks, " +
+                "toBeSynced, updatedAt, dirtyFields) VALUES (?, ?, ?, 0, 1, 0, 1, 5, 2), (?, ?, ?, 0, 0, 9, 1, 50, 4)",
+            ITEM,
+            USER_B,
+            SERVER_B,
+            OTHER_ITEM,
+            USER_B,
+            SERVER_B,
+        )
+
+        listOf(ITEM, OTHER_ITEM).forEach { item ->
+            db.execNamed(
+                UserDataSql.ADOPT_UNCHANGED_FIELDS,
+                mapOf(
+                    "played" to 1,
+                    "isFavorite" to 1,
+                    "positionTicks" to 77L,
+                    "lastPlayedDate" to 3L,
+                    "itemId" to item,
+                    "userId" to USER_B,
+                    "syncedAt" to 5,
+                ),
+            )
+        }
+
+        settled() shouldContainExactly
+            listOf(
+                listOf(ITEM, "1", "1", "77", "3", "1", "2"),
+                listOf(OTHER_ITEM, "0", "0", "9", "null", "1", "4"),
+            )
+    }
+
+    @Test
+    fun `a single-field push narrows the row to what it left unsent, never a newer write's mask`() {
+        db.exec(
+            "INSERT INTO user_data (itemId, userId, serverId, played, isFavorite, playbackPositionTicks, " +
+                "toBeSynced, updatedAt, dirtyFields) VALUES (?, ?, ?, 1, 1, 0, 1, 5, 7), (?, ?, ?, 1, 1, 0, 1, 50, 7)",
+            ITEM,
+            USER_B,
+            SERVER_B,
+            OTHER_ITEM,
+            USER_B,
+            SERVER_B,
+        )
+
+        listOf(ITEM, OTHER_ITEM).forEach { item ->
+            db.execNamed(
+                UserDataSql.KEEP_PENDING_FIELDS,
+                mapOf("fields" to 5, "itemId" to item, "userId" to USER_B, "syncedAt" to 5),
+            )
+        }
+
+        settled().map { listOf(it[0], it[5], it[6]) } shouldContainExactly
+            listOf(listOf(ITEM, "1", "5"), listOf(OTHER_ITEM, "1", "7"))
+    }
+
+    private fun settled(): List<List<String>> =
+        db
+            .rows(
+                "SELECT itemId, played, isFavorite, playbackPositionTicks, lastPlayedDate, toBeSynced, dirtyFields " +
+                    "FROM user_data ORDER BY updatedAt",
+            ).map { row -> row.map { it.toString() } }
+
     private fun ownersRows(serverId: String): List<List<Any?>> =
         db
             .rowsNamed(

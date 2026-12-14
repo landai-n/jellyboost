@@ -278,7 +278,7 @@ server = GET /Users/{userId}/Items/{itemId} → userData
 
 | Server state | Decision |
 |---|---|
-| `lastPlayedDate` **after** `row.updatedAt` | **adopt** — upsert the server's values with `toBeSynced = false`, publish on the event bus |
+| `lastPlayedDate` **after** `row.updatedAt` | **adopt** — upsert the server's values with `toBeSynced = false`, publish on the event bus; a favourite the row changed is still **pushed**, the rest taken from the server |
 | exactly equal | **adopt** — the server already holds this instant; adopting is idempotent |
 | `lastPlayedDate` **before** `row.updatedAt` | **push**, then `clearPendingSync(itemId, userId, updatedAt)` |
 | `lastPlayedDate` is `null` | **push** — a server that never played it cannot outrank a local change |

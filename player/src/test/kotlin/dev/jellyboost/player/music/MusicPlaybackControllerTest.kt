@@ -101,6 +101,20 @@ class MusicPlaybackControllerTest {
         }
 
     @Test
+    fun `a track's session is opened with the reporter before the player is handed anything`() =
+        musicTest {
+            val controller = controller()
+            val callsAtOpen = mutableListOf<Int>()
+            every { reporter.sessionOpened(MusicFixtures.TRACK_IDS[2]) } answers { callsAtOpen += port.calls.size }
+
+            controller.play(MusicFixtures.album(), startIndex = 2) shouldBe true
+            runCurrent()
+
+            // Before the first suspension: a stop landing in between is judged against this play.
+            callsAtOpen shouldContainExactly listOf(0)
+        }
+
+    @Test
     fun `play with a startPositionMs resumes the starting track from that position`() =
         musicTest {
             val controller = controller()
@@ -745,6 +759,7 @@ class MusicPlaybackControllerTest {
     }
 
     private fun stubReporter() {
+        every { reporter.sessionOpened(any()) } answers { }
         coEvery {
             reporter.reportMusicStart(any(), any(), any(), any(), any())
         } answers {

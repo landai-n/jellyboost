@@ -1362,6 +1362,7 @@ internal class PlayerViewModel
                             receiverLetGo = false,
                             intros = result.intros.takeIf { it.isNotEmpty() }?.let { IntroPhase(it, playing = 0) },
                         )
+                    reporter.sessionOpened((session?.intros?.current ?: resolved).itemId)
                     // A re-resolve builds a fresh media item, which starts at 1×; the speed belongs
                     // to the session, not to the media item.
                     _uiState.value.speed
@@ -1572,6 +1573,7 @@ internal class PlayerViewModel
             if (next >= 0) {
                 reporter.closeIntrosDetached(playing, closing, abandoned = emptyList())
                 updateSession { it.copy(intros = phase.copy(playing = next)) }
+                reporter.sessionOpened(phase.queue[next].itemId)
                 // Sent after the close above: the reporter orders a start behind every intro close before it.
                 viewModelScope.launch { reporter.reportIntroStart(phase.queue[next]) }
                 publishIntro()
@@ -1597,6 +1599,7 @@ internal class PlayerViewModel
             positionTracker.onSessionOpened(feature.startPositionTicks.ticksToMillis())
             _uiState.update { it.copy(durationMs = feature.runTimeTicks.ticksToMillis()) }
             val reading = playerHandle.snapshot()
+            reporter.sessionOpened(feature.itemId)
             // After the last intro's stop, which the reporter orders it behind.
             viewModelScope.launch { reporter.reportStart(feature, reading) }
             setReportingActive(true)

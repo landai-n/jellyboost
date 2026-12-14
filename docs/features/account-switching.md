@@ -125,8 +125,11 @@ full identity: a push begun under the first A is refused once the session is B o
 flag is kept.
 
 `PlaybackReporter` pins each playback session to the identity it opened under (`ReportSessionGuard`, keyed by
-item): once the current identity differs, every later report and local write for that item is refused. An
-item never started here is not refused.
+item): once the current identity differs, every later report and local write for that item is refused, its
+start report included, and a stray tick after its stop too. The identity is recorded synchronously where the
+session commits to the item (`PlaybackReporter.sessionOpened`: the player's publish, each intro, the film after
+its intros, each music track), never later in the launched start report, so a stop landing before that report
+runs is judged against this play rather than an earlier one. An item never opened here is not refused.
 
 ### Restore serialisation
 
@@ -252,7 +255,8 @@ A download of a server other than the signed-in one:
   wait through every other account's drains and 404-abandons, and `UserDataSyncTrigger` drains them on the switch
   to the owner while online (most-recent-wins). The push sends only the fields this device changed
   (`UserDataEntity.dirtyFields`) and takes the rest from the server, so a heart tapped on a copy older than a
-  web watch leaves the film watched. Removing the owner's account, forgetting its server, and deleting
+  web watch leaves the film watched, and a heart tapped there is pushed even if the owner played the item
+  elsewhere since (`lastPlayedDate` outranks played and position only). Removing the owner's account, forgetting its server, and deleting
   its downloads drop synced `user_data` only: a pending row waits for that account to sign in again.
 - The player titles it from cached metadata and does not ask the signed-in server for segments, up-next or
   the item. A foreign music track plays as a one-track queue.

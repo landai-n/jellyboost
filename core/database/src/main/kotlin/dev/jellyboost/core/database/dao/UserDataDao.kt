@@ -24,6 +24,15 @@ internal object UserDataSql {
         "UPDATE user_data SET toBeSynced = 0, dirtyFields = 0 " +
             "WHERE itemId = :itemId AND userId = :userId AND updatedAt <= :syncedAt"
 
+    const val ADOPT_UNCHANGED_FIELDS =
+        "UPDATE user_data SET played = :played, isFavorite = :isFavorite, " +
+            "playbackPositionTicks = :positionTicks, lastPlayedDate = :lastPlayedDate " +
+            "WHERE itemId = :itemId AND userId = :userId AND updatedAt <= :syncedAt"
+
+    const val KEEP_PENDING_FIELDS =
+        "UPDATE user_data SET dirtyFields = :fields " +
+            "WHERE itemId = :itemId AND userId = :userId AND updatedAt <= :syncedAt AND toBeSynced = 1"
+
     const val PENDING_SYNC =
         "SELECT * FROM user_data WHERE serverId = :serverId AND userId = :userId AND toBeSynced = 1 " +
             "ORDER BY updatedAt ASC"
@@ -118,11 +127,7 @@ interface UserDataDao {
      *
      * @return the number of rows written (0 when a newer local write superseded the pushed one).
      */
-    @Query(
-        "UPDATE user_data SET played = :played, isFavorite = :isFavorite, " +
-            "playbackPositionTicks = :positionTicks, lastPlayedDate = :lastPlayedDate " +
-            "WHERE itemId = :itemId AND userId = :userId AND updatedAt <= :syncedAt",
-    )
+    @Query(UserDataSql.ADOPT_UNCHANGED_FIELDS)
     @Suppress("LongParameterList")
     suspend fun adoptUnchangedFields(
         itemId: UUID,
@@ -132,6 +137,20 @@ interface UserDataDao {
         isFavorite: Boolean,
         positionTicks: Long,
         lastPlayedDate: Instant?,
+    ): Int
+
+    /**
+     * Narrows a pending row to the [fields] a single-field push left unsent, so the drain pushes those and only
+     * those. Guarded on `updatedAt` as [clearPendingSync] is: a newer local write keeps its own mask.
+     *
+     * @return the number of rows narrowed (0 when a newer local write superseded the pushed one).
+     */
+    @Query(UserDataSql.KEEP_PENDING_FIELDS)
+    suspend fun keepPendingFields(
+        itemId: UUID,
+        userId: UUID,
+        syncedAt: Instant,
+        fields: Int,
     ): Int
 
     /**

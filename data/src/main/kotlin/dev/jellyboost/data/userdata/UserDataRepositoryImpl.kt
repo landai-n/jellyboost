@@ -142,7 +142,7 @@ internal class UserDataRepositoryImpl
             // Publish before touching the network: the whole point of local-first.
             eventBus.emit(UserDataChange(itemId = itemId, userData = stored.toDomain()))
 
-            pushToServer(stored, push)
+            pushToServer(stored, change.fields, push)
 
             return AppResult.Success(stored.toDomain())
         }
@@ -235,6 +235,7 @@ internal class UserDataRepositoryImpl
          */
         private suspend fun pushToServer(
             row: UserDataEntity,
+            sent: Int,
             push: suspend (UserDataEntity) -> Unit,
         ) {
             if (!connectionState.state.value.isOnline) {
@@ -258,7 +259,7 @@ internal class UserDataRepositoryImpl
                 // pending and its owner's drain settles it.
                 is AppResult.Success ->
                     if (sessionGate.currentIdentity() == sentAs) {
-                        clearPendingFlag(row)
+                        settlePushed(row, sent)
                     } else {
                         Timber.i("User data for %s stays pending (the session changed during the push)", row.itemId)
                         syncScheduler.enqueue()
@@ -271,17 +272,34 @@ internal class UserDataRepositoryImpl
             }
         }
 
-        private suspend fun clearPendingFlag(row: UserDataEntity) {
+        /**
+         * A push sends the one field its write changed ([sent]). Whatever else the row still owes the server — an
+         * offline session's played state under an online heart — stays pending, narrowed to those fields, for the
+         * drain to push; a row written before the mask existed owes an unknown set and stays pending whole.
+         */
+        private suspend fun settlePushed(
+            row: UserDataEntity,
+            sent: Int,
+        ) {
+            val unsent = if (row.dirtyFields == 0) UserDataEntity.ALL_FIELDS else row.dirtyFields and sent.inv()
             withContext(ioDispatcher) {
                 try {
                     // Guarded on `updatedAt`: a row the user toggled again mid-push keeps its flag
                     // instead of being declared synced.
-                    userDataDao.clearPendingSync(row.itemId, row.userId, row.updatedAt)
+                    when {
+                        unsent == 0 -> userDataDao.clearPendingSync(row.itemId, row.userId, row.updatedAt)
+                        row.dirtyFields == 0 -> Unit
+                        else -> userDataDao.keepPendingFields(row.itemId, row.userId, row.updatedAt, unsent)
+                    }
                 } catch (cancellation: CancellationException) {
                     throw cancellation
                 } catch (error: SQLiteException) {
                     Timber.w(error, "Could not clear the pending flag for %s", row.itemId)
                 }
+            }
+            if (unsent != 0) {
+                Timber.i("User data for %s stays pending for the fields this push did not send", row.itemId)
+                syncScheduler.enqueue()
             }
         }
 

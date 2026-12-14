@@ -529,6 +529,109 @@ class UserDataSyncerTest {
             coVerify(exactly = 0) { userDataDao.adoptUnchangedFields(any(), any(), any(), any(), any(), any(), any()) }
         }
 
+    @Test
+    fun `the server's values written back over a pushed row repaint the screens`() =
+        runTest {
+            pending(row(playbackPositionTicks = 30L, lastPlayedDate = now).copy(dirtyFields = UserDataEntity.POSITION))
+            serverUserData(lastPlayedDate = now.minusSeconds(3_600), played = true, isFavorite = true)
+            coEvery { userDataDao.adoptUnchangedFields(any(), any(), any(), any(), any(), any(), any()) } returns 1
+
+            eventBus.changes.test {
+                syncer.sync(identity)
+
+                val change = awaitItem()
+                change.itemId shouldBe itemUuid.toString()
+                change.userData.played shouldBe true
+                change.userData.isFavorite shouldBe true
+                change.userData.playbackPositionTicks shouldBe 30L
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `a write-back a newer local write superseded announces nothing`() =
+        runTest {
+            pending(row(playbackPositionTicks = 30L, lastPlayedDate = now).copy(dirtyFields = UserDataEntity.POSITION))
+            serverUserData(lastPlayedDate = now.minusSeconds(3_600), played = true, isFavorite = true)
+            coEvery { userDataDao.adoptUnchangedFields(any(), any(), any(), any(), any(), any(), any()) } returns 0
+
+            eventBus.changes.test {
+                syncer.sync(identity) shouldBe SyncOutcome.DRAINED
+
+                expectNoEvents()
+            }
+        }
+
+    // ---- most-recent-wins, per field ------------------------------------------------------------
+
+    @Test
+    fun `a favourite changed offline is pushed though the server played the item since, which wins the rest`() =
+        runTest {
+            val earlier = now.minusSeconds(3_600)
+            pending(
+                row(isFavorite = true, playbackPositionTicks = 5L, lastPlayedDate = earlier, updatedAt = earlier)
+                    .copy(dirtyFields = UserDataEntity.FAVORITE),
+            )
+            serverUserData(lastPlayedDate = now, played = true)
+            coEvery { userDataDao.adoptUnchangedFields(any(), any(), any(), any(), any(), any(), any()) } returns 1
+            val pushed = slot<UpdateUserItemDataDto>()
+            coEvery { itemsApi.updateItemUserData(itemUuid, userId, capture(pushed)) } returns userDataResponse()
+
+            syncer.sync(identity) shouldBe SyncOutcome.DRAINED
+
+            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(itemUuid, userId) }
+            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { playStateApi.markUnplayedItem(any(), any()) }
+            coVerify(exactly = 0) { userDataDao.upsert(any()) }
+            pushed.captured.isFavorite shouldBe true
+            pushed.captured.played shouldBe true
+            pushed.captured.playbackPositionTicks shouldBe 0L
+            coVerifyOrder {
+                userDataDao.adoptUnchangedFields(itemUuid, userId, earlier, true, true, 0L, now)
+                userDataDao.clearPendingSync(itemUuid, userId, earlier)
+            }
+        }
+
+    @Test
+    fun `a newer server takes the played state and position of a row that also changed its favourite`() =
+        runTest {
+            val earlier = now.minusSeconds(3_600)
+            pending(
+                row(played = true, isFavorite = true, lastPlayedDate = earlier, updatedAt = earlier)
+                    .copy(dirtyFields = UserDataEntity.PLAYED or UserDataEntity.POSITION or UserDataEntity.FAVORITE),
+            )
+            serverUserData(lastPlayedDate = now, playbackPositionTicks = 42L)
+            coEvery { userDataDao.adoptUnchangedFields(any(), any(), any(), any(), any(), any(), any()) } returns 1
+            val pushed = slot<UpdateUserItemDataDto>()
+            coEvery { itemsApi.updateItemUserData(itemUuid, userId, capture(pushed)) } returns userDataResponse()
+
+            syncer.sync(identity) shouldBe SyncOutcome.DRAINED
+
+            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(itemUuid, userId) }
+            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { playStateApi.markUnplayedItem(any(), any()) }
+            pushed.captured.played shouldBe false
+            pushed.captured.playbackPositionTicks shouldBe 42L
+        }
+
+    @Test
+    fun `a position the server has since overtaken is adopted, with nothing pushed`() =
+        runTest {
+            val earlier = now.minusSeconds(3_600)
+            pending(
+                row(playbackPositionTicks = 5L, lastPlayedDate = earlier, updatedAt = earlier)
+                    .copy(dirtyFields = UserDataEntity.POSITION),
+            )
+            serverUserData(lastPlayedDate = now, playbackPositionTicks = 42L)
+
+            syncer.sync(identity) shouldBe SyncOutcome.DRAINED
+
+            coVerify(exactly = 1) { userDataDao.upsert(match { it.playbackPositionTicks == 42L && !it.toBeSynced }) }
+            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = 0) { userLibraryApi.markFavoriteItem(any(), any()) }
+            coVerify(exactly = 0) { userLibraryApi.unmarkFavoriteItem(any(), any()) }
+        }
+
     private fun pending(vararg rows: UserDataEntity) {
         coEvery { userDataDao.getPendingSync(serverId, userId) } returns rows.toList()
     }

@@ -126,6 +126,7 @@ class UserDataRepositoryImplTest {
         coEvery { userDataDao.getUserData(any(), any()) } returns null
         coEvery { userDataDao.upsert(any()) } just Runs
         coEvery { userDataDao.clearPendingSync(any(), any(), any()) } returns 1
+        coEvery { userDataDao.keepPendingFields(any(), any(), any(), any()) } returns 1
 
         coEvery { playStateApi.markPlayedItem(any(), any(), any()) } returns userDataResponse()
         coEvery { playStateApi.markUnplayedItem(any(), any()) } returns userDataResponse()
@@ -511,6 +512,35 @@ class UserDataRepositoryImplTest {
             repository.setFavorite(itemId, favorite = true)
 
             stored.captured.dirtyFields shouldBe 0
+        }
+
+    @Test
+    fun `an online heart on a row still owing an offline watch settles the heart alone`() =
+        runTest {
+            coEvery { userDataDao.getUserData(any(), any()) } returns
+                storedRow(played = true)
+                    .copy(toBeSynced = true, dirtyFields = UserDataEntity.PLAYED or UserDataEntity.POSITION)
+
+            repository.setFavorite(itemId, favorite = true)
+
+            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(itemUuid, userId) }
+            coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
+            coVerify(exactly = 1) {
+                userDataDao.keepPendingFields(itemUuid, userId, now, UserDataEntity.PLAYED or UserDataEntity.POSITION)
+            }
+            verify(exactly = 1) { syncScheduler.enqueue() }
+        }
+
+    @Test
+    fun `an online write on a row pending since before the mask leaves it pending whole for the drain`() =
+        runTest {
+            coEvery { userDataDao.getUserData(any(), any()) } returns storedRow().copy(toBeSynced = true)
+
+            repository.setFavorite(itemId, favorite = true)
+
+            coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
+            coVerify(exactly = 0) { userDataDao.keepPendingFields(any(), any(), any(), any()) }
+            verify(exactly = 1) { syncScheduler.enqueue() }
         }
 
     // ---- offline: the push is not even attempted ----------------------------------------------

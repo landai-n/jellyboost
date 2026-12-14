@@ -326,6 +326,31 @@ internal class PlayerViewModelIntroTest : PlayerViewModelFixture() {
         }
 
     @Test
+    fun `each item of the playlist is opened with the reporter before its start is handed over`() =
+        runTest(dispatcher) {
+            viewModel(fromTheStart())
+            advanceUntilIdle()
+
+            playerHandle.emit(PlayerEvent.MediaItemChanged(SECOND_INTRO_ID.toString(), automatic = true))
+            advanceUntilIdle()
+            playerHandle.emit(PlayerEvent.MediaItemChanged(feature.itemId.toString(), automatic = true))
+            advanceUntilIdle()
+
+            // Opened before the launched start, ahead of the ticker armed in the same step: a release landing
+            // while the start waits behind the intro's close is judged against this play (`PlaybackReporterIntroTest`).
+            coVerifyOrder {
+                reporter.sessionOpened(firstIntro.itemId)
+                reporter.reportIntroStart(firstIntro)
+                reporter.closeIntrosDetached(firstIntro, any(), any())
+                reporter.sessionOpened(secondIntro.itemId)
+                reporter.reportIntroStart(secondIntro)
+                reporter.closeIntrosDetached(secondIntro, any(), any())
+                reporter.sessionOpened(feature.itemId)
+                reporter.startReporting(any(), any(), any())
+            }
+        }
+
+    @Test
     fun `the group is told the film is at its start while an intro plays`() =
         runTest(dispatcher) {
             val model = viewModel(fromTheStart())

@@ -216,6 +216,7 @@ class PlaybackReporterMusicTest {
         runTest {
             var current: SessionIdentity? = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
             val reporter = reporter(ReportSessionGuard { current })
+            reporter.sessionOpened(target().itemId)
             reporter.reportMusicStart(target(), 0L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
 
             current = SessionIdentity(UUID(0L, 1L), UUID(0L, 3L), generation = 2)

@@ -63,7 +63,20 @@ internal class PlaybackReporter
         /** Defaulted so a reporter built without a session refuses nothing. */
         private val guard: ReportSessionGuard = ReportSessionGuard.Unguarded,
     ) {
-        /** [repeatMode] and [playbackOrder] default to what a film always is; music passes its own. */
+        /**
+         * Called where a session commits to playing [itemId], before anything suspends or is launched: every
+         * report of that play, its start included, is judged against the session current here
+         * ([ReportSessionGuard]). Recorded any later, a stop landing first would be judged against whichever
+         * play of the item came before.
+         */
+        fun sessionOpened(itemId: UUID) {
+            guard.opened(itemId.toString())
+        }
+
+        /**
+         * [repeatMode] and [playbackOrder] default to what a film always is; music passes its own. Refused once
+         * the session the play opened under ([sessionOpened]) is no longer current.
+         */
         suspend fun reportStart(
             source: PlaybackMediaSource,
             snapshot: PlaybackSnapshot,
@@ -71,7 +84,10 @@ internal class PlaybackReporter
             playbackOrder: PlaybackOrder = PlaybackOrder.DEFAULT,
         ) {
             introCloses.withLock { }
-            guard.opened(source.itemId.toString())
+            if (!guard.stillCurrent(source.itemId.toString())) {
+                Timber.w("Refusing a start for %s: it opened under another session", source.itemId)
+                return
+            }
             val target = source.serverTarget() ?: return
 
             runReport("start") {
@@ -211,7 +227,7 @@ internal class PlaybackReporter
         suspend fun reportIntroStart(intro: PlaybackMediaSource) {
             if (intro.isForeignDownload) return
             introCloses.withLock { }
-            guard.opened(intro.itemId.toString())
+            if (!guard.stillCurrent(intro.itemId.toString())) return
             val target = intro.serverTarget() ?: return
             runReport("intro start") {
                 api.reportPlaybackStart(
@@ -356,7 +372,7 @@ internal class PlaybackReporter
             repeatMode: RepeatMode,
             playbackOrder: PlaybackOrder,
         ) {
-            guard.opened(target.itemId.toString())
+            if (!guard.stillCurrent(target.itemId.toString())) return
             val server = target.serverTarget(positionTicks) ?: return
             runReport("music start") {
                 api.reportPlaybackStart(
@@ -517,23 +533,6 @@ internal class PlaybackReporter
             }
         }
 
-        private fun PlaybackMediaSource.toTarget(
-            playSessionId: String?,
-            liveStreamId: String?,
-        ): ServerReportTarget =
-            ServerReportTarget(
-                itemId = itemId,
-                mediaSourceId = mediaSourceId,
-                playMethod = playMethod,
-                playSessionId = playSessionId,
-                liveStreamId = liveStreamId,
-                selectedAudioIndex = selectedAudioIndex,
-                // Off is -1 on the wire, as jellyfin-web sends it: a server remembering subtitle choices stores
-                // what a progress report says, and a stored `null` means "no choice" — its default comes back.
-                selectedSubtitleIndex = selectedSubtitleIndex ?: NO_SUBTITLES,
-                startPositionTicks = startPositionTicks,
-            )
-
         /** Reporting is best effort: a failed report must never surface as a playback failure. */
         @Suppress("TooGenericExceptionCaught")
         private suspend fun runReport(
@@ -593,6 +592,23 @@ private suspend fun UserDataRepository.record(
     }
     record(source.itemId, source.downloadOwnerServerId, write)
 }
+
+private fun PlaybackMediaSource.toTarget(
+    playSessionId: String?,
+    liveStreamId: String?,
+): ServerReportTarget =
+    ServerReportTarget(
+        itemId = itemId,
+        mediaSourceId = mediaSourceId,
+        playMethod = playMethod,
+        playSessionId = playSessionId,
+        liveStreamId = liveStreamId,
+        selectedAudioIndex = selectedAudioIndex,
+        // Off is -1 on the wire, as jellyfin-web sends it: a server remembering subtitle choices stores
+        // what a progress report says, and a stored `null` means "no choice" — its default comes back.
+        selectedSubtitleIndex = selectedSubtitleIndex ?: NO_SUBTITLES,
+        startPositionTicks = startPositionTicks,
+    )
 
 /** [ownerServerId] set: another server's download, written for the account its download row names. */
 private suspend fun UserDataRepository.record(

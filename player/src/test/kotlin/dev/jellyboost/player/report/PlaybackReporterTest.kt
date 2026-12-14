@@ -540,6 +540,7 @@ class PlaybackReporterTest {
             var current: SessionIdentity? = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
             val reporter = reporter(ReportSessionGuard { current })
             val source = foreignSource()
+            reporter.sessionOpened(source.itemId)
             reporter.reportStart(source, PlaybackSnapshot(isPlaying = true))
 
             // The switch's hook stops the play under the outgoing session, then the session moves.
@@ -559,6 +560,7 @@ class PlaybackReporterTest {
             var current: SessionIdentity? = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
             val reporter = reporter(ReportSessionGuard { current })
             val source = foreignSource()
+            reporter.sessionOpened(source.itemId)
             reporter.reportStart(source, PlaybackSnapshot(isPlaying = true))
 
             current = SessionIdentity(UUID.fromString(OWNER), UUID(0L, 3L), generation = 2)
@@ -574,6 +576,7 @@ class PlaybackReporterTest {
             var current: SessionIdentity? = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
             val reporter = reporter(ReportSessionGuard { current })
             val source = PlayerFixtures.remoteSource()
+            reporter.sessionOpened(source.itemId)
             reporter.reportStart(source, PlaybackSnapshot(isPlaying = true))
 
             current = SessionIdentity(UUID(0L, 1L), UUID(0L, 3L), generation = 2)
@@ -591,6 +594,7 @@ class PlaybackReporterTest {
             var current: SessionIdentity? = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
             val reporter = reporter(ReportSessionGuard { current })
             val source = PlayerFixtures.remoteSource()
+            reporter.sessionOpened(source.itemId)
             reporter.reportStart(source, PlaybackSnapshot(isPlaying = true))
             reporter.reportStop(source, PlaybackSnapshot(positionMs = 45_000L))
 
@@ -608,6 +612,7 @@ class PlaybackReporterTest {
             val same = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
             val reporter = reporter(ReportSessionGuard { same })
             val source = PlayerFixtures.remoteSource()
+            reporter.sessionOpened(source.itemId)
             reporter.reportStart(source, PlaybackSnapshot(isPlaying = true))
 
             reporter.reportProgress(source, PlaybackSnapshot(positionMs = 45_000L))

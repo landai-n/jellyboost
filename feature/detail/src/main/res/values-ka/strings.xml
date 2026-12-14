@@ -70,4 +70,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">ამ ერთეულის ჩატვირთვისას რაღაც შეცდომა მოხდა.</string>
+
+    <string name="detail_tracks_title">აუდიო და სუბტიტრები</string>
+    <string name="detail_tracks_audio">აუდიო</string>
+    <string name="detail_tracks_subtitles">სუბტიტრები</string>
+    <string name="detail_tracks_none">არცერთი</string>
+    <string name="detail_tracks_original">ორიგინალი</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">უკეთესმა ვერსიამ შეიძლება დაამატოს: %1$s</string>
+    <string name="detail_tracks_looking_for">მიმდინარეობს ძიება: %1$s</string>
+    <string name="detail_tracks_list_and">%1$s და %2$s</string>
+    <string name="detail_tracks_find_language">მოძებნე: %1$s</string>
+    <string name="detail_tracks_find_two">მოძებნე: %1$s და %2$s</string>
+    <string name="detail_tracks_find_original">მოძებნე ორიგინალი</string>
+    <string name="detail_tracks_find_better">მოძებნე უკეთესი ვერსია</string>
+    <string name="detail_tracks_find_spoken">მოძებნე ვერსია: %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">მოძებნე ვერსია: %1$s, %2$d ეპიზოდისთვის</item>
+        <item quantity="other">მოძებნე ვერსია: %1$s, %2$d ეპიზოდისთვის</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s აუდიო</string>
+    <string name="detail_tracks_gain_subtitles">%1$s სუბტიტრები</string>
+    <string name="detail_tracks_gain_original">ორიგინალი აუდიო</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d %2$d ეპიზოდიდან</item>
+        <item quantity="other">%1$d %2$d ეპიზოდიდან</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">მზადდება</string>
+    <string name="detail_tracks_status_searching">ძიება</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">თითქმის მზადაა</string>
+    <string name="detail_tracks_status_spoken">მიმდინარეობს უკეთესი ვერსიის მიღება</string>
+    <string name="detail_tracks_stop">შეჩერება</string>
+    <string name="detail_tracks_stop_spoken">უკეთესი ვერსიის ძიების შეჩერება</string>
+    <string name="detail_tracks_updated">განახლდა</string>
+    <string name="detail_tracks_nothing_found">ამჯერად უკეთესი ვერსია არ არის. თქვენი ასლი უცვლელია.</string>
+    <string name="detail_tracks_failed">ვერ მოხერხდა. თქვენი ასლი უცვლელია; სცადეთ მოგვიანებით.</string>
+    <string name="detail_tracks_not_searched">ვერსიები ენაზე „%1$s“ ჯერ არ იძებნება.</string>
+    <string name="detail_tracks_searching_message">მიმდინარეობს უკეთესი ვერსიის ძიება. ამასობაში შეგიძლიათ ყურება გააგრძელოთ.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">აკლია %d</item>
+        <item quantity="other">აკლია %d</item>
+    </plurals>
+    <string name="detail_missing_badge">აკლია</string>
+    <string name="detail_missing_requested">მოთხოვნილია</string>
+    <string name="detail_missing_upcoming">მალე</string>
+    <string name="detail_missing_downloading">იწერება %1$d%%</string>
+    <string name="detail_missing_tap_to_request">შეეხეთ მოსათხოვნად</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d ეპიზოდი</item>
+        <item quantity="other">%d ეპიზოდი</item>
+    </plurals>
+    <string name="detail_missing_season_title">სეზონი %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. ეპიზოდი %1$d</string>
+    <string name="detail_missing_airs">გავა %1$s</string>
+    <string name="detail_missing_suffix">%1$s · აკლია</string>
+    <string name="detail_missing_not_in_library">ბიბლიოთეკაში არ არის</string>
+    <string name="detail_missing_request">მოთხოვნა</string>
+    <string name="detail_missing_request_spoken">მოითხოვე ეპიზოდი %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">მოითხოვე ეპიზოდი %1$d</string>
+    <string name="detail_missing_request_season_spoken">მოითხოვე სეზონი %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">აკლია %d ეპიზოდი</item>
+        <item quantity="other">აკლია %d ეპიზოდი</item>
+    </plurals>
+    <string name="detail_missing_request_all">მოითხოვე ყველა (%1$d)</string>
+    <string name="detail_missing_request_season_episodes">მოითხოვე დაკარგული ეპიზოდები</string>
+    <string name="detail_missing_requested_episode">ეპიზოდი მოთხოვნილია</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">მოთხოვნილია %d ეპიზოდი</item>
+        <item quantity="other">მოთხოვნილია %d ეპიზოდი</item>
+    </plurals>
+    <string name="detail_missing_requested_season">სეზონი %1$d მოთხოვნილია</string>
+    <string name="detail_missing_request_failed">მოთხოვნის გაგზავნა ვერ მოხერხდა.</string>
 </resources>

@@ -75,4 +75,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Κάτι πήγε στραβά κατά τη φόρτωση αυτού του στοιχείου.</string>
+
+    <string name="detail_tracks_title">Ήχος και υπότιτλοι</string>
+    <string name="detail_tracks_audio">Ήχος</string>
+    <string name="detail_tracks_subtitles">Υπότιτλοι</string>
+    <string name="detail_tracks_none">Κανένα</string>
+    <string name="detail_tracks_original">Πρωτότυπο</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Μια καλύτερη έκδοση μπορεί να προσθέσει: %1$s</string>
+    <string name="detail_tracks_looking_for">Αναζήτηση: %1$s</string>
+    <string name="detail_tracks_list_and">%1$s και %2$s</string>
+    <string name="detail_tracks_find_language">Εύρεση: %1$s</string>
+    <string name="detail_tracks_find_two">Εύρεση: %1$s και %2$s</string>
+    <string name="detail_tracks_find_original">Εύρεση του πρωτότυπου</string>
+    <string name="detail_tracks_find_better">Εύρεση καλύτερης έκδοσης</string>
+    <string name="detail_tracks_find_spoken">Εύρεση έκδοσης με %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Εύρεση έκδοσης με %1$s για %2$d επεισόδιο</item>
+        <item quantity="other">Εύρεση έκδοσης με %1$s για %2$d επεισόδια</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">ήχο %1$s</string>
+    <string name="detail_tracks_gain_subtitles">υπότιτλους %1$s</string>
+    <string name="detail_tracks_gain_original">τον πρωτότυπο ήχο</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d από %2$d επεισόδιο</item>
+        <item quantity="other">%1$d από %2$d επεισόδια</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Προετοιμασία</string>
+    <string name="detail_tracks_status_searching">Αναζήτηση</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Σχεδόν έτοιμο</string>
+    <string name="detail_tracks_status_spoken">Λήψη της καλύτερης έκδοσης</string>
+    <string name="detail_tracks_stop">Διακοπή</string>
+    <string name="detail_tracks_stop_spoken">Διακοπή αναζήτησης καλύτερης έκδοσης</string>
+    <string name="detail_tracks_updated">Ενημερώθηκε</string>
+    <string name="detail_tracks_nothing_found">Προς το παρόν δεν υπάρχει καλύτερη έκδοση. Το αντίγραφό σας παραμένει αμετάβλητο.</string>
+    <string name="detail_tracks_failed">Δεν λειτούργησε. Το αντίγραφό σας παραμένει αμετάβλητο· δοκιμάστε ξανά αργότερα.</string>
+    <string name="detail_tracks_not_searched">Οι εκδόσεις σε %1$s δεν αναζητούνται ακόμη.</string>
+    <string name="detail_tracks_searching_message">Αναζητούμε καλύτερη έκδοση. Στο μεταξύ μπορείτε να συνεχίσετε να παρακολουθείτε.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">Λείπει %d</item>
+        <item quantity="other">Λείπουν %d</item>
+    </plurals>
+    <string name="detail_missing_badge">Λείπει</string>
+    <string name="detail_missing_requested">Ζητήθηκε</string>
+    <string name="detail_missing_upcoming">Προσεχώς</string>
+    <string name="detail_missing_downloading">Λήψη %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Πατήστε για αίτημα</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d επεισόδιο</item>
+        <item quantity="other">%d επεισόδια</item>
+    </plurals>
+    <string name="detail_missing_season_title">Σεζόν %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Επεισόδιο %1$d</string>
+    <string name="detail_missing_airs">Προβάλλεται στις %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Λείπει</string>
+    <string name="detail_missing_not_in_library">Δεν υπάρχει στη βιβλιοθήκη</string>
+    <string name="detail_missing_request">Αίτημα</string>
+    <string name="detail_missing_request_spoken">Αίτημα για το επεισόδιο %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Αίτημα για το επεισόδιο %1$d</string>
+    <string name="detail_missing_request_season_spoken">Αίτημα για τη σεζόν %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">Λείπει %d επεισόδιο</item>
+        <item quantity="other">Λείπουν %d επεισόδια</item>
+    </plurals>
+    <string name="detail_missing_request_all">Αίτημα για όλα (%1$d)</string>
+    <string name="detail_missing_request_season_episodes">Αίτημα για τα επεισόδια που λείπουν</string>
+    <string name="detail_missing_requested_episode">Ζητήθηκε το επεισόδιο</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">Ζητήθηκε %d επεισόδιο</item>
+        <item quantity="other">Ζητήθηκαν %d επεισόδια</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Ζητήθηκε η σεζόν %1$d</string>
+    <string name="detail_missing_request_failed">Δεν ήταν δυνατή η αποστολή του αιτήματος.</string>
 </resources>

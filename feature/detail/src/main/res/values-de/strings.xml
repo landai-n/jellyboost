@@ -75,4 +75,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">Er gehört zu einem anderen Server, daher kannst du ihn nur erneut herunterladen, während du dort angemeldet bist.</string>
 
     <string name="detail_error_unknown">Beim Laden dieses Titels ist etwas schiefgegangen.</string>
+
+    <string name="detail_tracks_title">Audio und Untertitel</string>
+    <string name="detail_tracks_audio">Audio</string>
+    <string name="detail_tracks_subtitles">Untertitel</string>
+    <string name="detail_tracks_none">Keine</string>
+    <string name="detail_tracks_original">Original</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Eine bessere Version kann %1$s hinzufügen</string>
+    <string name="detail_tracks_looking_for">Suche nach %1$s</string>
+    <string name="detail_tracks_list_and">%1$s und %2$s</string>
+    <string name="detail_tracks_find_language">%1$s suchen</string>
+    <string name="detail_tracks_find_two">%1$s und %2$s suchen</string>
+    <string name="detail_tracks_find_original">Original suchen</string>
+    <string name="detail_tracks_find_better">Bessere Version suchen</string>
+    <string name="detail_tracks_find_spoken">Version mit %1$s suchen</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Version mit %1$s für %2$d Folge suchen</item>
+        <item quantity="other">Version mit %1$s für %2$d Folgen suchen</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s-Audio</string>
+    <string name="detail_tracks_gain_subtitles">%1$s-Untertitel</string>
+    <string name="detail_tracks_gain_original">Originalton</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d von %2$d Folge</item>
+        <item quantity="other">%1$d von %2$d Folgen</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Wird vorbereitet</string>
+    <string name="detail_tracks_status_searching">Suche läuft</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Fast fertig</string>
+    <string name="detail_tracks_status_spoken">Bessere Version wird geholt</string>
+    <string name="detail_tracks_stop">Stopp</string>
+    <string name="detail_tracks_stop_spoken">Suche nach einer besseren Version beenden</string>
+    <string name="detail_tracks_updated">Aktualisiert</string>
+    <string name="detail_tracks_nothing_found">Vorerst keine bessere Version. Deine Kopie bleibt unverändert.</string>
+    <string name="detail_tracks_failed">Das hat nicht geklappt. Deine Kopie bleibt unverändert; versuche es später erneut.</string>
+    <string name="detail_tracks_not_searched">Versionen auf %1$s werden noch nicht gesucht.</string>
+    <string name="detail_tracks_searching_message">Suche nach einer besseren Version. Du kannst in der Zwischenzeit weiterschauen.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d fehlt</item>
+        <item quantity="other">%d fehlen</item>
+    </plurals>
+    <string name="detail_missing_badge">Fehlt</string>
+    <string name="detail_missing_requested">Angefragt</string>
+    <string name="detail_missing_upcoming">Demnächst</string>
+    <string name="detail_missing_downloading">Wird geladen %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Zum Anfragen tippen</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d Folge</item>
+        <item quantity="other">%d Folgen</item>
+    </plurals>
+    <string name="detail_missing_season_title">Staffel %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Folge %1$d</string>
+    <string name="detail_missing_airs">Läuft am %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Fehlt</string>
+    <string name="detail_missing_not_in_library">Nicht in der Mediathek</string>
+    <string name="detail_missing_request">Anfragen</string>
+    <string name="detail_missing_request_spoken">Folge %1$d anfragen, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Folge %1$d anfragen</string>
+    <string name="detail_missing_request_season_spoken">Staffel %1$d anfragen</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d Folge fehlt</item>
+        <item quantity="other">%d Folgen fehlen</item>
+    </plurals>
+    <string name="detail_missing_request_all">Alle %1$d anfragen</string>
+    <string name="detail_missing_request_season_episodes">Fehlende Folgen anfragen</string>
+    <string name="detail_missing_requested_episode">Folge angefragt</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d Folge angefragt</item>
+        <item quantity="other">%d Folgen angefragt</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Staffel %1$d angefragt</string>
+    <string name="detail_missing_request_failed">Die Anfrage konnte nicht gesendet werden.</string>
 </resources>

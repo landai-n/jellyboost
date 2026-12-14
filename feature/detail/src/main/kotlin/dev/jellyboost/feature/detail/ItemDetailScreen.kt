@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -45,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.jellyboost.core.common.model.DownloadState
@@ -74,6 +76,16 @@ import dev.jellyboost.core.ui.text.resolve
 import dev.jellyboost.core.ui.theme.Dimens
 import dev.jellyboost.core.ui.theme.GlassDefaults
 import dev.jellyboost.core.ui.theme.JellyfinTypeExtras
+import dev.jellyboost.feature.detail.missing.EpisodeEntry
+import dev.jellyboost.feature.detail.missing.EpisodeListUi
+import dev.jellyboost.feature.detail.missing.MissingEpisodeRow
+import dev.jellyboost.feature.detail.missing.MissingHeaderBar
+import dev.jellyboost.feature.detail.missing.MissingUi
+import dev.jellyboost.feature.detail.missing.SeasonCard
+import dev.jellyboost.feature.detail.missing.SeasonPlaceholderCard
+import dev.jellyboost.feature.detail.missing.badgeText
+import dev.jellyboost.feature.detail.releases.TracksHandlers
+import dev.jellyboost.feature.detail.releases.TracksSectionUi
 import dev.jellyboost.core.ui.R as CoreUiR
 
 /**
@@ -103,11 +115,7 @@ fun ItemDetailScreen(
     val leaving by viewModel.leavingUi.collectAsStateWithLifecycle()
     val leavingMessage by viewModel.leavingMessage.collectAsStateWithLifecycle()
     val snackbarHostState = rememberDetailSnackbar(state.userMessage, leavingMessage, viewModel)
-    // Back from another screen or the background: keep-forever and the notices may have changed meanwhile.
-    LifecycleStartEffect(viewModel) {
-        viewModel.onScreenStart()
-        onStopOrDispose {}
-    }
+    DetailLifecycleEffects(viewModel)
 
     val currentOnPlay by rememberUpdatedState(onPlay)
     LaunchedEffect(viewModel) {
@@ -132,6 +140,7 @@ fun ItemDetailScreen(
             selection = selectionState,
             onSelection = viewModel::onSelection,
             onNavigateToItemId = onNavigateToItemId,
+            extras = rememberDetailExtras(viewModel),
         )
 
         DetailTopOverlay(
@@ -404,7 +413,7 @@ private fun DeleteDownloadDialog(
  *   whether there is a SyncPlay group, and that is the ViewModel's answer to give.
  */
 @Composable
-fun ItemDetailContent(
+internal fun ItemDetailContent(
     state: ItemDetailUiState,
     onRetry: () -> Unit,
     onItemClick: (JellyfinItem) -> Unit,
@@ -415,6 +424,7 @@ fun ItemDetailContent(
     selection: State<ItemSelection> = remember { mutableStateOf(ItemSelection()) },
     onSelection: (SelectionIntent) -> Unit = {},
     onNavigateToItemId: (String) -> Unit = {},
+    extras: DetailExtras = DetailExtras(),
 ) {
     val detail = state.item
     when {
@@ -449,8 +459,62 @@ fun ItemDetailContent(
                     selection = selection,
                     onSelection = onSelection,
                     onNavigateToItemId = onNavigateToItemId,
+                    extras = extras,
                 )
             }
+    }
+}
+
+/**
+ * What waves after the page's own carry: the "Audio and subtitles" section and the missing seasons and episodes,
+ * each with its taps. Narrow values, read where they are drawn.
+ */
+@Immutable
+internal data class DetailExtras(
+    val tracks: TracksSectionUi = TracksSectionUi(),
+    val tracksHandlers: TracksHandlers = TracksHandlers.None,
+    val missing: MissingUi = MissingUi(),
+    val missingHandlers: MissingHandlers = MissingHandlers.None,
+)
+
+@Composable
+private fun DetailLifecycleEffects(viewModel: ItemDetailViewModel) {
+    // Back from another screen or the background: keep-forever and the notices may have changed meanwhile.
+    LifecycleStartEffect(viewModel) {
+        viewModel.onScreenStart()
+        onStopOrDispose {}
+    }
+    // A running search and moving requests are followed only while the page is in front.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onScreenResumed(true)
+        onPauseOrDispose { viewModel.onScreenResumed(false) }
+    }
+}
+
+@Composable
+private fun rememberDetailExtras(viewModel: ItemDetailViewModel): DetailExtras {
+    val tracks by viewModel.tracksUi.collectAsStateWithLifecycle()
+    val missing by viewModel.missingUi.collectAsStateWithLifecycle()
+    val tracksHandlers = remember(viewModel) { TracksHandlers(viewModel.tracks::find, viewModel.tracks::stop) }
+    val missingHandlers =
+        remember(viewModel) {
+            MissingHandlers(
+                onRequestSeason = viewModel.missing::requestSeason,
+                onRequestEpisode = viewModel.missing::requestEpisode,
+                onRequestAll = viewModel.missing::requestAll,
+            )
+        }
+    return DetailExtras(tracks, tracksHandlers, missing, missingHandlers)
+}
+
+/** The taps of the missing cards and rows; inert where nothing can be asked for. */
+internal data class MissingHandlers(
+    val onRequestSeason: (Int) -> Unit,
+    val onRequestEpisode: (season: Int, episode: Int) -> Unit,
+    val onRequestAll: () -> Unit,
+) {
+    companion object {
+        val None = MissingHandlers(onRequestSeason = {}, onRequestEpisode = { _, _ -> }, onRequestAll = {})
     }
 }
 
@@ -467,6 +531,7 @@ private fun DetailSections(
     selection: State<ItemSelection>,
     onSelection: (SelectionIntent) -> Unit,
     onNavigateToItemId: (String) -> Unit,
+    extras: DetailExtras,
 ) {
     val handlers =
         EpisodeHandlers(
@@ -494,6 +559,8 @@ private fun DetailSections(
                 onNavigateToItemId = onNavigateToItemId,
                 downloadedBytes = state.downloadedBytes,
                 leaving = leaving,
+                tracks = extras.tracks,
+                tracksHandlers = extras.tracksHandlers,
             )
         }
 
@@ -507,15 +574,11 @@ private fun DetailSections(
             }
         }
 
-        if (state.seasons.isNotEmpty()) {
-            item(key = SECTION_SEASONS, contentType = DetailContentType.SECTION) {
-                MediaRow(
-                    title = stringResource(R.string.detail_section_seasons),
-                    items = state.seasons,
-                    key = JellyfinItem::id,
-                ) { season -> PosterCard(item = season, onClick = { onItemClick(season) }) }
-            }
-        }
+        seasonsRow(
+            cards = extras.missing.seasons.ifEmpty { state.seasons.map { SeasonCard.Real(it, null) } },
+            onItemClick = onItemClick,
+            onRequestSeason = extras.missingHandlers.onRequestSeason,
+        )
 
         episodeOriginRows(
             state = state,
@@ -524,7 +587,12 @@ private fun DetailSections(
             onNavigateToItemId = onNavigateToItemId,
         )
 
-        episodeSection(episodes = state.episodes, layout = layout, handlers = handlers)
+        episodeSection(
+            episodes = extras.missing.episodes.takeIf { it.entries.isNotEmpty() } ?: realEpisodes(state.episodes),
+            layout = layout,
+            handlers = handlers,
+            missingHandlers = extras.missingHandlers,
+        )
 
         relatedSections(people = detail.people, similar = state.similar, onItemClick = onItemClick)
     }
@@ -592,11 +660,22 @@ private fun LazyListScope.relatedSections(
 }
 
 private fun LazyListScope.episodeSection(
-    episodes: List<JellyfinItem>,
+    episodes: EpisodeListUi,
     layout: DetailLayout,
     handlers: EpisodeHandlers,
+    missingHandlers: MissingHandlers,
 ) {
-    if (episodes.isEmpty()) return
+    if (episodes.entries.isEmpty()) return
+
+    episodes.header?.let { header ->
+        item(key = SECTION_MISSING_HEADER, contentType = DetailContentType.SECTION) {
+            MissingHeaderBar(
+                header = header,
+                onRequestAll = missingHandlers.onRequestAll,
+                onRequestSeason = { header.seasonNumber?.let(missingHandlers.onRequestSeason) },
+            )
+        }
+    }
 
     if (layout == DetailLayout.WIDE) {
         item(key = SECTION_EPISODES, contentType = DetailContentType.SECTION) {
@@ -608,11 +687,16 @@ private fun LazyListScope.episodeSection(
                     horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium),
                 ) {
                     items(
-                        items = episodes,
-                        key = JellyfinItem::id,
-                        contentType = { DetailContentType.EPISODE },
-                    ) { episode ->
-                        SelectableEpisode(episode = episode, strip = true, handlers = handlers)
+                        items = episodes.entries,
+                        key = EpisodeEntry::key,
+                        contentType = { it.contentType() },
+                    ) { entry ->
+                        EpisodeEntryRow(
+                            entry = entry,
+                            strip = true,
+                            handlers = handlers,
+                            missingHandlers = missingHandlers,
+                        )
                     }
                 }
             }
@@ -624,13 +708,63 @@ private fun LazyListScope.episodeSection(
         DetailSectionTitle(text = stringResource(R.string.detail_section_episodes))
     }
     items(
-        items = episodes,
-        key = JellyfinItem::id,
-        contentType = { DetailContentType.EPISODE },
-    ) { episode ->
-        SelectableEpisode(episode = episode, strip = false, handlers = handlers)
+        items = episodes.entries,
+        key = EpisodeEntry::key,
+        contentType = { it.contentType() },
+    ) { entry ->
+        EpisodeEntryRow(entry = entry, strip = false, handlers = handlers, missingHandlers = missingHandlers)
     }
 }
+
+/** The series' seasons, with the ones the library lacks slotted in among them. */
+private fun LazyListScope.seasonsRow(
+    cards: List<SeasonCard>,
+    onItemClick: (JellyfinItem) -> Unit,
+    onRequestSeason: (Int) -> Unit,
+) {
+    if (cards.isEmpty()) return
+    item(key = SECTION_SEASONS, contentType = DetailContentType.SECTION) {
+        MediaRow(
+            title = stringResource(R.string.detail_section_seasons),
+            items = cards,
+            key = SeasonCard::key,
+        ) { card ->
+            when (card) {
+                is SeasonCard.Real ->
+                    PosterCard(
+                        item = card.item,
+                        onClick = { onItemClick(card.item) },
+                        topStartBadge = card.badge?.let { badgeText(it) },
+                    )
+
+                is SeasonCard.Placeholder -> SeasonPlaceholderCard(card = card, onRequest = onRequestSeason)
+            }
+        }
+    }
+}
+
+@Composable
+private fun EpisodeEntryRow(
+    entry: EpisodeEntry,
+    strip: Boolean,
+    handlers: EpisodeHandlers,
+    missingHandlers: MissingHandlers,
+) {
+    when (entry) {
+        is EpisodeEntry.Real -> SelectableEpisode(episode = entry.item, strip = strip, handlers = handlers)
+        is EpisodeEntry.Placeholder ->
+            MissingEpisodeRow(entry = entry, strip = strip, onRequest = missingHandlers.onRequestEpisode)
+    }
+}
+
+private fun EpisodeEntry.contentType(): DetailContentType =
+    when (this) {
+        is EpisodeEntry.Real -> DetailContentType.EPISODE
+        is EpisodeEntry.Placeholder -> DetailContentType.MISSING_EPISODE
+    }
+
+private fun realEpisodes(episodes: List<JellyfinItem>): EpisodeListUi =
+    EpisodeListUi(episodes.map(EpisodeEntry::Real), header = null)
 
 private data class EpisodeHandlers(
     val onItemClick: (JellyfinItem) -> Unit,
@@ -683,6 +817,7 @@ internal fun seasonSiblings(
 private enum class DetailContentType {
     SECTION,
     EPISODE,
+    MISSING_EPISODE,
 }
 
 /** `heading()` is load-bearing: it is what lets a heading-jump skip a season's worth of rows. */
@@ -725,6 +860,8 @@ private fun userMessageText(message: UserMessage): String =
         UserMessage.GroupPlayRequested -> stringResource(R.string.detail_message_group_play)
         UserMessage.GroupPlayRefused -> stringResource(R.string.detail_message_group_play_failed)
 
+        is UserMessage.Jellyboost -> jellyboostMessageText(message)
+
         is UserMessage.GroupActionSent ->
             stringResource(
                 when (message.action) {
@@ -734,12 +871,25 @@ private fun userMessageText(message: UserMessage): String =
             )
     }
 
+@Composable
+private fun jellyboostMessageText(message: UserMessage.Jellyboost): String =
+    when (message) {
+        UserMessage.BetterVersionSearching -> stringResource(R.string.detail_tracks_searching_message)
+        UserMessage.EpisodeRequested -> stringResource(R.string.detail_missing_requested_episode)
+        is UserMessage.EpisodesRequested ->
+            pluralStringResource(R.plurals.detail_missing_requested_episodes, message.count, message.count)
+        is UserMessage.SeasonRequested -> stringResource(R.string.detail_missing_requested_season, message.number)
+        is UserMessage.RequestFailed ->
+            message.serverMessage ?: stringResource(R.string.detail_missing_request_failed)
+    }
+
 private const val SECTION_HERO = "section-hero"
 private const val SECTION_NEXT_UP = "section-next-up"
 private const val SECTION_SEASONS = "section-seasons"
 private const val SECTION_NEXT_EPISODE = "section-next-episode"
 private const val SECTION_SEASON_SIBLINGS = "section-season-siblings"
 private const val SECTION_EPISODES = "section-episodes"
+private const val SECTION_MISSING_HEADER = "section-missing-header"
 private const val SECTION_CAST = "section-cast"
 private const val SECTION_SIMILAR = "section-similar"
 

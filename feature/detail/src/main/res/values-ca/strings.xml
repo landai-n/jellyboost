@@ -70,4 +70,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Alguna cosa ha fallat en carregar aquest element.</string>
+
+    <string name="detail_tracks_title">Àudio i subtítols</string>
+    <string name="detail_tracks_audio">Àudio</string>
+    <string name="detail_tracks_subtitles">Subtítols</string>
+    <string name="detail_tracks_none">Cap</string>
+    <string name="detail_tracks_original">Original</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Una versió millor pot afegir %1$s</string>
+    <string name="detail_tracks_looking_for">S\'està cercant %1$s</string>
+    <string name="detail_tracks_list_and">%1$s i %2$s</string>
+    <string name="detail_tracks_find_language">Cerca %1$s</string>
+    <string name="detail_tracks_find_two">Cerca %1$s i %2$s</string>
+    <string name="detail_tracks_find_original">Cerca l\'original</string>
+    <string name="detail_tracks_find_better">Cerca una versió millor</string>
+    <string name="detail_tracks_find_spoken">Cerca una versió amb %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Cerca una versió amb %1$s per a %2$d episodi</item>
+        <item quantity="other">Cerca una versió amb %1$s per a %2$d episodis</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">àudio en %1$s</string>
+    <string name="detail_tracks_gain_subtitles">subtítols en %1$s</string>
+    <string name="detail_tracks_gain_original">l\'àudio original</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d de %2$d episodi</item>
+        <item quantity="other">%1$d de %2$d episodis</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Preparant</string>
+    <string name="detail_tracks_status_searching">Cercant</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Gairebé a punt</string>
+    <string name="detail_tracks_status_spoken">S\'està obtenint la versió millor</string>
+    <string name="detail_tracks_stop">Atura</string>
+    <string name="detail_tracks_stop_spoken">Deixa de cercar una versió millor</string>
+    <string name="detail_tracks_updated">Actualitzat</string>
+    <string name="detail_tracks_nothing_found">Cap versió millor de moment. La teva còpia no ha canviat.</string>
+    <string name="detail_tracks_failed">No ha funcionat. La teva còpia no ha canviat; torna-ho a provar més tard.</string>
+    <string name="detail_tracks_not_searched">Encara no es cerquen versions en %1$s.</string>
+    <string name="detail_tracks_searching_message">S\'està cercant una versió millor. Mentrestant pots continuar mirant.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d que falta</item>
+        <item quantity="other">%d que falten</item>
+    </plurals>
+    <string name="detail_missing_badge">Falta</string>
+    <string name="detail_missing_requested">Sol·licitat</string>
+    <string name="detail_missing_upcoming">Properament</string>
+    <string name="detail_missing_downloading">Baixant %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Toca per sol·licitar</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d episodi</item>
+        <item quantity="other">%d episodis</item>
+    </plurals>
+    <string name="detail_missing_season_title">Temporada %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Episodi %1$d</string>
+    <string name="detail_missing_airs">S\'emet el %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Falta</string>
+    <string name="detail_missing_not_in_library">No és a la biblioteca</string>
+    <string name="detail_missing_request">Sol·licita</string>
+    <string name="detail_missing_request_spoken">Sol·licita l\'episodi %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Sol·licita l\'episodi %1$d</string>
+    <string name="detail_missing_request_season_spoken">Sol·licita la temporada %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">Falta %d episodi</item>
+        <item quantity="other">Falten %d episodis</item>
+    </plurals>
+    <string name="detail_missing_request_all">Sol·licita tots %1$d</string>
+    <string name="detail_missing_request_season_episodes">Sol·licita els episodis que falten</string>
+    <string name="detail_missing_requested_episode">Episodi sol·licitat</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d episodi sol·licitat</item>
+        <item quantity="other">%d episodis sol·licitats</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Temporada %1$d sol·licitada</string>
+    <string name="detail_missing_request_failed">No s\'ha pogut enviar la sol·licitud.</string>
 </resources>

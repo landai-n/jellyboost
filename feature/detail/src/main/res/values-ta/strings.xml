@@ -75,4 +75,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">இந்த உருப்படியை ஏற்றுவதில் ஏதோ தவறு நடந்தது.</string>
+
+    <string name="detail_tracks_title">ஆடியோ மற்றும் வசனங்கள்</string>
+    <string name="detail_tracks_audio">ஆடியோ</string>
+    <string name="detail_tracks_subtitles">வசனங்கள்</string>
+    <string name="detail_tracks_none">எதுவுமில்லை</string>
+    <string name="detail_tracks_original">அசல்</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">சிறந்த பதிப்பு %1$s ஐச் சேர்க்கலாம்</string>
+    <string name="detail_tracks_looking_for">%1$s தேடப்படுகிறது</string>
+    <string name="detail_tracks_list_and">%1$s மற்றும் %2$s</string>
+    <string name="detail_tracks_find_language">%1$s ஐத் தேடு</string>
+    <string name="detail_tracks_find_two">%1$s மற்றும் %2$s ஐத் தேடு</string>
+    <string name="detail_tracks_find_original">அசலைத் தேடு</string>
+    <string name="detail_tracks_find_better">சிறந்த பதிப்பைத் தேடு</string>
+    <string name="detail_tracks_find_spoken">%1$s உள்ள பதிப்பைத் தேடு</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">%2$d எபிசோடுக்கு %1$s உள்ள பதிப்பைத் தேடு</item>
+        <item quantity="other">%2$d எபிசோடுகளுக்கு %1$s உள்ள பதிப்பைத் தேடு</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s ஆடியோ</string>
+    <string name="detail_tracks_gain_subtitles">%1$s வசனங்கள்</string>
+    <string name="detail_tracks_gain_original">அசல் ஆடியோ</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%2$d எபிசோடில் %1$d</item>
+        <item quantity="other">%2$d எபிசோடுகளில் %1$d</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">தயார்படுத்தப்படுகிறது</string>
+    <string name="detail_tracks_status_searching">தேடப்படுகிறது</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">கிட்டத்தட்ட தயார்</string>
+    <string name="detail_tracks_status_spoken">சிறந்த பதிப்பு பெறப்படுகிறது</string>
+    <string name="detail_tracks_stop">நிறுத்து</string>
+    <string name="detail_tracks_stop_spoken">சிறந்த பதிப்பைத் தேடுவதை நிறுத்து</string>
+    <string name="detail_tracks_updated">புதுப்பிக்கப்பட்டது</string>
+    <string name="detail_tracks_nothing_found">தற்போது சிறந்த பதிப்பு இல்லை. உங்கள் நகல் மாறவில்லை.</string>
+    <string name="detail_tracks_failed">அது வேலை செய்யவில்லை. உங்கள் நகல் மாறவில்லை; பிறகு மீண்டும் முயலவும்.</string>
+    <string name="detail_tracks_not_searched">%1$s பதிப்புகள் இன்னும் தேடப்படுவதில்லை.</string>
+    <string name="detail_tracks_searching_message">சிறந்த பதிப்பு தேடப்படுகிறது. இதற்கிடையில் நீங்கள் தொடர்ந்து பார்க்கலாம்.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d இல்லை</item>
+        <item quantity="other">%d இல்லை</item>
+    </plurals>
+    <string name="detail_missing_badge">இல்லை</string>
+    <string name="detail_missing_requested">கோரப்பட்டது</string>
+    <string name="detail_missing_upcoming">விரைவில்</string>
+    <string name="detail_missing_downloading">பதிவிறக்கப்படுகிறது %1$d%%</string>
+    <string name="detail_missing_tap_to_request">கோர தட்டவும்</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d எபிசோடு</item>
+        <item quantity="other">%d எபிசோடுகள்</item>
+    </plurals>
+    <string name="detail_missing_season_title">சீசன் %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. எபிசோடு %1$d</string>
+    <string name="detail_missing_airs">%1$s அன்று ஒளிபரப்பாகும்</string>
+    <string name="detail_missing_suffix">%1$s · இல்லை</string>
+    <string name="detail_missing_not_in_library">நூலகத்தில் இல்லை</string>
+    <string name="detail_missing_request">கோரு</string>
+    <string name="detail_missing_request_spoken">எபிசோடு %1$d, %2$s ஐக் கோரு</string>
+    <string name="detail_missing_request_unnamed_spoken">எபிசோடு %1$d ஐக் கோரு</string>
+    <string name="detail_missing_request_season_spoken">சீசன் %1$d ஐக் கோரு</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d எபிசோடு இல்லை</item>
+        <item quantity="other">%d எபிசோடுகள் இல்லை</item>
+    </plurals>
+    <string name="detail_missing_request_all">மொத்தம் %1$d அனைத்தையும் கோரு</string>
+    <string name="detail_missing_request_season_episodes">இல்லாத எபிசோடுகளைக் கோரு</string>
+    <string name="detail_missing_requested_episode">எபிசோடு கோரப்பட்டது</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d எபிசோடு கோரப்பட்டது</item>
+        <item quantity="other">%d எபிசோடுகள் கோரப்பட்டன</item>
+    </plurals>
+    <string name="detail_missing_requested_season">சீசன் %1$d கோரப்பட்டது</string>
+    <string name="detail_missing_request_failed">கோரிக்கையை அனுப்ப முடியவில்லை.</string>
 </resources>

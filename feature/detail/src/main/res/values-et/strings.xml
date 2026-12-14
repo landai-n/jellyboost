@@ -75,4 +75,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Selle üksuse laadimisel läks midagi valesti.</string>
+
+    <string name="detail_tracks_title">Heli ja subtiitrid</string>
+    <string name="detail_tracks_audio">Heli</string>
+    <string name="detail_tracks_subtitles">Subtiitrid</string>
+    <string name="detail_tracks_none">Puudub</string>
+    <string name="detail_tracks_original">Algne</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Parem versioon võib lisada: %1$s</string>
+    <string name="detail_tracks_looking_for">Otsitakse: %1$s</string>
+    <string name="detail_tracks_list_and">%1$s ja %2$s</string>
+    <string name="detail_tracks_find_language">Otsi: %1$s</string>
+    <string name="detail_tracks_find_two">Otsi: %1$s ja %2$s</string>
+    <string name="detail_tracks_find_original">Otsi algupärand</string>
+    <string name="detail_tracks_find_better">Otsi paremat versiooni</string>
+    <string name="detail_tracks_find_spoken">Otsi versiooni, kus on %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Otsi versiooni, kus on %1$s, %2$d episoodile</item>
+        <item quantity="other">Otsi versiooni, kus on %1$s, %2$d episoodile</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s heli</string>
+    <string name="detail_tracks_gain_subtitles">%1$s subtiitrid</string>
+    <string name="detail_tracks_gain_original">algne heli</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d / %2$d episoodist</item>
+        <item quantity="other">%1$d / %2$d episoodist</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Valmistatakse ette</string>
+    <string name="detail_tracks_status_searching">Otsimine</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Peaaegu valmis</string>
+    <string name="detail_tracks_status_spoken">Parema versiooni toomine</string>
+    <string name="detail_tracks_stop">Peata</string>
+    <string name="detail_tracks_stop_spoken">Lõpeta parema versiooni otsimine</string>
+    <string name="detail_tracks_updated">Värskendatud</string>
+    <string name="detail_tracks_nothing_found">Paremat versiooni praegu pole. Sinu koopia jääb muutmata.</string>
+    <string name="detail_tracks_failed">See ei õnnestunud. Sinu koopia jääb muutmata; proovi hiljem uuesti.</string>
+    <string name="detail_tracks_not_searched">Keele %1$s versioone veel ei otsita.</string>
+    <string name="detail_tracks_searching_message">Otsime paremat versiooni. Vaata vahepeal rahulikult edasi.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d puudub</item>
+        <item quantity="other">%d puudub</item>
+    </plurals>
+    <string name="detail_missing_badge">Puudub</string>
+    <string name="detail_missing_requested">Taotletud</string>
+    <string name="detail_missing_upcoming">Tulemas</string>
+    <string name="detail_missing_downloading">Allalaadimine %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Taotlemiseks puuduta</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d episood</item>
+        <item quantity="other">%d episoodi</item>
+    </plurals>
+    <string name="detail_missing_season_title">%1$d. hooaeg</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Episood %1$d</string>
+    <string name="detail_missing_airs">Eetris %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Puudub</string>
+    <string name="detail_missing_not_in_library">Pole teegis</string>
+    <string name="detail_missing_request">Taotle</string>
+    <string name="detail_missing_request_spoken">Taotle episood %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Taotle episood %1$d</string>
+    <string name="detail_missing_request_season_spoken">Taotle %1$d. hooaega</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d episood puudub</item>
+        <item quantity="other">%d episoodi puudub</item>
+    </plurals>
+    <string name="detail_missing_request_all">Taotle kõik %1$d</string>
+    <string name="detail_missing_request_season_episodes">Taotle puuduvad episoodid</string>
+    <string name="detail_missing_requested_episode">Episood taotletud</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d episood taotletud</item>
+        <item quantity="other">%d episoodi taotletud</item>
+    </plurals>
+    <string name="detail_missing_requested_season">%1$d. hooaeg taotletud</string>
+    <string name="detail_missing_request_failed">Taotlust ei saanud saata.</string>
 </resources>

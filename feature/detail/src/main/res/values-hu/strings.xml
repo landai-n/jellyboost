@@ -75,4 +75,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Hiba történt az elem betöltése közben.</string>
+
+    <string name="detail_tracks_title">Hang és feliratok</string>
+    <string name="detail_tracks_audio">Hang</string>
+    <string name="detail_tracks_subtitles">Feliratok</string>
+    <string name="detail_tracks_none">Nincs</string>
+    <string name="detail_tracks_original">Eredeti</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Egy jobb verzió a következőt adhatja hozzá: %1$s</string>
+    <string name="detail_tracks_looking_for">Keresés: %1$s</string>
+    <string name="detail_tracks_list_and">%1$s és %2$s</string>
+    <string name="detail_tracks_find_language">Keresés: %1$s</string>
+    <string name="detail_tracks_find_two">Keresés: %1$s és %2$s</string>
+    <string name="detail_tracks_find_original">Az eredeti keresése</string>
+    <string name="detail_tracks_find_better">Jobb verzió keresése</string>
+    <string name="detail_tracks_find_spoken">Verzió keresése: %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Verzió keresése: %1$s, %2$d epizódhoz</item>
+        <item quantity="other">Verzió keresése: %1$s, %2$d epizódhoz</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s hang</string>
+    <string name="detail_tracks_gain_subtitles">%1$s felirat</string>
+    <string name="detail_tracks_gain_original">az eredeti hang</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d / %2$d epizód</item>
+        <item quantity="other">%1$d / %2$d epizód</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Előkészítés</string>
+    <string name="detail_tracks_status_searching">Keresés</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Majdnem kész</string>
+    <string name="detail_tracks_status_spoken">A jobb verzió beszerzése</string>
+    <string name="detail_tracks_stop">Leállítás</string>
+    <string name="detail_tracks_stop_spoken">Jobb verzió keresésének leállítása</string>
+    <string name="detail_tracks_updated">Frissítve</string>
+    <string name="detail_tracks_nothing_found">Egyelőre nincs jobb verzió. A példányod változatlan.</string>
+    <string name="detail_tracks_failed">Nem sikerült. A példányod változatlan; próbáld újra később.</string>
+    <string name="detail_tracks_not_searched">A(z) %1$s nyelvű verziókat még nem keresi.</string>
+    <string name="detail_tracks_searching_message">Jobb verziót keresünk. Közben nyugodtan nézheted tovább.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d hiányzik</item>
+        <item quantity="other">%d hiányzik</item>
+    </plurals>
+    <string name="detail_missing_badge">Hiányzik</string>
+    <string name="detail_missing_requested">Kérve</string>
+    <string name="detail_missing_upcoming">Hamarosan</string>
+    <string name="detail_missing_downloading">Letöltés %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Koppints a kéréshez</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d epizód</item>
+        <item quantity="other">%d epizód</item>
+    </plurals>
+    <string name="detail_missing_season_title">%1$d. évad</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. %1$d. epizód</string>
+    <string name="detail_missing_airs">Adás: %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Hiányzik</string>
+    <string name="detail_missing_not_in_library">Nincs a könyvtárban</string>
+    <string name="detail_missing_request">Kérés</string>
+    <string name="detail_missing_request_spoken">%1$d. epizód kérése, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">%1$d. epizód kérése</string>
+    <string name="detail_missing_request_season_spoken">%1$d. évad kérése</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d epizód hiányzik</item>
+        <item quantity="other">%d epizód hiányzik</item>
+    </plurals>
+    <string name="detail_missing_request_all">Mind a(z) %1$d kérése</string>
+    <string name="detail_missing_request_season_episodes">A hiányzó epizódok kérése</string>
+    <string name="detail_missing_requested_episode">Epizód kérve</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d epizód kérve</item>
+        <item quantity="other">%d epizód kérve</item>
+    </plurals>
+    <string name="detail_missing_requested_season">%1$d. évad kérve</string>
+    <string name="detail_missing_request_failed">A kérést nem sikerült elküldeni.</string>
 </resources>

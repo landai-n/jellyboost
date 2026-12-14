@@ -87,4 +87,103 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">حدث خطأ ما أثناء تحميل هذا العنصر.</string>
+
+    <string name="detail_tracks_title">الصوت والترجمات</string>
+    <string name="detail_tracks_audio">الصوت</string>
+    <string name="detail_tracks_subtitles">الترجمات</string>
+    <string name="detail_tracks_none">بلا</string>
+    <string name="detail_tracks_original">الأصلي</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">قد تضيف نسخة أفضل: %1$s</string>
+    <string name="detail_tracks_looking_for">جارٍ البحث عن %1$s</string>
+    <string name="detail_tracks_list_and">%1$s و%2$s</string>
+    <string name="detail_tracks_find_language">ابحث عن %1$s</string>
+    <string name="detail_tracks_find_two">ابحث عن %1$s و%2$s</string>
+    <string name="detail_tracks_find_original">ابحث عن الأصلي</string>
+    <string name="detail_tracks_find_better">ابحث عن نسخة أفضل</string>
+    <string name="detail_tracks_find_spoken">ابحث عن نسخة مع %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="zero">ابحث عن نسخة مع %1$s لـ%2$d حلقة</item>
+        <item quantity="one">ابحث عن نسخة مع %1$s لحلقة واحدة</item>
+        <item quantity="two">ابحث عن نسخة مع %1$s لحلقتين</item>
+        <item quantity="few">ابحث عن نسخة مع %1$s لـ%2$d حلقات</item>
+        <item quantity="many">ابحث عن نسخة مع %1$s لـ%2$d حلقة</item>
+        <item quantity="other">ابحث عن نسخة مع %1$s لـ%2$d حلقة</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">صوت بلغة %1$s</string>
+    <string name="detail_tracks_gain_subtitles">ترجمات بلغة %1$s</string>
+    <string name="detail_tracks_gain_original">الصوت الأصلي</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="zero">%1$d من %2$d حلقة</item>
+        <item quantity="one">%1$d من حلقة واحدة</item>
+        <item quantity="two">%1$d من حلقتين</item>
+        <item quantity="few">%1$d من %2$d حلقات</item>
+        <item quantity="many">%1$d من %2$d حلقة</item>
+        <item quantity="other">%1$d من %2$d حلقة</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">جارٍ التحضير</string>
+    <string name="detail_tracks_status_searching">جارٍ البحث</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">شبه جاهز</string>
+    <string name="detail_tracks_status_spoken">جارٍ الحصول على النسخة الأفضل</string>
+    <string name="detail_tracks_stop">إيقاف</string>
+    <string name="detail_tracks_stop_spoken">إيقاف البحث عن نسخة أفضل</string>
+    <string name="detail_tracks_updated">تم التحديث</string>
+    <string name="detail_tracks_nothing_found">لا توجد نسخة أفضل حاليًا. نسختك لم تتغير.</string>
+    <string name="detail_tracks_failed">لم تنجح العملية. نسختك لم تتغير؛ حاول مرة أخرى لاحقًا.</string>
+    <string name="detail_tracks_not_searched">لا يتم البحث عن النسخ بلغة %1$s بعد.</string>
+    <string name="detail_tracks_searching_message">نبحث عن نسخة أفضل. يمكنك متابعة المشاهدة في هذه الأثناء.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="zero">المفقود: %d</item>
+        <item quantity="one">المفقود: %d</item>
+        <item quantity="two">المفقود: %d</item>
+        <item quantity="few">المفقود: %d</item>
+        <item quantity="many">المفقود: %d</item>
+        <item quantity="other">المفقود: %d</item>
+    </plurals>
+    <string name="detail_missing_badge">مفقود</string>
+    <string name="detail_missing_requested">تم الطلب</string>
+    <string name="detail_missing_upcoming">قريبًا</string>
+    <string name="detail_missing_downloading">جارٍ التنزيل %1$d%%</string>
+    <string name="detail_missing_tap_to_request">المس للطلب</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="zero">%d حلقة</item>
+        <item quantity="one">حلقة واحدة</item>
+        <item quantity="two">حلقتان</item>
+        <item quantity="few">%d حلقات</item>
+        <item quantity="many">%d حلقة</item>
+        <item quantity="other">%d حلقة</item>
+    </plurals>
+    <string name="detail_missing_season_title">الموسم %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. الحلقة %1$d</string>
+    <string name="detail_missing_airs">تُعرض في %1$s</string>
+    <string name="detail_missing_suffix">%1$s · مفقود</string>
+    <string name="detail_missing_not_in_library">غير موجود في المكتبة</string>
+    <string name="detail_missing_request">طلب</string>
+    <string name="detail_missing_request_spoken">طلب الحلقة %1$d، %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">طلب الحلقة %1$d</string>
+    <string name="detail_missing_request_season_spoken">طلب الموسم %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="zero">%d حلقة مفقودة</item>
+        <item quantity="one">حلقة واحدة مفقودة</item>
+        <item quantity="two">حلقتان مفقودتان</item>
+        <item quantity="few">%d حلقات مفقودة</item>
+        <item quantity="many">%d حلقة مفقودة</item>
+        <item quantity="other">%d حلقة مفقودة</item>
+    </plurals>
+    <string name="detail_missing_request_all">طلب الكل (%1$d)</string>
+    <string name="detail_missing_request_season_episodes">طلب الحلقات المفقودة</string>
+    <string name="detail_missing_requested_episode">تم طلب الحلقة</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="zero">تم طلب %d حلقة</item>
+        <item quantity="one">تم طلب حلقة واحدة</item>
+        <item quantity="two">تم طلب حلقتين</item>
+        <item quantity="few">تم طلب %d حلقات</item>
+        <item quantity="many">تم طلب %d حلقة</item>
+        <item quantity="other">تم طلب %d حلقة</item>
+    </plurals>
+    <string name="detail_missing_requested_season">تم طلب الموسم %1$d</string>
+    <string name="detail_missing_request_failed">تعذّر إرسال الطلب.</string>
 </resources>

@@ -81,4 +81,91 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Įkeliant šį elementą kažkas nutiko ne taip.</string>
+
+    <string name="detail_tracks_title">Garsas ir subtitrai</string>
+    <string name="detail_tracks_audio">Garsas</string>
+    <string name="detail_tracks_subtitles">Subtitrai</string>
+    <string name="detail_tracks_none">Nėra</string>
+    <string name="detail_tracks_original">Originalas</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Geresnė versija gali pridėti: %1$s</string>
+    <string name="detail_tracks_looking_for">Ieškoma: %1$s</string>
+    <string name="detail_tracks_list_and">%1$s ir %2$s</string>
+    <string name="detail_tracks_find_language">Rasti: %1$s</string>
+    <string name="detail_tracks_find_two">Rasti: %1$s ir %2$s</string>
+    <string name="detail_tracks_find_original">Rasti originalą</string>
+    <string name="detail_tracks_find_better">Rasti geresnę versiją</string>
+    <string name="detail_tracks_find_spoken">Rasti versiją su %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Rasti versiją su %1$s %2$d serijai</item>
+        <item quantity="few">Rasti versiją su %1$s %2$d serijoms</item>
+        <item quantity="many">Rasti versiją su %1$s %2$d serijos</item>
+        <item quantity="other">Rasti versiją su %1$s %2$d serijų</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">garsu: %1$s</string>
+    <string name="detail_tracks_gain_subtitles">subtitrais: %1$s</string>
+    <string name="detail_tracks_gain_original">originaliu garsu</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d iš %2$d serijos</item>
+        <item quantity="few">%1$d iš %2$d serijų</item>
+        <item quantity="many">%1$d iš %2$d serijos</item>
+        <item quantity="other">%1$d iš %2$d serijų</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Ruošiama</string>
+    <string name="detail_tracks_status_searching">Ieškoma</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Beveik paruošta</string>
+    <string name="detail_tracks_status_spoken">Gaunama geresnė versija</string>
+    <string name="detail_tracks_stop">Stabdyti</string>
+    <string name="detail_tracks_stop_spoken">Nebeieškoti geresnės versijos</string>
+    <string name="detail_tracks_updated">Atnaujinta</string>
+    <string name="detail_tracks_nothing_found">Kol kas geresnės versijos nėra. Jūsų kopija nepakeista.</string>
+    <string name="detail_tracks_failed">Nepavyko. Jūsų kopija nepakeista; bandykite vėliau.</string>
+    <string name="detail_tracks_not_searched">%1$s kalbos versijų dar neieškoma.</string>
+    <string name="detail_tracks_searching_message">Ieškome geresnės versijos. Tuo metu galite toliau žiūrėti.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">Trūksta: %d</item>
+        <item quantity="few">Trūksta: %d</item>
+        <item quantity="many">Trūksta: %d</item>
+        <item quantity="other">Trūksta: %d</item>
+    </plurals>
+    <string name="detail_missing_badge">Trūksta</string>
+    <string name="detail_missing_requested">Užsakyta</string>
+    <string name="detail_missing_upcoming">Greitai</string>
+    <string name="detail_missing_downloading">Atsisiunčiama %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Bakstelėkite, kad užsakytumėte</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d serija</item>
+        <item quantity="few">%d serijos</item>
+        <item quantity="many">%d serijos</item>
+        <item quantity="other">%d serijų</item>
+    </plurals>
+    <string name="detail_missing_season_title">%1$d sezonas</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. %1$d serija</string>
+    <string name="detail_missing_airs">Rodoma %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Trūksta</string>
+    <string name="detail_missing_not_in_library">Nėra bibliotekoje</string>
+    <string name="detail_missing_request">Užsakyti</string>
+    <string name="detail_missing_request_spoken">Užsakyti %1$d seriją, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Užsakyti %1$d seriją</string>
+    <string name="detail_missing_request_season_spoken">Užsakyti %1$d sezoną</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">Trūksta %d serijos</item>
+        <item quantity="few">Trūksta %d serijų</item>
+        <item quantity="many">Trūksta %d serijos</item>
+        <item quantity="other">Trūksta %d serijų</item>
+    </plurals>
+    <string name="detail_missing_request_all">Užsakyti visas (%1$d)</string>
+    <string name="detail_missing_request_season_episodes">Užsakyti trūkstamas serijas</string>
+    <string name="detail_missing_requested_episode">Serija užsakyta</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">Užsakyta %d serija</item>
+        <item quantity="few">Užsakytos %d serijos</item>
+        <item quantity="many">Užsakytos %d serijos</item>
+        <item quantity="other">Užsakyta %d serijų</item>
+    </plurals>
+    <string name="detail_missing_requested_season">%1$d sezonas užsakytas</string>
+    <string name="detail_missing_request_failed">Užsakymo nepavyko išsiųsti.</string>
 </resources>

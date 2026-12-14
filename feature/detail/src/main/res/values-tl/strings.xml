@@ -70,4 +70,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">May nangyaring mali sa pag-load ng item na ito.</string>
+
+    <string name="detail_tracks_title">Audio at mga subtitle</string>
+    <string name="detail_tracks_audio">Audio</string>
+    <string name="detail_tracks_subtitles">Mga subtitle</string>
+    <string name="detail_tracks_none">Wala</string>
+    <string name="detail_tracks_original">Orihinal</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Maaaring magdagdag ang mas magandang bersyon ng %1$s</string>
+    <string name="detail_tracks_looking_for">Hinahanap ang %1$s</string>
+    <string name="detail_tracks_list_and">%1$s at %2$s</string>
+    <string name="detail_tracks_find_language">Hanapin ang %1$s</string>
+    <string name="detail_tracks_find_two">Hanapin ang %1$s at %2$s</string>
+    <string name="detail_tracks_find_original">Hanapin ang orihinal</string>
+    <string name="detail_tracks_find_better">Maghanap ng mas magandang bersyon</string>
+    <string name="detail_tracks_find_spoken">Maghanap ng bersyon na may %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Maghanap ng bersyon na may %1$s para sa %2$d episode</item>
+        <item quantity="other">Maghanap ng bersyon na may %1$s para sa %2$d episode</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s na audio</string>
+    <string name="detail_tracks_gain_subtitles">%1$s na subtitle</string>
+    <string name="detail_tracks_gain_original">ang orihinal na audio</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d sa %2$d episode</item>
+        <item quantity="other">%1$d sa %2$d episode</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Inihahanda</string>
+    <string name="detail_tracks_status_searching">Naghahanap</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Halos handa na</string>
+    <string name="detail_tracks_status_spoken">Kinukuha ang mas magandang bersyon</string>
+    <string name="detail_tracks_stop">Ihinto</string>
+    <string name="detail_tracks_stop_spoken">Ihinto ang paghahanap ng mas magandang bersyon</string>
+    <string name="detail_tracks_updated">Na-update</string>
+    <string name="detail_tracks_nothing_found">Wala pang mas magandang bersyon. Hindi nagbago ang kopya mo.</string>
+    <string name="detail_tracks_failed">Hindi ito gumana. Hindi nagbago ang kopya mo; subukan ulit mamaya.</string>
+    <string name="detail_tracks_not_searched">Hindi pa hinahanap ang mga bersyon sa %1$s.</string>
+    <string name="detail_tracks_searching_message">Naghahanap ng mas magandang bersyon. Maaari kang magpatuloy sa panonood habang naghihintay.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d ang kulang</item>
+        <item quantity="other">%d ang kulang</item>
+    </plurals>
+    <string name="detail_missing_badge">Kulang</string>
+    <string name="detail_missing_requested">Hiniling</string>
+    <string name="detail_missing_upcoming">Paparating</string>
+    <string name="detail_missing_downloading">Dina-download %1$d%%</string>
+    <string name="detail_missing_tap_to_request">I-tap para humiling</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episode</item>
+    </plurals>
+    <string name="detail_missing_season_title">Season %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Episode %1$d</string>
+    <string name="detail_missing_airs">Ipapalabas sa %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Kulang</string>
+    <string name="detail_missing_not_in_library">Wala sa library</string>
+    <string name="detail_missing_request">Humiling</string>
+    <string name="detail_missing_request_spoken">Humiling ng episode %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Humiling ng episode %1$d</string>
+    <string name="detail_missing_request_season_spoken">Humiling ng season %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d episode ang kulang</item>
+        <item quantity="other">%d episode ang kulang</item>
+    </plurals>
+    <string name="detail_missing_request_all">Hilingin lahat ng %1$d</string>
+    <string name="detail_missing_request_season_episodes">Hilingin ang mga kulang na episode</string>
+    <string name="detail_missing_requested_episode">Hiniling ang episode</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d episode ang hiniling</item>
+        <item quantity="other">%d episode ang hiniling</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Hiniling ang season %1$d</string>
+    <string name="detail_missing_request_failed">Hindi maipadala ang kahilingan.</string>
 </resources>

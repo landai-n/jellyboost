@@ -81,4 +81,91 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Під час завантаження цього елемента сталася помилка.</string>
+
+    <string name="detail_tracks_title">Звук і субтитри</string>
+    <string name="detail_tracks_audio">Звук</string>
+    <string name="detail_tracks_subtitles">Субтитри</string>
+    <string name="detail_tracks_none">Немає</string>
+    <string name="detail_tracks_original">Оригінал</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Краща версія може додати: %1$s</string>
+    <string name="detail_tracks_looking_for">Пошук: %1$s</string>
+    <string name="detail_tracks_list_and">%1$s і %2$s</string>
+    <string name="detail_tracks_find_language">Знайти: %1$s</string>
+    <string name="detail_tracks_find_two">Знайти: %1$s і %2$s</string>
+    <string name="detail_tracks_find_original">Знайти оригінал</string>
+    <string name="detail_tracks_find_better">Знайти кращу версію</string>
+    <string name="detail_tracks_find_spoken">Знайти версію з %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Знайти версію з %1$s для %2$d серії</item>
+        <item quantity="few">Знайти версію з %1$s для %2$d серій</item>
+        <item quantity="many">Знайти версію з %1$s для %2$d серій</item>
+        <item quantity="other">Знайти версію з %1$s для %2$d серії</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">звуком: %1$s</string>
+    <string name="detail_tracks_gain_subtitles">субтитрами: %1$s</string>
+    <string name="detail_tracks_gain_original">оригінальним звуком</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d із %2$d серії</item>
+        <item quantity="few">%1$d із %2$d серій</item>
+        <item quantity="many">%1$d із %2$d серій</item>
+        <item quantity="other">%1$d із %2$d серії</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Підготовка</string>
+    <string name="detail_tracks_status_searching">Пошук</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Майже готово</string>
+    <string name="detail_tracks_status_spoken">Отримання кращої версії</string>
+    <string name="detail_tracks_stop">Зупинити</string>
+    <string name="detail_tracks_stop_spoken">Припинити пошук кращої версії</string>
+    <string name="detail_tracks_updated">Оновлено</string>
+    <string name="detail_tracks_nothing_found">Кращої версії поки немає. Вашу копію не змінено.</string>
+    <string name="detail_tracks_failed">Не вийшло. Вашу копію не змінено; спробуйте пізніше.</string>
+    <string name="detail_tracks_not_searched">Версії мовою «%1$s» ще не шукаються.</string>
+    <string name="detail_tracks_searching_message">Шукаємо кращу версію. Тим часом можна продовжувати дивитися.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">Бракує: %d</item>
+        <item quantity="few">Бракує: %d</item>
+        <item quantity="many">Бракує: %d</item>
+        <item quantity="other">Бракує: %d</item>
+    </plurals>
+    <string name="detail_missing_badge">Бракує</string>
+    <string name="detail_missing_requested">Запитано</string>
+    <string name="detail_missing_upcoming">Незабаром</string>
+    <string name="detail_missing_downloading">Завантаження %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Торкніться, щоб запитати</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d серія</item>
+        <item quantity="few">%d серії</item>
+        <item quantity="many">%d серій</item>
+        <item quantity="other">%d серії</item>
+    </plurals>
+    <string name="detail_missing_season_title">Сезон %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Серія %1$d</string>
+    <string name="detail_missing_airs">Вихід: %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Бракує</string>
+    <string name="detail_missing_not_in_library">Немає в бібліотеці</string>
+    <string name="detail_missing_request">Запитати</string>
+    <string name="detail_missing_request_spoken">Запитати серію %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Запитати серію %1$d</string>
+    <string name="detail_missing_request_season_spoken">Запитати сезон %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">Бракує %d серії</item>
+        <item quantity="few">Бракує %d серій</item>
+        <item quantity="many">Бракує %d серій</item>
+        <item quantity="other">Бракує %d серії</item>
+    </plurals>
+    <string name="detail_missing_request_all">Запитати всі (%1$d)</string>
+    <string name="detail_missing_request_season_episodes">Запитати відсутні серії</string>
+    <string name="detail_missing_requested_episode">Серію запитано</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">Запитано %d серію</item>
+        <item quantity="few">Запитано %d серії</item>
+        <item quantity="many">Запитано %d серій</item>
+        <item quantity="other">Запитано %d серії</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Сезон %1$d запитано</string>
+    <string name="detail_missing_request_failed">Не вдалося надіслати запит.</string>
 </resources>

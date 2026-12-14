@@ -78,4 +78,85 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Ielādējot šo vienumu, kaut kas nogāja greizi.</string>
+
+    <string name="detail_tracks_title">Skaņa un subtitri</string>
+    <string name="detail_tracks_audio">Skaņa</string>
+    <string name="detail_tracks_subtitles">Subtitri</string>
+    <string name="detail_tracks_none">Nav</string>
+    <string name="detail_tracks_original">Oriģināls</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Labāka versija var pievienot: %1$s</string>
+    <string name="detail_tracks_looking_for">Meklē: %1$s</string>
+    <string name="detail_tracks_list_and">%1$s un %2$s</string>
+    <string name="detail_tracks_find_language">Atrast: %1$s</string>
+    <string name="detail_tracks_find_two">Atrast: %1$s un %2$s</string>
+    <string name="detail_tracks_find_original">Atrast oriģinālu</string>
+    <string name="detail_tracks_find_better">Atrast labāku versiju</string>
+    <string name="detail_tracks_find_spoken">Atrast versiju ar %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="zero">Atrast versiju ar %1$s %2$d epizodēm</item>
+        <item quantity="one">Atrast versiju ar %1$s %2$d epizodei</item>
+        <item quantity="other">Atrast versiju ar %1$s %2$d epizodēm</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">skaņu: %1$s</string>
+    <string name="detail_tracks_gain_subtitles">subtitriem: %1$s</string>
+    <string name="detail_tracks_gain_original">oriģinālo skaņu</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="zero">%1$d no %2$d epizodēm</item>
+        <item quantity="one">%1$d no %2$d epizodes</item>
+        <item quantity="other">%1$d no %2$d epizodēm</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Sagatavo</string>
+    <string name="detail_tracks_status_searching">Meklē</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Gandrīz gatavs</string>
+    <string name="detail_tracks_status_spoken">Iegūst labāko versiju</string>
+    <string name="detail_tracks_stop">Apturēt</string>
+    <string name="detail_tracks_stop_spoken">Pārtraukt labākas versijas meklēšanu</string>
+    <string name="detail_tracks_updated">Atjaunināts</string>
+    <string name="detail_tracks_nothing_found">Pagaidām labākas versijas nav. Jūsu kopija nav mainīta.</string>
+    <string name="detail_tracks_failed">Neizdevās. Jūsu kopija nav mainīta; mēģiniet vēlāk vēlreiz.</string>
+    <string name="detail_tracks_not_searched">Versijas valodā %1$s vēl netiek meklētas.</string>
+    <string name="detail_tracks_searching_message">Meklējam labāku versiju. Tikmēr varat turpināt skatīties.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="zero">Trūkst: %d</item>
+        <item quantity="one">Trūkst: %d</item>
+        <item quantity="other">Trūkst: %d</item>
+    </plurals>
+    <string name="detail_missing_badge">Trūkst</string>
+    <string name="detail_missing_requested">Pieprasīts</string>
+    <string name="detail_missing_upcoming">Drīzumā</string>
+    <string name="detail_missing_downloading">Lejupielādē %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Pieskarieties, lai pieprasītu</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="zero">%d epizožu</item>
+        <item quantity="one">%d epizode</item>
+        <item quantity="other">%d epizodes</item>
+    </plurals>
+    <string name="detail_missing_season_title">%1$d. sezona</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. %1$d. epizode</string>
+    <string name="detail_missing_airs">Pārraide: %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Trūkst</string>
+    <string name="detail_missing_not_in_library">Nav bibliotēkā</string>
+    <string name="detail_missing_request">Pieprasīt</string>
+    <string name="detail_missing_request_spoken">Pieprasīt %1$d. epizodi, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Pieprasīt %1$d. epizodi</string>
+    <string name="detail_missing_request_season_spoken">Pieprasīt %1$d. sezonu</string>
+    <plurals name="detail_missing_header">
+        <item quantity="zero">Trūkst %d epizožu</item>
+        <item quantity="one">Trūkst %d epizode</item>
+        <item quantity="other">Trūkst %d epizodes</item>
+    </plurals>
+    <string name="detail_missing_request_all">Pieprasīt visas (%1$d)</string>
+    <string name="detail_missing_request_season_episodes">Pieprasīt trūkstošās epizodes</string>
+    <string name="detail_missing_requested_episode">Epizode pieprasīta</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="zero">Pieprasīta %d epizožu</item>
+        <item quantity="one">Pieprasīta %d epizode</item>
+        <item quantity="other">Pieprasītas %d epizodes</item>
+    </plurals>
+    <string name="detail_missing_requested_season">%1$d. sezona pieprasīta</string>
+    <string name="detail_missing_request_failed">Pieprasījumu neizdevās nosūtīt.</string>
 </resources>

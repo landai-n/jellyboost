@@ -6,10 +6,13 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
+import dev.jellyboost.core.common.distribution.DistributionFeatures
 import dev.jellyboost.core.common.getOrNull
+import dev.jellyboost.core.common.missing.MissingRepository
 import dev.jellyboost.core.common.model.ItemType
 import dev.jellyboost.core.common.model.JellyfinItem
 import dev.jellyboost.core.common.prune.PruneRepository
+import dev.jellyboost.core.common.releases.ReleasesRepository
 import dev.jellyboost.core.common.selection.BatchReport
 import dev.jellyboost.core.common.selection.ItemSelection
 import dev.jellyboost.core.common.selection.SelectionIntent
@@ -26,6 +29,14 @@ import dev.jellyboost.data.downloads.DownloadProvenanceRepository
 import dev.jellyboost.data.downloads.DownloadRepository
 import dev.jellyboost.data.reloadOnChange
 import dev.jellyboost.data.userdata.UserDataRepository
+import dev.jellyboost.feature.detail.missing.DetailMissing
+import dev.jellyboost.feature.detail.missing.MissingMessage
+import dev.jellyboost.feature.detail.missing.MissingSubject
+import dev.jellyboost.feature.detail.missing.MissingUi
+import dev.jellyboost.feature.detail.releases.DetailTracks
+import dev.jellyboost.feature.detail.releases.Tracks
+import dev.jellyboost.feature.detail.releases.TracksSectionUi
+import dev.jellyboost.feature.detail.releases.TracksSubject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -67,6 +78,9 @@ class ItemDetailViewModel
         prune: PruneRepository,
         localCopies: JellyfinRepository.LocalCopies,
         private val provenance: DownloadProvenanceRepository,
+        releases: ReleasesRepository,
+        missingRepository: MissingRepository,
+        distribution: DistributionFeatures,
     ) : ViewModel() {
         /** Navigation stores a type-safe route's arguments under its property names. */
         private val itemId: String =
@@ -109,6 +123,32 @@ class ItemDetailViewModel
 
         val leavingMessage: StateFlow<PruneMessage?> = leaving.actions.message
 
+        /** "Audio and subtitles": the file's own languages, and the better version offer where there is one. */
+        internal val tracks =
+            DetailTracks(
+                releases = releases,
+                distribution = distribution,
+                subject = _uiState.map { it.tracksSubject(isForeign) }.distinctUntilChanged(),
+                scope = viewModelScope,
+                onMessage = { _uiState.update { it.copy(userMessage = UserMessage.BetterVersionSearching) } },
+                onUpdated = { load(isRefresh = true) },
+            )
+
+        /** Its own flow, like [leavingUi]: a 3 s poll must not recompose the page with the download progress. */
+        internal val tracksUi: StateFlow<TracksSectionUi> = tracks.ui
+
+        /** Seasons and episodes the library does not have, slotted among the real ones. */
+        internal val missing =
+            DetailMissing(
+                repository = missingRepository,
+                distribution = distribution,
+                subject = _uiState.map { it.missingSubject(isForeign) }.distinctUntilChanged(),
+                scope = viewModelScope,
+                onMessage = { message -> _uiState.update { it.copy(userMessage = message.toUserMessage()) } },
+            )
+
+        internal val missingUi: StateFlow<MissingUi> = missing.ui
+
         private val _selection = MutableStateFlow(ItemSelection())
 
         /**
@@ -141,6 +181,8 @@ class ItemDetailViewModel
                 observeUserDataChanges()
                 observeConnectivityChanges()
                 leaving.start()
+                tracks.start()
+                missing.start()
             }
         }
 
@@ -159,7 +201,11 @@ class ItemDetailViewModel
 
         fun refresh() {
             load(isRefresh = true)
-            if (!isForeign) leaving.refresh()
+            if (!isForeign) {
+                leaving.refresh()
+                tracks.refresh()
+                missing.refresh()
+            }
         }
 
         fun toggleWatched() {
@@ -453,3 +499,59 @@ private val SIMILAR_TYPES = setOf(ItemType.MOVIE, ItemType.SERIES, ItemType.EPIS
 internal val DetailErrorCopy = AppErrorCopy(unknown = R.string.detail_error_unknown)
 
 internal fun AppError.toMessage(): UiText = toUiText(DetailErrorCopy)
+
+/** The page in front: a running search and moving requests are followed only while it is. */
+internal fun ItemDetailViewModel.onScreenResumed(resumed: Boolean) {
+    if (resumed) {
+        tracks.onResume()
+        missing.onResume()
+    } else {
+        tracks.onPause()
+        missing.onPause()
+    }
+}
+
+private fun ItemDetailUiState.tracksSubject(foreign: Boolean): TracksSubject? {
+    val item = item ?: return null
+    val solid =
+        when (item.type) {
+            ItemType.MOVIE, ItemType.EPISODE ->
+                item.audioLanguages?.let { Tracks(it, item.subtitleLanguages.orEmpty()) }
+
+            ItemType.SEASON -> {
+                val known = episodes.filter { it.audioLanguages != null }
+                if (known.isEmpty()) {
+                    null
+                } else {
+                    Tracks(
+                        audio = known.flatMap { it.audioLanguages.orEmpty() }.distinct(),
+                        subtitles = known.flatMap { it.subtitleLanguages.orEmpty() }.distinct(),
+                    )
+                }
+            }
+
+            else -> null
+        }
+    return TracksSubject(item.id, item.type, solid, foreign)
+}
+
+private fun ItemDetailUiState.missingSubject(foreign: Boolean): MissingSubject? {
+    val item = item ?: return null
+    if (item.type != ItemType.SERIES && item.type != ItemType.SEASON) return null
+    return MissingSubject(
+        itemId = item.id,
+        type = item.type,
+        seasonNumber = item.indexNumber.takeIf { item.type == ItemType.SEASON },
+        seasons = seasons,
+        episodes = episodes,
+        foreign = foreign,
+    )
+}
+
+private fun MissingMessage.toUserMessage(): UserMessage =
+    when (this) {
+        MissingMessage.EpisodeRequested -> UserMessage.EpisodeRequested
+        is MissingMessage.EpisodesRequested -> UserMessage.EpisodesRequested(count)
+        is MissingMessage.SeasonRequested -> UserMessage.SeasonRequested(number)
+        is MissingMessage.Failed -> UserMessage.RequestFailed(serverMessage)
+    }

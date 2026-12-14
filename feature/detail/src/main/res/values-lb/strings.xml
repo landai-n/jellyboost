@@ -75,4 +75,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Beim Lueden vun dësem Element ass eppes schif gelaf.</string>
+
+    <string name="detail_tracks_title">Audio a Ënnertitelen</string>
+    <string name="detail_tracks_audio">Audio</string>
+    <string name="detail_tracks_subtitles">Ënnertitelen</string>
+    <string name="detail_tracks_none">Keng</string>
+    <string name="detail_tracks_original">Original</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Eng besser Versioun kann %1$s derbäisetzen</string>
+    <string name="detail_tracks_looking_for">Sichen no %1$s</string>
+    <string name="detail_tracks_list_and">%1$s a(n) %2$s</string>
+    <string name="detail_tracks_find_language">%1$s sichen</string>
+    <string name="detail_tracks_find_two">%1$s a(n) %2$s sichen</string>
+    <string name="detail_tracks_find_original">Den Original sichen</string>
+    <string name="detail_tracks_find_better">Eng besser Versioun sichen</string>
+    <string name="detail_tracks_find_spoken">Eng Versioun mat %1$s sichen</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Eng Versioun mat %1$s fir %2$d Episod sichen</item>
+        <item quantity="other">Eng Versioun mat %1$s fir %2$d Episoden sichen</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s Audio</string>
+    <string name="detail_tracks_gain_subtitles">%1$s Ënnertitelen</string>
+    <string name="detail_tracks_gain_original">den Originalton</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d vun %2$d Episod</item>
+        <item quantity="other">%1$d vun %2$d Episoden</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Gëtt virbereet</string>
+    <string name="detail_tracks_status_searching">Sichen</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Bal fäerdeg</string>
+    <string name="detail_tracks_status_spoken">Déi besser Versioun gëtt geholl</string>
+    <string name="detail_tracks_stop">Stopp</string>
+    <string name="detail_tracks_stop_spoken">Mat der Sich no enger besserer Versioun ophalen</string>
+    <string name="detail_tracks_updated">Aktualiséiert</string>
+    <string name="detail_tracks_nothing_found">Fir de Moment keng besser Versioun. Deng Kopie bleift onverännert.</string>
+    <string name="detail_tracks_failed">Dat huet net geklappt. Deng Kopie bleift onverännert; probéier méi spéit nach eng Kéier.</string>
+    <string name="detail_tracks_not_searched">Versioune mat %1$s ginn nach net gesicht.</string>
+    <string name="detail_tracks_searching_message">Sichen no enger besserer Versioun. Du kanns an der Tëschenzäit weiderkucken.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d feelt</item>
+        <item quantity="other">%d feelen</item>
+    </plurals>
+    <string name="detail_missing_badge">Feelt</string>
+    <string name="detail_missing_requested">Ugefrot</string>
+    <string name="detail_missing_upcoming">Geplangt</string>
+    <string name="detail_missing_downloading">Gëtt erofgeluede %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Tippen fir unzefroen</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d Episod</item>
+        <item quantity="other">%d Episoden</item>
+    </plurals>
+    <string name="detail_missing_season_title">Staffel %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Episod %1$d</string>
+    <string name="detail_missing_airs">Gëtt gesend den %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Feelt</string>
+    <string name="detail_missing_not_in_library">Net an der Bibliothéik</string>
+    <string name="detail_missing_request">Ufroen</string>
+    <string name="detail_missing_request_spoken">Episod %1$d ufroen, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Episod %1$d ufroen</string>
+    <string name="detail_missing_request_season_spoken">Staffel %1$d ufroen</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d Episod feelt</item>
+        <item quantity="other">%d Episode feelen</item>
+    </plurals>
+    <string name="detail_missing_request_all">All %1$d ufroen</string>
+    <string name="detail_missing_request_season_episodes">Déi feelend Episoden ufroen</string>
+    <string name="detail_missing_requested_episode">Episod ugefrot</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d Episod ugefrot</item>
+        <item quantity="other">%d Episoden ugefrot</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Staffel %1$d ugefrot</string>
+    <string name="detail_missing_request_failed">D\'Ufro konnt net geschéckt ginn.</string>
 </resources>

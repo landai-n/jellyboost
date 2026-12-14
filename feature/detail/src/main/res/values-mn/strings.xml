@@ -75,4 +75,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Энэ зүйлийг ачаалахад алдаа гарлаа.</string>
+
+    <string name="detail_tracks_title">Дуу болон хадмал</string>
+    <string name="detail_tracks_audio">Дуу</string>
+    <string name="detail_tracks_subtitles">Хадмал</string>
+    <string name="detail_tracks_none">Байхгүй</string>
+    <string name="detail_tracks_original">Эх хувь</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Илүү сайн хувилбар %1$s нэмж болно</string>
+    <string name="detail_tracks_looking_for">%1$s хайж байна</string>
+    <string name="detail_tracks_list_and">%1$s болон %2$s</string>
+    <string name="detail_tracks_find_language">%1$s хайх</string>
+    <string name="detail_tracks_find_two">%1$s болон %2$s хайх</string>
+    <string name="detail_tracks_find_original">Эх хувийг хайх</string>
+    <string name="detail_tracks_find_better">Илүү сайн хувилбар хайх</string>
+    <string name="detail_tracks_find_spoken">%1$s-тэй хувилбар хайх</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">%2$d ангид %1$s-тэй хувилбар хайх</item>
+        <item quantity="other">%2$d ангид %1$s-тэй хувилбар хайх</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s дуу</string>
+    <string name="detail_tracks_gain_subtitles">%1$s хадмал</string>
+    <string name="detail_tracks_gain_original">эх дуу</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%2$d ангийн %1$d</item>
+        <item quantity="other">%2$d ангийн %1$d</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Бэлтгэж байна</string>
+    <string name="detail_tracks_status_searching">Хайж байна</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Бараг бэлэн</string>
+    <string name="detail_tracks_status_spoken">Илүү сайн хувилбарыг авч байна</string>
+    <string name="detail_tracks_stop">Зогсоох</string>
+    <string name="detail_tracks_stop_spoken">Илүү сайн хувилбар хайхыг зогсоох</string>
+    <string name="detail_tracks_updated">Шинэчлэгдлээ</string>
+    <string name="detail_tracks_nothing_found">Одоогоор илүү сайн хувилбар алга. Таны хуулбар өөрчлөгдөөгүй.</string>
+    <string name="detail_tracks_failed">Амжилтгүй боллоо. Таны хуулбар өөрчлөгдөөгүй; дараа дахин оролдоно уу.</string>
+    <string name="detail_tracks_not_searched">%1$s хэлний хувилбаруудыг хараахан хайхгүй байна.</string>
+    <string name="detail_tracks_searching_message">Илүү сайн хувилбар хайж байна. Энэ хооронд үргэлжлүүлэн үзэж болно.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d дутуу</item>
+        <item quantity="other">%d дутуу</item>
+    </plurals>
+    <string name="detail_missing_badge">Дутуу</string>
+    <string name="detail_missing_requested">Хүссэн</string>
+    <string name="detail_missing_upcoming">Удахгүй</string>
+    <string name="detail_missing_downloading">Татаж байна %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Хүсэхийн тулд товшино уу</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d анги</item>
+        <item quantity="other">%d анги</item>
+    </plurals>
+    <string name="detail_missing_season_title">%1$d-р улирал</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. %1$d-р анги</string>
+    <string name="detail_missing_airs">%1$s-д цацагдана</string>
+    <string name="detail_missing_suffix">%1$s · Дутуу</string>
+    <string name="detail_missing_not_in_library">Номын санд байхгүй</string>
+    <string name="detail_missing_request">Хүсэх</string>
+    <string name="detail_missing_request_spoken">%1$d-р анги, %2$s-г хүсэх</string>
+    <string name="detail_missing_request_unnamed_spoken">%1$d-р ангийг хүсэх</string>
+    <string name="detail_missing_request_season_spoken">%1$d-р улирлыг хүсэх</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d анги дутуу</item>
+        <item quantity="other">%d анги дутуу</item>
+    </plurals>
+    <string name="detail_missing_request_all">Бүгдийг (%1$d) хүсэх</string>
+    <string name="detail_missing_request_season_episodes">Дутуу ангиудыг хүсэх</string>
+    <string name="detail_missing_requested_episode">Анги хүсэгдлээ</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d анги хүсэгдлээ</item>
+        <item quantity="other">%d анги хүсэгдлээ</item>
+    </plurals>
+    <string name="detail_missing_requested_season">%1$d-р улирал хүсэгдлээ</string>
+    <string name="detail_missing_request_failed">Хүсэлтийг илгээж чадсангүй.</string>
 </resources>

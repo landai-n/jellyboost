@@ -75,4 +75,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Noget gik galt under indlæsning af dette element.</string>
+
+    <string name="detail_tracks_title">Lyd og undertekster</string>
+    <string name="detail_tracks_audio">Lyd</string>
+    <string name="detail_tracks_subtitles">Undertekster</string>
+    <string name="detail_tracks_none">Ingen</string>
+    <string name="detail_tracks_original">Original</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">En bedre version kan tilføje %1$s</string>
+    <string name="detail_tracks_looking_for">Leder efter %1$s</string>
+    <string name="detail_tracks_list_and">%1$s og %2$s</string>
+    <string name="detail_tracks_find_language">Find %1$s</string>
+    <string name="detail_tracks_find_two">Find %1$s og %2$s</string>
+    <string name="detail_tracks_find_original">Find originalen</string>
+    <string name="detail_tracks_find_better">Find en bedre version</string>
+    <string name="detail_tracks_find_spoken">Find en version med %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Find en version med %1$s til %2$d afsnit</item>
+        <item quantity="other">Find en version med %1$s til %2$d afsnit</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s lyd</string>
+    <string name="detail_tracks_gain_subtitles">%1$s undertekster</string>
+    <string name="detail_tracks_gain_original">den originale lyd</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d af %2$d afsnit</item>
+        <item quantity="other">%1$d af %2$d afsnit</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Gør klar</string>
+    <string name="detail_tracks_status_searching">Søger</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Næsten klar</string>
+    <string name="detail_tracks_status_spoken">Henter den bedre version</string>
+    <string name="detail_tracks_stop">Stop</string>
+    <string name="detail_tracks_stop_spoken">Stop med at lede efter en bedre version</string>
+    <string name="detail_tracks_updated">Opdateret</string>
+    <string name="detail_tracks_nothing_found">Ingen bedre version lige nu. Din kopi er uændret.</string>
+    <string name="detail_tracks_failed">Det virkede ikke. Din kopi er uændret; prøv igen senere.</string>
+    <string name="detail_tracks_not_searched">Der søges endnu ikke efter versioner på %1$s.</string>
+    <string name="detail_tracks_searching_message">Leder efter en bedre version. Du kan blive ved med at se med i mellemtiden.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d mangler</item>
+        <item quantity="other">%d mangler</item>
+    </plurals>
+    <string name="detail_missing_badge">Mangler</string>
+    <string name="detail_missing_requested">Anmodet</string>
+    <string name="detail_missing_upcoming">Kommende</string>
+    <string name="detail_missing_downloading">Henter %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Tryk for at anmode</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d afsnit</item>
+        <item quantity="other">%d afsnit</item>
+    </plurals>
+    <string name="detail_missing_season_title">Sæson %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Afsnit %1$d</string>
+    <string name="detail_missing_airs">Sendes %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Mangler</string>
+    <string name="detail_missing_not_in_library">Ikke i biblioteket</string>
+    <string name="detail_missing_request">Anmod</string>
+    <string name="detail_missing_request_spoken">Anmod om afsnit %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Anmod om afsnit %1$d</string>
+    <string name="detail_missing_request_season_spoken">Anmod om sæson %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d afsnit mangler</item>
+        <item quantity="other">%d afsnit mangler</item>
+    </plurals>
+    <string name="detail_missing_request_all">Anmod om alle %1$d</string>
+    <string name="detail_missing_request_season_episodes">Anmod om de manglende afsnit</string>
+    <string name="detail_missing_requested_episode">Afsnit anmodet</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d afsnit anmodet</item>
+        <item quantity="other">%d afsnit anmodet</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Sæson %1$d anmodet</string>
+    <string name="detail_missing_request_failed">Anmodningen kunne ikke sendes.</string>
 </resources>

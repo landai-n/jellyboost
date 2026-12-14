@@ -81,4 +81,91 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Coś poszło nie tak podczas wczytywania tego elementu.</string>
+
+    <string name="detail_tracks_title">Dźwięk i napisy</string>
+    <string name="detail_tracks_audio">Dźwięk</string>
+    <string name="detail_tracks_subtitles">Napisy</string>
+    <string name="detail_tracks_none">Brak</string>
+    <string name="detail_tracks_original">Oryginalny</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">Lepsza wersja może dodać: %1$s</string>
+    <string name="detail_tracks_looking_for">Wyszukiwanie: %1$s</string>
+    <string name="detail_tracks_list_and">%1$s i %2$s</string>
+    <string name="detail_tracks_find_language">Znajdź: %1$s</string>
+    <string name="detail_tracks_find_two">Znajdź: %1$s i %2$s</string>
+    <string name="detail_tracks_find_original">Znajdź oryginał</string>
+    <string name="detail_tracks_find_better">Znajdź lepszą wersję</string>
+    <string name="detail_tracks_find_spoken">Znajdź wersję z %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Znajdź wersję z %1$s dla %2$d odcinka</item>
+        <item quantity="few">Znajdź wersję z %1$s dla %2$d odcinków</item>
+        <item quantity="many">Znajdź wersję z %1$s dla %2$d odcinków</item>
+        <item quantity="other">Znajdź wersję z %1$s dla %2$d odcinka</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">dźwiękiem: %1$s</string>
+    <string name="detail_tracks_gain_subtitles">napisami: %1$s</string>
+    <string name="detail_tracks_gain_original">oryginalnym dźwiękiem</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d z %2$d odcinka</item>
+        <item quantity="few">%1$d z %2$d odcinków</item>
+        <item quantity="many">%1$d z %2$d odcinków</item>
+        <item quantity="other">%1$d z %2$d odcinka</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Przygotowywanie</string>
+    <string name="detail_tracks_status_searching">Wyszukiwanie</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Prawie gotowe</string>
+    <string name="detail_tracks_status_spoken">Pobieranie lepszej wersji</string>
+    <string name="detail_tracks_stop">Zatrzymaj</string>
+    <string name="detail_tracks_stop_spoken">Przestań szukać lepszej wersji</string>
+    <string name="detail_tracks_updated">Zaktualizowano</string>
+    <string name="detail_tracks_nothing_found">Na razie brak lepszej wersji. Twoja kopia pozostaje bez zmian.</string>
+    <string name="detail_tracks_failed">To się nie udało. Twoja kopia pozostaje bez zmian; spróbuj ponownie później.</string>
+    <string name="detail_tracks_not_searched">Wersje w języku %1$s nie są jeszcze wyszukiwane.</string>
+    <string name="detail_tracks_searching_message">Szukamy lepszej wersji. Możesz w tym czasie oglądać dalej.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">Brakuje: %d</item>
+        <item quantity="few">Brakuje: %d</item>
+        <item quantity="many">Brakuje: %d</item>
+        <item quantity="other">Brakuje: %d</item>
+    </plurals>
+    <string name="detail_missing_badge">Brak</string>
+    <string name="detail_missing_requested">Zamówiono</string>
+    <string name="detail_missing_upcoming">Wkrótce</string>
+    <string name="detail_missing_downloading">Pobieranie %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Dotknij, aby zamówić</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d odcinek</item>
+        <item quantity="few">%d odcinki</item>
+        <item quantity="many">%d odcinków</item>
+        <item quantity="other">%d odcinka</item>
+    </plurals>
+    <string name="detail_missing_season_title">Sezon %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Odcinek %1$d</string>
+    <string name="detail_missing_airs">Emisja: %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Brak</string>
+    <string name="detail_missing_not_in_library">Nie ma w bibliotece</string>
+    <string name="detail_missing_request">Zamów</string>
+    <string name="detail_missing_request_spoken">Zamów odcinek %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Zamów odcinek %1$d</string>
+    <string name="detail_missing_request_season_spoken">Zamów sezon %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">Brakuje %d odcinka</item>
+        <item quantity="few">Brakuje %d odcinków</item>
+        <item quantity="many">Brakuje %d odcinków</item>
+        <item quantity="other">Brakuje %d odcinka</item>
+    </plurals>
+    <string name="detail_missing_request_all">Zamów wszystkie (%1$d)</string>
+    <string name="detail_missing_request_season_episodes">Zamów brakujące odcinki</string>
+    <string name="detail_missing_requested_episode">Zamówiono odcinek</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">Zamówiono %d odcinek</item>
+        <item quantity="few">Zamówiono %d odcinki</item>
+        <item quantity="many">Zamówiono %d odcinków</item>
+        <item quantity="other">Zamówiono %d odcinka</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Zamówiono sezon %1$d</string>
+    <string name="detail_missing_request_failed">Nie udało się wysłać zamówienia.</string>
 </resources>

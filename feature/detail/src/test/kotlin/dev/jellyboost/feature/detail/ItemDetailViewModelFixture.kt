@@ -2,12 +2,15 @@ package dev.jellyboost.feature.detail
 
 import androidx.lifecycle.SavedStateHandle
 import dev.jellyboost.core.common.AppResult
+import dev.jellyboost.core.common.distribution.DistributionFeatures
+import dev.jellyboost.core.common.missing.MissingRepository
 import dev.jellyboost.core.common.model.DownloadState
 import dev.jellyboost.core.common.model.ItemType
 import dev.jellyboost.core.common.model.JellyfinItem
 import dev.jellyboost.core.common.prune.KeepForeverState
 import dev.jellyboost.core.common.prune.LeavingState
 import dev.jellyboost.core.common.prune.PruneRepository
+import dev.jellyboost.core.common.releases.ReleasesRepository
 import dev.jellyboost.core.common.syncplay.SyncPlayGroupHandle
 import dev.jellyboost.core.common.syncplay.SyncPlaySession
 import dev.jellyboost.data.ConnectivityRefresher
@@ -97,6 +100,28 @@ internal abstract class ItemDetailViewModelFixture {
             coEvery { keepForeverState(any()) } returns AppResult.Success(null)
         }
 
+    /** `false` everywhere but the wave 4 tests: not a Jellyboost server, so nothing is asked. */
+    protected val releasesAvailable = MutableStateFlow(false)
+    protected val releases =
+        mockk<ReleasesRepository>(relaxed = true) {
+            every { available } returns releasesAvailable
+            coEvery { releases(any()) } returns AppResult.Success(null)
+            coEvery { personLanguages() } returns emptyList()
+        }
+    protected val missingAvailable = MutableStateFlow(false)
+    protected val missingRepository =
+        mockk<MissingRepository>(relaxed = true) {
+            every { available } returns missingAvailable
+            coEvery { missing(any()) } returns AppResult.Success(null)
+        }
+
+    /** The open-source build unless a test says otherwise. */
+    protected var acquisition = true
+    private val distribution =
+        object : DistributionFeatures {
+            override val acquisition: Boolean get() = this@ItemDetailViewModelFixture.acquisition
+        }
+
     protected val movie =
         JellyfinItem(id = ITEM_ID, name = "Arrival", type = ItemType.MOVIE, productionYear = 2016)
     protected val series = JellyfinItem(id = ITEM_ID, name = "Westworld", type = ItemType.SERIES)
@@ -141,6 +166,9 @@ internal abstract class ItemDetailViewModelFixture {
             prune = prune,
             localCopies = localCopies,
             provenance = provenance,
+            releases = releases,
+            missingRepository = missingRepository,
+            distribution = distribution,
         )
 
     protected fun givenSeasonWithEpisodes() {

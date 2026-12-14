@@ -72,4 +72,73 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">載入呢個項目嗰陣出咗問題。</string>
+
+    <string name="detail_tracks_title">音訊和字幕</string>
+    <string name="detail_tracks_audio">音訊</string>
+    <string name="detail_tracks_subtitles">字幕</string>
+    <string name="detail_tracks_none">無</string>
+    <string name="detail_tracks_original">原版</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">更好的版本可能會新增%1$s</string>
+    <string name="detail_tracks_looking_for">正在尋找%1$s</string>
+    <string name="detail_tracks_list_and">%1$s和%2$s</string>
+    <string name="detail_tracks_find_language">尋找%1$s</string>
+    <string name="detail_tracks_find_two">尋找%1$s和%2$s</string>
+    <string name="detail_tracks_find_original">尋找原版</string>
+    <string name="detail_tracks_find_better">尋找更好的版本</string>
+    <string name="detail_tracks_find_spoken">尋找含有%1$s的版本</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="other">為%2$d集尋找含有%1$s的版本</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s音訊</string>
+    <string name="detail_tracks_gain_subtitles">%1$s字幕</string>
+    <string name="detail_tracks_gain_original">原版音訊</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="other">共%2$d集中的%1$d集</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">準備中</string>
+    <string name="detail_tracks_status_searching">尋找中</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">即將完成</string>
+    <string name="detail_tracks_status_spoken">正在取得更好的版本</string>
+    <string name="detail_tracks_stop">停止</string>
+    <string name="detail_tracks_stop_spoken">停止尋找更好的版本</string>
+    <string name="detail_tracks_updated">已更新</string>
+    <string name="detail_tracks_nothing_found">目前沒有更好的版本。您的副本維持不變。</string>
+    <string name="detail_tracks_failed">未成功。您的副本維持不變；請稍後再試。</string>
+    <string name="detail_tracks_not_searched">尚未尋找%1$s版本。</string>
+    <string name="detail_tracks_searching_message">正在尋找更好的版本。您可以繼續觀看。</string>
+    <plurals name="detail_missing_count">
+        <item quantity="other">缺少%d</item>
+    </plurals>
+    <string name="detail_missing_badge">缺少</string>
+    <string name="detail_missing_requested">已請求</string>
+    <string name="detail_missing_upcoming">即將推出</string>
+    <string name="detail_missing_downloading">正在下載 %1$d%%</string>
+    <string name="detail_missing_tap_to_request">輕觸以請求</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="other">%d集</item>
+    </plurals>
+    <string name="detail_missing_season_title">第%1$d季</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. 第%1$d集</string>
+    <string name="detail_missing_airs">播出時間：%1$s</string>
+    <string name="detail_missing_suffix">%1$s · 缺少</string>
+    <string name="detail_missing_not_in_library">不在媒體庫中</string>
+    <string name="detail_missing_request">請求</string>
+    <string name="detail_missing_request_spoken">請求第%1$d集，%2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">請求第%1$d集</string>
+    <string name="detail_missing_request_season_spoken">請求第%1$d季</string>
+    <plurals name="detail_missing_header">
+        <item quantity="other">缺少%d集</item>
+    </plurals>
+    <string name="detail_missing_request_all">全部請求（%1$d）</string>
+    <string name="detail_missing_request_season_episodes">請求缺少的劇集</string>
+    <string name="detail_missing_requested_episode">已請求該集</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="other">已請求%d集</item>
+    </plurals>
+    <string name="detail_missing_requested_season">已請求第%1$d季</string>
+    <string name="detail_missing_request_failed">無法傳送請求。</string>
 </resources>

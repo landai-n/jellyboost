@@ -73,4 +73,85 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Ceva nu a mers bine la încărcarea acestui element.</string>
+
+    <string name="detail_tracks_title">Audio și subtitrări</string>
+    <string name="detail_tracks_audio">Audio</string>
+    <string name="detail_tracks_subtitles">Subtitrări</string>
+    <string name="detail_tracks_none">Niciuna</string>
+    <string name="detail_tracks_original">Original</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">O versiune mai bună poate adăuga %1$s</string>
+    <string name="detail_tracks_looking_for">Se caută %1$s</string>
+    <string name="detail_tracks_list_and">%1$s și %2$s</string>
+    <string name="detail_tracks_find_language">Caută %1$s</string>
+    <string name="detail_tracks_find_two">Caută %1$s și %2$s</string>
+    <string name="detail_tracks_find_original">Caută originalul</string>
+    <string name="detail_tracks_find_better">Caută o versiune mai bună</string>
+    <string name="detail_tracks_find_spoken">Caută o versiune cu %1$s</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">Caută o versiune cu %1$s pentru %2$d episod</item>
+        <item quantity="few">Caută o versiune cu %1$s pentru %2$d episoade</item>
+        <item quantity="other">Caută o versiune cu %1$s pentru %2$d de episoade</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">audio în %1$s</string>
+    <string name="detail_tracks_gain_subtitles">subtitrări în %1$s</string>
+    <string name="detail_tracks_gain_original">audioul original</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%1$d din %2$d episod</item>
+        <item quantity="few">%1$d din %2$d episoade</item>
+        <item quantity="other">%1$d din %2$d de episoade</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">Se pregătește</string>
+    <string name="detail_tracks_status_searching">Se caută</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">Aproape gata</string>
+    <string name="detail_tracks_status_spoken">Se obține versiunea mai bună</string>
+    <string name="detail_tracks_stop">Oprește</string>
+    <string name="detail_tracks_stop_spoken">Oprește căutarea unei versiuni mai bune</string>
+    <string name="detail_tracks_updated">Actualizat</string>
+    <string name="detail_tracks_nothing_found">Nicio versiune mai bună deocamdată. Copia ta rămâne neschimbată.</string>
+    <string name="detail_tracks_failed">Nu a funcționat. Copia ta rămâne neschimbată; încearcă din nou mai târziu.</string>
+    <string name="detail_tracks_not_searched">Versiunile în %1$s nu sunt încă căutate.</string>
+    <string name="detail_tracks_searching_message">Se caută o versiune mai bună. Între timp poți continua să te uiți.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d lipsă</item>
+        <item quantity="few">%d lipsă</item>
+        <item quantity="other">%d lipsă</item>
+    </plurals>
+    <string name="detail_missing_badge">Lipsește</string>
+    <string name="detail_missing_requested">Solicitat</string>
+    <string name="detail_missing_upcoming">În curând</string>
+    <string name="detail_missing_downloading">Se descarcă %1$d%%</string>
+    <string name="detail_missing_tap_to_request">Atinge pentru a solicita</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d episod</item>
+        <item quantity="few">%d episoade</item>
+        <item quantity="other">%d de episoade</item>
+    </plurals>
+    <string name="detail_missing_season_title">Sezonul %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. Episodul %1$d</string>
+    <string name="detail_missing_airs">Se difuzează pe %1$s</string>
+    <string name="detail_missing_suffix">%1$s · Lipsește</string>
+    <string name="detail_missing_not_in_library">Nu este în bibliotecă</string>
+    <string name="detail_missing_request">Solicită</string>
+    <string name="detail_missing_request_spoken">Solicită episodul %1$d, %2$s</string>
+    <string name="detail_missing_request_unnamed_spoken">Solicită episodul %1$d</string>
+    <string name="detail_missing_request_season_spoken">Solicită sezonul %1$d</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d episod lipsă</item>
+        <item quantity="few">%d episoade lipsă</item>
+        <item quantity="other">%d de episoade lipsă</item>
+    </plurals>
+    <string name="detail_missing_request_all">Solicită toate cele %1$d</string>
+    <string name="detail_missing_request_season_episodes">Solicită episoadele lipsă</string>
+    <string name="detail_missing_requested_episode">Episod solicitat</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d episod solicitat</item>
+        <item quantity="few">%d episoade solicitate</item>
+        <item quantity="other">%d de episoade solicitate</item>
+    </plurals>
+    <string name="detail_missing_requested_season">Sezonul %1$d solicitat</string>
+    <string name="detail_missing_request_failed">Solicitarea nu a putut fi trimisă.</string>
 </resources>

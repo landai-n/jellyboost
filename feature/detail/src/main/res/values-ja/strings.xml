@@ -72,4 +72,73 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">このアイテムの読み込み中に問題が発生しました。</string>
+
+    <string name="detail_tracks_title">音声と字幕</string>
+    <string name="detail_tracks_audio">音声</string>
+    <string name="detail_tracks_subtitles">字幕</string>
+    <string name="detail_tracks_none">なし</string>
+    <string name="detail_tracks_original">オリジナル</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">より良いバージョンで%1$sが追加される可能性があります</string>
+    <string name="detail_tracks_looking_for">%1$sを検索中</string>
+    <string name="detail_tracks_list_and">%1$sと%2$s</string>
+    <string name="detail_tracks_find_language">%1$sを探す</string>
+    <string name="detail_tracks_find_two">%1$sと%2$sを探す</string>
+    <string name="detail_tracks_find_original">オリジナルを探す</string>
+    <string name="detail_tracks_find_better">より良いバージョンを探す</string>
+    <string name="detail_tracks_find_spoken">%1$s付きのバージョンを探す</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="other">%2$d話分の%1$s付きバージョンを探す</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s音声</string>
+    <string name="detail_tracks_gain_subtitles">%1$s字幕</string>
+    <string name="detail_tracks_gain_original">オリジナル音声</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="other">%2$d話中%1$d話</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">準備中</string>
+    <string name="detail_tracks_status_searching">検索中</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">もうすぐ完了</string>
+    <string name="detail_tracks_status_spoken">より良いバージョンを取得中</string>
+    <string name="detail_tracks_stop">停止</string>
+    <string name="detail_tracks_stop_spoken">より良いバージョンの検索を停止</string>
+    <string name="detail_tracks_updated">更新しました</string>
+    <string name="detail_tracks_nothing_found">今のところ、より良いバージョンはありません。お手元のコピーは変更されていません。</string>
+    <string name="detail_tracks_failed">うまくいきませんでした。お手元のコピーは変更されていません。後でもう一度お試しください。</string>
+    <string name="detail_tracks_not_searched">%1$sのバージョンはまだ検索されていません。</string>
+    <string name="detail_tracks_searching_message">より良いバージョンを探しています。その間も視聴を続けられます。</string>
+    <plurals name="detail_missing_count">
+        <item quantity="other">%d件が欠落</item>
+    </plurals>
+    <string name="detail_missing_badge">欠落</string>
+    <string name="detail_missing_requested">リクエスト済み</string>
+    <string name="detail_missing_upcoming">近日公開</string>
+    <string name="detail_missing_downloading">ダウンロード中 %1$d%%</string>
+    <string name="detail_missing_tap_to_request">タップしてリクエスト</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="other">%d話</item>
+    </plurals>
+    <string name="detail_missing_season_title">シーズン%1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. 第%1$d話</string>
+    <string name="detail_missing_airs">%1$sに放送</string>
+    <string name="detail_missing_suffix">%1$s · 欠落</string>
+    <string name="detail_missing_not_in_library">ライブラリにありません</string>
+    <string name="detail_missing_request">リクエスト</string>
+    <string name="detail_missing_request_spoken">第%1$d話「%2$s」をリクエスト</string>
+    <string name="detail_missing_request_unnamed_spoken">第%1$d話をリクエスト</string>
+    <string name="detail_missing_request_season_spoken">シーズン%1$dをリクエスト</string>
+    <plurals name="detail_missing_header">
+        <item quantity="other">%d話が欠落</item>
+    </plurals>
+    <string name="detail_missing_request_all">%1$d件すべてをリクエスト</string>
+    <string name="detail_missing_request_season_episodes">欠落しているエピソードをリクエスト</string>
+    <string name="detail_missing_requested_episode">エピソードをリクエストしました</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="other">%d話をリクエストしました</item>
+    </plurals>
+    <string name="detail_missing_requested_season">シーズン%1$dをリクエストしました</string>
+    <string name="detail_missing_request_failed">リクエストを送信できませんでした。</string>
 </resources>

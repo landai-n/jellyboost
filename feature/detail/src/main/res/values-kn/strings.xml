@@ -75,4 +75,79 @@
     <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">ಈ ಐಟಂ ಅನ್ನು ಲೋಡ್ ಮಾಡುವಾಗ ಏನೋ ತಪ್ಪಾಗಿದೆ.</string>
+
+    <string name="detail_tracks_title">ಆಡಿಯೊ ಮತ್ತು ಉಪಶೀರ್ಷಿಕೆಗಳು</string>
+    <string name="detail_tracks_audio">ಆಡಿಯೊ</string>
+    <string name="detail_tracks_subtitles">ಉಪಶೀರ್ಷಿಕೆಗಳು</string>
+    <string name="detail_tracks_none">ಯಾವುದೂ ಇಲ್ಲ</string>
+    <string name="detail_tracks_original">ಮೂಲ</string>
+    <string name="detail_tracks_offer_tag">+ %1$s</string>
+    <string name="detail_tracks_row_spoken">%1$s: %2$s</string>
+    <string name="detail_tracks_may_add">ಉತ್ತಮ ಆವೃತ್ತಿ %1$s ಅನ್ನು ಸೇರಿಸಬಹುದು</string>
+    <string name="detail_tracks_looking_for">%1$s ಹುಡುಕಲಾಗುತ್ತಿದೆ</string>
+    <string name="detail_tracks_list_and">%1$s ಮತ್ತು %2$s</string>
+    <string name="detail_tracks_find_language">%1$s ಹುಡುಕಿ</string>
+    <string name="detail_tracks_find_two">%1$s ಮತ್ತು %2$s ಹುಡುಕಿ</string>
+    <string name="detail_tracks_find_original">ಮೂಲವನ್ನು ಹುಡುಕಿ</string>
+    <string name="detail_tracks_find_better">ಉತ್ತಮ ಆವೃತ್ತಿ ಹುಡುಕಿ</string>
+    <string name="detail_tracks_find_spoken">%1$s ಇರುವ ಆವೃತ್ತಿ ಹುಡುಕಿ</string>
+    <plurals name="detail_tracks_find_spoken_episodes">
+        <item quantity="one">%2$d ಸಂಚಿಕೆಗೆ %1$s ಇರುವ ಆವೃತ್ತಿ ಹುಡುಕಿ</item>
+        <item quantity="other">%2$d ಸಂಚಿಕೆಗಳಿಗೆ %1$s ಇರುವ ಆವೃತ್ತಿ ಹುಡುಕಿ</item>
+    </plurals>
+    <string name="detail_tracks_gain_audio">%1$s ಆಡಿಯೊ</string>
+    <string name="detail_tracks_gain_subtitles">%1$s ಉಪಶೀರ್ಷಿಕೆಗಳು</string>
+    <string name="detail_tracks_gain_original">ಮೂಲ ಆಡಿಯೊ</string>
+    <plurals name="detail_tracks_episodes_of">
+        <item quantity="one">%2$d ಸಂಚಿಕೆಗಳಲ್ಲಿ %1$d</item>
+        <item quantity="other">%2$d ಸಂಚಿಕೆಗಳಲ್ಲಿ %1$d</item>
+    </plurals>
+    <string name="detail_tracks_status_preparing">ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ</string>
+    <string name="detail_tracks_status_searching">ಹುಡುಕಲಾಗುತ್ತಿದೆ</string>
+    <string name="detail_tracks_status_percent">%1$d%%</string>
+    <string name="detail_tracks_status_almost">ಬಹುತೇಕ ಸಿದ್ಧ</string>
+    <string name="detail_tracks_status_spoken">ಉತ್ತಮ ಆವೃತ್ತಿಯನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ</string>
+    <string name="detail_tracks_stop">ನಿಲ್ಲಿಸಿ</string>
+    <string name="detail_tracks_stop_spoken">ಉತ್ತಮ ಆವೃತ್ತಿ ಹುಡುಕುವುದನ್ನು ನಿಲ್ಲಿಸಿ</string>
+    <string name="detail_tracks_updated">ನವೀಕರಿಸಲಾಗಿದೆ</string>
+    <string name="detail_tracks_nothing_found">ಸದ್ಯಕ್ಕೆ ಉತ್ತಮ ಆವೃತ್ತಿ ಇಲ್ಲ. ನಿಮ್ಮ ಪ್ರತಿ ಬದಲಾಗಿಲ್ಲ.</string>
+    <string name="detail_tracks_failed">ಅದು ಕೆಲಸ ಮಾಡಲಿಲ್ಲ. ನಿಮ್ಮ ಪ್ರತಿ ಬದಲಾಗಿಲ್ಲ; ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="detail_tracks_not_searched">%1$s ನ ಆವೃತ್ತಿಗಳನ್ನು ಇನ್ನೂ ಹುಡುಕಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="detail_tracks_searching_message">ಉತ್ತಮ ಆವೃತ್ತಿಯನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ. ಅಷ್ಟರಲ್ಲಿ ನೀವು ನೋಡುತ್ತಿರಬಹುದು.</string>
+    <plurals name="detail_missing_count">
+        <item quantity="one">%d ಇಲ್ಲ</item>
+        <item quantity="other">%d ಇಲ್ಲ</item>
+    </plurals>
+    <string name="detail_missing_badge">ಇಲ್ಲ</string>
+    <string name="detail_missing_requested">ವಿನಂತಿಸಲಾಗಿದೆ</string>
+    <string name="detail_missing_upcoming">ಶೀಘ್ರದಲ್ಲಿ</string>
+    <string name="detail_missing_downloading">ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ %1$d%%</string>
+    <string name="detail_missing_tap_to_request">ವಿನಂತಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
+    <plurals name="detail_missing_episodes">
+        <item quantity="one">%d ಸಂಚಿಕೆ</item>
+        <item quantity="other">%d ಸಂಚಿಕೆಗಳು</item>
+    </plurals>
+    <string name="detail_missing_season_title">ಸೀಸನ್ %1$d</string>
+    <string name="detail_missing_episode_title">%1$d. %2$s</string>
+    <string name="detail_missing_episode_unnamed">%1$d. ಸಂಚಿಕೆ %1$d</string>
+    <string name="detail_missing_airs">%1$s ರಂದು ಪ್ರಸಾರವಾಗುತ್ತದೆ</string>
+    <string name="detail_missing_suffix">%1$s · ಇಲ್ಲ</string>
+    <string name="detail_missing_not_in_library">ಲೈಬ್ರರಿಯಲ್ಲಿ ಇಲ್ಲ</string>
+    <string name="detail_missing_request">ವಿನಂತಿಸಿ</string>
+    <string name="detail_missing_request_spoken">ಸಂಚಿಕೆ %1$d, %2$s ವಿನಂತಿಸಿ</string>
+    <string name="detail_missing_request_unnamed_spoken">ಸಂಚಿಕೆ %1$d ವಿನಂತಿಸಿ</string>
+    <string name="detail_missing_request_season_spoken">ಸೀಸನ್ %1$d ವಿನಂತಿಸಿ</string>
+    <plurals name="detail_missing_header">
+        <item quantity="one">%d ಸಂಚಿಕೆ ಇಲ್ಲ</item>
+        <item quantity="other">%d ಸಂಚಿಕೆಗಳು ಇಲ್ಲ</item>
+    </plurals>
+    <string name="detail_missing_request_all">ಎಲ್ಲಾ %1$d ವಿನಂತಿಸಿ</string>
+    <string name="detail_missing_request_season_episodes">ಇಲ್ಲದ ಸಂಚಿಕೆಗಳನ್ನು ವಿನಂತಿಸಿ</string>
+    <string name="detail_missing_requested_episode">ಸಂಚಿಕೆಯನ್ನು ವಿನಂತಿಸಲಾಗಿದೆ</string>
+    <plurals name="detail_missing_requested_episodes">
+        <item quantity="one">%d ಸಂಚಿಕೆಯನ್ನು ವಿನಂತಿಸಲಾಗಿದೆ</item>
+        <item quantity="other">%d ಸಂಚಿಕೆಗಳನ್ನು ವಿನಂತಿಸಲಾಗಿದೆ</item>
+    </plurals>
+    <string name="detail_missing_requested_season">ಸೀಸನ್ %1$d ವಿನಂತಿಸಲಾಗಿದೆ</string>
+    <string name="detail_missing_request_failed">ವಿನಂತಿಯನ್ನು ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ.</string>
 </resources>

@@ -12,7 +12,7 @@ device walk, and expect its downloads and database not to carry over. Full gate 
 the rename: ktlint + detekt + unit tests + `assembleDebug` + `assembleRelease` all green,
 baseline profile still compiles into the release APK (`assets/dexopt/baseline.prof`).
 
-## Distribution flavors `oss` / `play` (2026-12-14 — landed on a worktree branch, gate green; no device walk: nothing user-visible changes in `play`)
+## Distribution flavors `oss` / `play` (2026-12-14 — merged to main, gate green, smoke-tested on the test tablet)
 
 Owner decision, DECISIONS.md 2026-12-14 (supersedes M12's "no product flavors"). `oss` has no
 Google Play services and no Chromecast and is the only flavor that may carry the M15 acquisition
@@ -31,9 +31,14 @@ features; `play` keeps Chromecast exactly as before and must never carry them. S
   manifest has no Cast meta-data, activity or receiver. `assembleOssRelease` and
   `assemblePlayRelease` both pass R8.
 - **Next:** M15 waves 4–5 plug into the gate (DECISIONS 2026-12-14; `docs/notes/jellyboost-m15-plan.md`,
-  "Distribution rule"). Owed: a `play` smoke on the tablet at the next walk (cast button present,
-  one cast session) — the refactor moved files, not behaviour, and the Hilt graph compiles per
-  flavor, but no device has run it yet.
+  "Distribution rule"). Owed: one real cast session on `play` (needs a receiver in the room).
+- **Review:** adversarial review (3 lenses): 1 confirmed — detekt's UI-layer `ForbiddenImport`
+  only matched `src/main`, so flavor folders escaped it; fixed (includes widened to `src/oss`,
+  `src/play`), probed with a planted SDK import that now fails detekt. 1 refuted.
+- **Tablet smoke (2026-12-14):** `oss` debug installs over the restored database, opens Home on
+  live with no crash, top bar has no Cast button. `play` debug installs over it, loads the Cast
+  framework module from Play services, and draws the Cast button beside SyncPlay. The tablet is
+  left on `play` debug.
 
 ## Build infrastructure: `gradlew-remote` delegation to a build host (2026-08-28)
 

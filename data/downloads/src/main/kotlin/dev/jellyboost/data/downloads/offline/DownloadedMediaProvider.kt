@@ -200,9 +200,15 @@ class DownloadedMediaProvider
          * any download's file fetched from the same address (an album cover beside every track, a series
          * poster beside every episode). Answers for the active server only, and only with a file still on
          * disk; the tag and width may differ from the URL's, which is what a fallback is for.
+         *
+         * A stored-artwork reference — what another server's rows draw — names its own server and is
+         * answered from that server's files, signed in or not.
          */
         suspend fun artworkFile(imageUrl: String): File? =
             withContext(ioDispatcher) {
+                if (ItemEntityMapper.isStoredArtworkReference(imageUrl)) {
+                    return@withContext itemMapper.storedArtworkFile(imageUrl)
+                }
                 val serverId =
                     sessionRepository.sessionState.value.identity
                         ?.serverId ?: return@withContext null

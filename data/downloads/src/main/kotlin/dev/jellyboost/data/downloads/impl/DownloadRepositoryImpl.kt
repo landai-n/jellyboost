@@ -147,12 +147,26 @@ internal class DownloadRepositoryImpl
          *
          * Every server's rows: the downloads are the device's. Each is joined to its **own** server's
          * cached item, so two servers' downloads of the same item id stay two rows with two titles.
+         * Another server's rows draw the artwork they stored, never the signed-in server's URLs; the
+         * memo starts over at the first emission after the session moves to another server, since which
+         * rows are another server's changes with it.
          */
         override fun observeDownloads(): Flow<List<DownloadItem>> =
             flow {
-                val metadata = DownloadMetadataCache(itemDao, itemMapper)
-                val seasons = SeasonArtworkCache(itemDao, itemMapper)
-                emitAll(downloadDao.observeAll().map { rows -> toDownloadItems(rows, metadata, seasons) })
+                var builtFor: UUID? = activeIdentity()?.serverId
+                var metadata = DownloadMetadataCache(itemDao, itemMapper)
+                var seasons = SeasonArtworkCache(itemDao, itemMapper)
+                emitAll(
+                    downloadDao.observeAll().map { rows ->
+                        val active = activeIdentity()?.serverId
+                        if (active != builtFor) {
+                            builtFor = active
+                            metadata = DownloadMetadataCache(itemDao, itemMapper)
+                            seasons = SeasonArtworkCache(itemDao, itemMapper)
+                        }
+                        toDownloadItems(rows, metadata, seasons)
+                    },
+                )
             }
                 // `observeAll` is a `@Transaction` over two tables, so one throttled progress update
                 // re-emits it two or three times — once for the file row, once for the item row.
@@ -195,6 +209,23 @@ internal class DownloadRepositoryImpl
                 }
                 // `download_files` is written on every throttled progress sample of *any* item in the
                 // queue, and Room re-runs the `SUM` for each of them.
+                .distinctUntilChanged()
+                .flowOn(ioDispatcher)
+        }
+
+        override fun observeStatesOf(serverId: String): Flow<Map<String, DownloadState>> {
+            val server = serverId.toUuidOrNull() ?: return flowOf(emptyMap())
+            return downloadDao
+                .observeProgress(server)
+                .map { rows -> rows.associate { it.itemId.toString() to it.toDownloadState() } }
+                .distinctUntilChanged()
+                .flowOn(ioDispatcher)
+        }
+
+        override fun observeBytesOnDiskOf(row: DownloadKey): Flow<Long?> {
+            val id = row.toRowId() ?: return flowOf(null)
+            return downloadDao
+                .observeBytesOnDisk(id.serverId, id.itemId)
                 .distinctUntilChanged()
                 .flowOn(ioDispatcher)
         }
@@ -607,9 +638,10 @@ private class DownloadMetadataCache(
                 val stale = serverKeys.filter { parsed[DownloadRowId(serverId, it.id)]?.revisedAt != it.revisedAt }
 
                 if (stale.isNotEmpty()) {
+                    val artwork = itemMapper.artworkOf(serverId)
                     itemDao.getItems(serverId, stale.map { it.id }).forEach { entity ->
                         parsed[DownloadRowId(serverId, entity.id)] =
-                            CachedMetadata(entity.revisedAt, itemMapper.toDomainOrNull(entity))
+                            CachedMetadata(entity.revisedAt, itemMapper.toDomainOrNull(entity, null, artwork))
                     }
                 }
                 serverKeys.map { DownloadRowId(serverId, it.id) }

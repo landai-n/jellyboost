@@ -19,6 +19,7 @@ import kotlinx.serialization.json.Json
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.ImageType
 import timber.log.Timber
+import java.io.File
 import java.time.Instant
 import java.util.UUID
 import javax.inject.Inject
@@ -40,7 +41,49 @@ class ItemEntityMapper
         private val itemMapper: ItemMapper,
         private val imageUrls: ImageUrlFactory,
         private val widths: ArtworkRequestWidths = ArtworkRequestWidths.Default,
+        private val origin: ArtworkOrigin = ArtworkOrigin.SignedInEverywhere,
     ) {
+        /**
+         * What another server's rows draw: references to the artwork its downloads stored on this device,
+         * and nothing where none is stored — never a URL of the signed-in server, which may hand out the
+         * same id for a different item. `null` for the signed-in server, whose rows draw its URLs.
+         */
+        suspend fun artworkOf(serverId: UUID): Artwork? =
+            if (origin.isSignedIn(serverId)) {
+                null
+            } else {
+                Artwork(serverId, StoredArtworkUrls(serverId, StoredArtworkIndex(origin.storedFiles(serverId))))
+            }
+
+        /**
+         * The first stored file still on disk among those a [Artwork] reference names, the item's own
+         * first, read again at load time so a refreshed, deleted or unmounted file is never served.
+         * `null` for anything that is not such a reference.
+         */
+        suspend fun storedArtworkFile(reference: String): File? {
+            val (serverId, image) = StoredArtworkReference.parse(reference) ?: return null
+            return StoredArtworkIndex(origin.storedFiles(serverId))
+                .candidatesFor(image)
+                .firstNotNullOfOrNull { file -> File(file.path).takeIf { it.isFile } }
+        }
+
+        /** The images of a row with no [Artwork] of its server: the signed-in server's URLs, or none at all. */
+        private fun defaultUrls(serverId: UUID): ImageUrlFactory =
+            if (origin.isSignedIn(serverId)) imageUrls else NoImageUrls
+
+        private fun urlsFor(
+            serverId: UUID,
+            artwork: Artwork?,
+        ): ImageUrlFactory = artwork?.takeIf { it.serverId == serverId }?.urls ?: defaultUrls(serverId)
+
+        private fun mapperFor(
+            serverId: UUID,
+            artwork: Artwork?,
+        ): ItemMapper {
+            val urls = urlsFor(serverId, artwork)
+            return if (urls === imageUrls) itemMapper else ItemMapper(urls, widths)
+        }
+
         /**
          * @param serverId the server [dto] was fetched from: item ids are only unique per server.
          * @param source browse-cache callers must go through [BrowseCacheWriter], which enforces
@@ -96,9 +139,10 @@ class ItemEntityMapper
         fun toDomainOrNull(
             entity: ItemEntity,
             userData: UserDataEntity? = null,
+            artwork: Artwork? = null,
         ): JellyfinItem? {
             val dto = toDtoOrNull(entity) ?: return null
-            val item = itemMapper.toDomain(dto)
+            val item = mapperFor(entity.serverId, artwork).toDomain(dto)
             return if (userData == null) item else item.copy(userData = userData.toDomain())
         }
 
@@ -125,8 +169,12 @@ class ItemEntityMapper
         @Suppress(
             "ReturnCount",
         )
-        fun toSeriesCardOrNull(entity: ItemEntity): JellyfinItem? {
+        fun toSeriesCardOrNull(
+            entity: ItemEntity,
+            artwork: Artwork? = null,
+        ): JellyfinItem? {
             val dto = toDtoOrNull(entity) ?: return null
+            val urls = urlsFor(entity.serverId, artwork)
             val seriesId = dto.seriesId ?: return null
             val name = dto.seriesName?.takeIf { it.isNotBlank() } ?: return null
             return JellyfinItem(
@@ -134,14 +182,14 @@ class ItemEntityMapper
                 name = name,
                 type = ItemType.SERIES,
                 primaryImageUrl =
-                    imageUrls.imageUrl(
+                    urls.imageUrl(
                         seriesId,
                         ImageKind.PRIMARY,
                         dto.seriesPrimaryImageTag,
                         widths.poster,
                     ),
                 thumbImageUrl =
-                    imageUrls.imageUrl(
+                    urls.imageUrl(
                         seriesId,
                         ImageKind.THUMB,
                         dto.seriesThumbImageTag,
@@ -157,8 +205,12 @@ class ItemEntityMapper
         @Suppress(
             "ReturnCount",
         )
-        fun toAlbumCardOrNull(entity: ItemEntity): JellyfinItem? {
+        fun toAlbumCardOrNull(
+            entity: ItemEntity,
+            artwork: Artwork? = null,
+        ): JellyfinItem? {
             val dto = toDtoOrNull(entity) ?: return null
+            val urls = urlsFor(entity.serverId, artwork)
             val albumId = dto.albumId ?: return null
             val name = dto.album?.takeIf { it.isNotBlank() } ?: return null
             return JellyfinItem(
@@ -166,7 +218,7 @@ class ItemEntityMapper
                 name = name,
                 type = ItemType.MUSIC_ALBUM,
                 primaryImageUrl =
-                    imageUrls.imageUrl(
+                    urls.imageUrl(
                         albumId,
                         ImageKind.PRIMARY,
                         dto.albumPrimaryImageTag,
@@ -179,7 +231,8 @@ class ItemEntityMapper
         fun toDomain(
             entities: List<ItemEntity>,
             userData: Map<UUID, UserDataEntity> = emptyMap(),
-        ): List<JellyfinItem> = entities.mapNotNull { toDomainOrNull(it, userData[it.id]) }
+            artwork: Artwork? = null,
+        ): List<JellyfinItem> = entities.mapNotNull { toDomainOrNull(it, userData[it.id], artwork) }
 
         // ---- library views --------------------------------------------------------------------
 
@@ -217,30 +270,41 @@ class ItemEntityMapper
          * [LibraryView.itemCount] stays `null` — the offline cache holds downloads, not the library,
          * so it could not answer honestly. Tiles hide the line instead.
          */
-        fun toDomain(entity: LibraryViewEntity): LibraryView =
-            LibraryView(
+        fun toDomain(entity: LibraryViewEntity): LibraryView {
+            val urls = defaultUrls(entity.serverId)
+            return LibraryView(
                 id = entity.id.toString(),
                 name = entity.name,
                 collectionType =
                     CollectionKind.entries.firstOrNull { it.name == entity.collectionType }
                         ?: CollectionKind.OTHER,
                 primaryImageUrl =
-                    imageUrls.imageUrl(
+                    urls.imageUrl(
                         entity.id,
                         ImageKind.PRIMARY,
                         entity.primaryImageTag,
                         widths.poster,
                     ),
                 thumbImageUrl =
-                    imageUrls.imageUrl(
+                    urls.imageUrl(
                         entity.id,
                         ImageKind.THUMB,
                         entity.thumbImageTag,
                         widths.thumb,
                     ),
             )
+        }
+
+        /** What one server's rows draw; built by [artworkOf], applied only to that server's rows. */
+        class Artwork internal constructor(
+            internal val serverId: UUID,
+            internal val urls: ImageUrlFactory,
+        )
 
         companion object {
+            /** Whether [url] is a stored-artwork reference rather than a server URL. */
+            fun isStoredArtworkReference(url: String): Boolean = StoredArtworkReference.isReference(url)
+
             /**
              * `ignoreUnknownKeys` lets a blob from an older build survive an SDK field rename;
              * `encodeDefaults = false` keeps it to what the server sent (`BaseItemDto` has 100+).

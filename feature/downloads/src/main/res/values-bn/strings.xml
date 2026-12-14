@@ -35,6 +35,7 @@
     <string name="downloads_usage_queue_label">সারির অগ্রগতি</string>
     <string name="downloads_queue_row_description">%1$s, %2$d%%, %3$s</string>
     <string name="downloads_action_delete">ডাউনলোড মুছুন</string>
+    <string name="downloads_action_open_details">Open details</string>
     <string name="downloads_action_cancel">ডাউনলোড বাতিল করুন</string>
     <string name="downloads_action_pause">ডাউনলোড থামান</string>
     <string name="downloads_action_resume">ডাউনলোড আবার শুরু করুন</string>

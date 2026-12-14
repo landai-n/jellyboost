@@ -6,6 +6,7 @@ import dev.jellyboost.core.database.dao.DownloadDao
 import dev.jellyboost.core.database.entities.DownloadFileEntity
 import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.model.SessionState
+import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadFixtures
 import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_A
 import dev.jellyboost.data.downloads.DownloadFixtures.SERVER_B
@@ -34,12 +35,13 @@ class DownloadedArtworkTest {
     private val downloadDao = mockk<DownloadDao>()
     private val session = MutableStateFlow<SessionState>(signedIn(SERVER_A))
     private val sessionRepository = mockk<SessionRepository> { every { sessionState } returns session }
+    private val itemMapper = mockk<ItemEntityMapper>()
 
     private val provider =
         DownloadedMediaProvider(
             downloadDao = downloadDao,
             itemDao = mockk(),
-            itemMapper = mockk(),
+            itemMapper = itemMapper,
             seekIndex = mockk(relaxed = true),
             sessionRepository = sessionRepository,
             ioDispatcher = UnconfinedTestDispatcher(),
@@ -197,6 +199,20 @@ class DownloadedArtworkTest {
 
             session.value = SessionState.LoggedOut
             provider.artworkFile(imageUrl(uuid(30))).shouldBeNull()
+        }
+
+    @Test
+    fun `another server's stored reference is answered from that server's files, signed in or not`() =
+        runTest {
+            val cover = write("foreign.webp")
+            val reference = "jellyboost-artwork://$SERVER_B/${uuid(30)}/Primary?tag=t"
+            coEvery { itemMapper.storedArtworkFile(reference) } returns cover
+
+            provider.artworkFile(reference) shouldBe cover
+            session.value = SessionState.LoggedOut
+            provider.artworkFile(reference) shouldBe cover
+
+            coVerify(exactly = 0) { downloadDao.artworkFiles(any(), any(), any(), any(), any()) }
         }
 
     private fun givenFiles(vararg files: DownloadFileEntity) {

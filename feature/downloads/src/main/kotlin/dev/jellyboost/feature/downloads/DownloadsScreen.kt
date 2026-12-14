@@ -109,11 +109,14 @@ import dev.jellyboost.data.downloads.model.StorageUsage
  *   server's download, which plays from disk without asking the signed-in server anything. The
  *   cached item is `null` once the item cache has been wiped, in which case the caller falls back to
  *   the video route.
+ * @param onOpenDetails another server's film or episode, whose detail page is read from that server's
+ *   rows on this device ([DownloadItem.opensDetails]).
  */
 @Composable
 fun DownloadsScreen(
     viewModel: DownloadsViewModel,
     onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?, ownerServerId: String?) -> Unit,
+    onOpenDetails: (itemId: String, ownerServerId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -140,6 +143,7 @@ fun DownloadsScreen(
             actions = actions,
             bulk = bulk,
             onPlay = onPlay,
+            onOpenDetails = onOpenDetails,
             // Flips the persistent preference Settings owns; the notice is the only place the
             // Downloads screen still touches it.
             onAllowCellular = { viewModel.setWifiOnly(false) },
@@ -203,6 +207,7 @@ fun DownloadsContent(
     actions: DownloadsActions,
     bulk: QueueBulkActions,
     onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?, ownerServerId: String?) -> Unit,
+    onOpenDetails: (itemId: String, ownerServerId: String) -> Unit,
     onAllowCellular: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -228,6 +233,7 @@ fun DownloadsContent(
                 actions = actions,
                 bulk = bulk,
                 onPlay = onPlay,
+                onOpenDetails = onOpenDetails,
                 onAllowCellular = onAllowCellular,
                 onRequestDelete = { serverId, itemId -> pendingDeleteId = serverId to itemId },
             )
@@ -238,6 +244,7 @@ fun DownloadsContent(
                 bulk = bulk,
                 wide = wide,
                 onPlay = onPlay,
+                onOpenDetails = onOpenDetails,
                 onAllowCellular = onAllowCellular,
                 onRequestDelete = { serverId, itemId -> pendingDeleteId = serverId to itemId },
             )
@@ -271,6 +278,7 @@ private fun PinnedChromeLayout(
     actions: DownloadsActions,
     bulk: QueueBulkActions,
     onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?, ownerServerId: String?) -> Unit,
+    onOpenDetails: (itemId: String, ownerServerId: String) -> Unit,
     onAllowCellular: () -> Unit,
     onRequestDelete: (serverId: String, itemId: String) -> Unit,
 ) {
@@ -303,6 +311,7 @@ private fun PinnedChromeLayout(
                             onToggleGroup = actions.onToggleGroup,
                             onDelete = onRequestDelete,
                             onPlay = onPlay,
+                            onOpenDetails = onOpenDetails,
                             compact = false,
                         )
                     }
@@ -320,6 +329,7 @@ private fun UnifiedScrollLayout(
     bulk: QueueBulkActions,
     wide: Boolean,
     onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?, ownerServerId: String?) -> Unit,
+    onOpenDetails: (itemId: String, ownerServerId: String) -> Unit,
     onAllowCellular: () -> Unit,
     onRequestDelete: (serverId: String, itemId: String) -> Unit,
 ) {
@@ -348,6 +358,7 @@ private fun UnifiedScrollLayout(
                     onToggleGroup = actions.onToggleGroup,
                     onDelete = onRequestDelete,
                     onPlay = onPlay,
+                    onOpenDetails = onOpenDetails,
                     compact = !wide,
                 )
 
@@ -508,6 +519,7 @@ private fun LazyListScope.downloadedRows(
     onToggleGroup: (key: String) -> Unit,
     onDelete: (serverId: String, itemId: String) -> Unit,
     onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?, ownerServerId: String?) -> Unit,
+    onOpenDetails: (itemId: String, ownerServerId: String) -> Unit,
     compact: Boolean,
 ) {
     sections.forEach { section ->
@@ -524,6 +536,7 @@ private fun LazyListScope.downloadedRows(
                 onToggleGroup = onToggleGroup,
                 onDelete = onDelete,
                 onPlay = onPlay,
+                onOpenDetails = onOpenDetails,
                 compact = compact,
             )
         }
@@ -539,6 +552,7 @@ private fun LazyListScope.downloadedGroup(
     onToggleGroup: (key: String) -> Unit,
     onDelete: (serverId: String, itemId: String) -> Unit,
     onPlay: (itemId: String, startPositionTicks: Long, item: JellyfinItem?, ownerServerId: String?) -> Unit,
+    onOpenDetails: (itemId: String, ownerServerId: String) -> Unit,
     compact: Boolean,
 ) {
     if (group.isCollapsible) {
@@ -573,7 +587,11 @@ private fun LazyListScope.downloadedGroup(
             // The owner travels only for another server's row: the signed-in server's plays go through
             // the ordinary launch (SyncPlay, negotiation) exactly as before.
             onPlay = {
-                onPlay(item.itemId, item.playbackStartTicks, item.item, item.serverId.takeIf { item.foreign })
+                if (item.opensDetails) {
+                    onOpenDetails(item.itemId, item.serverId)
+                } else {
+                    onPlay(item.itemId, item.playbackStartTicks, item.item, item.serverId.takeIf { item.foreign })
+                }
             },
             inGroup = group.isCollapsible,
             compact = compact,
@@ -1422,6 +1440,7 @@ private fun DownloadsDownloadedPreview() {
             actions = previewActions(),
             bulk = previewBulkActions(),
             onPlay = { _, _, _, _ -> },
+            onOpenDetails = { _, _ -> },
             onAllowCellular = {},
         )
     }
@@ -1567,6 +1586,7 @@ private fun QueuePreview() {
             actions = previewActions(),
             bulk = previewBulkActions(),
             onPlay = { _, _, _, _ -> },
+            onOpenDetails = { _, _ -> },
             onAllowCellular = {},
         )
     }

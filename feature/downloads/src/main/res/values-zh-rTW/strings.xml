@@ -35,6 +35,8 @@
     <string name="downloads_queue_row_description">%1$s，%2$d%%，%3$s</string>
 
     <string name="downloads_action_delete">刪除下載</string>
+
+    <string name="downloads_action_open_details">Open details</string>
     <string name="downloads_action_cancel">取消下載</string>
     <string name="downloads_action_pause">暫停下載</string>
     <string name="downloads_action_resume">繼續下載</string>

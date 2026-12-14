@@ -11,23 +11,28 @@ import java.io.File
  * mini-player, Now Playing, the media notification, Downloads rows and the offline detail screens.
  *
  * A fallback, not a first choice: the stored file is one fixed width, and online the URL's own size wins.
+ * A stored-artwork reference (another server's download) is never a URL: it is answered from its file
+ * first, and fails as it is when the file is gone.
  */
 internal class DownloadedArtworkInterceptor(
+    private val isStoredReference: (url: String) -> Boolean = { false },
     private val artworkFile: suspend (url: String) -> File?,
 ) : Interceptor {
     override suspend fun intercept(chain: Interceptor.Chain): ImageResult {
-        val result = chain.proceed()
-        val file = (chain.request.data as? String)?.takeIf { result is ErrorResult }?.let { artworkFile(it) }
-        return if (file == null) {
-            result
-        } else {
-            chain
-                .withRequest(
-                    chain.request
-                        .newBuilder()
-                        .data(file)
-                        .build(),
-                ).proceed()
+        val url = chain.request.data as? String
+        if (url != null && isStoredReference(url)) {
+            return artworkFile(url)?.let { chain.drawFrom(it) } ?: chain.proceed()
         }
+        val result = chain.proceed()
+        val file = url?.takeIf { result is ErrorResult }?.let { artworkFile(it) }
+        return file?.let { chain.drawFrom(it) } ?: result
     }
+
+    private suspend fun Interceptor.Chain.drawFrom(file: File): ImageResult =
+        withRequest(
+            request
+                .newBuilder()
+                .data(file)
+                .build(),
+        ).proceed()
 }

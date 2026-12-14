@@ -35,6 +35,8 @@
     <string name="downloads_queue_row_description">%1$s, %2$d%%, %3$s</string>
 
     <string name="downloads_action_delete">다운로드 삭제</string>
+
+    <string name="downloads_action_open_details">Open details</string>
     <string name="downloads_action_cancel">다운로드 취소</string>
     <string name="downloads_action_pause">다운로드 일시정지</string>
     <string name="downloads_action_resume">다운로드 재개</string>

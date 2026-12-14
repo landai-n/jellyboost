@@ -3,6 +3,7 @@ package dev.jellyboost.feature.detail
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.DownloadState
 import dev.jellyboost.data.downloads.DownloadRepository
+import dev.jellyboost.data.downloads.model.DownloadKey
 import dev.jellyboost.data.downloads.observeBadgeStates
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,12 +16,15 @@ import timber.log.Timber
  * @param state the ViewModel's own holder, **shared not copied** — everything here writes through it
  *   so the screen still sees exactly one [ItemDetailUiState].
  * @param scope the owner's `viewModelScope`: every collector here dies with the ViewModel.
+ * @param ownerServerId another server's download page: its own rows are read and removed, and a tap offers
+ *   nothing but removing what is finished — no enqueue, retry or cancel against a server that is not signed in.
  */
 internal class DetailDownloadsDelegate(
     private val downloads: DownloadRepository,
     private val state: MutableStateFlow<ItemDetailUiState>,
     private val itemId: String,
     private val scope: CoroutineScope,
+    private val ownerServerId: String? = null,
 ) {
     /** Last map seen, held so a reload can re-apply badges to the items it just replaced. */
     var states: Map<String, DownloadState> = emptyMap()
@@ -41,6 +45,17 @@ internal class DetailDownloadsDelegate(
     fun onDownloadClick() {
         val current = state.value
         val item = current.item ?: return
+
+        if (ownerServerId != null) {
+            if (current.downloadState is DownloadState.Downloaded) {
+                state.update {
+                    it.copy(
+                        showDeleteConfirmation = true,
+                    )
+                }
+            }
+            return
+        }
 
         when (current.downloadState) {
             is DownloadState.NotDownloaded -> enqueue(item.id)
@@ -81,8 +96,15 @@ internal class DetailDownloadsDelegate(
     }
 
     private fun observeDownloadState() {
+        val source =
+            ownerServerId?.let { owner ->
+                downloads.observeStatesOf(owner).catch { error ->
+                    Timber.w(error, "The owner's download-state flow failed; clearing the detail badges")
+                    emit(emptyMap())
+                }
+            } ?: downloads.observeBadgeStates(screen = "detail")
         scope.launch {
-            downloads.observeBadgeStates(screen = "detail").collect { badges ->
+            source.collect { badges ->
                 // Must be held: `observeStates()` is distinct-until-changed and would not re-emit
                 // just because this screen refetched and replaced every item.
                 states = badges
@@ -96,9 +118,13 @@ internal class DetailDownloadsDelegate(
      * back to the server size — deliberate, and why this is a separate projection.
      */
     private fun observeBytesOnDisk() {
+        val bytes =
+            ownerServerId?.let { owner ->
+                downloads.observeBytesOnDiskOf(DownloadKey(serverId = owner, itemId = itemId))
+            }
+                ?: downloads.observeBytesOnDisk(itemId)
         scope.launch {
-            downloads
-                .observeBytesOnDisk(itemId)
+            bytes
                 .catch { error ->
                     Timber.w(error, "The bytes-on-disk flow failed; falling back to the server size")
                     emit(null)
@@ -144,7 +170,13 @@ internal class DetailDownloadsDelegate(
         if (state.value.item == null || targets.isEmpty()) return
 
         scope.launch {
-            val failed = downloads.deleteAll(targets) is AppResult.Failure
+            val result =
+                if (ownerServerId != null) {
+                    downloads.deleteRows(targets.map { DownloadKey(serverId = ownerServerId, itemId = it) })
+                } else {
+                    downloads.deleteAll(targets)
+                }
+            val failed = result is AppResult.Failure
             val message =
                 when {
                     failed -> UserMessage.DownloadDeleteFailed

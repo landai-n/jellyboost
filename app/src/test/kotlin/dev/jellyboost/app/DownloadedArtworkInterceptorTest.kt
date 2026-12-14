@@ -66,7 +66,37 @@ class DownloadedArtworkInterceptorTest {
             coVerify(exactly = 0) { fileChain.proceed() }
         }
 
+    @Test
+    fun `a stored reference is drawn from its file without being loaded as a url`() =
+        runTest {
+            every { request.data } returns REFERENCE
+
+            DownloadedArtworkInterceptor(isStoredReference = { it == REFERENCE }) { url ->
+                stored.takeIf { url == REFERENCE }
+            }.intercept(chain) shouldBe fromFile
+
+            coVerify(exactly = 0) { chain.proceed() }
+        }
+
+    @Test
+    fun `a stored reference whose file is gone keeps its own failure`() =
+        runTest {
+            every { request.data } returns REFERENCE
+            coEvery { chain.proceed() } returns failed
+            var lookups = 0
+
+            DownloadedArtworkInterceptor(isStoredReference = { it == REFERENCE }) {
+                lookups++
+                null
+            }.intercept(chain) shouldBe failed
+
+            lookups shouldBe 1
+            coVerify(exactly = 0) { fileChain.proceed() }
+        }
+
     private companion object {
         const val URL = "https://test-server/Items/00000000-0000-0000-0000-000000000030/Images/Primary?tag=t"
+        const val REFERENCE =
+            "jellyboost-artwork://00000000-0000-0000-0000-00000000000b/00000000-0000-0000-0000-000000000030/Primary"
     }
 }

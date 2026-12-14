@@ -70,6 +70,7 @@
 
     <!-- Row actions -->
     <string name="downloads_action_delete">Delete download</string>
+    <string name="downloads_action_open_details">Open details</string>
     <string name="downloads_action_cancel">Cancel download</string>
     <string name="downloads_action_pause">Pause download</string>
     <string name="downloads_action_resume">Resume download</string>

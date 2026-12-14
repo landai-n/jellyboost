@@ -38,6 +38,7 @@ import dev.jellyboost.core.common.Separators
 import dev.jellyboost.core.common.formatBytes
 import dev.jellyboost.core.common.formatDurationSeconds
 import dev.jellyboost.core.common.model.DownloadStatus
+import dev.jellyboost.core.common.model.ItemType
 import dev.jellyboost.core.ui.component.GlassIconButton
 import dev.jellyboost.core.ui.component.JellyfinAsyncImage
 import dev.jellyboost.core.ui.theme.Dimens
@@ -77,6 +78,16 @@ private val CardTitle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.W500
 private val CardSubtitle = TextStyle(fontSize = 12.sp)
 
 /**
+ * Another server's film or episode opens its detail page, read from that server's rows on this device;
+ * every other finished row plays: a track has no detail page of its own, whoever's it is, and a row whose
+ * cached item is gone has nothing to show one from.
+ */
+internal val DownloadItem.opensDetails: Boolean
+    get() = foreign && item != null && itemType in DETAIL_TYPES
+
+private val DETAIL_TYPES = setOf(ItemType.MOVIE, ItemType.EPISODE)
+
+/**
  * @param onPlay the whole row is the target, unconditionally — the *Downloaded* tab has no
  *   batch-selection mode for the click to conflict with, unlike `:feature:detail`'s episode rows.
  * @param compact must stay [QueueRow]'s own width class, or switching tabs shifts the text columns
@@ -103,7 +114,12 @@ internal fun DownloadedRow(
                 .mSurface(MaterialTheme.colorScheme.surface)
                 // The label and role are load-bearing: a bare `clickable` announces nothing at all.
                 .clickable(
-                    onClickLabel = stringResource(CoreUiR.string.action_play),
+                    onClickLabel =
+                        if (item.opensDetails) {
+                            stringResource(R.string.downloads_action_open_details)
+                        } else {
+                            stringResource(CoreUiR.string.action_play)
+                        },
                     role = Role.Button,
                     onClick = onPlay,
                 ).padding(Dimens.SpaceMedium),

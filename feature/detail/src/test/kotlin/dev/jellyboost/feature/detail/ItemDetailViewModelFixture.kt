@@ -48,6 +48,15 @@ internal abstract class ItemDetailViewModelFixture {
             every { observeBytesOnDisk(any()) } returns bytesOnDisk
         }
 
+    /** What another server's page reads instead of [repository]; the servers it was opened for. */
+    protected val local = mockk<JellyfinRepository>()
+    protected val localServers = mutableListOf<String>()
+    private val localCopies =
+        JellyfinRepository.LocalCopies { serverId ->
+            localServers += serverId
+            local
+        }
+
     protected val connectivityChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     protected val connectivityRefresher =
         mockk<ConnectivityRefresher> {
@@ -100,15 +109,23 @@ internal abstract class ItemDetailViewModelFixture {
         coEvery { repository.getSimilarItems(any(), any()) } returns AppResult.Success(emptyList())
     }
 
-    protected fun viewModel() =
+    /** @param ownerServerId another server's download page, as the Downloads tab opens one. */
+    protected fun viewModel(ownerServerId: String? = null) =
         ItemDetailViewModel(
             repository = repository,
             userDataRepository = userDataRepository,
             downloads = downloads,
             connectivityRefresher = connectivityRefresher,
             syncPlaySession = syncPlaySession,
-            savedStateHandle = SavedStateHandle(mapOf(ItemDetailViewModel.ARG_ITEM_ID to ITEM_ID)),
+            savedStateHandle =
+                SavedStateHandle(
+                    buildMap {
+                        put(ItemDetailViewModel.ARG_ITEM_ID, ITEM_ID)
+                        ownerServerId?.let { put(ItemDetailViewModel.ARG_SERVER_ID, it) }
+                    },
+                ),
             prune = prune,
+            localCopies = localCopies,
         )
 
     protected fun givenSeasonWithEpisodes() {

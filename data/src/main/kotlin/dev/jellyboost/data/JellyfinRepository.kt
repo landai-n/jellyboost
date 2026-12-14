@@ -171,6 +171,15 @@ interface JellyfinRepository {
      * [dev.jellyboost.core.common.AppError.Network]; lyrics are not cached.
      */
     suspend fun getLyrics(itemId: String): AppResult<Lyrics>
+
+    /**
+     * Another server's downloads as this device holds them: Room only, never a request to that server
+     * or to the signed-in one, and no account's local user data. Answers the detail reads (item,
+     * seasons, episodes, next up); the lists that need an account answer empty.
+     */
+    fun interface LocalCopies {
+        fun of(serverId: String): JellyfinRepository
+    }
 }
 
 // ---- item detail --------------------------------------------------------------------------

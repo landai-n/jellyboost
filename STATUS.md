@@ -263,6 +263,13 @@ server-side roots: unfiltered `replacements`, "already kept" answered like "kept
 accounts, sign-in over, sign-out) asks first while anything plays, ends the outgoing account's
 video, music and detached cast with their stop reports, and no longer lets a late report or cache
 write land under the incoming account. DECISIONS.md 2026-12-12, *M14 track 1 review fixes*.
+- **Foreign downloads brought back to the brief (2026-12-14, gate green; device walk owed):** another
+  server's film or episode row opens its own detail page read from that server's rows on this device (no
+  server action; Remove and Play from disk only), and every foreign row, header and page draws the artwork its
+  download stored instead of a signed-in-server URL. Tracks and own rows still play on tap. DECISIONS.md
+  2026-12-14; `docs/features/account-switching.md` (Foreign downloads). Owed: the walk needs downloads from
+  two servers on the tablet (only one test server exists); the instrumented `ForeignDetailActionsTest` compiles
+  but has not run (the tablet refuses test APKs).
 - **Known issue — `:feature:auth` a11y debt:** the module left the a11y scaffolding allowlist when
   its first instrumented suite landed (the script works per module), but that suite covers only the
   saved-server cards, the saved-accounts screen and the Forget dialog. Login (error and progress

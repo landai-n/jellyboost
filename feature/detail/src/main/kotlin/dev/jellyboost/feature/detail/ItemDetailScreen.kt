@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.jellyboost.core.common.model.DownloadState
 import dev.jellyboost.core.common.model.JellyfinItem
 import dev.jellyboost.core.common.model.Person
 import dev.jellyboost.core.common.selection.ItemSelection
@@ -78,13 +79,14 @@ import dev.jellyboost.core.ui.R as CoreUiR
 /**
  * @param onPlay fires only for a **solo** play, at a position in Jellyfin ticks. In a SyncPlay group
  *   `ItemDetailViewModel.onPlay` sends the group a queue instead and the player is opened by the
- *   group's answer, so this never fires.
+ *   group's answer, so this never fires. The owner server is set only on another server's download
+ *   page, whose plays are from disk.
  */
 @Composable
 fun ItemDetailScreen(
     viewModel: ItemDetailViewModel,
     onItemClick: (JellyfinItem) -> Unit,
-    onPlay: (itemId: String, startPositionTicks: Long) -> Unit,
+    onPlay: (itemId: String, startPositionTicks: Long, ownerServerId: String?) -> Unit,
     onBack: () -> Unit,
     onHome: () -> Unit,
     onNavigateToItemId: (String) -> Unit,
@@ -103,14 +105,14 @@ fun ItemDetailScreen(
     val snackbarHostState = rememberDetailSnackbar(state.userMessage, leavingMessage, viewModel)
     // Back from another screen or the background: keep-forever and the notices may have changed meanwhile.
     LifecycleStartEffect(viewModel) {
-        viewModel.leaving.onStart()
+        viewModel.onScreenStart()
         onStopOrDispose {}
     }
 
     val currentOnPlay by rememberUpdatedState(onPlay)
     LaunchedEffect(viewModel) {
         viewModel.playRequests.collect { request ->
-            currentOnPlay(request.itemId, request.startPositionTicks)
+            currentOnPlay(request.itemId, request.startPositionTicks, request.ownerServerId)
         }
     }
 
@@ -136,7 +138,7 @@ fun ItemDetailScreen(
             isSelecting = isSelecting,
             selection = selectionState,
             favorite = state.item?.userData?.isFavorite,
-            showFavorite = state.item != null && layout != DetailLayout.WIDE,
+            showFavorite = state.item != null && layout != DetailLayout.WIDE && !state.isForeign,
             onSelection = viewModel::onSelection,
             onBack = onBack,
             onHome = onHome,
@@ -163,6 +165,29 @@ fun ItemDetailScreen(
  * group *and* something a group can play. The header labels itself from that.
  */
 private fun detailActions(
+    state: ItemDetailUiState,
+    activeGroup: SyncPlayGroupHandle?,
+    viewModel: ItemDetailViewModel,
+): DetailActionHandlers =
+    if (state.isForeign) {
+        foreignActions(state, viewModel)
+    } else {
+        signedInActions(state, activeGroup, viewModel)
+    }
+
+/** Another server's download: Play from disk, and Remove once it is finished; nothing that asks a server. */
+internal fun foreignActions(
+    state: ItemDetailUiState,
+    viewModel: ItemDetailViewModel,
+): DetailActionHandlers =
+    DetailActionHandlers(
+        onPlay = { state.playTarget?.let(viewModel::onPlay) },
+        onDownload = viewModel::onDownloadClick.takeIf { state.downloadState is DownloadState.Downloaded },
+        onToggleWatched = null,
+        onToggleFavorite = null,
+    )
+
+private fun signedInActions(
     state: ItemDetailUiState,
     activeGroup: SyncPlayGroupHandle?,
     viewModel: ItemDetailViewModel,
@@ -425,6 +450,7 @@ private fun DetailSections(
             onPlay = onPlay,
             selection = selection,
             onSelection = onSelection,
+            selectable = state.offersSelection,
         )
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -587,6 +613,7 @@ private data class EpisodeHandlers(
     val onPlay: (JellyfinItem) -> Unit,
     val selection: State<ItemSelection>,
     val onSelection: (SelectionIntent) -> Unit,
+    val selectable: Boolean,
 )
 
 /** The derived flag must stay per row, or toggling one episode invalidates all forty of a season. */
@@ -616,7 +643,7 @@ private fun SelectableEpisode(
             }
         },
         onPlay = { handlers.onPlay(episode) },
-        onLongClick = { handlers.onSelection(SelectionIntent.Toggle(id)) },
+        onLongClick = { handlers.onSelection(SelectionIntent.Toggle(id)) }.takeIf { handlers.selectable },
         selected = selected,
         strip = strip,
     )

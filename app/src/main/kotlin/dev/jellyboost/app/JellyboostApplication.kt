@@ -18,6 +18,7 @@ import dev.jellyboost.core.common.di.MainDispatcher
 import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.model.identity
 import dev.jellyboost.data.cache.BrowseCacheMaintenance
+import dev.jellyboost.data.cache.ItemEntityMapper
 import dev.jellyboost.data.downloads.DownloadedMetadataRefresher
 import dev.jellyboost.data.downloads.offline.DownloadedMediaProvider
 import dev.jellyboost.data.downloads.work.DownloadSessionTrigger
@@ -138,7 +139,9 @@ class JellyboostApplication :
                     },
                 )
                 add(
-                    DownloadedArtworkInterceptor { url ->
+                    DownloadedArtworkInterceptor(
+                        isStoredReference = { ItemEntityMapper.isStoredArtworkReference(it) },
+                    ) { url ->
                         withContext(ioDispatcher) { downloadedMedia.get().artworkFile(url) }
                     },
                 )

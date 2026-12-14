@@ -35,6 +35,7 @@
     <string name="downloads_usage_queue_label">Progression de la file d\'attente</string>
     <string name="downloads_queue_row_description">%1$s, %2$d%%, %3$s</string>
     <string name="downloads_action_delete">Supprimer le téléchargement</string>
+    <string name="downloads_action_open_details">Ouvrir les détails</string>
     <string name="downloads_action_cancel">Annuler le téléchargement</string>
     <string name="downloads_action_pause">Suspendre le téléchargement</string>
     <string name="downloads_action_resume">Reprendre le téléchargement</string>

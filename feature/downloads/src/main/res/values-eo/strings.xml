@@ -35,6 +35,7 @@
     <string name="downloads_usage_queue_label">Progreso de la atendovico</string>
     <string name="downloads_queue_row_description">%1$s, %2$d%%, %3$s</string>
     <string name="downloads_action_delete">Forigi elŝuton</string>
+    <string name="downloads_action_open_details">Open details</string>
     <string name="downloads_action_cancel">Nuligi elŝuton</string>
     <string name="downloads_action_pause">Paŭzigi elŝuton</string>
     <string name="downloads_action_resume">Daŭrigi elŝuton</string>

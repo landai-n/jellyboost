@@ -18,6 +18,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
+import androidx.navigation.toRoute
 import dev.jellyboost.core.common.Routes
 import dev.jellyboost.core.common.model.CollectionKind
 import dev.jellyboost.core.common.model.ItemType
@@ -166,6 +167,9 @@ internal fun JellyfinNavHost(
         composable<Routes.Downloads> {
             DownloadsScreen(
                 viewModel = hiltViewModel(),
+                onOpenDetails = { itemId, ownerServerId ->
+                    navController.navigate(Routes.ItemDetail(itemId = itemId, serverId = ownerServerId))
+                },
                 onPlay = { itemId, startPositionTicks, item, ownerServerId ->
                     // A wiped cache row leaves the kind unknowable, and only then does the video
                     // route act as the fallback.
@@ -257,18 +261,24 @@ internal fun JellyfinNavHost(
             )
         }
 
-        composable<Routes.ItemDetail> {
+        composable<Routes.ItemDetail> { entry ->
+            // Another server's page stays inside that server's rows: every link out of it carries the owner.
+            val owner = entry.toRoute<Routes.ItemDetail>().serverId
             ItemDetailScreen(
                 viewModel = hiltViewModel(),
-                onItemClick = { item -> navController.navigateToItem(item) },
-                onPlay = { itemId, startPositionTicks ->
+                onItemClick = { item -> itemRoute(item, owner)?.let { navController.navigate(it) } },
+                onPlay = { itemId, startPositionTicks, ownerServerId ->
                     navController.navigate(
-                        Routes.Player(itemId = itemId, startPositionTicks = startPositionTicks),
+                        Routes.Player(
+                            itemId = itemId,
+                            startPositionTicks = startPositionTicks,
+                            serverId = ownerServerId,
+                        ),
                     )
                 },
                 onBack = { navController.popBackStack() },
                 onHome = { navController.navigateHome() },
-                onNavigateToItemId = { id -> navController.navigate(Routes.ItemDetail(id)) },
+                onNavigateToItemId = { id -> navController.navigate(Routes.ItemDetail(id, owner)) },
             )
         }
 
@@ -484,16 +494,27 @@ private fun NavController.navigateToLibrary(library: LibraryView) {
     }
 }
 
-/**
- * The one place an item click becomes a destination. A track with no `albumId` deliberately does
- * nothing rather than opening a broken album page.
- */
 private fun NavController.navigateToItem(item: JellyfinItem) {
-    when (item.type) {
-        ItemType.MUSIC_ALBUM -> navigate(Routes.AlbumDetail(item.id))
-        ItemType.MUSIC_ARTIST -> navigate(Routes.ArtistDetail(item.id))
-        ItemType.PLAYLIST -> navigate(Routes.PlaylistDetail(item.id))
-        ItemType.AUDIO -> item.albumId?.let { albumId -> navigate(Routes.AlbumDetail(albumId)) }
-        else -> navigate(Routes.ItemDetail(item.id))
-    }
+    itemRoute(item, ownerServerId = null)?.let { navigate(it) }
 }
+
+/**
+ * The one place an item click becomes a destination. A track with no `albumId` deliberately goes
+ * nowhere rather than to a broken album page. Inside another server's download page only that
+ * server's item details are reachable: the music pages read the signed-in server.
+ */
+internal fun itemRoute(
+    item: JellyfinItem,
+    ownerServerId: String?,
+): Any? =
+    when {
+        ownerServerId != null ->
+            Routes.ItemDetail(item.id, ownerServerId).takeIf { item.type in FOREIGN_DETAIL_TYPES }
+        item.type == ItemType.MUSIC_ALBUM -> Routes.AlbumDetail(item.id)
+        item.type == ItemType.MUSIC_ARTIST -> Routes.ArtistDetail(item.id)
+        item.type == ItemType.PLAYLIST -> Routes.PlaylistDetail(item.id)
+        item.type == ItemType.AUDIO -> item.albumId?.let { albumId -> Routes.AlbumDetail(albumId) }
+        else -> Routes.ItemDetail(item.id)
+    }
+
+private val FOREIGN_DETAIL_TYPES = setOf(ItemType.MOVIE, ItemType.SERIES, ItemType.SEASON, ItemType.EPISODE)

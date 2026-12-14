@@ -93,9 +93,14 @@ object Routes {
         val libraryId: String,
     )
 
+    /**
+     * @param serverId set only for a download of a server **other than the signed-in one**: the page is read
+     *   from that server's rows on this device, and offers nothing that would ask a server.
+     */
     @Serializable
     data class ItemDetail(
         val itemId: String,
+        val serverId: String? = null,
     )
 
     /**

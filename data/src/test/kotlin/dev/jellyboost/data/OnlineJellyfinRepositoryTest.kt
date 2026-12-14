@@ -465,7 +465,7 @@ class OnlineJellyfinRepositoryTest {
         }
 
     @Test
-    fun `getEpisodes filters the series request down to one season and asks for overviews`() =
+    fun `getEpisodes filters the series request down to one season and asks for overviews and tracks`() =
         runTest {
             val seasonId = UUID.randomUUID()
             val request = slot<GetEpisodesRequest>()
@@ -478,7 +478,7 @@ class OnlineJellyfinRepositoryTest {
             request.captured.seriesId shouldBe moviesLibraryId
             request.captured.seasonId shouldBe seasonId
             request.captured.fields!! shouldContainExactly
-                listOf(ItemFields.PRIMARY_IMAGE_ASPECT_RATIO, ItemFields.OVERVIEW)
+                listOf(ItemFields.PRIMARY_IMAGE_ASPECT_RATIO, ItemFields.OVERVIEW, ItemFields.MEDIA_STREAMS)
             request.captured.enableUserData shouldBe true
         }
 

@@ -103,3 +103,135 @@ internal data class JellyboostPruneKeepForeverStatesDto(
 internal data class JellyboostPruneKeepForeverStatesRequestDto(
     @SerialName("ItemIds") val itemIds: List<String>,
 )
+
+/** `GET /Jellyboost/Releases/{itemId}` and the item a search answers with. */
+@Serializable
+internal data class JellyboostReleasesItemDto(
+    val itemId: String,
+    val fileCount: Int = 0,
+    val archivedCount: Int = 0,
+    val source: String = "none",
+    val ladder: String = "standard",
+    val ladderLanguage: String? = null,
+    val dubLanguages: List<String>? = null,
+    val subLanguages: List<String>? = null,
+    val betterTiers: List<Int> = emptyList(),
+    val summary: JellyboostReleasesSummaryDto = JellyboostReleasesSummaryDto(),
+    val preparing: JellyboostReleasesPreparingDto? = null,
+    val items: List<JellyboostReleasesTierDto> = emptyList(),
+)
+
+/** [byTier] is keyed "1" to "6". */
+@Serializable
+internal data class JellyboostReleasesSummaryDto(
+    val known: Int = 0,
+    val unknown: Int = 0,
+    val worstTier: Int? = null,
+    val canImprove: Boolean = false,
+    val activeWalks: Int = 0,
+    val byTier: Map<String, Int> = emptyMap(),
+)
+
+@Serializable
+internal data class JellyboostReleasesPreparingDto(
+    val phase: String = "",
+    val files: Int = 0,
+    val filesReady: Int = 0,
+)
+
+@Serializable
+internal data class JellyboostReleasesTierDto(
+    val kind: String = "",
+    val title: String? = null,
+    val tier: Int? = null,
+    val effectiveTier: Int? = null,
+    val dubStatus: String? = null,
+    val walk: JellyboostReleasesWalkDto? = null,
+)
+
+@Serializable
+internal data class JellyboostReleasesWalkDto(
+    val id: Long = 0,
+    val status: String = "",
+    val active: Boolean = false,
+    val startTier: Int? = null,
+    val currentTier: Int? = null,
+    val progress: Double? = null,
+)
+
+/** `POST /Jellyboost/Releases/{itemId}/Search`. */
+@Serializable
+internal data class JellyboostReleasesSearchDto(
+    val started: Int = 0,
+    val alreadyRunning: Int = 0,
+    val nothingBetter: Int = 0,
+    val item: JellyboostReleasesItemDto,
+)
+
+/** `DELETE /Jellyboost/Releases/{itemId}/Search`. */
+@Serializable
+internal data class JellyboostReleasesCancelDto(
+    val cancelled: Int = 0,
+)
+
+/** `POST /Jellyboost/Releases/{itemId}/OutOfSync`: each thing put back, [status] reverted, reverting or dry-run. */
+@Serializable
+internal data class JellyboostReleasesRevertDto(
+    val reverted: List<JellyboostReleasesRevertedDto>? = null,
+)
+
+@Serializable
+internal data class JellyboostReleasesRevertedDto(
+    val kind: String = "",
+    val language: String? = null,
+    val status: String = "",
+)
+
+/** `GET /Jellyboost/Discover/Missing/{itemId}`. */
+@Serializable
+internal data class JellyboostMissingDto(
+    val canRequest: Boolean = false,
+    val episodesKnown: Boolean = false,
+    val seasons: List<JellyboostMissingSeasonDto> = emptyList(),
+)
+
+@Serializable
+internal data class JellyboostMissingSeasonDto(
+    val seasonNumber: Int,
+    val name: String? = null,
+    val episodeCount: Int = 0,
+    val missingCount: Int = 0,
+    val state: String = "",
+    val progress: Double? = null,
+    val episodes: List<JellyboostMissingEpisodeDto>? = null,
+)
+
+/** [airDate] is an ISO date (`2025-10-08`), `null` when TMDB has none. */
+@Serializable
+internal data class JellyboostMissingEpisodeDto(
+    val season: Int,
+    val episode: Int,
+    val name: String? = null,
+    val airDate: String? = null,
+    val state: String = "",
+    val progress: Double? = null,
+)
+
+/** `POST /Jellyboost/Discover/Missing/{itemId}/Request`, camelCase as the server's own property names. */
+@Serializable
+internal data class JellyboostMissingRequestDto(
+    val seasons: List<Int>,
+    val episodes: List<JellyboostMissingEpisodeRefDto>,
+)
+
+@Serializable
+internal data class JellyboostMissingEpisodeRefDto(
+    val season: Int,
+    val episode: Int,
+)
+
+/** The `{message}` answer of the Discover routes. */
+@Serializable
+internal data class JellyboostMessageDto(
+    val message: String? = null,
+)

@@ -67,6 +67,13 @@ data class JellyfinItem(
      * it is played from disk or not at all, and nothing about it is reported. `null` everywhere else.
      */
     val ownerServerId: String? = null,
+    /**
+     * The languages of the first media source's audio tracks, as ISO 639-1 codes in track order, each once;
+     * `null` when the answer named no tracks (a lean list request, a folder).
+     */
+    val audioLanguages: List<String>? = null,
+    /** As [audioLanguages], for subtitles; forced subtitles are left out. Empty: the file has none. */
+    val subtitleLanguages: List<String>? = null,
 ) {
     val displayTitle: String
         get() = if (type == ItemType.EPISODE) seriesName ?: name else name

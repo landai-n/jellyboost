@@ -161,10 +161,8 @@ internal class PlaybackReporter
             val key = source.itemId.toString()
             if (!guard.stillCurrent(key)) {
                 Timber.w("Refusing a stop for %s: it opened under another session", source.itemId)
-                guard.closed(key)
                 return
             }
-            guard.closed(key)
             // Another item's reading (an intro queued ahead of this one) is no evidence about this item at all,
             // not even that it ended.
             val foreign = !snapshot.isOf(source)
@@ -245,9 +243,7 @@ internal class PlaybackReporter
         ) {
             if (intro.isForeignDownload) return
             val key = intro.itemId.toString()
-            val current = guard.stillCurrent(key)
-            guard.closed(key)
-            if (!current) {
+            if (!guard.stillCurrent(key)) {
                 Timber.w("Refusing an intro stop for %s: it opened under another session", intro.itemId)
                 return
             }
@@ -424,9 +420,7 @@ internal class PlaybackReporter
             hasEnded: Boolean,
         ) {
             val key = target.itemId.toString()
-            val current = guard.stillCurrent(key)
-            guard.closed(key)
-            if (!current) return
+            if (!guard.stillCurrent(key)) return
             val reportedTicks = if (hasEnded) target.runTimeTicks else positionTicks
             target.serverTarget(reportedTicks)?.let { sendStopReport(it, reportedTicks) }
             stopMusicTranscoding(target)

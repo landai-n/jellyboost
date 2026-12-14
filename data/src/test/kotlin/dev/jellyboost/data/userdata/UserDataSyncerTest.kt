@@ -475,6 +475,60 @@ class UserDataSyncerTest {
 
     // ---- helpers ----------------------------------------------------------------------------
 
+    // ---- what the row changed ---------------------------------------------------------------
+
+    @Test
+    fun `a position-only offline row pushes the position and leaves played and favourite to the server`() =
+        runTest {
+            val stale = row(playbackPositionTicks = 30_000_000_000L, lastPlayedDate = now)
+            pending(stale.copy(dirtyFields = UserDataEntity.POSITION))
+            serverUserData(lastPlayedDate = now.minusSeconds(3_600), played = true, isFavorite = true)
+            coEvery { userDataDao.adoptUnchangedFields(any(), any(), any(), any(), any(), any(), any()) } returns 1
+            val pushed = slot<UpdateUserItemDataDto>()
+            coEvery { itemsApi.updateItemUserData(itemUuid, userId, capture(pushed)) } returns userDataResponse()
+
+            syncer.sync(identity) shouldBe SyncOutcome.DRAINED
+
+            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { playStateApi.markUnplayedItem(any(), any()) }
+            coVerify(exactly = 0) { userLibraryApi.markFavoriteItem(any(), any()) }
+            coVerify(exactly = 0) { userLibraryApi.unmarkFavoriteItem(any(), any()) }
+            pushed.captured.playbackPositionTicks shouldBe 30_000_000_000L
+            pushed.captured.played shouldBe true
+            pushed.captured.isFavorite shouldBe true
+            coVerifyOrder {
+                userDataDao.adoptUnchangedFields(itemUuid, userId, now, true, true, 30_000_000_000L, now)
+                userDataDao.clearPendingSync(itemUuid, userId, now)
+            }
+        }
+
+    @Test
+    fun `a favourite-only row goes through the favourite endpoint alone`() =
+        runTest {
+            pending(row(isFavorite = true).copy(dirtyFields = UserDataEntity.FAVORITE))
+            serverUserData(lastPlayedDate = now.minusSeconds(3_600), played = true)
+            coEvery { userDataDao.adoptUnchangedFields(any(), any(), any(), any(), any(), any(), any()) } returns 1
+
+            syncer.sync(identity) shouldBe SyncOutcome.DRAINED
+
+            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(itemUuid, userId) }
+            coVerify(exactly = 0) { playStateApi.markUnplayedItem(any(), any()) }
+            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+        }
+
+    @Test
+    fun `a row written before the mask existed is still pushed whole`() =
+        runTest {
+            pending(row(playbackPositionTicks = 5L, lastPlayedDate = now))
+            serverUserData(lastPlayedDate = now.minusSeconds(3_600), played = true, isFavorite = true)
+
+            syncer.sync(identity) shouldBe SyncOutcome.DRAINED
+
+            coVerify(exactly = 1) { playStateApi.markUnplayedItem(itemUuid, userId) }
+            coVerify(exactly = 1) { userLibraryApi.unmarkFavoriteItem(itemUuid, userId) }
+            coVerify(exactly = 0) { userDataDao.adoptUnchangedFields(any(), any(), any(), any(), any(), any(), any()) }
+        }
+
     private fun pending(vararg rows: UserDataEntity) {
         coEvery { userDataDao.getPendingSync(serverId, userId) } returns rows.toList()
     }

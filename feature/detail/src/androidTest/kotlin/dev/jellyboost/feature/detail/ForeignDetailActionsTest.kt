@@ -43,7 +43,8 @@ class ForeignDetailActionsTest {
 
         action(R.string.detail_download_remove).assertDoesNotExist()
         action(R.string.detail_download).assertDoesNotExist()
-        action(R.string.detail_mark_watched).assertExists()
+        // No finished download, no row to name the account a watched state would be written for.
+        action(R.string.detail_mark_watched).assertDoesNotExist()
     }
 
     @Test

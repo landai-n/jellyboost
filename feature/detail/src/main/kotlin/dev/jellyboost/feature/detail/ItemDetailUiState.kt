@@ -59,10 +59,11 @@ data class ItemDetailUiState(
     val offersSelection: Boolean get() = !isForeign
 
     /**
-     * Watched and the favourite heart. A foreign series or season has no download row of its own to name the
-     * account they would be written for, so they are absent there.
+     * Watched and the favourite heart. On a foreign page they need the download row that names the account
+     * they are written for: a series or season has none, and a removed download no longer has one.
      */
-    val offersWatchState: Boolean get() = !isForeign || !isDownloadContainer
+    val offersWatchState: Boolean
+        get() = !isForeign || (!isDownloadContainer && downloadState is DownloadState.Downloaded)
 
     /**
      * A series or season is a container: Play must resolve to an episode. A season falls back to its
@@ -103,6 +104,10 @@ data class ItemDetailUiState(
                 else -> listOf(item.id)
             }
 }
+
+/** The heart in the overlay nav: every layout but the wide one, whose action row carries it instead. */
+internal fun ItemDetailUiState.overlaysFavorite(layout: DetailLayout): Boolean =
+    item != null && layout != DetailLayout.WIDE && offersWatchState
 
 /**
  * Case order is load-bearing — it is what the button should offer next. The *Downloading* progress

@@ -16,7 +16,7 @@ class DownloadOwnerUserDataSqlTest {
     private val db = JdbcSqlite()
 
     @BeforeEach
-    fun schema() = db.createSchema(version = 16)
+    fun schema() = db.createSchema(version = 17)
 
     @AfterEach
     fun close() = db.close()
@@ -80,6 +80,27 @@ class DownloadOwnerUserDataSqlTest {
         db.execNamed(UserDataSql.DELETE_SYNCED_OF_ITEMS, mapOf("serverId" to SERVER_B, "itemIds" to ITEM))
 
         pending(SERVER_B, USER_B) shouldContainExactly listOf(listOf(ITEM))
+    }
+
+    @Test
+    fun `a settled row forgets which fields it changed, and a newer write keeps them`() {
+        db.exec(
+            "INSERT INTO user_data (itemId, userId, serverId, played, isFavorite, playbackPositionTicks, " +
+                "toBeSynced, updatedAt, dirtyFields) VALUES (?, ?, ?, 0, 1, 0, 1, 5, 2), (?, ?, ?, 0, 0, 9, 1, 50, 4)",
+            ITEM,
+            USER_B,
+            SERVER_B,
+            OTHER_ITEM,
+            USER_B,
+            SERVER_B,
+        )
+
+        db.execNamed(UserDataSql.CLEAR_PENDING, mapOf("itemId" to ITEM, "userId" to USER_B, "syncedAt" to 5))
+        db.execNamed(UserDataSql.CLEAR_PENDING, mapOf("itemId" to OTHER_ITEM, "userId" to USER_B, "syncedAt" to 5))
+
+        db.rows("SELECT itemId, toBeSynced, dirtyFields FROM user_data ORDER BY updatedAt").map { row ->
+            row.map { it.toString() }
+        } shouldContainExactly listOf(listOf(ITEM, "0", "0"), listOf(OTHER_ITEM, "1", "4"))
     }
 
     private fun ownersRows(serverId: String): List<List<Any?>> =

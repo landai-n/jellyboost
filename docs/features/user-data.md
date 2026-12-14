@@ -242,11 +242,16 @@ The comparison is the local `updatedAt` against the server's `lastPlayedDate`, d
 two `lastPlayedDate`s: a favourite toggle never touches `lastPlayedDate`, so comparing those would
 make every offline favourite lose to a film watched last week. Both go through `SdkDateTime`.
 
-A push sends the **whole row** — `markPlayedItem`/`markUnplayedItem`, then the favourite endpoints,
-then `updateItemUserData` with the full desired state, in that order (`markPlayedItem` clears the
-server's resume position, so the position has to be asserted after it). The worker cannot know which
-operation produced a pending row, because an offline session batches several into one. See
-`DECISIONS.md`, 2026-07-29.
+A push sends what the row **changed** — `UserDataEntity.dirtyFields` (schema v17), the union of the
+fields every local write since the last sync touched (played, favourite, position; marking watched
+also counts the position it clears). Only changed fields go through `markPlayedItem`/`markUnplayedItem`
+and the favourite endpoints; then `updateItemUserData` carries the full state with the server's
+just-fetched values for every field the row did not change (`mergedOver`), in that order
+(`markPlayedItem` clears the server's resume position, so the position has to be asserted after it).
+Those server values are written back to the row (`adoptUnchangedFields`, guarded on `updatedAt`) before
+the flag is cleared, which also resets the mask. A pending row written before v17 (mask `0`) is pushed
+whole, as every row was before. The immediate push of an online write is unchanged: it sends only its
+own request. See `DECISIONS.md`, 2026-07-29 and 2026-12-14.
 
 One row failing never abandons the rest; the rows that succeeded are already clear and do not come
 back on the retry.

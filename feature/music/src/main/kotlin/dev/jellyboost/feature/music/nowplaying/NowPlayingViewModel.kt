@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -33,8 +34,9 @@ class NowPlayingViewModel
         private val controller: MusicController,
         private val userDataRepository: UserDataRepository,
         private val repository: JellyfinRepository,
+        private val localCopies: JellyfinRepository.LocalCopies,
     ) : ViewModel() {
-        /** Local user-data changes seen since this screen started collecting. */
+        /** Local user-data changes seen since this screen started collecting, by [favoriteKey]. */
         private val favoriteOverrides = MutableStateFlow<Map<String, UserData>>(emptyMap())
 
         /**
@@ -59,6 +61,7 @@ class NowPlayingViewModel
                 }
             }
             observeTrackChangesForLyrics()
+            observeForeignTrackOwnerState()
         }
 
         fun togglePlayPause() = controller.togglePlayPause()
@@ -88,9 +91,40 @@ class NowPlayingViewModel
             to: Int,
         ) = controller.moveItem(from, to)
 
+        /**
+         * Another server's downloaded track is written for the account that downloaded it, and its heart patched
+         * from that write: such writes are not on [UserDataRepository.changes].
+         */
         fun toggleFavorite() {
             val item = uiState.value.track ?: return
-            viewModelScope.launch { userDataRepository.setFavorite(item.id, !item.userData.isFavorite) }
+            val favorite = !item.userData.isFavorite
+            val owner = item.ownerServerId
+            viewModelScope.launch {
+                if (owner == null) {
+                    userDataRepository.setFavorite(item.id, favorite)
+                    return@launch
+                }
+                val change = UserDataRepository.Write.Favorite(favorite)
+                val written = userDataRepository.writeForDownloadOwner(owner, item.id, change)
+                if (written is AppResult.Success) favoriteOverrides.update { it + (item.favoriteKey to written.value) }
+            }
+        }
+
+        /** The queue snapshot carries the download's cached state; the downloader's own row may be newer. */
+        private fun observeForeignTrackOwnerState() {
+            viewModelScope.launch {
+                controller.state
+                    .map { state -> (state as? MusicPlaybackState.Active)?.currentItem }
+                    .map { track -> track?.takeIf { it.ownerServerId != null } }
+                    .distinctUntilChangedBy { it?.favoriteKey }
+                    .collect { track ->
+                        val owner = track?.ownerServerId ?: return@collect
+                        val stored = (localCopies.of(owner).getItem(track.id) as? AppResult.Success)?.value
+                        if (stored?.available == true) {
+                            favoriteOverrides.update { it + (track.favoriteKey to stored.userData) }
+                        }
+                    }
+            }
         }
 
         /**

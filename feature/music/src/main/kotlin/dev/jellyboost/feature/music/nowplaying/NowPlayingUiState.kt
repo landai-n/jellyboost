@@ -38,7 +38,14 @@ data class NowPlayingUiState(
 }
 
 /**
- * @param favoriteOverrides itemId → the newest [UserData] this app itself has written. A queue
+ * The key a track's [UserData] override is filed under: another server's download under its server too, so the
+ * signed-in account's change to an item of the same id never lands on it.
+ */
+internal val JellyfinItem.favoriteKey: String
+    get() = ownerServerId?.let { owner -> "$owner/$id" } ?: id
+
+/**
+ * @param favoriteOverrides [favoriteKey] → the newest [UserData] this app itself has written. A queue
  *   snapshot may be minutes old by the time a favourite toggled elsewhere reaches it.
  * @param lyricsByTrackId a `null` value means "fetched, the server has none"; a **missing key**
  *   means "not fetched yet". Both read the same here.
@@ -55,7 +62,7 @@ internal fun MusicPlaybackState.toNowPlayingUiState(
                 if (favoriteOverrides.isEmpty()) {
                     queue
                 } else {
-                    queue.map { item -> favoriteOverrides[item.id]?.let { item.copy(userData = it) } ?: item }
+                    queue.map { item -> favoriteOverrides[item.favoriteKey]?.let { item.copy(userData = it) } ?: item }
                 }
             val track = patchedQueue.getOrNull(currentIndex)
             NowPlayingUiState(

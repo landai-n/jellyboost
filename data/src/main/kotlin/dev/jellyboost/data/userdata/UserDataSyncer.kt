@@ -60,8 +60,10 @@ internal enum class SyncResolution {
  * a film watched last week. A server row with no `lastPlayedDate` is never newer; a tie goes to the
  * server, since adopting is idempotent and pushing is a wasted round trip.
  *
- * A push asserts the **whole** row: an offline session may have batched several operations into it,
- * so the worker cannot know which one produced the pending flag.
+ * A push asserts what the row **changed** ([UserDataEntity.dirtyFields]: an offline session may have
+ * batched several operations into it) and takes the fields it did not change from the server state it has
+ * just fetched, since the row may have been started from an older copy of it — a stale cache, or a
+ * download's blob. A row written before the mask existed is pushed whole, as it always was.
  *
  * A drain belongs to one [SessionIdentity] and reads that identity's rows only. The client may be
  * re-pointed at another server mid-drain, and an answer from that server — a `404` above all — says
@@ -138,7 +140,7 @@ internal class UserDataSyncer
 
             return when {
                 server != null && server.isNewerThan(row) -> adopt(row, server)
-                else -> push(identity, row)
+                else -> push(identity, row, server)
             }
         }
 
@@ -175,9 +177,11 @@ internal class UserDataSyncer
         private suspend fun push(
             identity: SessionIdentity,
             row: UserDataEntity,
+            server: UserItemDataDto?,
         ): SyncResolution {
+            val merged = row.mergedOver(server)
             val pushed =
-                requestAs(identity) { runCatchingApi { apiClient.pushUserData(row) } }
+                requestAs(identity) { runCatchingApi { apiClient.pushUserData(merged) } }
                     ?: return SyncResolution.STOPPED
 
             return when (pushed) {
@@ -188,11 +192,28 @@ internal class UserDataSyncer
                     }
 
                 is AppResult.Success -> {
+                    if (merged != row) adoptUnchangedFields(merged)
                     // Guarded on `updatedAt`: a local write that landed mid-flight keeps its flag.
                     userDataDao.clearPendingSync(row.itemId, row.userId, row.updatedAt)
                     Timber.i("Pushed the local user data for %s (it was newer)", row.itemId)
                     SyncResolution.PUSHED
                 }
+            }
+        }
+
+        private suspend fun adoptUnchangedFields(merged: UserDataEntity) {
+            val written =
+                userDataDao.adoptUnchangedFields(
+                    itemId = merged.itemId,
+                    userId = merged.userId,
+                    syncedAt = merged.updatedAt,
+                    played = merged.played,
+                    isFavorite = merged.isFavorite,
+                    positionTicks = merged.playbackPositionTicks,
+                    lastPlayedDate = merged.lastPlayedDate,
+                )
+            if (written > 0) {
+                eventBus.emit(UserDataChange(itemId = merged.itemId.toString(), userData = merged.toDomain()))
             }
         }
 

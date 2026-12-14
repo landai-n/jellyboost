@@ -2,9 +2,13 @@ package dev.jellyboost.data.userdata
 
 import dev.jellyboost.core.common.model.UserData
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -34,12 +38,31 @@ class UserDataEventBus
         /** In the order they were written. */
         val changes: SharedFlow<UserDataChange> = mutableChanges.asSharedFlow()
 
+        private val ownerChanges =
+            MutableSharedFlow<Pair<UUID, UserDataChange>>(
+                replay = 0,
+                extraBufferCapacity = CHANGE_BUFFER,
+                onBufferOverflow = BufferOverflow.DROP_OLDEST,
+            )
+
+        /** Writes filed for the account that downloaded an item of [serverId], never the signed-in one's. */
+        fun downloadOwnerChanges(serverId: UUID): Flow<UserDataChange> =
+            ownerChanges.filter { (server, _) -> server == serverId }.map { (_, change) -> change }
+
         /**
          * Never blocks the write path; on overflow the oldest change is dropped and the affected
          * screen keeps the value it had until its next load.
          */
         fun emit(change: UserDataChange) {
             mutableChanges.tryEmit(change)
+        }
+
+        /** [emit]'s counterpart for [downloadOwnerChanges]. */
+        fun emitForDownloadOwner(
+            serverId: UUID,
+            change: UserDataChange,
+        ) {
+            ownerChanges.tryEmit(serverId to change)
         }
 
         private companion object {

@@ -14,6 +14,10 @@ import java.util.UUID
  * [toBeSynced] marks a row the server has not accepted yet. `UserDataSyncWorker` drains those rows
  * (most-recent-wins), and the download-delete cascade keeps a `UserDataEntity` only while the flag is set.
  *
+ * @property dirtyFields which of [PLAYED], [FAVORITE] and [POSITION] this device changed since the row was last
+ *   synced: the drain pushes those and takes the rest from the server, since a pending row may have been started
+ *   from an older copy of the server's state. `0` on a pending row means it was written before the column existed
+ *   (v17), and every field is pushed, as it was then.
  * @property serverId the server [userId] belongs to. Not part of the key — a user id is a random GUID, so
  *   it already names its server — but the pending drain filters on it: a row may only ever be pushed to the
  *   server it was written against.
@@ -39,4 +43,13 @@ data class UserDataEntity(
     val toBeSynced: Boolean = false,
     /** The local half of most-recent-wins. */
     val updatedAt: Instant,
-)
+    @ColumnInfo(defaultValue = "0")
+    val dirtyFields: Int = 0,
+) {
+    companion object {
+        const val PLAYED = 1
+        const val FAVORITE = 2
+        const val POSITION = 4
+        const val ALL_FIELDS = PLAYED or FAVORITE or POSITION
+    }
+}

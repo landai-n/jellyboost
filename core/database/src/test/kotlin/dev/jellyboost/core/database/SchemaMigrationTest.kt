@@ -362,6 +362,31 @@ class SchemaMigrationTest {
         (tables(15) - "users").forEach { table -> columns(16, table) shouldBe columns(15, table) }
     }
 
+    @Test
+    fun `v16 to v17 adds the changed-fields column to user_data and touches nothing else`() {
+        val before = columns(16, "user_data")
+        val after = columns(17, "user_data")
+
+        (after.keys - before.keys) shouldContainExactly setOf("dirtyFields")
+        (before.keys - after.keys).shouldBeEmpty()
+        before.forEach { (name, column) -> after.getValue(name) shouldBe column }
+    }
+
+    @Test
+    fun `dirtyFields is NOT NULL with a zero default, the legacy every-field reading of a pending row`() {
+        val column = columns(17, "user_data").getValue("dirtyFields")
+
+        column.affinity shouldBe "INTEGER"
+        column.notNull shouldBe true
+        column.defaultValue shouldBe "0"
+    }
+
+    @Test
+    fun `v17 adds no table, removes none and changes no other table's columns`() {
+        tables(17) shouldContainExactly tables(16)
+        (tables(16) - "user_data").forEach { table -> columns(17, table) shouldBe columns(16, table) }
+    }
+
     private fun schema(version: Int): JsonObject {
         val file = File(SCHEMA_DIR, "$version.json")
         check(file.exists()) { "No exported schema at ${file.absolutePath}; run a build first." }

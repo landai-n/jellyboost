@@ -4,11 +4,13 @@ import app.cash.turbine.test
 import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.DownloadState
+import dev.jellyboost.core.common.model.JellyfinItem
 import dev.jellyboost.core.common.model.UserData
 import dev.jellyboost.core.common.selection.SelectionIntent
 import dev.jellyboost.core.common.syncplay.SyncPlayGroupHandle
 import dev.jellyboost.data.downloads.DownloadServers
 import dev.jellyboost.data.downloads.model.DownloadKey
+import dev.jellyboost.data.userdata.UserDataChange
 import dev.jellyboost.data.userdata.UserDataRepository
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
@@ -171,25 +173,34 @@ internal class ItemDetailForeignTest : ItemDetailViewModelFixture() {
         }
 
     @Test
-    fun `coming back to the page re-reads what the player wrote for the owner`() =
+    fun `a write for the owner landing after the page loaded reaches it without a reload`() =
         runTest(dispatcher) {
             coEvery { local.getItem(ITEM_ID) } returns AppResult.Success(movie)
 
             val model = viewModel(ownerServerId = OWNER)
             advanceUntilIdle()
             model.onScreenStart()
-            advanceUntilIdle()
-            coVerify(exactly = 1) { local.getItem(ITEM_ID) }
-
-            val resumed = movie.copy(userData = UserData(playbackPositionTicks = RESUME_TICKS))
-            coEvery { local.getItem(ITEM_ID) } returns AppResult.Success(resumed)
-            model.onScreenStart()
+            ownerChanges.emit(UserDataChange(ITEM_ID, UserData(playbackPositionTicks = RESUME_TICKS)))
             advanceUntilIdle()
 
             model.uiState.value.item
                 ?.userData
                 ?.playbackPositionTicks shouldBe RESUME_TICKS
-            model.uiState.value.isLoading shouldBe false
+            model.uiState.value.playTarget
+                ?.let(::playbackStartTicks) shouldBe RESUME_TICKS
+            coVerify(exactly = 1) { local.getItem(ITEM_ID) }
+            verify { userDataRepository.downloadOwnerChanges(OWNER) }
+        }
+
+    @Test
+    fun `the signed-in server's page never follows the owner feed`() =
+        runTest(dispatcher) {
+            coEvery { repository.getItem(ITEM_ID) } returns AppResult.Success(movie)
+
+            viewModel()
+            advanceUntilIdle()
+
+            verify(exactly = 0) { userDataRepository.downloadOwnerChanges(any()) }
         }
 
     @Test
@@ -285,15 +296,38 @@ internal class ItemDetailForeignTest : ItemDetailViewModelFixture() {
     @Test
     fun `a foreign film or episode offers watched and the heart where an own page does, a container neither`() {
         for (item in listOf(movie, episode)) {
-            val actions = foreignActions(ItemDetailUiState(item = item, ownerServerId = OWNER))
+            val state = foreignPage(item)
+            val actions = foreignActions(state)
             actions.onToggleWatched.shouldNotBeNull()
             actions.onToggleFavorite.shouldNotBeNull()
+            state.overlaysFavorite(DetailLayout.COMPACT) shouldBe true
+            state.overlaysFavorite(DetailLayout.MEDIUM) shouldBe true
+            state.overlaysFavorite(DetailLayout.WIDE) shouldBe false
         }
         for (item in listOf(series, season)) {
-            val actions = foreignActions(ItemDetailUiState(item = item, ownerServerId = OWNER))
+            val state = foreignPage(item)
+            val actions = foreignActions(state)
             actions.onToggleWatched.shouldBeNull()
             actions.onToggleFavorite.shouldBeNull()
+            DetailLayout.entries.forEach { layout -> state.overlaysFavorite(layout) shouldBe false }
         }
+    }
+
+    @Test
+    fun `once its download is removed a foreign page offers no watched or heart`() {
+        val removed = foreignPage(movie).copy(downloadState = DownloadState.NotDownloaded)
+
+        removed.offersWatchState shouldBe false
+        foreignActions(removed).onToggleWatched.shouldBeNull()
+        DetailLayout.entries.forEach { layout -> removed.overlaysFavorite(layout) shouldBe false }
+    }
+
+    @Test
+    fun `the signed-in server's page keeps the overlay heart off the wide layout only`() {
+        val own = ItemDetailUiState(item = movie)
+
+        own.overlaysFavorite(DetailLayout.COMPACT) shouldBe true
+        own.overlaysFavorite(DetailLayout.WIDE) shouldBe false
     }
 
     @Test
@@ -325,6 +359,9 @@ internal class ItemDetailForeignTest : ItemDetailViewModelFixture() {
             coVerify(exactly = 0) { local.getItem(any()) }
             verify(exactly = 0) { downloads.observeStatesOf(any()) }
         }
+
+    private fun foreignPage(item: JellyfinItem) =
+        ItemDetailUiState(item = item, ownerServerId = OWNER, downloadState = DownloadState.Downloaded)
 
     private fun foreignActions(state: ItemDetailUiState) =
         foreignActions(state, onPlay = {}, onDownload = {}, onToggleWatched = {}, onToggleFavorite = {})

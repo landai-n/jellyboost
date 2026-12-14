@@ -20,6 +20,10 @@ internal object UserDataSql {
     const val DELETE_SYNCED_OF_ITEMS =
         "DELETE FROM user_data WHERE serverId = :serverId AND itemId IN (:itemIds) AND toBeSynced = 0"
 
+    const val CLEAR_PENDING =
+        "UPDATE user_data SET toBeSynced = 0, dirtyFields = 0 " +
+            "WHERE itemId = :itemId AND userId = :userId AND updatedAt <= :syncedAt"
+
     const val PENDING_SYNC =
         "SELECT * FROM user_data WHERE serverId = :serverId AND userId = :userId AND toBeSynced = 1 " +
             "ORDER BY updatedAt ASC"
@@ -101,14 +105,33 @@ interface UserDataDao {
      *
      * @return the number of rows cleared (0 when a newer local write superseded this one).
      */
-    @Query(
-        "UPDATE user_data SET toBeSynced = 0 " +
-            "WHERE itemId = :itemId AND userId = :userId AND updatedAt <= :syncedAt",
-    )
+    @Query(UserDataSql.CLEAR_PENDING)
     suspend fun clearPendingSync(
         itemId: UUID,
         userId: UUID,
         syncedAt: Instant,
+    ): Int
+
+    /**
+     * The fields a drain took from the server rather than pushed, written back so the row matches what the server
+     * now holds. Guarded on `updatedAt` as [clearPendingSync] is: a newer local write keeps its own values.
+     *
+     * @return the number of rows written (0 when a newer local write superseded the pushed one).
+     */
+    @Query(
+        "UPDATE user_data SET played = :played, isFavorite = :isFavorite, " +
+            "playbackPositionTicks = :positionTicks, lastPlayedDate = :lastPlayedDate " +
+            "WHERE itemId = :itemId AND userId = :userId AND updatedAt <= :syncedAt",
+    )
+    @Suppress("LongParameterList")
+    suspend fun adoptUnchangedFields(
+        itemId: UUID,
+        userId: UUID,
+        syncedAt: Instant,
+        played: Boolean,
+        isFavorite: Boolean,
+        positionTicks: Long,
+        lastPlayedDate: Instant?,
     ): Int
 
     /**

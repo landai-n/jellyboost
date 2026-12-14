@@ -2,21 +2,28 @@ package dev.jellyboost.data.userdata
 
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.model.UserData
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 
 /**
- * **Local-first, always**: every operation writes Room with `toBeSynced = true` and publishes on
- * [changes] *before* the server is contacted, so the returned [AppResult] describes the **local**
- * write. A [AppResult.Success] means the change is durable and visible, not that the server has
- * heard about it.
+ * **Local-first, always**: every operation writes Room with `toBeSynced = true` before any server is
+ * contacted, so the returned [AppResult] describes the **local** write. A [AppResult.Success] means the
+ * change is durable and visible, not that a server has heard about it. The signed-in account's writes
+ * are published on [changes]; [writeForDownloadOwner]'s on [downloadOwnerChanges] instead.
  */
 interface UserDataRepository {
     /**
-     * The **only** observation surface offered. A per-item `observe(itemId)` Room `Flow` is
-     * deliberately absent: a rendered screen wants the *delta*, not a subscription re-reading the
-     * table on every write.
+     * The signed-in account's writes. With [downloadOwnerChanges], the only observation surface offered:
+     * a per-item `observe(itemId)` Room `Flow` is deliberately absent, since a rendered screen wants the
+     * *delta*, not a subscription re-reading the table on every write.
      */
     val changes: SharedFlow<UserDataChange>
+
+    /**
+     * What [writeForDownloadOwner] stored for downloads of [serverId], as stored, in write order. Kept
+     * apart from [changes] because item ids repeat across servers.
+     */
+    fun downloadOwnerChanges(serverId: String): Flow<UserDataChange>
 
     /**
      * Marking watched also clears the resume position and stamps `lastPlayedDate`, matching the
@@ -44,8 +51,8 @@ interface UserDataRepository {
      * session, and a missing row refuses the write with [dev.jellyboost.core.common.AppError.NotFound].
      *
      * Local only: the row is stored `toBeSynced = true` under that account, nothing is sent to any
-     * server, and nothing is published on [changes], which carries the signed-in account's state (item
-     * ids repeat across servers). The account's own drain pushes it the next time it is the active one.
+     * server, and it is published on [downloadOwnerChanges], never on [changes]. The account's own drain
+     * pushes it the next time it is the active one.
      * A first write starts from the download's cached item, so a field it does not touch keeps the
      * value that server last gave.
      */

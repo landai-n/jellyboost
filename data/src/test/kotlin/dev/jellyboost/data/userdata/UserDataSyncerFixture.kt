@@ -105,7 +105,16 @@ internal abstract class UserDataSyncerFixture {
         }
         coEvery { userDataDao.clearPendingSync(any(), any(), any()) } answers {
             val key = firstArg<UUID>() to secondArg<UUID>()
-            stored[key]?.let { stored[key] = it.copy(toBeSynced = false, dirtyFields = 0) }
+            stored[key]?.let {
+                stored[key] = it.copy(toBeSynced = false, dirtyFields = 0, syncFailures = 0, syncRetryAfter = null)
+            }
+            1
+        }
+        coEvery { userDataDao.recordSyncFailure(any(), any(), any(), any(), any()) } answers {
+            val key = arg<UUID>(0) to arg<UUID>(1)
+            stored[key]?.takeIf { it.updatedAt == arg<Instant>(2) && it.toBeSynced }?.let {
+                stored[key] = it.failedOnce(arg(3), arg(4))
+            }
             1
         }
         coEvery {

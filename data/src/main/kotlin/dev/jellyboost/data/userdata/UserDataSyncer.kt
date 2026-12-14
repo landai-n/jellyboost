@@ -13,16 +13,20 @@ import dev.jellyboost.core.network.runCatchingApi
 import dev.jellyboost.core.network.session.SessionGate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.api.client.ApiClient
+import org.jellyfin.sdk.api.client.exception.InvalidStatusException
 import org.jellyfin.sdk.api.client.extensions.userLibraryApi
 import timber.log.Timber
+import java.net.HttpURLConnection
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
-import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -33,6 +37,7 @@ internal enum class SyncOutcome {
 
     DRAINED,
 
+    /** A transport failure stopped the run, or a row failed on the server and is retried later. */
     RETRY,
 
     /**
@@ -48,7 +53,11 @@ internal enum class SyncResolution {
 
     ADOPTED,
 
+    /** The server could not be reached: every row behind this one would fail the same way. */
     FAILED,
+
+    /** The server answered this row's request with an error about the item; the rows behind it go on. */
+    ITEM_FAILED,
 
     /** The item is gone from the server; the row was dropped rather than retried forever. */
     ABANDONED,
@@ -72,17 +81,22 @@ internal enum class SyncResolution {
  *   keeps the server's value. A row written before the mask existed is decided whole on its `updatedAt`.
  * - **The settle** clears every field the row owed that this device has not written since the read — pushed or
  *   lost — and writes the server's value back over the ones it lost. A field written during the round trip keeps
- *   its newer value and stays owed for the next pass, so nothing the server never received is ever marked sent.
+ *   its newer value and stays owed for the next run, so nothing the server never received is ever marked sent.
  *
- * **Request volume.** The server's state is fetched per row, except for a row that owes its position alone and
- * whose position was written after the last play this sender saw on, or left on, the server for that item in
- * this process ([lastPlayKnown]). Such a row cannot lose most-recent-wins to anything this sender has seen, so it
- * is pushed as it stands, its other fields being the ones the previous pass settled: a playback tick costs the
- * one request it always did, with the same blind spot as before (a change made elsewhere since that pass).
+ * **Request volume.** The server's state is fetched per row, except for a row whose every owed field was written
+ * inside the current uninterrupted online stretch ([OnlineStretch]) and that no run has failed on. Such a write
+ * can lose only to a play made elsewhere between it and its push, the window the old immediate push had; it is
+ * sent through its own endpoints alone, with no full state built from fields it did not change. Anything written
+ * offline, before the process started, under another session or before a transport failure is fetched first.
  *
- * **Failures.** A transport failure, a 5xx or any other error stops the pass with the rows untouched and asks for
- * the worker's backoff; a `404` drops the row (the item is gone) — only for the identity the client is signed in
+ * **Failures.** A transport failure stops the run: every row behind it would fail the same way, and the worker
+ * retries with backoff. An error the server answers about one item marks that row and the run goes on; after
+ * [ITEM_FAILURE_LIMIT] such runs in a row the row is left until [ITEM_RETRY_INTERVAL] has passed or it is written
+ * again, still pending. A `404` drops the row (the item is gone) — only for the identity the client is signed in
  * as, since [SessionGate.currentIdentity] is re-checked before every request and before acting on its answer.
+ *
+ * A run that settles a played state or a position announces it ([UserDataEventBus.synced]), so a screen showing
+ * server-derived membership refreshes once the server holds the change, not when it was only written here.
  */
 @Singleton
 internal class UserDataSyncer
@@ -104,13 +118,16 @@ internal class UserDataSyncer
         private val mutex = Mutex()
         private val signalled = AtomicBoolean(false)
         private val running = AtomicBoolean(false)
+        private val stretch = OnlineStretch(clock)
 
-        /** The server's `lastPlayedDate` per identity and item, as last seen or left; touched under [mutex] only. */
-        private val lastPlayKnown =
-            object : LinkedHashMap<Pair<SessionIdentity, UUID>, Instant>(KNOWN_LIMIT, LOAD_FACTOR, true) {
-                override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<SessionIdentity, UUID>, Instant>) =
-                    size > KNOWN_LIMIT
+        init {
+            scope.launch(ioDispatcher) {
+                connectionState.state
+                    .map { it.isOnline }
+                    .distinctUntilChanged()
+                    .collect(stretch::onConnectivity)
             }
+        }
 
         /**
          * Sends what the signed-in identity owes, now, when online. Signals landing during a run make it run once
@@ -157,30 +174,69 @@ internal class UserDataSyncer
 
         private suspend fun drain(identity: SessionIdentity): SyncOutcome {
             if (sessionGate.currentIdentity() != identity) return identityChanged()
+            stretch.restartUnlessFor(identity)
             val pending = userDataDao.getPendingSync(identity.serverId, identity.userId)
             if (pending.isEmpty()) return SyncOutcome.NOTHING_PENDING
 
-            Timber.i("Reconciling %d pending user-data row(s)", pending.size)
-            return pending.firstNotNullOfOrNull { listed -> stopAfter(identity, listed) } ?: SyncOutcome.DRAINED
-        }
-
-        /** @return what ends the run at [listed], or `null` to go on to the next row. */
-        private suspend fun stopAfter(
-            identity: SessionIdentity,
-            listed: UserDataEntity,
-        ): SyncOutcome? {
-            // The row as it is now: a write since the listing is what gets pushed.
-            val row = userDataDao.getUserData(listed.itemId, listed.userId)?.takeIf { it.toBeSynced } ?: return null
-            return when (reconcile(identity, row)) {
-                SyncResolution.STOPPED -> identityChanged()
-                SyncResolution.FAILED -> SyncOutcome.RETRY
-                SyncResolution.PUSHED, SyncResolution.ADOPTED, SyncResolution.ABANDONED -> null
+            val now = clock.instant()
+            val (resting, due) = pending.partition { it.syncRetryAfter?.isAfter(now) == true }
+            if (resting.isNotEmpty()) {
+                Timber.w("%d user-data row(s) the server keeps refusing wait for their retry time", resting.size)
             }
+            Timber.i("Reconciling %d pending user-data row(s)", due.size)
+            val run = Run(identity)
+            val outcome = run.over(due)
+            run.announce()
+            return outcome
         }
 
         private fun identityChanged(): SyncOutcome {
             Timber.i("The session changed; the remaining user data waits for its own account")
             return SyncOutcome.IDENTITY_CHANGED
+        }
+
+        /** One pass over the due rows, and the played states and positions it settled. */
+        private inner class Run(
+            private val identity: SessionIdentity,
+        ) {
+            private val playedSettled = mutableSetOf<String>()
+            private val positionsSettled = mutableSetOf<String>()
+
+            suspend fun over(due: List<UserDataEntity>): SyncOutcome {
+                var outcome = SyncOutcome.DRAINED
+                for (listed in due) {
+                    // The row as it is now: a write since the listing is what gets pushed.
+                    val row =
+                        userDataDao.getUserData(listed.itemId, listed.userId)?.takeIf { it.toBeSynced }
+                            ?: continue
+                    when (reconcile(identity, row)) {
+                        SyncResolution.STOPPED -> return identityChanged()
+                        SyncResolution.FAILED -> return SyncOutcome.RETRY
+                        SyncResolution.ITEM_FAILED -> outcome = SyncOutcome.RETRY
+                        SyncResolution.PUSHED, SyncResolution.ADOPTED -> noteSettled(row)
+                        SyncResolution.ABANDONED -> Unit
+                    }
+                }
+                return outcome
+            }
+
+            private fun noteSettled(read: UserDataEntity) {
+                val owed = read.changedFields
+                if (owed and UserDataEntity.PLAYED != 0) playedSettled += read.itemId.toString()
+                if (owed and UserDataEntity.POSITION != 0) positionsSettled += read.itemId.toString()
+            }
+
+            fun announce() {
+                if (playedSettled.isEmpty() && positionsSettled.isEmpty()) return
+                eventBus.emitSynced(
+                    UserDataEventBus.Synced(
+                        serverId = identity.serverId,
+                        userId = identity.userId,
+                        playedItemIds = playedSettled.toSet(),
+                        positionItemIds = positionsSettled.toSet(),
+                    ),
+                )
+            }
         }
 
         /**
@@ -199,8 +255,26 @@ internal class UserDataSyncer
         private suspend fun reconcile(
             identity: SessionIdentity,
             row: UserDataEntity,
+        ): SyncResolution =
+            if (row.dirtyFields != 0 && row.syncFailures == 0 && stretch.covers(row.owedStamps())) {
+                reconcileFields(identity, row, Fetch.Skipped)
+            } else {
+                reconcileFetched(identity, row)
+            }
+
+        private suspend fun reconcileFetched(
+            identity: SessionIdentity,
+            row: UserDataEntity,
         ): SyncResolution {
-            val fetched = serverStateFor(identity, row) ?: return SyncResolution.STOPPED
+            val fetched =
+                requestAs(identity) {
+                    runCatchingApi {
+                        apiClient.userLibraryApi
+                            .getItem(itemId = row.itemId, userId = row.userId)
+                            .content.userData
+                            ?.toServerUserData()
+                    }
+                } ?: return SyncResolution.STOPPED
             val server =
                 when (fetched) {
                     is AppResult.Failure -> return failed(row, fetched.error)
@@ -208,30 +282,7 @@ internal class UserDataSyncer
                 }
             return when (row.dirtyFields) {
                 0 -> reconcileWhole(identity, row, server)
-                else -> reconcileFields(identity, row, server)
-            }
-        }
-
-        /**
-         * The one place the request-volume rule lives (see the class KDoc): `Success(null)`, no state to merge,
-         * for a row it lets through unfetched.
-         */
-        private suspend fun serverStateFor(
-            identity: SessionIdentity,
-            row: UserDataEntity,
-        ): AppResult<ServerUserData?>? {
-            val lastPlay = lastPlayKnown[identity to row.itemId]
-            val written = row.playStateChangedAt
-            if (row.dirtyFields == UserDataEntity.POSITION && lastPlay != null && written?.isAfter(lastPlay) == true) {
-                return AppResult.Success(null)
-            }
-            return requestAs(identity) {
-                runCatchingApi {
-                    apiClient.userLibraryApi
-                        .getItem(itemId = row.itemId, userId = row.userId)
-                        .content.userData
-                        ?.toServerUserData()
-                }
+                else -> reconcileFields(identity, row, Fetch.Done(server))
             }
         }
 
@@ -245,46 +296,30 @@ internal class UserDataSyncer
                 val adopted = server.toEntity(row, clock.instant())
                 userDataDao.upsert(adopted)
                 eventBus.emit(UserDataChange(itemId = row.itemId.toString(), userData = adopted.toDomain()))
-                remember(identity, row.itemId, server.lastPlayedDate)
                 Timber.i("Adopted the server's user data for %s (it was newer)", row.itemId)
                 return SyncResolution.ADOPTED
             }
-            return send(identity, row, UserDataEntity.ALL_FIELDS) {
+            return send(identity, row, UserDataEntity.ALL_FIELDS, fullState = true) {
                 // Guarded on `updatedAt`: a write that landed mid-flight keeps its flag.
                 userDataDao.clearPendingSync(row.itemId, row.userId, row.updatedAt)
-                remember(identity, row.itemId, row.lastPlayedDate)
             }
         }
 
         private suspend fun reconcileFields(
             identity: SessionIdentity,
             row: UserDataEntity,
-            server: ServerUserData?,
+            fetch: Fetch,
         ): SyncResolution {
+            val server = (fetch as? Fetch.Done)?.server
             val wins = server?.let { row.fieldsWinningOver(it) } ?: row.dirtyFields
-            val merged = row.mergedOver(server, fields = wins)
             if (wins == 0) {
                 settle(row, wins, server)
-                remember(identity, row.itemId, merged.lastPlayedDate)
                 Timber.i("Adopted the server's user data for %s (it was newer)", row.itemId)
                 return SyncResolution.ADOPTED
             }
-            return send(identity, merged, wins) {
-                settle(row, wins, server)
-                remember(identity, row.itemId, merged.lastPlayedDate)
-            }
-        }
-
-        private fun remember(
-            identity: SessionIdentity,
-            itemId: UUID,
-            lastPlay: Instant?,
-        ) {
-            if (lastPlay == null) {
-                lastPlayKnown.remove(identity to itemId)
-            } else {
-                lastPlayKnown[identity to itemId] = lastPlay
-            }
+            // Unfetched, a full state would assert fields this row did not change from what it last knew of them.
+            val fullState = fetch is Fetch.Done || row.positionNeedsFullState(wins)
+            return send(identity, row.mergedOver(server, fields = wins), wins, fullState) { settle(row, wins, server) }
         }
 
         /**
@@ -310,10 +345,11 @@ internal class UserDataSyncer
             identity: SessionIdentity,
             merged: UserDataEntity,
             fields: Int,
+            fullState: Boolean,
             settled: suspend () -> Unit,
         ): SyncResolution {
             val pushed =
-                requestAs(identity) { runCatchingApi { apiClient.pushUserData(merged, fields) } }
+                requestAs(identity) { runCatchingApi { apiClient.pushUserData(merged, fields, fullState) } }
                     ?: return SyncResolution.STOPPED
             return when (pushed) {
                 is AppResult.Failure -> failed(merged, pushed.error)
@@ -327,7 +363,7 @@ internal class UserDataSyncer
         }
 
         /**
-         * [UserDataDao.settleSent] for [read], the row as this pass read it: the fields it lost to [server] are the
+         * [UserDataDao.settleSent] for [read], the row as this run read it: the fields it lost to [server] are the
          * ones taken from it. The change is announced only when a server value actually landed over a local one.
          */
         private suspend fun settle(
@@ -357,7 +393,10 @@ internal class UserDataSyncer
             }
         }
 
-        /** A `404` drops the row; anything else stops the pass with the row untouched. */
+        /**
+         * A `404` drops the row. A transport failure stops the run and starts the online stretch again; an error
+         * about the item counts against the row (`UserDataDao.recordSyncFailure`) and the run goes on.
+         */
         private suspend fun failed(
             row: UserDataEntity,
             error: AppError,
@@ -368,15 +407,62 @@ internal class UserDataSyncer
                 userDataDao.clearPendingSync(row.itemId, row.userId, row.updatedAt)
                 return SyncResolution.ABANDONED
             }
-            Timber.w("User data for %s stays pending: %s", row.itemId, error)
-            return SyncResolution.FAILED
+            if (error.stopsTheRun()) {
+                Timber.w("User data stays pending, the server could not be reached: %s", error)
+                stretch.restart()
+                return SyncResolution.FAILED
+            }
+            Timber.w("The server refused the user data for %s; it stays pending: %s", row.itemId, error)
+            userDataDao.recordSyncFailure(
+                itemId = row.itemId,
+                userId = row.userId,
+                readAt = row.updatedAt,
+                limit = ITEM_FAILURE_LIMIT,
+                retryAfter = clock.instant().plus(ITEM_RETRY_INTERVAL),
+            )
+            return SyncResolution.ITEM_FAILED
         }
 
         private companion object {
             const val PLAY_STATE = UserDataEntity.PLAYED or UserDataEntity.POSITION
-            const val KNOWN_LIMIT = 32
-            const val LOAD_FACTOR = 0.75f
+
+            /** Runs in a row a row may fail on the server before it is left alone for [ITEM_RETRY_INTERVAL]. */
+            const val ITEM_FAILURE_LIMIT = 3
+            val ITEM_RETRY_INTERVAL: Duration = Duration.ofHours(6)
         }
+    }
+
+/** Whether the server's state was fetched for this row, and what it held. */
+private sealed interface Fetch {
+    data object Skipped : Fetch
+
+    data class Done(
+        val server: ServerUserData?,
+    ) : Fetch
+}
+
+/** The write stamps of the fields this row owes. */
+private fun UserDataEntity.owedStamps(): List<Instant?> =
+    buildList {
+        if (dirtyFields and UserDataEntity.PLAYED != 0) add(playedChangedAt)
+        if (dirtyFields and UserDataEntity.POSITION != 0) add(playStateChangedAt)
+        if (dirtyFields and UserDataEntity.FAVORITE != 0) add(favoriteChangedAt)
+    }
+
+/** Marking watched clears the server's resume position itself; any other position needs the full state. */
+private fun UserDataEntity.positionNeedsFullState(fields: Int): Boolean =
+    fields and UserDataEntity.POSITION != 0 && !(fields and UserDataEntity.PLAYED != 0 && played)
+
+/**
+ * Transport failures, and a `401` (the session itself refused), say nothing about one item: every row would fail
+ * the same way. A status the server answers about the item — `5xx`, `400`, a `403` for an item the account may
+ * not see — does.
+ */
+private fun AppError.stopsTheRun(): Boolean =
+    when (this) {
+        is AppError.Network, is AppError.ServerResolution, is AppError.Storage -> true
+        is AppError.Unauthorized -> (cause as? InvalidStatusException)?.status != HttpURLConnection.HTTP_FORBIDDEN
+        is AppError.NotFound, is AppError.Server, is AppError.Unknown -> false
     }
 
 /** A server state adopted whole over a row from before the mask: synced, with [adoptedAt] as its local stamp. */

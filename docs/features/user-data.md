@@ -184,9 +184,11 @@ home screen":
 1. **Instantly, with no request.** `withUserData` treats *Continue watching* and *Next up* as rows
    of unfinished items: a change that says `played` evicts the item rather than patching it. This
    is the first case, and it works offline, where nothing else can.
-2. **Once the toggling stops**, a debounced (1.5 s) silent re-fetch of just those two rows —
+2. **Once the server holds it**, a debounced (1.5 s) silent re-fetch of just those two rows —
    `getResumeItems()` + `getNextUp()`, online only, no spinner, no error state, *Latest* untouched
-   because "recently added" is not a function of what was watched. This covers the other two cases
+   because "recently added" is not a function of what was watched. It is triggered by
+   `UserDataEventBus.synced`, which the sender publishes after a run that settled a played state, never by
+   the local write: a batch is still being sent when its last write lands. This covers the other two cases
    and un-marking, and one pass covers a whole season's worth of writes.
 
 This is a deliberate softening of "patch, **never** refetch" (DECISIONS.md, 2026-07-29): the patch
@@ -199,7 +201,7 @@ which is a server-side question. Two rules keep it honest:
   item and re-applies it on top of whatever comes back (`HomeUiState.mergeLocalUserData`), which is
   the same rule `StaleUserDataRegressionTest` pins in `:data`: a server read is authoritative
   unless a local write is still waiting.
-- **Only `played` triggers it.** Position writes do not, even though they reorder *Continue
+- **Only `played` triggers it.** Settled positions do not, even though they reorder *Continue
   watching*: `PlaybackReporter` writes one every five seconds, so a position-triggered refresh
   would be a poll for the length of a film. A finished item is marked played by that same reporter,
   so returning from the player still corrects the row.
@@ -275,19 +277,28 @@ was read, so a heart, an unheart and a heart again while the first push is out s
 to the value sent. The screens are told only when a server value actually landed over a local one. A pre-v17
 row is pushed whole and cleared with `clearPendingSync` (guarded on `updatedAt`), as every row was before.
 
-**Request volume.** The server's state is fetched once per row per run, with one exception that keeps
-playback at the one request per five-second tick it always cost: a row that owes its position alone, whose
-position was written after the last play this sender saw on, or left on, the server for that item in this
-process, is pushed as it stands without a fetch. Such a row cannot lose most-recent-wins to anything the
-sender has seen; its other fields are the values the previous run settled. The blind spot — a change made
-on another client since that run — is the one the old immediate push had, and no wider. The first tick of a
-playback, a heart, a watched toggle and every drained row fetch.
+**Request volume.** The server's state is fetched for a row unless every field it owes was written inside
+the current uninterrupted online stretch and no run has failed on it (`OnlineStretch`). The stretch starts on
+each `OFFLINE → ONLINE` edge and on the first `ONLINE` a process sees, and starts again on an identity change
+and on any transport failure. A field written online moments before its push can lose only to a play made
+elsewhere in that window, the old immediate push's blind spot; anything written offline, before the process
+started, under another session or before a failure is fetched first, so a position written offline never
+goes out blind over a later play elsewhere. An unfetched row is sent through its own endpoints alone — a heart
+is `markFavoriteItem`, a watched tap `markPlayedItem` (which clears the server's resume position itself), a
+position the full state — never a full state built from fields it did not change. Steady playback is one
+request per tick, a heart or watched tap one request, a 40-item batch marked watched 40.
 
-**Failures.** A transport failure, a timeout, a `5xx` or any other error **stops the run**: the row and every
-row after it stay pending, and the worker retries with backoff. A `404` **abandons** the row (flag cleared,
-logged: the item is gone from the server) — only for the identity the client is signed in as, since the
-session is re-checked under the mutex before every request and again before acting on its answer. A
-cancellation propagates, leaving the row owed. Only the signed-in identity's rows are sent; another
+**Failures** are classified. A transport failure (IO, timeout, refused connection) or a `401` (the session
+itself refused) **stops the run**: every row behind it would fail the same way; the rows stay pending, the
+online stretch starts again and the worker retries with backoff. An error the server answers about one item
+— a `5xx`, a `400`, a `403` for an item the account may not see — counts against that row
+(`user_data.syncFailures`, schema v20) and the run **goes on** to the rows behind it, ending `RETRY` so the
+worker comes back. After three such runs in a row the row rests: runs leave it, logged, until six hours have
+passed (`syncRetryAfter`) or it is written again (a write starts the count afresh, as a settle does). It is
+never dropped: the change stays pending and on screen. A `404` **abandons** the row (flag cleared, logged: the
+item is gone from the server) — only for the identity the client is signed in as, since the session is
+re-checked under the mutex before every request and again before acting on its answer. A cancellation
+propagates, leaving the row owed. Only the signed-in identity's rows are sent; another
 account's — a foreign download's owner — wait for that account's own session.
 
 ### When it runs

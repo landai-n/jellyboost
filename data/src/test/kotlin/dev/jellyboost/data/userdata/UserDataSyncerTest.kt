@@ -283,18 +283,6 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
         }
 
     @Test
-    fun `a server error stops the pass like a transport failure, the row kept`() =
-        runTest {
-            pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
-            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 503)
-
-            syncer.sync(identity) shouldBe SyncOutcome.RETRY
-
-            coVerify(exactly = 0) { userLibraryApi.getItem(otherItemUuid, any()) }
-            stored.getValue(itemUuid to userId).toBeSynced shouldBe true
-        }
-
-    @Test
     fun `every pending row is visited, oldest first`() =
         runTest {
             pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))

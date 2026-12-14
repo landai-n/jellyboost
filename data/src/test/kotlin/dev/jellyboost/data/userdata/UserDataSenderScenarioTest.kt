@@ -1,7 +1,9 @@
 package dev.jellyboost.data.userdata
 
+import app.cash.turbine.test
 import dev.jellyboost.core.database.entities.UserDataEntity
 import dev.jellyboost.core.network.ConnectionState
+import dev.jellyboost.data.cache.CacheFixtures
 import dev.jellyboost.data.cache.CacheFixtures.IDENTITY_A
 import dev.jellyboost.data.cache.CacheFixtures.NOW
 import io.kotest.matchers.collections.shouldContainExactly
@@ -98,6 +100,35 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
     // ---- a drain and a tap --------------------------------------------------------------------------
 
     @Test
+    fun `an online heart leaves an offline watch pending when its run fails, and the drain still sends the watch`() =
+        runTest {
+            connection.value = ConnectionState.OFFLINE_NO_NETWORK
+            repository.setPlayed(ITEM.toString(), played = true)
+            connection.value = ConnectionState.ONLINE
+            coEvery { userLibraryApi.getItem(ITEM, IDENTITY_A.userId) } throws IOException("unreachable")
+            clock.now = NOW.plusSeconds(60)
+
+            repository.setFavorite(ITEM.toString(), favorite = true)
+
+            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { userLibraryApi.markFavoriteItem(any(), any()) }
+            val owed = rows.row(ITEM, IDENTITY_A).shouldNotBeNull()
+            owed.toBeSynced shouldBe true
+            owed.dirtyFields shouldBe UserDataEntity.ALL_FIELDS
+            verify(exactly = 1) { syncScheduler.enqueue() }
+
+            coEvery { userLibraryApi.getItem(ITEM, IDENTITY_A.userId) } returns item(serverNow())
+            syncer.sync(IDENTITY_A) shouldBe SyncOutcome.DRAINED
+
+            coVerify(exactly = 1) { playStateApi.markPlayedItem(ITEM, IDENTITY_A.userId, any()) }
+            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
+            val settled = rows.row(ITEM, IDENTITY_A).shouldNotBeNull()
+            settled.toBeSynced shouldBe false
+            settled.played shouldBe true
+            settled.isFavorite shouldBe true
+        }
+
+    @Test
     fun `a heart landing while the drain pushes the row is neither reset on the server nor lost here`() =
         runTest {
             connection.value = ConnectionState.OFFLINE_NO_NETWORK
@@ -121,7 +152,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
 
             drain.await() shouldBe SyncOutcome.DRAINED
             // The drain's full state carries the favourite it read; the heart goes out next, from the row as it is.
-            sent shouldContainExactly listOf("full state, favourite=false", "heart", "full state, favourite=true")
+            sent shouldContainExactly listOf("full state, favourite=false", "heart")
             serverNow().isFavorite shouldBe true
             val settled = rows.row(ITEM, IDENTITY_A).shouldNotBeNull()
             settled.isFavorite shouldBe true
@@ -371,18 +402,107 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
         }
 
     @Test
-    fun `ticks older than a play the sender saw on the server are checked against it, never pushed blind`() =
+    fun `a tick written offline is checked against the server, and a later play elsewhere keeps its position`() =
         runTest {
-            serverHolds(serverData(lastPlayed = NOW.plusSeconds(3_600), position = NINETY_MINUTES))
-
-            repository.setPosition(ITEM.toString(), THIRTY_MINUTES)
+            repository.setPosition(ITEM.toString(), POSITION)
+            connection.value = ConnectionState.OFFLINE_NO_NETWORK
             clock.now = NOW.plusSeconds(TICK_SECONDS)
-            repository.setPosition(ITEM.toString(), THIRTY_MINUTES + 1)
+            repository.setPosition(ITEM.toString(), THIRTY_MINUTES)
+            serverHolds(serverData(lastPlayed = NOW.plusSeconds(3_600), position = NINETY_MINUTES))
+            clock.now = NOW.plusSeconds(7_200)
+            connection.value = ConnectionState.ONLINE
+
+            syncer.sync(IDENTITY_A) shouldBe SyncOutcome.DRAINED
 
             coVerify(exactly = 2) { userLibraryApi.getItem(any(), any()) }
-            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = 0) {
+                itemsApi.updateItemUserData(
+                    ITEM,
+                    IDENTITY_A.userId,
+                    match { it.playbackPositionTicks == THIRTY_MINUTES },
+                )
+            }
             serverNow().playbackPositionTicks shouldBe NINETY_MINUTES
             rows.row(ITEM, IDENTITY_A).shouldNotBeNull().playbackPositionTicks shouldBe NINETY_MINUTES
+        }
+
+    @Test
+    fun `a tick written before the server went unreachable is checked against it when it answers again`() =
+        runTest {
+            repository.setPosition(ITEM.toString(), POSITION)
+            clock.now = NOW.plusSeconds(TICK_SECONDS)
+            coEvery { itemsApi.updateItemUserData(any(), any(), any()) } throws IOException("unreachable")
+            repository.setPosition(ITEM.toString(), THIRTY_MINUTES)
+            coEvery { itemsApi.updateItemUserData(any(), any(), any()) } returns userDataResponse()
+            serverHolds(serverData(lastPlayed = NOW.plusSeconds(TICK_SECONDS + 1), position = NINETY_MINUTES))
+            clock.now = NOW.plusSeconds(TICK_SECONDS * 2)
+
+            syncer.sync(IDENTITY_A) shouldBe SyncOutcome.DRAINED
+
+            coVerify(exactly = 2) { userLibraryApi.getItem(any(), any()) }
+            rows.row(ITEM, IDENTITY_A).shouldNotBeNull().playbackPositionTicks shouldBe NINETY_MINUTES
+        }
+
+    @Test
+    fun `an online heart or watched tap is sent through its own endpoint alone, with no fetch`() =
+        runTest {
+            clock.now = NOW.plusSeconds(1)
+            repository.setFavorite(ITEM.toString(), favorite = true)
+            clock.now = NOW.plusSeconds(2)
+            repository.setPlayed(OTHER_ITEM.toString(), played = true)
+
+            coVerify(exactly = 0) { userLibraryApi.getItem(any(), any()) }
+            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
+            coVerify(exactly = 1) { playStateApi.markPlayedItem(OTHER_ITEM, IDENTITY_A.userId, any()) }
+            rows.row(ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false
+            rows.row(OTHER_ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false
+        }
+
+    @Test
+    fun `a batch marked watched online costs one request per item and announces the played states once sent`() =
+        runTest {
+            val items = List(BATCH) { index -> CacheFixtures.uuid(100 + index) }
+            eventBus.synced.test {
+                items.forEachIndexed { index, item ->
+                    clock.now = NOW.plusSeconds(1L + index)
+                    repository.setPlayed(item.toString(), played = true)
+                }
+
+                val announced = mutableSetOf<String>()
+                while (announced.size < BATCH) announced += awaitItem().playedItemIds
+                announced shouldBe items.map { it.toString() }.toSet()
+                cancelAndIgnoreRemainingEvents()
+            }
+            coVerify(exactly = BATCH) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { userLibraryApi.getItem(any(), any()) }
+            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), any(), any()) }
+        }
+
+    @Test
+    fun `a position settles as a position, never as a played state`() =
+        runTest {
+            eventBus.synced.test {
+                repository.setPosition(ITEM.toString(), POSITION)
+
+                val synced = awaitItem()
+                synced.positionItemIds shouldBe setOf(ITEM.toString())
+                synced.playedItemIds shouldBe emptySet()
+                synced.userId shouldBe IDENTITY_A.userId
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `a write that only reached the device announces nothing`() =
+        runTest {
+            eventBus.synced.test {
+                connection.value = ConnectionState.OFFLINE_NO_NETWORK
+                repository.setPlayed(ITEM.toString(), played = true)
+
+                expectNoEvents()
+                cancelAndIgnoreRemainingEvents()
+            }
         }
 
     @Test
@@ -400,6 +520,37 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
             coVerify(exactly = 2) { userLibraryApi.getItem(any(), any()) }
             coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_A.userId) }
             rows.row(ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false
+        }
+
+    // ---- a stop the server already applied -----------------------------------------------------------
+
+    @Test
+    fun `a stop past the server's resume threshold is not undone by the position it carried`() =
+        runTest {
+            repository.setPosition(ITEM.toString(), THIRTY_MINUTES)
+            // The stop report at 95 %: the server marked it watched and cleared the resume point.
+            serverHolds(serverData(played = true, lastPlayed = NOW.plusSeconds(1)))
+            clock.now = NOW.plusSeconds(TICK_SECONDS)
+
+            repository.setReportedPosition(ITEM.toString(), NINETY_MINUTES)
+            syncer.sync(IDENTITY_A) shouldBe SyncOutcome.NOTHING_PENDING
+
+            coVerify(exactly = 1) { itemsApi.updateItemUserData(any(), any(), any()) }
+            serverNow().played shouldBe true
+            serverNow().playbackPositionTicks shouldBe 0L
+            rows.row(ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false
+        }
+
+    @Test
+    fun `a stop made offline still owes its position, the only record of it`() =
+        runTest {
+            connection.value = ConnectionState.OFFLINE_NO_NETWORK
+            repository.setPosition(ITEM.toString(), NINETY_MINUTES)
+            connection.value = ConnectionState.ONLINE
+
+            syncer.sync(IDENTITY_A) shouldBe SyncOutcome.DRAINED
+
+            serverNow().playbackPositionTicks shouldBe NINETY_MINUTES
         }
 
     // ---- helpers -------------------------------------------------------------------------------------
@@ -497,6 +648,7 @@ internal class UserDataSenderScenarioTest : UserDataSenderHarness() {
 
     private companion object {
         const val TICKS = 10
+        const val BATCH = 40
         const val TICK_SECONDS = 5L
     }
 }

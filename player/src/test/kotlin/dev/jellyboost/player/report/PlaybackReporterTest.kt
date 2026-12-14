@@ -55,6 +55,7 @@ class PlaybackReporterTest {
         every { api.deviceId } returns DEVICE_ID
         every { connectionState.state } returns state
         coEvery { userDataRepository.setPosition(any(), any()) } returns AppResult.Success(UserData())
+        coEvery { userDataRepository.setReportedPosition(any(), any()) } returns AppResult.Success(UserData())
         coEvery { userDataRepository.setPlayed(any(), any()) } returns AppResult.Success(UserData())
         coEvery { userDataRepository.writeForDownloadOwner(any(), any(), any()) } returns AppResult.Success(UserData())
     }
@@ -228,7 +229,11 @@ class PlaybackReporterTest {
 
             info.captured.positionTicks shouldBe 900_000_000L
             info.captured.failed shouldBe false
-            coVerify(exactly = 1) { userDataRepository.setPosition(any(), 900_000_000L) }
+            // The server applied the stop itself; the stored position is owed to nobody.
+            coVerify(exactly = 1) {
+                userDataRepository.setReportedPosition(PlayerFixtures.ITEM_ID.toString(), 900_000_000L)
+            }
+            coVerify(exactly = 0) { userDataRepository.setPosition(any(), any()) }
             coVerify(exactly = 0) { userDataRepository.setPlayed(any(), any()) }
         }
 
@@ -327,7 +332,9 @@ class PlaybackReporterTest {
             )
 
             coVerify(exactly = 1) { api.stopEncodingProcess(any(), any()) }
+            // The server never took it: the position is still owed to it.
             coVerify(exactly = 1) { userDataRepository.setPosition(any(), 10_000_000L) }
+            coVerify(exactly = 0) { userDataRepository.setReportedPosition(any(), any()) }
         }
 
     @Test
@@ -601,7 +608,7 @@ class PlaybackReporterTest {
             current = SessionIdentity(UUID(0L, 1L), UUID(0L, 3L), generation = 2)
             reporter.reportProgress(source, PlaybackSnapshot(positionMs = 50_000L))
 
-            coVerify(exactly = 1) { userDataRepository.setPosition(any(), 450_000_000L) }
+            coVerify(exactly = 1) { userDataRepository.setReportedPosition(any(), 450_000_000L) }
             coVerify(exactly = 0) { userDataRepository.setPosition(any(), 500_000_000L) }
             coVerify(exactly = 0) { api.reportPlaybackProgress(any()) }
         }

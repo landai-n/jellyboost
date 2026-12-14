@@ -290,9 +290,12 @@ Per field, for a row that records what it changed (`dirtyFields`):
 | anything the row did not change | **adopt** the server's |
 
 A row written before the mask existed is decided whole on its `updatedAt`: **adopt** when the server's
-`lastPlayedDate` is at or after it, **push** otherwise. A transport failure, timeout or server error (fetch
-or push) **stops the drain** with the flag kept and returns `Result.retry()`; a `404` **abandons** the row
-(flag cleared, logged).
+`lastPlayedDate` is at or after it, **push** otherwise. A transport failure, timeout or `401` (fetch
+or push) **stops the drain** with the flag kept and returns `Result.retry()`; an error the server answers
+about one item (`5xx`, `400`, `403`) counts against that row and the drain **goes on** to the rows behind it,
+still returning `Result.retry()`, and a row refused three runs in a row waits six hours or its next write
+(`docs/features/user-data.md`, *Failures*); a `404` **abandons** the row (flag cleared, logged). A row built
+up offline is always checked against the server's state before anything is sent.
 
 The play-state stamp is not `updatedAt`, which a heart moves too: a heart tapped after a newer play on the web
 would otherwise make this device's older position look newer and push it back over the web's. Both instants

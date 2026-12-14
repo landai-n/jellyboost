@@ -439,6 +439,35 @@ class SchemaMigrationTest {
         (tables(18) - "user_data").forEach { table -> columns(19, table) shouldBe columns(18, table) }
     }
 
+    @Test
+    fun `v19 to v20 adds the failure count and retry time to user_data and touches nothing else`() {
+        val before = columns(19, "user_data")
+        val after = columns(20, "user_data")
+
+        (after.keys - before.keys) shouldContainExactly setOf("syncFailures", "syncRetryAfter")
+        (before.keys - after.keys).shouldBeEmpty()
+        before.forEach { (name, column) -> after.getValue(name) shouldBe column }
+    }
+
+    @Test
+    fun `the failure count starts at zero on every row and the retry time is null`() {
+        val count = columns(20, "user_data").getValue("syncFailures")
+        count.affinity shouldBe "INTEGER"
+        count.notNull shouldBe true
+        count.defaultValue shouldBe "0"
+
+        val retryAfter = columns(20, "user_data").getValue("syncRetryAfter")
+        retryAfter.affinity shouldBe "INTEGER"
+        retryAfter.notNull shouldBe false
+        retryAfter.defaultValue shouldBe null
+    }
+
+    @Test
+    fun `v20 adds no table, removes none and changes no other table's columns`() {
+        tables(20) shouldContainExactly tables(19)
+        (tables(19) - "user_data").forEach { table -> columns(20, table) shouldBe columns(19, table) }
+    }
+
     private fun schema(version: Int): JsonObject {
         val file = File(SCHEMA_DIR, "$version.json")
         check(file.exists()) { "No exported schema at ${file.absolutePath}; run a build first." }

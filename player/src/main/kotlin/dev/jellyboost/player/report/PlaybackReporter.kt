@@ -193,18 +193,16 @@ internal class PlaybackReporter
 
             val positionTicks = if (snapshot.hasEnded) source.runTimeTicks else snapshot.positionTicks
 
-            source.serverTarget()?.let { sendStopReport(it, positionTicks) }
+            val reported = source.serverTarget()?.let { sendStopReport(it, positionTicks) } == true
 
             stopTranscoding(source)
 
-            userDataRepository.record(
-                source,
-                if (snapshot.hasEnded) {
-                    UserDataRepository.Write.Played(played = true)
-                } else {
-                    UserDataRepository.Write.Position(positionTicks)
-                },
-            )
+            when {
+                snapshot.hasEnded -> userDataRepository.record(source, UserDataRepository.Write.Played(played = true))
+                // The server already applied it, its resume threshold included: pushing it again would undo that.
+                reported -> userDataRepository.setReportedPosition(source.itemId.toString(), positionTicks)
+                else -> userDataRepository.record(source, UserDataRepository.Write.Position(positionTicks))
+            }
         }
 
         /**
@@ -438,17 +436,25 @@ internal class PlaybackReporter
             val key = target.itemId.toString()
             if (!guard.stillCurrent(key)) return
             val reportedTicks = if (hasEnded) target.runTimeTicks else positionTicks
-            target.serverTarget(reportedTicks)?.let { sendStopReport(it, reportedTicks) }
+            val reported = target.serverTarget(reportedTicks)?.let { sendStopReport(it, reportedTicks) } == true
             stopMusicTranscoding(target)
-            userDataRepository.record(
-                target.itemId,
-                target.ownerServerId,
-                if (hasEnded) {
-                    UserDataRepository.Write.Played(played = true)
-                } else {
-                    UserDataRepository.Write.Position(reportedTicks)
-                },
-            )
+            when {
+                hasEnded ->
+                    userDataRepository.record(
+                        target.itemId,
+                        target.ownerServerId,
+                        UserDataRepository.Write.Played(played = true),
+                    )
+
+                reported -> userDataRepository.setReportedPosition(target.itemId.toString(), reportedTicks)
+
+                else ->
+                    userDataRepository.record(
+                        target.itemId,
+                        target.ownerServerId,
+                        UserDataRepository.Write.Position(reportedTicks),
+                    )
+            }
         }
 
         private suspend fun stopMusicTranscoding(target: MusicReportTarget) {
@@ -487,6 +493,7 @@ internal class PlaybackReporter
         }
 
         /**
+         * @return whether the server accepted the report.
          * @param keepUserData sent as `failed`, the only field that stops the server writing the
          *   user's data at all — a stop with no position is otherwise taken as "played to the end,
          *   resume at zero".
@@ -535,18 +542,20 @@ internal class PlaybackReporter
 
         /** Reporting is best effort: a failed report must never surface as a playback failure. */
         @Suppress("TooGenericExceptionCaught")
+        /** @return whether [block] went through. */
         private suspend fun runReport(
             what: String,
             block: suspend () -> Unit,
-        ) {
+        ): Boolean =
             try {
                 block()
+                true
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 Timber.w(error, "Playback %s report failed", what)
+                false
             }
-        }
 
         private companion object {
             /** What jellyfin-web sends, and roughly what the server expects. */

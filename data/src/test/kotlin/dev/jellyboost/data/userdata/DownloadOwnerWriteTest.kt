@@ -16,6 +16,7 @@ import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
 import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.core.network.session.SessionGate
+import dev.jellyboost.core.network.toSdkDateTime
 import dev.jellyboost.data.cache.CacheFixtures
 import dev.jellyboost.data.cache.CacheFixtures.IDENTITY_A
 import dev.jellyboost.data.cache.CacheFixtures.IDENTITY_B
@@ -177,6 +178,7 @@ class DownloadOwnerWriteTest {
             row.isFavorite shouldBe true
             row.played shouldBe true
             row.lastPlayedDate shouldBe NOW
+            row.dirtyFields shouldBe (UserDataEntity.FAVORITE or UserDataEntity.PLAYED or UserDataEntity.POSITION)
             coVerify(exactly = 0) { userLibraryApi.markFavoriteItem(any(), any()) }
             coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
         }
@@ -279,6 +281,78 @@ class DownloadOwnerWriteTest {
             rows.row(ITEM, IDENTITY_B).shouldNotBeNull().toBeSynced shouldBe false
         }
 
+    @Test
+    fun `a write for the owner is published on its own feed, keyed by the owner's server`() =
+        runTest {
+            repository.downloadOwnerChanges(SERVER_B.toString()).test {
+                writePosition(POSITION)
+
+                val change = awaitItem()
+                change.itemId shouldBe ITEM.toString()
+                change.userData.playbackPositionTicks shouldBe POSITION
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `a heart toggled after the item was watched on the web leaves it watched when the owner's drain pushes`() =
+        runTest {
+            // Downloaded unwatched; watched to the end elsewhere an hour before the heart is tapped here.
+            coEvery { itemDao.getItem(SERVER_B, ITEM) } returns
+                CacheFixtures.entity(
+                    CacheFixtures.movieDto(ITEM, "Arrival").copy(userData = serverData()),
+                    serverId = SERVER_B,
+                )
+            write(UserDataRepository.Write.Favorite(true))
+
+            val pushed = drainAsOwner(server = serverData(played = true, lastPlayed = NOW.minusSeconds(3_600)))
+
+            coVerify(exactly = 0) { playStateApi.markUnplayedItem(any(), any()) }
+            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_B.userId) }
+            pushed.played shouldBe true
+            pushed.isFavorite shouldBe true
+            val settled = rows.row(ITEM, IDENTITY_B).shouldNotBeNull()
+            settled.played shouldBe true
+            settled.toBeSynced shouldBe false
+            settled.dirtyFields shouldBe 0
+        }
+
+    @Test
+    fun `a position written for the owner pushes the position and leaves played and favourite to the server`() =
+        runTest {
+            writePosition(POSITION)
+
+            val pushed =
+                drainAsOwner(
+                    server = serverData(played = true, isFavorite = true, lastPlayed = NOW.minusSeconds(3_600)),
+                )
+
+            coVerify(exactly = 0) { playStateApi.markUnplayedItem(any(), any()) }
+            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            coVerify(exactly = 0) { userLibraryApi.unmarkFavoriteItem(any(), any()) }
+            coVerify(exactly = 0) { userLibraryApi.markFavoriteItem(any(), any()) }
+            pushed.playbackPositionTicks shouldBe POSITION
+            pushed.played shouldBe true
+            pushed.isFavorite shouldBe true
+        }
+
+    /** Switches to the owner and drains with [server] as its server's state; answers what the merge pushed. */
+    private suspend fun drainAsOwner(server: UserItemDataDto): UpdateUserItemDataDto {
+        current = IDENTITY_B
+        coEvery { userLibraryApi.getItem(ITEM, IDENTITY_B.userId) } returns
+            Response(
+                content = BaseItemDto(id = ITEM, type = BaseItemKind.MOVIE, userData = server),
+                status = 200,
+                headers = emptyMap(),
+            )
+        val pushed = slot<UpdateUserItemDataDto>()
+        coEvery { itemsApi.updateItemUserData(ITEM, IDENTITY_B.userId, capture(pushed)) } returns userDataResponse()
+
+        syncer.sync(IDENTITY_B) shouldBe SyncOutcome.DRAINED
+        return pushed.captured
+    }
+
     private suspend fun writePosition(ticks: Long) = write(UserDataRepository.Write.Position(ticks))
 
     private suspend fun write(change: UserDataRepository.Write) =
@@ -308,15 +382,19 @@ class DownloadOwnerWriteTest {
         updatedAt = NOW.minusSeconds(60),
     )
 
-    private fun serverData(isFavorite: Boolean = false) =
-        UserItemDataDto(
-            playbackPositionTicks = 0L,
-            playCount = 0,
-            isFavorite = isFavorite,
-            played = false,
-            key = "key",
-            itemId = ITEM,
-        )
+    private fun serverData(
+        isFavorite: Boolean = false,
+        played: Boolean = false,
+        lastPlayed: Instant? = null,
+    ) = UserItemDataDto(
+        playbackPositionTicks = 0L,
+        playCount = 0,
+        isFavorite = isFavorite,
+        played = played,
+        lastPlayedDate = lastPlayed?.toSdkDateTime(),
+        key = "key",
+        itemId = ITEM,
+    )
 
     private fun userDataResponse() = Response(content = serverData(), status = 200, headers = emptyMap())
 
@@ -386,7 +464,27 @@ private class FakeUserDataDao : UserDataDao {
         syncedAt: Instant,
     ): Int {
         val row = table[itemId to userId]?.takeIf { !it.updatedAt.isAfter(syncedAt) } ?: return 0
-        table[itemId to userId] = row.copy(toBeSynced = false)
+        table[itemId to userId] = row.copy(toBeSynced = false, dirtyFields = 0)
+        return 1
+    }
+
+    override suspend fun adoptUnchangedFields(
+        itemId: UUID,
+        userId: UUID,
+        syncedAt: Instant,
+        played: Boolean,
+        isFavorite: Boolean,
+        positionTicks: Long,
+        lastPlayedDate: Instant?,
+    ): Int {
+        val row = table[itemId to userId]?.takeIf { !it.updatedAt.isAfter(syncedAt) } ?: return 0
+        table[itemId to userId] =
+            row.copy(
+                played = played,
+                isFavorite = isFavorite,
+                playbackPositionTicks = positionTicks,
+                lastPlayedDate = lastPlayedDate,
+            )
         return 1
     }
 

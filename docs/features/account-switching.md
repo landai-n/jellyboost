@@ -218,9 +218,10 @@ A download of a server other than the signed-in one:
   season's episode cards and Play's start position all follow it. **Watched and the favourite heart** stand where
   an own page puts them (compact: the watched circle in the action row, the heart in the overlay nav; wide: both
   in the action row) and toggle through `UserDataRepository.writeForDownloadOwner`, local-first and pending for
-  the owner; the page patches itself from the write's answer and re-reads itself when it comes back to the
-  screen (after the player). A foreign **series or season** page has no download row of its own to name the
-  account, so it offers neither (`ItemDetailUiState.offersWatchState`). Absent everywhere on a foreign page: the
+  the owner. The page follows `UserDataRepository.downloadOwnerChanges(owner)` — the player's final stop
+  write lands after the page is back on screen — and patches itself from each write's answer. A foreign
+  **series or season** page has no download row of its own to name the account, and a page whose download was
+  just removed no longer has one, so neither offers them (`ItemDetailUiState.offersWatchState`). Absent everywhere on a foreign page: the
   download/retry/cancel button (only "Remove download" for a finished one, deleting that server's rows), batch
   selection (episode cards have no long-press), SyncPlay group actions, the leaving panel and keep forever,
   similar items (none offline); the connectivity reload and the user-data change feed are not subscribed. The
@@ -250,12 +251,15 @@ A download of a server other than the signed-in one:
   server does not hold the item. Progress ticks, the stop's position and played-at-end go through
   `UserDataRepository.writeForDownloadOwner` for the owner identity: `toBeSynced = true`, nothing published on
   the signed-in account's change feed, nothing pushed. A foreign track writes what an own downloaded track
-  writes. No download row (deleted mid-play), no write: the refusal is logged, and the source naming no owner
+  writes, and Now Playing's heart for a foreign track is written for its owner too and shows the owner's row
+  (`NowPlayingViewModel`, both layouts). No download row (deleted mid-play), no write: the refusal is logged, and the source naming no owner
   writes nothing. A play opened before a switch writes nothing after it (`ReportSessionGuard`, opened for
   foreign plays too); the switch's stop hook writes the final position first.
 - **Synced by its owner:** the pending drain is keyed by the active `(serverId, userId)`, so the owner's rows
   wait through every other account's drains and 404-abandons, and `UserDataSyncTrigger` drains them on the switch
-  to the owner while online (most-recent-wins). Removing the owner's account, forgetting its server, and deleting
+  to the owner while online (most-recent-wins). The push sends only the fields this device changed
+  (`UserDataEntity.dirtyFields`) and takes the rest from the server, so a heart tapped on a copy older than a
+  web watch leaves the film watched. Removing the owner's account, forgetting its server, and deleting
   its downloads drop synced `user_data` only: a pending row waits for that account to sign in again.
 - The player titles it from cached metadata and does not ask the signed-in server for segments, up-next or
   the item. A foreign music track plays as a one-track queue.
@@ -344,7 +348,7 @@ Each claim and the test that pins it:
 | metadata refresh after a switch | `DownloadedMetadataRefresherTest` |
 | saved tabs dropped on switch | instrumented `SwitchClearsSavedTabsTest` |
 | a11y, fontScale 2.0, compact and wide, live regions, one sentence per row | instrumented `SavedAccountsA11yTest`, `AccountSwitcherA11yTest`; `AccountChipSpeechTest`; the Account page rows ride `SettingsCategoryPagesA11yTest` |
-| schema v16 | `SchemaMigrationTest` |
+| schema v16, v17 (`user_data.dirtyFields`) | `SchemaMigrationTest` |
 
 The instrumented tests are not part of `/verify`, and the test tablet's OEM ROM refuses test APKs, so they
 run only where a device accepts them.

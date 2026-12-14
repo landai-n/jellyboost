@@ -41,6 +41,10 @@ internal abstract class ItemDetailViewModelFixture {
     protected val changes =
         MutableSharedFlow<UserDataChange>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
+    /** What [UserDataRepository.writeForDownloadOwner] publishes, for the foreign page to follow. */
+    protected val ownerChanges =
+        MutableSharedFlow<UserDataChange>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
     protected val downloadStates = MutableStateFlow<Map<String, DownloadState>>(emptyMap())
 
     protected val bytesOnDisk = MutableStateFlow<Long?>(null)
@@ -113,6 +117,7 @@ internal abstract class ItemDetailViewModelFixture {
     @BeforeEach
     fun setUp() {
         every { userDataRepository.changes } returns changes
+        every { userDataRepository.downloadOwnerChanges(any()) } returns ownerChanges
         coEvery { repository.getSeasons(any()) } returns AppResult.Success(emptyList())
         coEvery { repository.getNextUpForSeries(any()) } returns AppResult.Success(null)
         coEvery { repository.getSimilarItems(any(), any()) } returns AppResult.Success(emptyList())

@@ -16,7 +16,11 @@ import dev.jellyboost.core.network.runCatchingApi
 import dev.jellyboost.core.network.session.SessionGate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.api.client.ApiClient
 import timber.log.Timber
@@ -62,6 +66,11 @@ internal class UserDataRepositoryImpl
     ) : UserDataRepository {
         override val changes: SharedFlow<UserDataChange> get() = eventBus.changes
 
+        override fun downloadOwnerChanges(serverId: String): Flow<UserDataChange> {
+            val server = serverId.toUuidOrNull() ?: return emptyFlow()
+            return eventBus.downloadOwnerChanges(server).distinctUntilChanged().flowOn(ioDispatcher)
+        }
+
         override suspend fun setPlayed(
             itemId: String,
             played: Boolean,
@@ -94,7 +103,7 @@ internal class UserDataRepositoryImpl
                     id = id,
                     owner = { downloadOwners.ownerOf(server, id) },
                     seed = { owner -> downloadOwners.cachedRow(owner, id, clock.instant()) },
-                    edit = { current -> write.applyTo(current) },
+                    change = write,
                 )
             return when (stored) {
                 is AppResult.Failure -> stored
@@ -104,7 +113,11 @@ internal class UserDataRepositoryImpl
                     AppResult.Failure(AppError.NotFound(itemId))
                 }
 
-                is AppResult.Success -> AppResult.Success(stored.value.toDomain())
+                is AppResult.Success -> {
+                    val userData = stored.value.toDomain()
+                    eventBus.emitForDownloadOwner(server, UserDataChange(itemId = itemId, userData = userData))
+                    AppResult.Success(userData)
+                }
             }
         }
 
@@ -120,7 +133,7 @@ internal class UserDataRepositoryImpl
             val id = itemId.toUuidOrNull() ?: return AppResult.Failure(AppError.NotFound(itemId))
 
             val stored =
-                when (val result = storeLocally(id, owner = { owner }, edit = { change.applyTo(it) })) {
+                when (val result = storeLocally(id, owner = { owner }, change = change)) {
                     is AppResult.Failure -> return result
                     is AppResult.Success -> result.value
                     null -> return AppResult.Failure(AppError.Unauthorized())
@@ -133,6 +146,17 @@ internal class UserDataRepositoryImpl
 
             return AppResult.Success(stored.toDomain())
         }
+
+        /**
+         * A legacy pending row (`dirtyFields = 0`, written before the mask existed) stays whole: what else it
+         * changed is unknown.
+         */
+        private fun UserDataEntity.dirtyFieldsAfter(change: UserDataRepository.Write): Int =
+            when {
+                !toBeSynced -> change.fields
+                dirtyFields == 0 -> 0
+                else -> dirtyFields or change.fields
+            }
 
         private fun UserDataRepository.Write.applyTo(current: UserDataEntity): UserDataEntity =
             when (this) {
@@ -167,7 +191,7 @@ internal class UserDataRepositoryImpl
             id: UUID,
             owner: suspend () -> SessionIdentity?,
             seed: suspend (SessionIdentity) -> UserDataEntity? = { null },
-            edit: (UserDataEntity) -> UserDataEntity,
+            change: UserDataRepository.Write,
         ): AppResult<UserDataEntity>? =
             withContext(ioDispatcher) {
                 try {
@@ -183,9 +207,14 @@ internal class UserDataRepositoryImpl
                                         serverId = account.serverId,
                                         updatedAt = clock.instant(),
                                     )
-                            edit(current)
-                                .copy(serverId = account.serverId, toBeSynced = true, updatedAt = clock.instant())
-                                .also { userDataDao.upsert(it) }
+                            change
+                                .applyTo(current)
+                                .copy(
+                                    serverId = account.serverId,
+                                    toBeSynced = true,
+                                    updatedAt = clock.instant(),
+                                    dirtyFields = current.dirtyFieldsAfter(change),
+                                ).also { userDataDao.upsert(it) }
                         }
                     next?.let { AppResult.Success(it) }
                 } catch (cancellation: CancellationException) {

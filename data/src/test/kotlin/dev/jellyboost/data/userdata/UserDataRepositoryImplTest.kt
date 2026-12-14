@@ -467,6 +467,52 @@ class UserDataRepositoryImplTest {
             stored.captured.playbackPositionTicks shouldBe 8L
         }
 
+    // ---- which fields a write changed ------------------------------------------------------------
+
+    @Test
+    fun `a write on a synced row records only the fields it changed`() =
+        runTest {
+            val stored = slot<UserDataEntity>()
+            coEvery { userDataDao.upsert(capture(stored)) } just Runs
+
+            repository.setPosition(itemId, positionTicks = 5L)
+            stored.captured.dirtyFields shouldBe UserDataEntity.POSITION
+
+            repository.setFavorite(itemId, favorite = true)
+            stored.captured.dirtyFields shouldBe UserDataEntity.FAVORITE
+
+            repository.setPlayed(itemId, played = true)
+            stored.captured.dirtyFields shouldBe (UserDataEntity.PLAYED or UserDataEntity.POSITION)
+
+            repository.setPlayed(itemId, played = false)
+            stored.captured.dirtyFields shouldBe UserDataEntity.PLAYED
+        }
+
+    @Test
+    fun `a write on a pending row adds its fields to the ones still owed`() =
+        runTest {
+            coEvery { userDataDao.getUserData(any(), any()) } returns
+                storedRow().copy(toBeSynced = true, dirtyFields = UserDataEntity.POSITION)
+            val stored = slot<UserDataEntity>()
+            coEvery { userDataDao.upsert(capture(stored)) } just Runs
+
+            repository.setFavorite(itemId, favorite = true)
+
+            stored.captured.dirtyFields shouldBe (UserDataEntity.POSITION or UserDataEntity.FAVORITE)
+        }
+
+    @Test
+    fun `a pending row written before the mask existed stays a whole-row push`() =
+        runTest {
+            coEvery { userDataDao.getUserData(any(), any()) } returns storedRow().copy(toBeSynced = true)
+            val stored = slot<UserDataEntity>()
+            coEvery { userDataDao.upsert(capture(stored)) } just Runs
+
+            repository.setFavorite(itemId, favorite = true)
+
+            stored.captured.dirtyFields shouldBe 0
+        }
+
     // ---- offline: the push is not even attempted ----------------------------------------------
 
     /**

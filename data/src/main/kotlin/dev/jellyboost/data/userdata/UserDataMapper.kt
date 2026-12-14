@@ -46,3 +46,43 @@ internal fun UserItemDataDto.toEntity(
         toBeSynced = false,
         updatedAt = adoptedAt,
     )
+
+/** The fields a write changes; marking watched also clears the resume position, so it changes that too. */
+internal val UserDataRepository.Write.fields: Int
+    get() =
+        when (this) {
+            is UserDataRepository.Write.Played ->
+                if (played) UserDataEntity.PLAYED or UserDataEntity.POSITION else UserDataEntity.PLAYED
+
+            is UserDataRepository.Write.Favorite -> UserDataEntity.FAVORITE
+
+            is UserDataRepository.Write.Position -> UserDataEntity.POSITION
+        }
+
+/** [UserDataEntity.dirtyFields] as the drain reads it: a legacy pending row's `0` is every field. */
+internal val UserDataEntity.changedFields: Int
+    get() = if (dirtyFields == 0) UserDataEntity.ALL_FIELDS else dirtyFields
+
+/**
+ * This row's changed fields over [server]'s values for the rest. `lastPlayedDate` travels with the played state
+ * and the position, which are the writes that stamp it. With no server state there is nothing to merge.
+ */
+internal fun UserDataEntity.mergedOver(server: UserItemDataDto?): UserDataEntity {
+    if (server == null) return this
+    val changed = changedFields
+
+    fun has(field: Int) = changed and field != 0
+
+    return copy(
+        played = if (has(UserDataEntity.PLAYED)) played else server.played,
+        isFavorite = if (has(UserDataEntity.FAVORITE)) isFavorite else server.isFavorite,
+        playbackPositionTicks =
+            if (has(UserDataEntity.POSITION)) playbackPositionTicks else server.playbackPositionTicks,
+        lastPlayedDate =
+            if (has(UserDataEntity.PLAYED or UserDataEntity.POSITION)) {
+                lastPlayedDate
+            } else {
+                server.lastPlayedDate?.toSdkInstant()
+            },
+    )
+}

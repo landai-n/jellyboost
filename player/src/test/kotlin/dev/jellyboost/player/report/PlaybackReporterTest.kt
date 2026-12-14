@@ -541,16 +541,31 @@ class PlaybackReporterTest {
             val reporter = reporter(ReportSessionGuard { current })
             val source = foreignSource()
             reporter.reportStart(source, PlaybackSnapshot(isPlaying = true))
-            reporter.reportProgress(source, PlaybackSnapshot(positionMs = 45_000L))
 
-            // The switch to the owner's account: its hook stops the play first, then the session moves.
+            // The switch's hook stops the play under the outgoing session, then the session moves.
+            reporter.reportStop(source, PlaybackSnapshot(positionMs = 45_000L))
             current = SessionIdentity(UUID.fromString(OWNER), UUID(0L, 3L), generation = 2)
             reporter.reportProgress(source, PlaybackSnapshot(positionMs = 50_000L))
 
-            coVerify(exactly = 1) { userDataRepository.writeForDownloadOwner(OWNER, ITEM, any()) }
-            coVerify(exactly = 0) {
-                userDataRepository.writeForDownloadOwner(OWNER, ITEM, UserDataRepository.Write.Position(500_000_000L))
+            coVerify(exactly = 1) {
+                userDataRepository.writeForDownloadOwner(OWNER, ITEM, UserDataRepository.Write.Position(450_000_000L))
             }
+            coVerify(exactly = 1) { userDataRepository.writeForDownloadOwner(OWNER, ITEM, any()) }
+        }
+
+    @Test
+    fun `a tick still in flight when a switch lands is refused for another server's download`() =
+        runTest {
+            var current: SessionIdentity? = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
+            val reporter = reporter(ReportSessionGuard { current })
+            val source = foreignSource()
+            reporter.reportStart(source, PlaybackSnapshot(isPlaying = true))
+
+            current = SessionIdentity(UUID.fromString(OWNER), UUID(0L, 3L), generation = 2)
+            reporter.reportProgress(source, PlaybackSnapshot(positionMs = 50_000L))
+            reporter.reportStop(source, PlaybackSnapshot(positionMs = 50_000L))
+
+            coVerify(exactly = 0) { userDataRepository.writeForDownloadOwner(any(), any(), any()) }
         }
 
     @Test
@@ -568,6 +583,23 @@ class PlaybackReporterTest {
             coVerify(exactly = 0) { api.reportPlaybackProgress(any()) }
             coVerify(exactly = 0) { api.reportPlaybackStopped(any()) }
             coVerify(exactly = 0) { userDataRepository.setPosition(any(), any()) }
+        }
+
+    @Test
+    fun `a stray tick after a film's stop is refused once another account is current`() =
+        runTest {
+            var current: SessionIdentity? = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
+            val reporter = reporter(ReportSessionGuard { current })
+            val source = PlayerFixtures.remoteSource()
+            reporter.reportStart(source, PlaybackSnapshot(isPlaying = true))
+            reporter.reportStop(source, PlaybackSnapshot(positionMs = 45_000L))
+
+            current = SessionIdentity(UUID(0L, 1L), UUID(0L, 3L), generation = 2)
+            reporter.reportProgress(source, PlaybackSnapshot(positionMs = 50_000L))
+
+            coVerify(exactly = 1) { userDataRepository.setPosition(any(), 450_000_000L) }
+            coVerify(exactly = 0) { userDataRepository.setPosition(any(), 500_000_000L) }
+            coVerify(exactly = 0) { api.reportPlaybackProgress(any()) }
         }
 
     @Test

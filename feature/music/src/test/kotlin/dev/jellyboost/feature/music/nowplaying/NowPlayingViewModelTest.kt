@@ -71,6 +71,14 @@ class NowPlayingViewModelTest {
             coEvery { getLyrics(any()) } returns AppResult.Failure(AppError.NotFound("x"))
         }
 
+    /** The owner's rows on this device, as another server's track reads them. */
+    private val ownerRows =
+        mockk<JellyfinRepository> {
+            coEvery { getItem(any()) } returns
+                AppResult.Success(JellyfinItem(id = "t1", name = "", type = ItemType.UNKNOWN, available = false))
+        }
+    private val localCopies = JellyfinRepository.LocalCopies { ownerRows }
+
     @BeforeEach
     fun setUp() {
         Dispatchers.setMain(dispatcher)
@@ -194,6 +202,68 @@ class NowPlayingViewModelTest {
             }
         }
 
+    @Test
+    fun `another server's track is favourited for the account that downloaded it, never the signed-in one`() =
+        runTest(dispatcher) {
+            coEvery {
+                userDataRepository.writeForDownloadOwner(OWNER, "t1", UserDataRepository.Write.Favorite(true))
+            } returns AppResult.Success(UserData(isFavorite = true))
+            val viewModel = viewModel()
+            val collecting = launch { viewModel.uiState.collect {} }
+            controllerState.value = foreignState()
+            advanceUntilIdle()
+
+            viewModel.toggleFavorite()
+            advanceUntilIdle()
+
+            viewModel.uiState.value.track
+                ?.userData
+                ?.isFavorite shouldBe true
+            coVerify(exactly = 0) { userDataRepository.setFavorite(any(), any()) }
+            collecting.cancel()
+        }
+
+    @Test
+    fun `another server's track shows its downloader's favourite, not the cached one`() =
+        runTest(dispatcher) {
+            coEvery { ownerRows.getItem("t1") } returns
+                AppResult.Success(
+                    JellyfinItem(
+                        id = "t1",
+                        name = "Track 1",
+                        type = ItemType.AUDIO,
+                        userData = UserData(isFavorite = true),
+                    ),
+                )
+            val viewModel = viewModel()
+            val collecting = launch { viewModel.uiState.collect {} }
+
+            controllerState.value = foreignState()
+            advanceUntilIdle()
+
+            viewModel.uiState.value.track
+                ?.userData
+                ?.isFavorite shouldBe true
+            collecting.cancel()
+        }
+
+    @Test
+    fun `the signed-in account's change to the same id never lands on another server's track`() =
+        runTest(dispatcher) {
+            val viewModel = viewModel()
+            val collecting = launch { viewModel.uiState.collect {} }
+            controllerState.value = foreignState()
+            advanceUntilIdle()
+
+            userDataChanges.emit(UserDataChange(itemId = "t1", userData = UserData(isFavorite = true)))
+            advanceUntilIdle()
+
+            viewModel.uiState.value.track
+                ?.userData
+                ?.isFavorite shouldBe false
+            collecting.cancel()
+        }
+
     // ---- lyrics ---------------------------------------------------------------------------------
     // The lyrics fetch is a second async contributor to `uiState`, so the item count downstream of
     // one `controllerState` write is not fixed: these read `uiState.value` at steady state rather
@@ -292,7 +362,12 @@ class NowPlayingViewModelTest {
         }
 
     private fun viewModel() =
-        NowPlayingViewModel(controller = controller, userDataRepository = userDataRepository, repository = repository)
+        NowPlayingViewModel(
+            controller = controller,
+            userDataRepository = userDataRepository,
+            repository = repository,
+            localCopies = localCopies,
+        )
 
     private fun lyricsOf(text: String) =
         Lyrics(lines = listOf(LyricLine(startTicks = null, text = text)), isSynced = false)
@@ -307,4 +382,13 @@ class NowPlayingViewModelTest {
             shuffleEnabled = false,
             repeatMode = MusicRepeatMode.OFF,
         )
+
+    private fun foreignState() =
+        activeState().copy(
+            queue = listOf(JellyfinItem(id = "t1", name = "Track 1", type = ItemType.AUDIO, ownerServerId = OWNER)),
+        )
+
+    private companion object {
+        const val OWNER = "77777777-7777-7777-7777-777777777777"
+    }
 }

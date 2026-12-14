@@ -136,7 +136,7 @@ class ItemDetailViewModel
             load(isRefresh = false)
             downloadsDelegate.start()
             if (isForeign) {
-                observeOwnerServerName()
+                observeOwner()
             } else {
                 observeUserDataChanges()
                 observeConnectivityChanges()
@@ -144,19 +144,9 @@ class ItemDetailViewModel
             }
         }
 
-        private var startedOnce = false
-
-        /**
-         * The page coming back to the screen. A foreign page re-reads itself: what the player wrote for the
-         * download's owner is not published on [UserDataRepository.changes].
-         */
+        /** The page coming back to the screen. */
         fun onScreenStart() {
-            if (!isForeign) {
-                leaving.onStart()
-            } else if (startedOnce) {
-                load(isRefresh = true)
-            }
-            startedOnce = true
+            if (!isForeign) leaving.onStart()
         }
 
         /**
@@ -208,8 +198,18 @@ class ItemDetailViewModel
             }
         }
 
-        private fun observeOwnerServerName() {
+        /**
+         * The owner's writes and its server's name. The player's last write for the owner lands after this page is
+         * back on screen (its stop is reported as the player is torn down), so the page follows the writes rather
+         * than re-reading on return.
+         */
+        private fun observeOwner() {
             val owner = ownerServerId ?: return
+            viewModelScope.launch {
+                userDataRepository.downloadOwnerChanges(owner).collect { change ->
+                    _uiState.update { it.withUserData(change.itemId, change.userData) }
+                }
+            }
             viewModelScope.launch {
                 provenance
                     .observe()

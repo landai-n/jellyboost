@@ -138,7 +138,7 @@ fun ItemDetailScreen(
             isSelecting = isSelecting,
             selection = selectionState,
             favorite = state.item?.userData?.isFavorite,
-            showFavorite = state.item != null && layout != DetailLayout.WIDE && state.offersWatchState,
+            showFavorite = state.overlaysFavorite(layout),
             onSelection = viewModel::onSelection,
             onBack = onBack,
             onHome = onHome,
@@ -392,7 +392,7 @@ private fun DeleteDownloadDialog(
         }
     ConfirmDialog(
         title = stringResource(R.string.detail_delete_download_dialog_title),
-        text = belongs?.let { "$message\n\n$it" } ?: message,
+        text = belongs?.let { "$message\n$it" } ?: message,
         confirmLabel = stringResource(R.string.detail_delete_download_dialog_confirm),
         onConfirm = onConfirm,
         onDismiss = onDismiss,

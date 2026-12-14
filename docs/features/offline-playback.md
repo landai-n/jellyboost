@@ -297,15 +297,19 @@ are already clear and do not come back.
 
 ### What a push sends
 
-Three calls, in this order, mirroring `UserDataRepositoryImpl`'s wire choices:
+Up to three calls, in this order, mirroring `UserDataRepositoryImpl`'s wire choices:
 
-1. `playStateApi.markPlayedItem(datePlayed = lastPlayedDate)` or `markUnplayedItem`
-2. `userLibraryApi.markFavoriteItem` or `unmarkFavoriteItem`
-3. `itemsApi.updateItemUserData` with the **full** desired state
+1. `playStateApi.markPlayedItem(datePlayed = lastPlayedDate)` or `markUnplayedItem` — only if the row
+   changed the played state
+2. `userLibraryApi.markFavoriteItem` or `unmarkFavoriteItem` — only if it changed the favourite
+3. `itemsApi.updateItemUserData` with the full state: the row's changed fields, the server's
+   just-fetched values for the rest
 
 Order matters: `markPlayedItem` clears the server's resume position, so the position has to be
-asserted after it. The worker asserts the whole row rather than guessing which operation produced it,
-because an offline session batches several into one pending row.
+asserted after it. Which fields a pending row changed is `UserDataEntity.dirtyFields`, accumulated by
+every local write since the last sync: a 25-second offline play changes the position only, and no
+longer pushes the stale played and favourite flags the row started from. A row written before the
+column existed (v17) is pushed whole.
 
 ### When the worker runs
 

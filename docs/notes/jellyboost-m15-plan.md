@@ -37,7 +37,8 @@ login label. This plan brings the app to viewer-side parity.
    milestone" headings, `/milestone` skill range, the `jellyboost-server` path wording).
 
 **Device walks are mine** (user directive, 2026-12-11): I drive the adb-connected test
-tablet myself — `installDebug`, check `lastUpdateTime` before diagnosing, wake the screen
+tablet myself — `installPlayDebug` (walks use the `play` flavor; the `oss` acquisition surfaces
+need `installOssDebug`), check `lastUpdateTime` before diagnosing, wake the screen
 for installs, verify gestures by `dumpsys` state rather than pixels, logcat + flinger/codec
 counters for playback checks. Each walk ends with a pass/fail table in STATUS.
 - SyncPlay's second client is jellyfin-web in the browser, driven by me.
@@ -106,6 +107,27 @@ they were saved with — stated in the copy.
 - Keep forever toggle beside the favourite on movie/series/season detail, in item menus and
   in batch selection (`…/KeepForever/{id}`, `…/KeepForever/States`, max 500 per call).
   Online-only; disabled with a reason when offline.
+
+## Distribution rule for waves 4–5 (owner decision, 2026-12-14; DECISIONS.md)
+The app now builds two flavors: `oss` (no Google Play services, no Chromecast) and `play`
+(Play Store, Chromecast). **The acquisition features ship in `oss` only, never in `play`:**
+the Discover tab and its home/search rows (wave 5), the Request button on missing
+seasons/episodes, and the Better version panel's Find it / Stop (wave 4). The Play build may
+keep the read-only part of Better version and the greyed missing rows, without the buttons.
+Both waves plug into the gate that already exists, empty:
+- **Discover is an `oss`-only module.** `:feature:discover` is added to `:app` with
+  `ossImplementation(projects.feature.discover)` only, so its code is absent from the Play
+  APK; `:app:checkDistributionClasspaths` (in `/verify` and CI) already fails if a `play`
+  runtime classpath reaches it. Its route, its home tiles and its search row are reached
+  through a seam whose `play` binding is empty — nothing in a shared module names it.
+- **Buttons on shared screens** (Request on the missing rows, Find it / Stop on Better
+  version) read `DistributionFeatures.acquisition` (`:core:common`, bound per flavor in
+  `:app`) and draw nothing, register nothing and poll nothing when it is `false`. Prefer
+  putting their logic in an `oss`-only module behind the same kind of seam where it has any
+  weight; add every new acquisition module to `ACQUISITION_PROJECTS` in the distribution
+  convention plugin.
+- Each wave's walk covers both flavors: `oss` against a Jellyboost server (feature works),
+  `play` against the same server (acquisition surfaces absent, read-only parts present).
 
 ## Wave 4 — detail and player panels
 - **Better version** panel on movie/episode/season/series (`/Jellyboost/Releases/{id}`,

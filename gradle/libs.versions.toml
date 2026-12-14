@@ -123,6 +123,7 @@ jellyboost-android-application = { id = "jellyboost.android.application" }
 jellyboost-android-library = { id = "jellyboost.android.library" }
 jellyboost-android-library-compose = { id = "jellyboost.android.library.compose" }
 jellyboost-android-feature = { id = "jellyboost.android.feature" }
+jellyboost-android-distribution = { id = "jellyboost.android.distribution" }
 jellyboost-android-hilt = { id = "jellyboost.android.hilt" }
 jellyboost-android-room = { id = "jellyboost.android.room" }
 jellyboost-kotlin-library = { id = "jellyboost.kotlin.library" }

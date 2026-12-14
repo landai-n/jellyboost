@@ -85,7 +85,7 @@ depends on `:player` except `:app`, which owns the `Routes.Player` NavHost entry
  ├── session/       PlayerHandle + ExoPlayerHandle + RoutingPlayerHandle (the binding),
  │                  TrackSelectionController, PlaybackService, PlaybackServiceState,
  │                  JellyfinAuthInterceptor
- ├── cast/          CastAvailability + the Google Cast sender; the app's only GMS types
+ ├── cast/          CastAvailability + the Google Cast sender; the app's only GMS types, in src/play/
  │                  (docs/features/chromecast.md)
  ├── syncplay/      SyncPlayController + the group protocol; presence/ holds the foreground
  │                  service a group without playback runs behind (docs/features/syncplay.md)
@@ -777,3 +777,51 @@ Cross-cutting: `CredentialSlots` (`:core:datastore`, one token per account plus 
 `SessionIdentity.generation`, and a second token-less `ApiClient` (`ApiClientProvider.authClient`) for the
 pre-auth calls. Room schema is **v16** (`users.lastUsedAt`).
 <!-- END: Account switching (M14 track 1) -->
+
+<!-- BEGIN: Distribution flavors (2026-12-14) -->
+## Distribution flavors: `oss` and `play` (2026-12-14)
+
+Decision: DECISIONS.md 2026-12-14 (supersedes M12's "no product flavors").
+
+**One flavor dimension, three flavored modules.** `distribution` has two flavors: `oss` (no Google
+Play services anywhere in the runtime classpath, so no Chromecast; the only flavor that may carry the
+M15 acquisition features) and `play` (the Play Store build: Chromecast, never acquisition). The
+`jellyboost.android.distribution` convention plugin declares them on `:app`, `:player` (where every
+GMS type lives) and `:baselineprofile` (which must mirror the app it profiles). Every other module is
+unflavored and is resolved per consumer variant. Both flavors share `applicationId`
+`dev.jellyboost.app`.
+
+```
+:player/src/main   CastAvailability (abstract), CastDeviceState, CastSessionMonitor (interface),
+                   @CastPlayback PlayerHandle (qualifier), CastRouteButton → MediaRouteButtonHost(…),
+                   and everything that only reacts to a session (coordinator, routing, holders, bars)
+:player/src/play   GmsCastAvailability, GmsCastSessionMonitor, CastPlayerHandle, CastMediaItemConverter,
+                   CastMediaIntentReceiver, CastNotificationActivity, JellyboostCastOptionsProvider,
+                   MediaRouteButtonHost (MediaRouteButton), di/CastFlavorModule, the Cast manifest
+                   entries, the cast button theme; deps: media3-cast, play-services-cast-framework,
+                   mediarouter, appcompat (playImplementation)
+:player/src/oss    NoCastAvailability (Unavailable for good), NoCastSessionMonitor (never a session),
+                   NoCastPlayerHandle (unreachable; refuses a load), MediaRouteButtonHost (draws
+                   nothing), di/CastFlavorModule
+:app/src/{oss,play} FlavorDistributionFeatures → DistributionFeatures (:core:common)
+```
+
+**The cast seam is the GMS boundary, not the feature boundary.** `src/main/` may name no GMS,
+media3-cast or MediaRouter type. The pre-existing seams (`CastSessionMonitor`, the `@CastPlayback`
+`PlayerHandle` behind a `Provider`, `CastDeviceState`) already isolated the framework; `CastAvailability`
+became an abstract class so it could be bound per flavor too. Everything above the seam stays shared:
+with no session ever starting in `oss`, `RoutingPlayerHandle` never switches, `CastStatusHolder`
+never says casting, and `CastRouteButton` returns before drawing anything.
+
+**The acquisition gate.** `DistributionFeatures.acquisition` (`:core:common`) is `true` in `oss` and
+`false` in `play`, bound in `:app`'s flavor source sets. Nothing reads it yet: M15 waves 4–5 plug into
+it. The preferred shape is a module reached only through `ossImplementation` (`:feature:discover`),
+so its code is absent from the Play APK; a button on a shared screen reads the flag instead.
+
+**Gates.** `:app:checkDistributionClasspaths` resolves the four runtime classpaths
+(`{oss,play}{Debug,Release}RuntimeClasspath`) and fails on any `com.google.android.gms` /
+`com.google.firebase` artifact in `oss`, or any acquisition module in `play`; it runs in `/verify`
+and CI. Flavored modules carry a `testDebugUnitTest` alias over both flavors, so the gate's
+unqualified task name cannot skip them. The guardrail scripts treat `src/oss/` and `src/play/` as
+production code and `src/testOss/` / `src/testPlay/` as tests, and detekt analyses them.
+<!-- END: Distribution flavors (2026-12-14) -->

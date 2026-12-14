@@ -7,6 +7,12 @@ part-watched film from the phone to the receiver and back. Full scope per
 
 Movies and episodes only, which is the app's scope everywhere else.
 
+**`play` flavor only (2026-12-14).** The `oss` distribution flavor carries no Google Play services,
+so it has no casting at all: every GMS type below lives in `player/src/play/`, and `oss` binds
+no-op twins (`NoCastAvailability`, `NoCastSessionMonitor`, `NoCastPlayerHandle`) that keep the
+state `Unavailable` for good, so no cast button, casting bar or receiver route ever appears. See
+`docs/ARCHITECTURE.md`, "Distribution flavors", and DECISIONS.md 2026-12-14.
+
 ## What it is: phone-orchestrated, on Google's default receiver
 
 The television runs the **default media receiver**, not the Jellyfin web receiver. Everything
@@ -523,6 +529,11 @@ under the exact name the merged manifest's `OPTIONS_PROVIDER_CLASS_NAME` meta-da
 the Cast framework's own consumer rules, and the merged release manifest still carries the meta-data.
 **No cast-specific keep rule was needed**, which is why `app/proguard-rules.pro` has none — the file's
 own rule is that a rule belongs there only when it was shown to be missing.
+
+Re-checked after the distribution split (2026-12-14): `assemblePlayRelease` still carries
+`JellyboostCastOptionsProvider` under its name and the merged manifest's Cast entries, with no new
+keep rule; `assembleOssRelease` has no `com.google.android.gms`, `androidx.mediarouter` or
+`androidx.media3.cast` package in its dex and no Cast entry in its manifest.
 
 ## Test coverage
 

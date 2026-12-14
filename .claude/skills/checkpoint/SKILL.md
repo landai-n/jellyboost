@@ -9,7 +9,8 @@ Land the current unit of work as a small, well-documented, verified commit.
 
 ## Steps
 
-1. **Run `/verify`.** It must be fully green (ktlint, detekt, unit tests, assembleDebug).
+1. **Run `/verify`.** It must be fully green (ktlint, detekt, unit tests, lint, both flavors' debug
+   assembles, the distribution classpath gate).
    Never commit with failing or stale verification — if `/verify` cannot be made green,
    stop and surface why instead of committing anyway.
 

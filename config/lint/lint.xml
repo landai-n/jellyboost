@@ -18,7 +18,7 @@
       `MediaRouteButton`-style platform widget, and reaches for the shortcut that leaves it
       unlabelled or unreachable. What they cannot see — Compose semantics, merged card nodes, live
       regions, traversal order — is held by the instrumented suite instead
-      (`*/src/androidTest`, run with `connectedDebugAndroidTest`).
+      (`*/src/androidTest`, run with `connectedDebugAndroidTest connectedPlayDebugAndroidTest`).
     -->
     <!-- An ImageView/ImageButton with no contentDescription — the oldest a11y bug there is. -->
     <issue id="ContentDescription" severity="error" />

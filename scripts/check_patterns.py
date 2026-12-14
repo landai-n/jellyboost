@@ -33,6 +33,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 BASELINE = REPO / "scripts" / "pattern-baseline.json"
+# `main` plus the distribution flavors (DECISIONS.md 2026-12-14): flavor code ships too, so a
+# `main_only` pattern must not be escapable by moving a file into `src/oss/` or `src/play/`.
+PRODUCTION_SOURCE_SETS = ("main", "oss", "play")
 
 PATTERNS = {
     "runBlocking": {
@@ -150,7 +153,7 @@ def scan() -> dict[str, dict[str, int]]:
     counts: dict[str, dict[str, int]] = {name: defaultdict(int) for name in PATTERNS}
     for path in tracked_kotlin():
         rel = path.relative_to(REPO).as_posix()
-        is_main = "/src/main/" in rel
+        is_main = any(f"/src/{source_set}/" in rel for source_set in PRODUCTION_SOURCE_SETS)
         try:
             lines = path.read_text(encoding="utf-8").split("\n")
         except (UnicodeDecodeError, FileNotFoundError):

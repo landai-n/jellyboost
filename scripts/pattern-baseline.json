@@ -38,6 +38,7 @@
     "core/common/src/main/kotlin/dev/jellyboost/core/common/di/DefaultDispatcher.kt": 1,
     "core/common/src/main/kotlin/dev/jellyboost/core/common/di/IoDispatcher.kt": 1,
     "core/common/src/main/kotlin/dev/jellyboost/core/common/di/MainDispatcher.kt": 1,
+    "core/common/src/main/kotlin/dev/jellyboost/core/common/distribution/DistributionFeatures.kt": 1,
     "core/common/src/main/kotlin/dev/jellyboost/core/common/model/ArtistRef.kt": 1,
     "core/common/src/main/kotlin/dev/jellyboost/core/common/model/DownloadFileType.kt": 1,
     "core/common/src/main/kotlin/dev/jellyboost/core/common/model/DownloadQuality.kt": 1,

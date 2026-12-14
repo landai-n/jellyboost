@@ -5,7 +5,7 @@ The app must keep working against an unmodified Jellyfin server. Anything that
 only a Jellyboost server answers is reachable through one seam, hidden from the
 UI layers, and proven absent-not-broken on a stock server by a test.
 
-Three rules over production Kotlin (`*/src/main/**/*.kt`):
+Three rules over production Kotlin (`*/src/{main,oss,play}/**/*.kt`):
 
 1. Containment — a `Jellyboost/` route or a `JellyboostDiscoverLive*` socket
    message name may appear only inside the seam package
@@ -35,12 +35,17 @@ ROUTE_AREA = re.compile(r"Jellyboost/([A-Z][A-Za-z]+)")
 SEAM_IMPORT = re.compile(rf"^\s*import\s+{re.escape(SEAM_PACKAGE)}\b", re.MULTILINE)
 
 
-def kotlin_files(marker: str):
+# The distribution flavors' source sets (DECISIONS.md 2026-12-14) are production and test code too.
+PRODUCTION_MARKERS = ("/src/main/", "/src/oss/", "/src/play/")
+TEST_MARKERS = ("/src/test/", "/src/testOss/", "/src/testPlay/")
+
+
+def kotlin_files(markers: tuple[str, ...]):
     for path in ROOT.rglob("*.kt"):
         rel = path.relative_to(ROOT).as_posix()
         if SKIP_PARTS.intersection(rel.split("/")):
             continue
-        if marker in rel:
+        if any(marker in rel for marker in markers):
             yield rel, path.read_text(encoding="utf-8", errors="replace")
 
 
@@ -48,7 +53,7 @@ def main() -> int:
     failures = []
     areas = set()
 
-    for rel, text in kotlin_files("/src/main/"):
+    for rel, text in kotlin_files(PRODUCTION_MARKERS):
         in_seam = rel.startswith(SEAM_DIR)
         if in_seam:
             areas.update(ROUTE_AREA.findall(text))
@@ -65,7 +70,7 @@ def main() -> int:
             )
 
     proven = set()
-    for rel, text in kotlin_files("/src/test/"):
+    for rel, text in kotlin_files(TEST_MARKERS):
         if rel.endswith("StockServerTest.kt"):
             proven.update(ROUTE_AREA.findall(text))
     for area in sorted(areas - proven):

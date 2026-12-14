@@ -80,20 +80,33 @@ Distilled from the 2026-07…2026-08 audits; the recidivist classes:
   transparently when it is not. Tasks that need the attached tablet (`install*`,
   `connected*`, baseline profile) always run locally. Setup for a new machine lives outside
   the repo, next to `env.sh`.
-- Build: `gradlew-remote assembleDebug`
-- Quality: `gradlew-remote ktlintCheck detekt testDebugUnitTest :app:lintDebug`
-  (`:app:lintDebug` is the accessibility gate — severities in `config/lint/lint.xml`.)
+- **Two distribution flavors** (DECISIONS 2026-12-14): `oss` (no Google Play services, no
+  Chromecast; the only flavor that may carry acquisition features — Discover, Request, Find it)
+  and `play` (Play Store, Chromecast, never acquisition). Only `:app`, `:player` and
+  `:baselineprofile` are flavored, so variant tasks carry the flavor: `assemblePlayDebug`, not
+  `assembleDebug`. Device walks use `play`. Acquisition code goes in a module reached only
+  through `ossImplementation` or behind `DistributionFeatures.acquisition` — never in `play`.
+- Build: `gradlew-remote assemblePlayDebug assembleOssDebug`
+- Quality (what `/verify` runs; full set on `play`, compile + unit tests + lint + classpath gate
+  on `oss`): `gradlew-remote ktlintCheck detekt testDebugUnitTest :app:lintPlayDebug :app:lintOssDebug assemblePlayDebug assembleOssDebug :app:checkDistributionClasspaths`
+  (`testDebugUnitTest` is aliased on the flavored modules to both flavors' debug unit tests;
+  `:app:lintPlayDebug` is the accessibility gate — severities in `config/lint/lint.xml`;
+  `:app:checkDistributionClasspaths` fails on any GMS/Firebase artifact in an `oss` runtime
+  classpath and on an acquisition module in a `play` one.)
+- Release (both must pass R8): `gradlew-remote assemblePlayRelease assembleOssRelease`.
 - Instrumented a11y suite (device only, milestone DoD — not part of `/verify`):
-  `gradlew-remote connectedDebugAndroidTest`.
-- Install: `gradlew-remote installDebug` (device/emulator via adb; always local).
+  `gradlew-remote connectedDebugAndroidTest connectedPlayDebugAndroidTest` (the first name
+  matches the unflavored modules, the second `:app` and `:player`).
+- Install: `gradlew-remote installPlayDebug` (device/emulator via adb; always local);
+  `installOssDebug` for the open-source build — same applicationId, so one replaces the other.
 - If `gradlew-remote` is not installed on this machine, `source "../env.sh" && ./gradlew …`
   from the repo root is the equivalent — but never use it to route around a wrapper failure.
 
 ## Test device
 A tablet is connected via adb and available for installs, instrumented tests, and
 milestone DoD verification: **test tablet** (model [redacted-model], codename `[redacted]`),
-Android 16 / API 36, serial `[redacted-serial]`. Use it for `installDebug`,
-`connectedDebugAndroidTest`, and manual playback/download checks. Being a tablet,
+Android 16 / API 36, serial `[redacted-serial]`. Use it for `installPlayDebug`,
+`connectedPlayDebugAndroidTest`, and manual playback/download checks. Being a tablet,
 also sanity-check tablet/landscape layouts when touching UI.
 
 ## Subagent delegation (DEFAULT)

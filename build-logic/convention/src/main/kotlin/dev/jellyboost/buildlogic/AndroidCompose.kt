@@ -28,7 +28,7 @@ internal fun Project.configureAndroidCompose(commonExtension: CommonExtension) {
 
 /**
  * Report-only stability/skippability metrics, off by default because they cost extra compiler passes.
- * Opt in with `./gradlew assembleDebug -Pjellyboost.composeCompilerMetrics=true`; output lands under
+ * Opt in with `gradlew-remote assemblePlayDebug -Pjellyboost.composeCompilerMetrics=true`; output lands under
  * each module's `build/compose-metrics` and `build/compose-reports`.
  */
 private fun Project.configureComposeCompilerMetrics() {

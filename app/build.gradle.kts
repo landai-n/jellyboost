@@ -3,6 +3,9 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.jellyboost.android.application)
     alias(libs.plugins.jellyboost.android.hilt)
+    // `oss` / `play` (DECISIONS.md 2026-12-14): same applicationId, Chromecast in `play` only,
+    // acquisition features in `oss` only. Also registers `checkDistributionClasspaths`.
+    alias(libs.plugins.jellyboost.android.distribution)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.baselineprofile)
@@ -192,7 +195,8 @@ dependencies {
     // Installs the packaged baseline profile into ART on first run. Arrives transitively via
     // Compose, but the profile is useless without it, so it is declared where the reason lives.
     implementation(libs.androidx.profileinstaller)
-    // Creates `:app:generateBaselineProfile` and copies the recording into the release variant.
+    // Creates `:app:generateBaselineProfile` (both flavors' release variants) and copies the recording into the
+    // release variants; `mergeIntoMain` makes the one recording serve both flavors.
     baselineProfile(projects.baselineprofile)
 
     ksp(libs.androidx.hilt.compiler)

@@ -71,11 +71,16 @@ Requirements: JDK 21 and the Android SDK (compileSdk 37.1, minSdk 26).
 # Sets JAVA_HOME (openjdk@21) and ANDROID_HOME
 source ../env.sh
 
-./gradlew assembleDebug          # build the debug APK
-./gradlew installDebug           # install onto a connected device/emulator
+./gradlew assembleOssDebug       # build the open-source debug APK (no Google Play services)
+./gradlew assemblePlayDebug      # build the Play Store flavor's debug APK (with Chromecast)
+./gradlew installOssDebug        # install onto a connected device/emulator
 ./gradlew ktlintCheck detekt     # formatting + static analysis
-./gradlew testDebugUnitTest      # unit tests (JUnit 5)
+./gradlew testDebugUnitTest      # unit tests (JUnit 5), both flavors
 ```
+
+There are two distribution flavors. `oss` contains no Google Play services code at all, so it
+has no Chromecast support; `play` is the Play Store build and adds Chromecast. Both share one
+application id, so installing one replaces the other.
 
 This repository builds with plain `./gradlew` as above. Project tooling instead invokes
 `gradlew-remote`, a thin local wrapper (kept outside the repo) that adds the environment

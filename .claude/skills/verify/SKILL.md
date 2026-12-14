@@ -13,8 +13,17 @@ declaring the task done.
 1. From the repo root, run:
 
    ```bash
-   gradlew-remote ktlintCheck detekt testDebugUnitTest :app:lintDebug assembleDebug
+   gradlew-remote ktlintCheck detekt testDebugUnitTest :app:lintPlayDebug :app:lintOssDebug assemblePlayDebug assembleOssDebug :app:checkDistributionClasspaths
    ```
+
+   Two distribution flavors (DECISIONS 2026-12-14): `play` gets the full quality set (it is
+   the flavor device walks use, and the one with Cast), `oss` is compiled, unit-tested, linted
+   and classpath-gated. `testDebugUnitTest` is an alias on the flavored modules (`:app`,
+   `:player`) for both flavors' debug unit tests — never replace it with a per-flavor name
+   alone, or the unflavored modules drop out. `:app:checkDistributionClasspaths` fails if an
+   `oss` runtime classpath holds any `com.google.android.gms` / `com.google.firebase` artifact,
+   or a `play` one reaches an acquisition module (`:feature:discover`); fix the dependency
+   (`playImplementation` / `ossImplementation`), never the check.
 
    Judge the result ONLY by the explicit `BUILD SUCCESSFUL` / `BUILD FAILED` line in the
    command's own output — never by a wrapper's exit code or a task notification (both have
@@ -52,11 +61,11 @@ declaring the task done.
    - If a test is genuinely wrong (asserts behavior that contradicts `docs/PLAN.md`, or
      was written against a since-changed requirement), **stop and run `/diverge` first**
      to log the discrepancy before changing or removing the test. Only then adjust it.
-   - Re-run the full command above (all five tasks) after fixing — don't assume a fix
+   - Re-run the full command above (every task) after fixing — don't assume a fix
      for one task didn't affect another.
 
-3. Repeat until `ktlintCheck`, `detekt`, `testDebugUnitTest`, `:app:lintDebug` and
-   `assembleDebug` are all green in the same run.
+3. Repeat until `ktlintCheck`, `detekt`, `testDebugUnitTest`, both `:app:lint*Debug`, both
+   `assemble*Debug` and `:app:checkDistributionClasspaths` are all green in the same run.
 
 4. On success, mark the tree as verified:
 
@@ -65,7 +74,7 @@ declaring the task done.
    ```
 
 5. Report a one-line summary, e.g.:
-   `verify: green (ktlint 0, detekt 0 findings, tests 42/42 passed, lint 0 errors, assembleDebug OK)`
+   `verify: green (ktlint 0, detekt 0 findings, tests 42/42 passed, lint 0 errors, assemble play+oss OK, oss GMS-free)`
    or, if you had to fix things along the way, a one-line summary of what failed and was
    fixed before going green.
 
@@ -80,16 +89,18 @@ declaring the task done.
   is not on PATH, this machine hasn't been set up — see the setup notes beside `env.sh`.
   Never substitute a bare `./gradlew` to route around a wrapper failure: that silently
   skips the environment setup.
-- **`:app:lintDebug` is the accessibility gate** (accessibility audit 2026-08-05, CR-7).
+- **`:app:lintPlayDebug` is the accessibility gate** (accessibility audit 2026-08-05, CR-7).
   Severities live in `config/lint/lint.xml`, one file for all 17 modules: the a11y checks
   are errors, the four issue families the project has never enforced are warnings, and an
   unknown issue id is an error so the list cannot rot silently. `:app` and not the
-  whole-project `lintDebug` — `checkDependencies = true` makes the app's run cover every
-  library in one analysis pass (~80s cold, ~2s when nothing changed).
+  whole-project lint — `checkDependencies = true` makes the app's run cover every
+  library in one analysis pass (~80s cold, ~2s when nothing changed). `:app:lintOssDebug`
+  re-analyses the `oss` source sets of `:app` and `:player`.
 - The **instrumented** accessibility suite (`*/src/androidTest`) is *not* part of this
   gate — it needs a connected device. Run it at milestone DoD instead:
-  `gradlew-remote connectedDebugAndroidTest` (wake the tablet's screen first; the wrapper
-  runs device-bound tasks locally).
+  `gradlew-remote connectedDebugAndroidTest connectedPlayDebugAndroidTest` (the first name
+  matches the unflavored modules, the second `:app` and `:player`; wake the tablet's screen
+  first; the wrapper runs device-bound tasks locally).
 
 - This is what the `pre-commit-gate.sh` hook checks for before allowing `git commit`, and
   what `session-start.sh` reports as stale/fresh at the start of a session. Running this

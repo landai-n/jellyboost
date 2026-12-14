@@ -68,6 +68,8 @@
 
     <string name="downloads_delete_dialog_title">Izbriši %1$s?</string>
     <string name="downloads_delete_dialog_message">Prenesene datoteke se odstranijo s te naprave. Pozneje jih lahko znova prenesete.</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">Izbriši</string>
 
     <string name="downloads_progress_of">%1$s od %2$s</string>

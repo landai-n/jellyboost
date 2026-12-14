@@ -60,6 +60,8 @@
 
     <string name="downloads_delete_dialog_title">%1$s löschen?</string>
     <string name="downloads_delete_dialog_message">Die heruntergeladenen Dateien werden von diesem Gerät entfernt. Du kannst sie später erneut herunterladen.</string>
+    <string name="downloads_delete_dialog_foreign_named">Es gehört zu %1$s, daher kannst du es nur erneut herunterladen, während du dort angemeldet bist.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">Es gehört zu einem anderen Server, daher kannst du es nur erneut herunterladen, während du dort angemeldet bist.</string>
     <string name="downloads_delete_dialog_confirm">Löschen</string>
 
     <string name="downloads_progress_of">%1$s von %2$s</string>

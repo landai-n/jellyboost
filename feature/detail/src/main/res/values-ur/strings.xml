@@ -71,6 +71,8 @@
     <string name="detail_delete_download_dialog_title">ڈاؤن لوڈ حذف کریں؟</string>
     <string name="detail_delete_download_dialog_message">یہ اسے اس ڈیوائس سے ہٹا دے گا۔ آپ اسے کسی بھی وقت دوبارہ ڈاؤن لوڈ کر سکتے ہیں۔</string>
     <string name="detail_delete_download_dialog_confirm">حذف کریں</string>
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">اس آئٹم کو لوڈ کرتے وقت کچھ غلط ہو گیا۔</string>
 </resources>

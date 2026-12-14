@@ -49,6 +49,8 @@
     <string name="downloads_cancel_all_dialog_dismiss">เก็บไว้</string>
     <string name="downloads_delete_dialog_title">ลบ %1$s หรือไม่?</string>
     <string name="downloads_delete_dialog_message">ไฟล์ที่ดาวน์โหลดไว้จะถูกลบออกจากอุปกรณ์นี้ คุณสามารถดาวน์โหลดใหม่ได้ในภายหลัง</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">ลบ</string>
     <string name="downloads_progress_of">%1$s จาก %2$s</string>
     <string name="downloads_progress_of_approx">%1$s จาก ~%2$s</string>

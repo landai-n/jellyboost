@@ -71,6 +71,8 @@
     <string name="detail_delete_download_dialog_title">Да се избрише преземањето?</string>
     <string name="detail_delete_download_dialog_message">Ова го отстранува од овој уред. Можете да го преземете повторно во секое време.</string>
     <string name="detail_delete_download_dialog_confirm">Избриши</string>
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Нешто тргна наопаку при вчитувањето на оваа ставка.</string>
 </resources>

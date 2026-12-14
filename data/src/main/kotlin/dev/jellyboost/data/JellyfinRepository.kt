@@ -174,8 +174,9 @@ interface JellyfinRepository {
 
     /**
      * Another server's downloads as this device holds them: Room only, never a request to that server
-     * or to the signed-in one, and no account's local user data. Answers the detail reads (item,
-     * seasons, episodes, next up); the lists that need an account answer empty.
+     * or to the signed-in one. An item's watch state is the local user data of the account that
+     * downloaded it, falling back to the cached blob. Answers the detail reads (item, seasons, episodes,
+     * next up); the lists that need an account answer empty.
      */
     fun interface LocalCopies {
         fun of(serverId: String): JellyfinRepository

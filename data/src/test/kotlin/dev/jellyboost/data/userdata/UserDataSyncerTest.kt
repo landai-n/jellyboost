@@ -1,49 +1,22 @@
 package dev.jellyboost.data.userdata
 
 import app.cash.turbine.test
-import dev.jellyboost.core.database.dao.UserDataDao
 import dev.jellyboost.core.database.entities.UserDataEntity
-import dev.jellyboost.core.network.model.SessionIdentity
-import dev.jellyboost.core.network.session.SessionGate
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
 import io.mockk.every
-import io.mockk.just
-import io.mockk.mockk
-import io.mockk.mockkStatic
 import io.mockk.slot
-import io.mockk.unmockkAll
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import org.jellyfin.sdk.api.client.ApiClient
-import org.jellyfin.sdk.api.client.Response
 import org.jellyfin.sdk.api.client.exception.InvalidStatusException
-import org.jellyfin.sdk.api.client.extensions.itemsApi
-import org.jellyfin.sdk.api.client.extensions.playStateApi
-import org.jellyfin.sdk.api.client.extensions.userLibraryApi
-import org.jellyfin.sdk.api.operations.ItemsApi
-import org.jellyfin.sdk.api.operations.PlayStateApi
-import org.jellyfin.sdk.api.operations.UserLibraryApi
-import org.jellyfin.sdk.model.api.BaseItemDto
-import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.UpdateUserItemDataDto
-import org.jellyfin.sdk.model.api.UserItemDataDto
-import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.io.IOException
-import java.time.Clock
-import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
-import java.time.ZoneOffset
-import java.util.TimeZone
-import java.util.UUID
 
 /**
  * The most-recent-wins decision matrix — what happens on reconnect to the row an airplane-mode
@@ -54,67 +27,7 @@ import java.util.UUID
  * offset.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class UserDataSyncerTest {
-    private val userDataDao = mockk<UserDataDao>()
-    private val apiClient = mockk<ApiClient>()
-    private val playStateApi = mockk<PlayStateApi>()
-    private val userLibraryApi = mockk<UserLibraryApi>()
-    private val itemsApi = mockk<ItemsApi>()
-    private val eventBus = UserDataEventBus()
-    private val sessionGate = mockk<SessionGate>()
-
-    private val userId = UUID.fromString("11111111-1111-1111-1111-111111111111")
-    private val serverId = UUID.fromString("44444444-4444-4444-4444-444444444444")
-    private val identity = SessionIdentity(serverId = serverId, userId = userId)
-
-    /** Another account on another server, holding a pending row for the **same** item id. */
-    private val otherIdentity =
-        SessionIdentity(
-            serverId = UUID.fromString("55555555-5555-5555-5555-555555555555"),
-            userId = UUID.fromString("66666666-6666-6666-6666-666666666666"),
-        )
-    private val itemUuid = UUID.fromString("22222222-2222-2222-2222-222222222222")
-    private val otherItemUuid = UUID.fromString("33333333-3333-3333-3333-333333333333")
-
-    private val now: Instant = Instant.parse("2026-07-29T10:00:00Z")
-    private val clock: Clock = Clock.fixed(now, ZoneOffset.UTC)
-
-    private val syncer =
-        UserDataSyncer(
-            userDataDao = userDataDao,
-            apiClient = apiClient,
-            sessionGate = sessionGate,
-            eventBus = eventBus,
-            clock = clock,
-            ioDispatcher = UnconfinedTestDispatcher(),
-        )
-
-    private val originalTimeZone: TimeZone = TimeZone.getDefault()
-
-    @BeforeEach
-    fun setUp() {
-        TimeZone.setDefault(TimeZone.getTimeZone(TEST_ZONE))
-        mockkStatic("org.jellyfin.sdk.api.client.extensions.ApiClientExtensionsKt")
-        every { apiClient.playStateApi } returns playStateApi
-        every { apiClient.userLibraryApi } returns userLibraryApi
-        every { apiClient.itemsApi } returns itemsApi
-        every { sessionGate.currentIdentity() } returns identity
-
-        coEvery { userDataDao.upsert(any()) } just Runs
-        coEvery { userDataDao.clearPendingSync(any(), any(), any()) } returns 1
-        coEvery { playStateApi.markPlayedItem(any(), any(), any()) } returns userDataResponse()
-        coEvery { playStateApi.markUnplayedItem(any(), any()) } returns userDataResponse()
-        coEvery { userLibraryApi.markFavoriteItem(any(), any()) } returns userDataResponse()
-        coEvery { userLibraryApi.unmarkFavoriteItem(any(), any()) } returns userDataResponse()
-        coEvery { itemsApi.updateItemUserData(any(), any(), any()) } returns userDataResponse()
-    }
-
-    @AfterEach
-    fun tearDown() {
-        unmockkAll()
-        TimeZone.setDefault(originalTimeZone)
-    }
-
+internal class UserDataSyncerTest : UserDataSyncerFixture() {
     // ---- nothing to do ---------------------------------------------------------------------
 
     @Test
@@ -342,11 +255,11 @@ class UserDataSyncerTest {
         }
 
     @Test
-    fun `one unreachable row does not hold back the others`() =
+    fun `a row sent before an unreachable one stays sent`() =
         runTest {
             val good = row(lastPlayedDate = now)
             val bad = row(itemId = otherItemUuid, lastPlayedDate = now)
-            coEvery { userDataDao.getPendingSync(serverId, userId) } returns listOf(good, bad)
+            pending(good, bad)
             coEvery { userLibraryApi.getItem(itemUuid, userId) } returns itemResponse(serverData(null))
             coEvery { userLibraryApi.getItem(otherItemUuid, userId) } throws IOException("offline")
 
@@ -358,10 +271,21 @@ class UserDataSyncerTest {
         }
 
     @Test
+    fun `an unreachable server stops the pass before the next row's request`() =
+        runTest {
+            pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
+            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws IOException("offline")
+
+            syncer.sync(identity) shouldBe SyncOutcome.RETRY
+
+            coVerify(exactly = 0) { userLibraryApi.getItem(otherItemUuid, any()) }
+            coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
+        }
+
+    @Test
     fun `every pending row is visited, oldest first`() =
         runTest {
-            coEvery { userDataDao.getPendingSync(serverId, userId) } returns
-                listOf(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
+            pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
             coEvery { userLibraryApi.getItem(any(), any()) } returns itemResponse(serverData(null))
 
             syncer.sync(identity) shouldBe SyncOutcome.DRAINED
@@ -472,90 +396,4 @@ class UserDataSyncerTest {
             coVerify(exactly = 0) { userLibraryApi.getItem(otherItemUuid, any()) }
             coVerify(exactly = 0) { userDataDao.clearPendingSync(otherItemUuid, any(), any()) }
         }
-
-    // ---- helpers ----------------------------------------------------------------------------
-
-    private fun pending(vararg rows: UserDataEntity) {
-        coEvery { userDataDao.getPendingSync(serverId, userId) } returns rows.toList()
-    }
-
-    /** Answers each identity with its own rows only, as the `serverId`/`userId` predicate does. */
-    private fun pendingForBoth(vararg rows: UserDataEntity) {
-        coEvery { userDataDao.getPendingSync(any(), any()) } answers {
-            rows.filter { it.serverId == firstArg<UUID>() && it.userId == secondArg<UUID>() }
-        }
-    }
-
-    private fun serverUserData(
-        lastPlayedDate: Instant?,
-        playbackPositionTicks: Long = 0L,
-        played: Boolean = false,
-        isFavorite: Boolean = false,
-    ) {
-        coEvery { userLibraryApi.getItem(any(), any()) } returns
-            itemResponse(
-                serverData(
-                    lastPlayedDate = lastPlayedDate,
-                    playbackPositionTicks = playbackPositionTicks,
-                    played = played,
-                    isFavorite = isFavorite,
-                ),
-            )
-    }
-
-    private fun serverData(
-        lastPlayedDate: Instant?,
-        playbackPositionTicks: Long = 0L,
-        played: Boolean = false,
-        isFavorite: Boolean = false,
-    ) = UserItemDataDto(
-        playbackPositionTicks = playbackPositionTicks,
-        playCount = 0,
-        isFavorite = isFavorite,
-        played = played,
-        key = "key",
-        itemId = itemUuid,
-        // Written the way the SDK's zone-aware serializer would have deserialised it.
-        lastPlayedDate = lastPlayedDate?.let { LocalDateTime.ofInstant(it, ZoneId.of(TEST_ZONE)) },
-    )
-
-    @Suppress("LongParameterList")
-    private fun row(
-        itemId: UUID = itemUuid,
-        played: Boolean = false,
-        isFavorite: Boolean = false,
-        playbackPositionTicks: Long = 0L,
-        lastPlayedDate: Instant? = null,
-        updatedAt: Instant = now,
-        owner: SessionIdentity = identity,
-    ) = UserDataEntity(
-        itemId = itemId,
-        userId = owner.userId,
-        serverId = owner.serverId,
-        played = played,
-        isFavorite = isFavorite,
-        playbackPositionTicks = playbackPositionTicks,
-        lastPlayedDate = lastPlayedDate,
-        toBeSynced = true,
-        updatedAt = updatedAt,
-    )
-
-    private fun itemResponse(userData: UserItemDataDto?) =
-        Response(
-            content = BaseItemDto(id = itemUuid, type = BaseItemKind.MOVIE, userData = userData),
-            status = 200,
-            headers = emptyMap(),
-        )
-
-    private fun userDataResponse() =
-        Response(
-            content = serverData(lastPlayedDate = null),
-            status = 200,
-            headers = emptyMap(),
-        )
-
-    private companion object {
-        /** A fixed non-UTC zone with a non-zero offset all year round. */
-        const val TEST_ZONE = "Europe/Paris"
-    }
 }

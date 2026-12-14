@@ -1,0 +1,120 @@
+<!-- @dsCard viewport="1280x800" group="Screens" name="Another server’s download, detail (landscape tablet)" subtitle="Saved canvas “Jellyboost M14 surface 6” (2026-12-14). Wide stage: labelled Remove download pill, favourite and watched circles in the action row" -->
+<link rel="stylesheet" href="../_shared/modern.css">
+<style>
+:root{--glass-bg:rgba(255,255,255,.06);--glass-line:rgba(255,255,255,.09);--fill-strong:#fff;--on-fill-strong:#101010;--icon-fg:rgba(255,255,255,.8);--hairline:rgba(255,255,255,.07);--line-strong:rgba(255,255,255,.22);--track:rgba(255,255,255,.14);--elev-card:0 8px 24px rgba(0,0,0,.45);--elev-pop:0 16px 44px rgba(0,0,0,.55);--font-sans:Roboto,"Segoe UI",system-ui,sans-serif}
+[data-theme="light"]{--glass-bg:rgba(255,255,255,.62);--glass-line:rgba(255,255,255,.85);--fill-strong:#1B1E27;--on-fill-strong:#fff;--icon-fg:rgba(31,35,48,.72);--hairline:rgba(46,54,92,.10);--line-strong:rgba(31,35,48,.32);--track:rgba(46,54,92,.12);--elev-card:0 6px 18px rgba(46,54,92,.10),0 1px 3px rgba(46,54,92,.08);--elev-pop:0 20px 48px rgba(46,54,92,.18),0 2px 6px rgba(46,54,92,.08)}
+body{margin:0}
+button{font:inherit;color:inherit;margin:0;cursor:pointer}
+.scr{box-sizing:border-box;background:var(--background);color:var(--on-background);font-family:var(--font-sans);overflow:hidden;position:relative}
+.ib{width:40px;height:40px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--glass-bg);border:1px solid var(--glass-line);flex:none;box-sizing:border-box}
+.ib svg{width:20px;height:20px;fill:var(--icon-fg)}
+.ib.sm{width:36px;height:36px}.ib.sm svg{width:18px;height:18px}
+.ib.pri svg{fill:var(--primary)}
+.circ{width:48px;height:48px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--glass-bg);border:1px solid var(--glass-line);flex:none;box-sizing:border-box}
+.circ svg{width:22px;height:22px;fill:var(--primary)}
+.circ.plain svg{fill:var(--icon-fg)}
+.play{flex:1;height:48px;border:none;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--fill-strong);color:var(--on-fill-strong);font-size:15px;font-weight:600}
+.play svg{width:22px;height:22px;fill:currentColor}
+.ghost{height:44px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;background:var(--glass-bg);border:1px solid var(--glass-line);font-size:14px;font-weight:500;box-sizing:border-box;white-space:nowrap}
+.ghost svg{width:20px;height:20px;fill:var(--primary)}
+.h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.02em}
+.storage{margin:8px 16px;padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius-md)}
+.sv{font-size:20px;font-weight:600}
+.cap{font-size:12px;color:var(--on-surface-variant)}
+.trk{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.trk i{display:block;height:100%;border-radius:3px;background:var(--primary)}
+.sw{width:44px;height:26px;border-radius:13px;background:var(--primary);position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.seg{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--glass-bg);border:1px solid var(--glass-line);box-sizing:border-box}
+.seg button{flex:1;height:36px;padding:0 18px;border:none;background:none;border-radius:999px;font-size:13px;font-weight:500;color:var(--on-surface-variant)}
+.seg button.on{background:var(--fill-strong);color:var(--on-fill-strong)}
+.eb{margin:14px 20px 2px;font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--on-surface-variant)}
+.row{margin:5px 16px;padding:12px;display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius-md);box-sizing:border-box}
+.row.in{margin-left:28px}
+.art{flex:none;border-radius:8px}
+.tx{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.tt{font-size:14px;font-weight:500;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:12px;line-height:16px;color:var(--on-surface-variant);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.from{color:inherit}
+.grp{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 20px;box-sizing:border-box}
+.grp>svg{width:22px;height:22px;fill:var(--on-surface-variant);flex:none}
+.gt{font-size:16px;font-weight:600;line-height:22px}
+.qtrk{height:3px;border-radius:2px;background:var(--track);overflow:hidden}
+.qtrk i{display:block;height:100%;background:var(--primary)}
+.qtrk i.held{background:var(--on-surface-variant)}
+.qtrk i.err{background:var(--error)}
+.qs{font-size:11px;line-height:14px;color:var(--on-surface-variant)}
+.qs.err{color:var(--error)}
+.qs.held{display:flex;align-items:center;gap:4px;color:var(--on-surface)}
+.qs.held svg{width:13px;height:13px;fill:var(--on-surface-variant)}
+.qact{display:flex;gap:4px;justify-content:flex-end}
+.bulk{display:flex;flex-wrap:wrap;gap:4px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:500;color:var(--on-surface-variant);background:var(--glass-bg);border:1px solid var(--glass-line)}
+.pill svg{width:15px;height:15px;fill:currentColor}
+.pill.danger{color:var(--error)}
+.nav{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--glass-bg);border:1px solid var(--glass-line);opacity:.6}
+.nav span{width:44px;height:36px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.nav span svg{width:20px;height:20px;fill:var(--icon-fg)}
+.nav span.on{background:var(--fill-strong)}
+.nav span.on svg{fill:var(--on-fill-strong)}
+.meta{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--on-surface-variant);flex-wrap:wrap}
+.pg{padding:2px 8px;border-radius:6px;border:1px solid var(--line-strong);font-size:11px;font-weight:600;color:var(--on-surface)}
+.prose{margin:0;font-size:14px;line-height:22px}
+.cred{margin:0;font-size:12px;line-height:17px;color:var(--on-surface-variant)}
+.note{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius-md);background:var(--surface);border:1px solid var(--hairline)}
+.note>svg{width:20px;height:20px;fill:var(--primary);flex:none;margin-top:1px}
+.nt{font-size:14px;font-weight:600;line-height:20px}
+.nb{margin:2px 0 0;font-size:12px;line-height:17px;color:var(--on-surface-variant)}
+.link{display:inline-block;margin-top:6px;padding:0;border:none;background:none;font-size:13px;font-weight:600;color:var(--primary)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:32px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;font-size:13px;font-weight:500;background:var(--glass-bg);border:1px solid var(--glass-line)}
+.cast{display:flex;gap:14px}
+.cc{width:76px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.cp{width:60px;height:60px;border-radius:50%;background:var(--surface-variant);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;color:var(--on-surface-variant)}
+.cn{font-size:12px;font-weight:500;line-height:15px}
+.sec{margin:0;font-size:18px;font-weight:600}
+.pa{background:linear-gradient(160deg,#3a4a6b,#1b2233)}
+.pb{background:linear-gradient(160deg,#6b5a3a,#241d13)}
+.pc{background:linear-gradient(160deg,#3d6b5a,#13241e)}
+.pd{background:linear-gradient(160deg,#6b3a52,#24141c)}
+.pe{background:linear-gradient(160deg,#4a3a6b,#1c1426)}
+.pf{background:linear-gradient(160deg,#2f5f6b,#10222a)}
+.hero{position:absolute;left:0;right:0;top:0;overflow:hidden}
+.hero .sun{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.55),rgba(255,214,140,0) 70%)}
+.hero .ridge{position:absolute;left:-10%;right:-10%;bottom:0;height:45%;background:linear-gradient(180deg,rgba(10,14,24,.0),rgba(10,14,24,.55));clip-path:polygon(0 60%,14% 30%,28% 52%,44% 18%,60% 46%,74% 26%,88% 50%,100% 34%,100% 100%,0 100%)}
+.dlg{width:312px;padding:24px;border-radius:28px;background:var(--surface);box-shadow:var(--elev-pop);display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+.dt{margin:0;font-size:20px;font-weight:600}
+.db{margin:0;font-size:14px;line-height:20px;color:var(--on-surface-variant)}
+.dacts{display:flex;justify-content:flex-end;gap:8px}
+.tb{height:40px;padding:0 14px;border:none;border-radius:999px;background:none;font-size:14px;font-weight:600;color:var(--primary)}
+.tb.err{color:var(--error)}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--on-surface-variant);margin:0 0 8px}
+.snack{padding:14px 16px;border-radius:12px;background:var(--fill-strong);color:var(--on-fill-strong);font-size:14px;line-height:20px}
+.err-panel{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:28px 24px;border-radius:var(--radius-md);background:#000;color:#fff}
+.err-panel svg{width:36px;height:36px;fill:rgba(255,255,255,.8)}
+</style>
+
+<div class="scr" data-theme="dark" style="width:1280px;height:800px">
+  <div class="hero pb" style="height:360px" aria-hidden="true"><div class="sun" style="width:260px;height:260px;right:40px;top:40px"></div><div class="ridge"></div></div>
+  <div style="position:absolute;left:0;right:0;top:0;height:361px;background:linear-gradient(180deg,transparent 45%,var(--background) 100%)"></div>
+  <div style="position:absolute;top:20px;left:32px;right:32px;display:flex;justify-content:space-between">
+    <button class="ib" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"></path></svg></button>
+    <button class="ib" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg></button>
+  </div>
+  <div style="position:absolute;left:64px;top:170px;display:flex;gap:40px;align-items:flex-start">
+    <div class="art pb" style="width:190px;height:285px;border-radius:12px;box-shadow:var(--elev-card);position:relative;overflow:hidden" aria-hidden="true"><div class="sun" style="position:absolute;width:150px;height:150px;right:-20px;top:30px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.55),rgba(255,214,140,0) 70%)"></div></div>
+    <div style="width:820px;padding-top:120px;display:flex;flex-direction:column;gap:16px">
+      <h1 class="h1" style="font-size:40px">Northern Lights Hotel</h1>
+      <div class="meta" style="font-size:14px"><span>2021</span><span>1h 47m</span><span class="pg">PG</span><span>Drama</span></div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <button class="play" style="flex:none;padding:0 28px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>Resume 0:41:12</button>
+        <button class="ghost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18h14v2H5v-2zm4.6-2.7L5 10.7l2-1.9 2.6 2.6L17 4l2 2-9.4 9.3z"></path></svg>Remove download</button>
+        <button class="circ plain" aria-label="Add to favourites" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"></path></svg></button>
+        <button class="circ plain" aria-label="Mark watched" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm4.59-12.42L10 14.17l-2.59-2.58L6 13l4 4 8-8z"></path></svg></button>
+      </div>
+      <p class="prose" style="max-width:720px">A night porter at a half-empty hotel in the far north keeps a ledger of the guests who never check out, until one of them starts writing back…</p>
+      <p class="cred">Director Ines Arvola · Writers Ines Arvola, Tom Brekke</p>
+      <div class="cast" style="margin-top:6px"><div class="cc"><div class="cp">AL</div><div class="cn">Anna Lund</div></div><div class="cc"><div class="cp">MK</div><div class="cn">Mikko Kallio</div></div><div class="cc"><div class="cp">SE</div><div class="cn">Sara Eng</div></div><div class="cc"><div class="cp">JV</div><div class="cn">Jon Vik</div></div><div class="cc"><div class="cp">LN</div><div class="cn">Lea Nyström</div></div></div>
+    </div>
+  </div>
+</div>

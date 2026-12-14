@@ -259,8 +259,9 @@ M9's scrubber does, for the online and offline cases at once (`DECISIONS.md`, 20
 
 The local write is what the milestone depends on and it is unconditional: `setPosition` on every
 five-second tick and on a mid-item stop, `setPlayed` on ENDED. Each goes through
-`UserDataRepositoryImpl`, which writes the row with `toBeSynced = true` *before* attempting any push,
-so an airplane-mode session accumulates exactly the pending rows the worker drains later.
+`UserDataRepositoryImpl`, which writes the row with `toBeSynced = true` and never sends anything itself:
+it signals `UserDataSyncer`, the one sender, which sends nothing offline. An airplane-mode session therefore
+accumulates exactly the pending rows the worker drains later.
 
 The stop report still runs on the detached scope. Offline it sends nothing, but it is the only thing
 that records where the user got to when the screen closes.
@@ -268,7 +269,9 @@ that records where the user got to when the screen closes.
 ## 3. Draining the pending rows — `:data`
 
 `UserDataSyncWorker` is real from M8 (it was a documented stub through M4–M7). The worker itself is
-three lines of mapping; the rule lives in `UserDataSyncer`, which runs on the JVM.
+three lines of mapping; the rule lives in `UserDataSyncer`, which runs on the JVM. Since 2026-12-14 it is
+the only sender of user data: an online write signals it to run at once in-app, the worker calls the same
+drain, and one mutex keeps the two from ever sending together.
 
 ### Most-recent-wins, per row
 
@@ -276,42 +279,56 @@ three lines of mapping; the rule lives in `UserDataSyncer`, which runs on the JV
 server = GET /Users/{userId}/Items/{itemId} → userData
 ```
 
-| Server state | Decision |
+Per field, for a row that records what it changed (`dirtyFields`):
+
+| Field the row changed | Decision |
 |---|---|
-| `lastPlayedDate` **after** `row.updatedAt` | **adopt** — upsert the server's values with `toBeSynced = false`, publish on the event bus |
-| exactly equal | **adopt** — the server already holds this instant; adopting is idempotent |
-| `lastPlayedDate` **before** `row.updatedAt` | **push**, then `clearPendingSync(itemId, userId, updatedAt)` |
-| `lastPlayedDate` is `null` | **push** — a server that never played it cannot outrank a local change |
-| no `userData` at all | **push** |
-| transport failure (fetch or push) | **keep the flag**, drain returns `Result.retry()` |
-| `404` | **abandon** — clear the flag, log; the item is gone from the server |
+| favourite | **push**, whatever the server's `lastPlayedDate` — it stamps playing, never favouriting |
+| played (`playedChangedAt`) / position (`playStateChangedAt`), written here **after** the server's `lastPlayedDate` | **push** |
+| played / position, written here **at or before** it (a tie goes to the server) | **adopt** the server's |
+| played / position, server has no `lastPlayedDate` or no `userData` | **push** |
+| anything the row did not change | **adopt** the server's |
 
-The comparison is the local `updatedAt` against the server's `lastPlayedDate`, deliberately not the
-two `lastPlayedDate`s: a favourite toggle never touches `lastPlayedDate`, so comparing those would
-make every offline favourite lose to a film watched last week. Both instants go through
-`SdkDateTime`'s helpers — the SDK's `LocalDateTime` is local wall-clock time in both directions.
+A row written before the mask existed is decided whole on its `updatedAt`: **adopt** when the server's
+`lastPlayedDate` is at or after it, **push** otherwise. A transport failure, timeout, `401`, or a
+`408`/`429`/`502`/`503`/`504` (fetch or push) **stops the drain** with the flag kept and returns
+`Result.retry()`; any other error the server answers about one item (`500`, `400`, a `403` once another row
+went through) counts against that row and the drain **goes on** to the rows behind it, still returning
+`Result.retry()`, and a row refused three runs in a row spanning half an hour waits six hours or its next write
+(`docs/features/user-data.md`, *Failures*); a `404` **abandons** the row (flag cleared, logged). A row built
+up offline is always checked against the server's state before anything is sent.
 
-One row failing never abandons the rest. A drain in which *any* row failed returns
-`SyncOutcome.RETRY` → `Result.retry()` → WorkManager's exponential backoff; the rows that succeeded
-are already clear and do not come back.
+The play-state stamp is not `updatedAt`, which a heart moves too: a heart tapped after a newer play on the web
+would otherwise make this device's older position look newer and push it back over the web's. Both instants
+go through `SdkDateTime`'s helpers — the SDK's `LocalDateTime` is local wall-clock time in both directions.
+Each row is read as it is now under the sender's mutex, reconciled and settled in one statement
+(`UserDataDao.settleSent`): a field this device wrote again while the request was out keeps its newer value
+and stays owed. See `docs/features/user-data.md` for the settle and the request-volume rule.
+
+The first row that fails stops the drain: `SyncOutcome.RETRY` → `Result.retry()` → WorkManager's exponential
+backoff; the rows already sent are clear and do not come back, the rest wait for the retry.
 
 ### What a push sends
 
-Three calls, in this order, mirroring `UserDataRepositoryImpl`'s wire choices:
+Up to three calls, in this order (`pushUserData`, the only push there is):
 
-1. `playStateApi.markPlayedItem(datePlayed = lastPlayedDate)` or `markUnplayedItem`
-2. `userLibraryApi.markFavoriteItem` or `unmarkFavoriteItem`
-3. `itemsApi.updateItemUserData` with the **full** desired state
+1. `playStateApi.markPlayedItem(datePlayed = lastPlayedDate)` or `markUnplayedItem` — only if the row
+   changed the played state
+2. `userLibraryApi.markFavoriteItem` or `unmarkFavoriteItem` — only if it changed the favourite
+3. `itemsApi.updateItemUserData` with the full state: the row's changed fields, the server's
+   just-fetched values for the rest
 
 Order matters: `markPlayedItem` clears the server's resume position, so the position has to be
-asserted after it. The worker asserts the whole row rather than guessing which operation produced it,
-because an offline session batches several into one pending row.
+asserted after it. Which fields a pending row changed is `UserDataEntity.dirtyFields`, accumulated by
+every local write since the last sync: a 25-second offline play changes the position only, and no
+longer pushes the stale played and favourite flags the row started from. A row written before the
+column existed (v17) is pushed whole.
 
 ### When the worker runs
 
 | Trigger | Owner |
 |---|---|
-| A local write whose push failed | `UserDataRepositoryImpl` (M4) |
+| An in-app run (`UserDataSyncer.requestSync`, signalled by every online write) that failed | `UserDataSyncer` |
 | App start, when rows are already pending | `UserDataSyncTrigger` |
 | Every transition back to `ConnectionState.ONLINE` | `UserDataSyncTrigger` |
 
@@ -321,9 +338,11 @@ one. A `countPendingSync()` guard keeps a normal launch at one indexed `COUNT(*)
 work. `JellyboostApplication.onCreate` starts it — from the `Application`, not a ViewModel,
 because a device coming back online with the app backgrounded is the case that matters.
 
-Scheduling itself is unchanged from M4: unique work named `user-data-sync`, `ExistingWorkPolicy.KEEP`
-(the worker drains whatever is pending when it runs, so a burst of failed toggles must not push the
-one scheduled run further out), `NetworkType.CONNECTED`, exponential backoff from 30 s.
+Scheduling: unique work named `user-data-sync`, `ExistingWorkPolicy.KEEP` for a failed run (the worker
+drains whatever is pending when it runs, so a burst of failed toggles must not push the one scheduled run
+further out), `NetworkType.CONNECTED`, exponential backoff from 30 s. A return to the network enqueues a separate
+drain (`user-data-sync-trigger`, `REPLACE`) that a backoff drain parked by an earlier outage cannot hold up; if it
+fails, it retries with its own backoff from 30 s, and the next trigger replaces it (`docs/features/user-data.md`).
 
 ## 4. The detail screen offline
 

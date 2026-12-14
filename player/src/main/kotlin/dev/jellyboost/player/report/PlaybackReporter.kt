@@ -1,5 +1,6 @@
 package dev.jellyboost.player.report
 
+import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
 import dev.jellyboost.data.userdata.UserDataRepository
 import dev.jellyboost.player.PlayMethod
@@ -38,10 +39,10 @@ import kotlin.time.Duration.Companion.seconds
  * **The local write does not depend on the network** — every position also goes through
  * [UserDataRepository], which stores the row `toBeSynced = true` whether or not the server call went
  * out, so an airplane-mode session accumulates exactly the pending rows `UserDataSyncWorker` drains on
- * reconnect. Two things do stop it, along with the server half: another server's download
- * ([isForeignDownload], [MusicReportTarget.foreign]) reports and writes nothing, since the signed-in
- * account does not own it; and a session opened under one account writes nothing once another is
- * current ([ReportSessionGuard]).
+ * reconnect. Another server's download ([isForeignDownload], [MusicReportTarget.foreign]) writes the same
+ * rows for the account that downloaded it ([UserDataRepository.writeForDownloadOwner]) and reports nothing
+ * to any server: the one signed in to does not hold the item. A session opened under one account writes
+ * nothing once another is current ([ReportSessionGuard]), whoever its rows belong to.
  *
  * The *server* half is skipped when there is nothing to tell ([serverTarget]): a
  * [LocalPlaybackMediaSource] played alone has no `playSessionId` and no encoder, and offline every
@@ -62,16 +63,31 @@ internal class PlaybackReporter
         /** Defaulted so a reporter built without a session refuses nothing. */
         private val guard: ReportSessionGuard = ReportSessionGuard.Unguarded,
     ) {
-        /** [repeatMode] and [playbackOrder] default to what a film always is; music passes its own. */
+        /**
+         * Called where a session commits to playing [itemId], before anything suspends or is launched: every
+         * report of that play, its start included, is judged against the session current here
+         * ([ReportSessionGuard]). Recorded any later, a stop landing first would be judged against whichever
+         * play of the item came before.
+         */
+        fun sessionOpened(itemId: UUID) {
+            guard.opened(itemId.toString())
+        }
+
+        /**
+         * [repeatMode] and [playbackOrder] default to what a film always is; music passes its own. Refused once
+         * the session the play opened under ([sessionOpened]) is no longer current.
+         */
         suspend fun reportStart(
             source: PlaybackMediaSource,
             snapshot: PlaybackSnapshot,
             repeatMode: RepeatMode = RepeatMode.REPEAT_NONE,
             playbackOrder: PlaybackOrder = PlaybackOrder.DEFAULT,
         ) {
-            if (source.isForeignDownload) return
             introCloses.withLock { }
-            guard.opened(source.itemId.toString())
+            if (!guard.stillCurrent(source.itemId.toString())) {
+                Timber.w("Refusing a start for %s: it opened under another session", source.itemId)
+                return
+            }
             val target = source.serverTarget() ?: return
 
             runReport("start") {
@@ -106,7 +122,7 @@ internal class PlaybackReporter
             repeatMode: RepeatMode = RepeatMode.REPEAT_NONE,
             playbackOrder: PlaybackOrder = PlaybackOrder.DEFAULT,
         ) {
-            if (snapshot.hasEnded || source.isForeignDownload) return
+            if (snapshot.hasEnded) return
             if (!guard.stillCurrent(source.itemId.toString())) {
                 Timber.w("Refusing a progress tick for %s: it opened under another session", source.itemId)
                 return
@@ -140,7 +156,7 @@ internal class PlaybackReporter
                 }
             }
 
-            userDataRepository.setPosition(source.itemId.toString(), snapshot.positionTicks)
+            userDataRepository.record(source, UserDataRepository.Write.Position(snapshot.positionTicks))
         }
 
         /**
@@ -158,14 +174,11 @@ internal class PlaybackReporter
             source: PlaybackMediaSource,
             snapshot: PlaybackSnapshot,
         ) {
-            if (source.isForeignDownload) return
             val key = source.itemId.toString()
             if (!guard.stillCurrent(key)) {
                 Timber.w("Refusing a stop for %s: it opened under another session", source.itemId)
-                guard.closed(key)
                 return
             }
-            guard.closed(key)
             // Another item's reading (an intro queued ahead of this one) is no evidence about this item at all,
             // not even that it ended.
             val foreign = !snapshot.isOf(source)
@@ -180,14 +193,15 @@ internal class PlaybackReporter
 
             val positionTicks = if (snapshot.hasEnded) source.runTimeTicks else snapshot.positionTicks
 
-            source.serverTarget()?.let { sendStopReport(it, positionTicks) }
+            val reported = source.serverTarget()?.let { sendStopReport(it, positionTicks) } == true
 
             stopTranscoding(source)
 
-            if (snapshot.hasEnded) {
-                userDataRepository.setPlayed(source.itemId.toString(), played = true)
-            } else {
-                userDataRepository.setPosition(source.itemId.toString(), positionTicks)
+            when {
+                snapshot.hasEnded -> userDataRepository.record(source, UserDataRepository.Write.Played(played = true))
+                // The server already applied it, its resume threshold included: pushing it again would undo that.
+                reported -> userDataRepository.setReportedPosition(source.itemId.toString(), positionTicks)
+                else -> userDataRepository.record(source, UserDataRepository.Write.Position(positionTicks))
             }
         }
 
@@ -211,7 +225,7 @@ internal class PlaybackReporter
         suspend fun reportIntroStart(intro: PlaybackMediaSource) {
             if (intro.isForeignDownload) return
             introCloses.withLock { }
-            guard.opened(intro.itemId.toString())
+            if (!guard.stillCurrent(intro.itemId.toString())) return
             val target = intro.serverTarget() ?: return
             runReport("intro start") {
                 api.reportPlaybackStart(
@@ -243,9 +257,7 @@ internal class PlaybackReporter
         ) {
             if (intro.isForeignDownload) return
             val key = intro.itemId.toString()
-            val current = guard.stillCurrent(key)
-            guard.closed(key)
-            if (!current) {
+            if (!guard.stillCurrent(key)) {
                 Timber.w("Refusing an intro stop for %s: it opened under another session", intro.itemId)
                 return
             }
@@ -358,8 +370,7 @@ internal class PlaybackReporter
             repeatMode: RepeatMode,
             playbackOrder: PlaybackOrder,
         ) {
-            if (target.foreign) return
-            guard.opened(target.itemId.toString())
+            if (!guard.stillCurrent(target.itemId.toString())) return
             val server = target.serverTarget(positionTicks) ?: return
             runReport("music start") {
                 api.reportPlaybackStart(
@@ -387,7 +398,7 @@ internal class PlaybackReporter
             repeatMode: RepeatMode,
             playbackOrder: PlaybackOrder,
         ) {
-            if (target.foreign || !guard.stillCurrent(target.itemId.toString())) return
+            if (!guard.stillCurrent(target.itemId.toString())) return
             target.serverTarget(positionTicks)?.let { server ->
                 runReport("music progress") {
                     api.reportPlaybackProgress(
@@ -406,7 +417,11 @@ internal class PlaybackReporter
                     )
                 }
             }
-            userDataRepository.setPosition(target.itemId.toString(), positionTicks)
+            userDataRepository.record(
+                target.itemId,
+                target.ownerServerId,
+                UserDataRepository.Write.Position(positionTicks),
+            )
         }
 
         /**
@@ -418,23 +433,32 @@ internal class PlaybackReporter
             positionTicks: Long,
             hasEnded: Boolean,
         ) {
-            if (target.foreign) return
             val key = target.itemId.toString()
-            val current = guard.stillCurrent(key)
-            guard.closed(key)
-            if (!current) return
+            if (!guard.stillCurrent(key)) return
             val reportedTicks = if (hasEnded) target.runTimeTicks else positionTicks
-            target.serverTarget(reportedTicks)?.let { sendStopReport(it, reportedTicks) }
+            val reported = target.serverTarget(reportedTicks)?.let { sendStopReport(it, reportedTicks) } == true
             stopMusicTranscoding(target)
-            if (hasEnded) {
-                userDataRepository.setPlayed(target.itemId.toString(), played = true)
-            } else {
-                userDataRepository.setPosition(target.itemId.toString(), reportedTicks)
+            when {
+                hasEnded ->
+                    userDataRepository.record(
+                        target.itemId,
+                        target.ownerServerId,
+                        UserDataRepository.Write.Played(played = true),
+                    )
+
+                reported -> userDataRepository.setReportedPosition(target.itemId.toString(), reportedTicks)
+
+                else ->
+                    userDataRepository.record(
+                        target.itemId,
+                        target.ownerServerId,
+                        UserDataRepository.Write.Position(reportedTicks),
+                    )
             }
         }
 
         private suspend fun stopMusicTranscoding(target: MusicReportTarget) {
-            if (target.playMethod != PlayMethod.TRANSCODE) return
+            if (target.foreign || target.playMethod != PlayMethod.TRANSCODE) return
             val playSessionId = target.playSessionId ?: return
             val deviceId = api.deviceId
             if (deviceId == null) {
@@ -451,7 +475,7 @@ internal class PlaybackReporter
          * that combination is refused outright — so the group exception has no analogue here.
          */
         private fun MusicReportTarget.serverTarget(positionTicks: Long): ServerReportTarget? {
-            if (playSessionId == null) return null
+            if (playSessionId == null || foreign) return null
             if (!connectionState.state.value.isOnline) {
                 Timber.d("Offline; skipping the server report for track %s", itemId)
                 return null
@@ -469,6 +493,7 @@ internal class PlaybackReporter
         }
 
         /**
+         * @return whether the server accepted the report.
          * @param keepUserData sent as `failed`, the only field that stops the server writing the
          *   user's data at all — a stop with no position is otherwise taken as "played to the end,
          *   resume at zero".
@@ -495,6 +520,8 @@ internal class PlaybackReporter
          *   asks the holder.
          */
         private fun PlaybackMediaSource.serverTarget(inGroup: Boolean = syncPlay.inGroup.value): ServerReportTarget? {
+            // In a group or not: the server signed in to does not hold another server's item.
+            if (isForeignDownload) return null
             if (!connectionState.state.value.isOnline) {
                 Timber.d("Offline; skipping the server report for %s", itemId)
                 return null
@@ -513,37 +540,22 @@ internal class PlaybackReporter
             }
         }
 
-        private fun PlaybackMediaSource.toTarget(
-            playSessionId: String?,
-            liveStreamId: String?,
-        ): ServerReportTarget =
-            ServerReportTarget(
-                itemId = itemId,
-                mediaSourceId = mediaSourceId,
-                playMethod = playMethod,
-                playSessionId = playSessionId,
-                liveStreamId = liveStreamId,
-                selectedAudioIndex = selectedAudioIndex,
-                // Off is -1 on the wire, as jellyfin-web sends it: a server remembering subtitle choices stores
-                // what a progress report says, and a stored `null` means "no choice" — its default comes back.
-                selectedSubtitleIndex = selectedSubtitleIndex ?: NO_SUBTITLES,
-                startPositionTicks = startPositionTicks,
-            )
-
         /** Reporting is best effort: a failed report must never surface as a playback failure. */
         @Suppress("TooGenericExceptionCaught")
+        /** @return whether [block] went through. */
         private suspend fun runReport(
             what: String,
             block: suspend () -> Unit,
-        ) {
+        ): Boolean =
             try {
                 block()
+                true
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 Timber.w(error, "Playback %s report failed", what)
+                false
             }
-        }
 
         private companion object {
             /** What jellyfin-web sends, and roughly what the server expects. */
@@ -555,6 +567,7 @@ internal class PlaybackReporter
  * @param playSessionId `null` for a downloaded track, which reports nothing and has no encoder.
  * @param runTimeTicks the position a *completed* track's stop report carries. From the item, not the
  *   player: an HLS transcode's duration is an estimate until its last segment lands.
+ * @param ownerServerId the server another server's download belongs to: see [isForeignDownload].
  */
 data class MusicReportTarget(
     val itemId: UUID,
@@ -562,17 +575,70 @@ data class MusicReportTarget(
     val playMethod: PlayMethod,
     val playSessionId: String?,
     val runTimeTicks: Long,
-    /** Another server's download: see [isForeignDownload]. */
-    val foreign: Boolean = false,
-)
+    val ownerServerId: UUID? = null,
+) {
+    val foreign: Boolean get() = ownerServerId != null
+}
 
 /**
  * A download of a server other than the signed-in one, played off the device. Nothing about it is
- * reported — not to the server signed in to, which does not hold the item, and not into the local
- * watch state, which is keyed to the signed-in account and would file the position under the wrong one.
+ * reported to the server signed in to, which does not hold the item; its local watch state is written
+ * for the account that downloaded it, never the signed-in one, which would file it under the wrong account.
  */
 internal val PlaybackMediaSource.isForeignDownload: Boolean
     get() = (this as? LocalPlaybackMediaSource)?.foreign == true
+
+private val PlaybackMediaSource.downloadOwnerServerId: UUID?
+    get() = (this as? LocalPlaybackMediaSource)?.takeIf { it.foreign }?.ownerServerId
+
+private suspend fun UserDataRepository.record(
+    source: PlaybackMediaSource,
+    write: UserDataRepository.Write,
+) {
+    if (source.isForeignDownload && source.downloadOwnerServerId == null) {
+        Timber.w("Refusing a user-data write for %s: another server's download with no owner", source.itemId)
+        return
+    }
+    record(source.itemId, source.downloadOwnerServerId, write)
+}
+
+private fun PlaybackMediaSource.toTarget(
+    playSessionId: String?,
+    liveStreamId: String?,
+): ServerReportTarget =
+    ServerReportTarget(
+        itemId = itemId,
+        mediaSourceId = mediaSourceId,
+        playMethod = playMethod,
+        playSessionId = playSessionId,
+        liveStreamId = liveStreamId,
+        selectedAudioIndex = selectedAudioIndex,
+        // Off is -1 on the wire, as jellyfin-web sends it: a server remembering subtitle choices stores
+        // what a progress report says, and a stored `null` means "no choice" — its default comes back.
+        selectedSubtitleIndex = selectedSubtitleIndex ?: NO_SUBTITLES,
+        startPositionTicks = startPositionTicks,
+    )
+
+/** [ownerServerId] set: another server's download, written for the account its download row names. */
+private suspend fun UserDataRepository.record(
+    itemId: UUID,
+    ownerServerId: UUID?,
+    write: UserDataRepository.Write,
+) {
+    val id = itemId.toString()
+    if (ownerServerId != null) {
+        val written = writeForDownloadOwner(ownerServerId.toString(), id, write)
+        if (written is AppResult.Failure) {
+            Timber.w("Not recording %s for another server's download %s: %s", write, id, written.error)
+        }
+        return
+    }
+    when (write) {
+        is UserDataRepository.Write.Played -> setPlayed(id, write.played)
+        is UserDataRepository.Write.Position -> setPosition(id, write.positionTicks)
+        is UserDataRepository.Write.Favorite -> setFavorite(id, write.favorite)
+    }
+}
 
 /**
  * @param playSessionId `null` when a local file's mint failed; the server keys the session on the

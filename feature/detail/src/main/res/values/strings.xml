@@ -94,6 +94,9 @@
     <string name="detail_delete_download_dialog_title">Delete download?</string>
     <string name="detail_delete_download_dialog_message">This removes it from this device. You can download it again anytime.</string>
     <string name="detail_delete_download_dialog_confirm">Delete</string>
+    <!-- Added under the message when the download belongs to a server other than the signed-in one; %1$s is that server's name. -->
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <!--
       The screen-specific half of the shared failure copy (`AppError.toUiText`); see

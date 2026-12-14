@@ -75,12 +75,19 @@ class HomeViewModel
          */
         private val knownUserData = mutableMapOf<String, UserData>()
 
+        /**
+         * Items the resume rows did not show when a synced change of theirs already queued a membership refresh,
+         * since the last full load. Only touched from `viewModelScope`.
+         */
+        private val unshownAlreadyAsked = mutableSetOf<String>()
+
         private val membershipRefreshRequests =
             MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
         init {
             load(isRefresh = false)
             observeUserDataChanges()
+            observeSyncedPlayStates()
             observeMembershipRefreshRequests()
             observeDownloadStates()
             observeConnectivityChanges()
@@ -100,43 +107,39 @@ class HomeViewModel
             }
         }
 
-        /**
-         * A patch is never a refetch. What a patch cannot express — which episode replaces a watched
-         * one in *Next up*, an item returning after being un-marked, *Mark watched* on a series
-         * whose id no row contains — queues a debounced [refreshMembershipRows] pass instead.
-         */
+        /** A patch is never a refetch: the rows change in place, in the frame the write lands. */
         private fun observeUserDataChanges() {
             viewModelScope.launch {
                 userDataEvents.changes.collect { change ->
-                    val previous = knownUserData[change.itemId] ?: currentUserData(change.itemId)
                     knownUserData[change.itemId] = change.userData
                     _uiState.update { it.withUserData(change.itemId, change.userData) }
-                    if (movesRowMembership(previous, change.userData)) {
+                }
+            }
+        }
+
+        /**
+         * What a patch cannot express — which episode replaces a watched one in *Next up*, an item returning
+         * after being un-marked, *Mark watched* on a series whose id no row contains, the first position of an
+         * item the resume rows do not show yet (*Latest* or *Next up* may) — queues a debounced
+         * [refreshMembershipRows] pass, once the server holds the change: before that, the rows it would fetch are
+         * still the old ones. A position on an item the resume rows show, or on one already asked about, does
+         * not: `PlaybackReporter` writes one every five seconds, which would turn the debounce into a poll for the
+         * length of a film.
+         */
+        private fun observeSyncedPlayStates() {
+            viewModelScope.launch {
+                userDataEvents.synced.collect { synced ->
+                    val unshown = (synced.playedItemIds + synced.positionItemIds).filterNot(::inResumeRows)
+                    val newlyUnshown = unshown.filter { unshownAlreadyAsked.add(it) }
+                    if (synced.playedItemIds.isNotEmpty() || newlyUnshown.isNotEmpty()) {
                         membershipRefreshRequests.tryEmit(Unit)
                     }
                 }
             }
         }
 
-        /**
-         * Position is deliberately excluded even though it reorders *Continue watching*:
-         * `PlaybackReporter` writes one every five seconds, which would turn the debounce into a
-         * poll for the length of a film. A [previous] of `null` counts as a possible move — that is
-         * the series or season whose *Mark watched* changed the episodes in the rows.
-         */
-        private fun movesRowMembership(
-            previous: UserData?,
-            next: UserData,
-        ): Boolean = previous == null || previous.played != next.played
-
-        private fun currentUserData(itemId: String): UserData? =
-            with(_uiState.value) {
-                (
-                    resume.asSequence() + nextUp.asSequence() + resumeAudio.asSequence() +
-                        latest.asSequence().flatMap { it.items }
-                ).firstOrNull { it.id == itemId }
-                    ?.userData
-            }
+        private fun inResumeRows(itemId: String): Boolean =
+            with(_uiState.value) { resume.any { it.id == itemId } || resumeAudio.any { it.id == itemId } }
 
         /**
          * Silent by design: no spinner, no `isRefreshing`, no error state. It runs because the user
@@ -192,6 +195,7 @@ class HomeViewModel
             // A deliberate reload asks for the server's answer, so the local overrides stop
             // applying; anything still unsynced comes back on the bus when `UserDataSyncer` resolves.
             knownUserData.clear()
+            unshownAlreadyAsked.clear()
             viewModelScope.launch {
                 _uiState.update {
                     it.copy(isLoading = !isRefresh, isRefreshing = isRefresh, errorMessage = null)

@@ -53,6 +53,8 @@
     <string name="downloads_cancel_all_dialog_dismiss">Conserver</string>
     <string name="downloads_delete_dialog_title">Supprimer %1$s ?</string>
     <string name="downloads_delete_dialog_message">Les fichiers téléchargés sont supprimés de cet appareil. Vous pouvez le retélécharger plus tard.</string>
+    <string name="downloads_delete_dialog_foreign_named">Il appartient à %1$s : vous ne pouvez le retélécharger que connecté à ce serveur.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">Il appartient à un autre serveur : vous ne pouvez le retélécharger que connecté à ce serveur.</string>
     <string name="downloads_delete_dialog_confirm">Supprimer</string>
     <string name="downloads_progress_of">%1$s sur %2$s</string>
     <string name="downloads_progress_of_approx">%1$s sur ~%2$s</string>

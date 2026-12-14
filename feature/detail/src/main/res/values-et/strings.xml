@@ -71,6 +71,8 @@
     <string name="detail_delete_download_dialog_title">Kustuta allalaadimine?</string>
     <string name="detail_delete_download_dialog_message">See eemaldab selle sellest seadmest. Sa saad selle igal ajal uuesti alla laadida.</string>
     <string name="detail_delete_download_dialog_confirm">Kustuta</string>
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Selle üksuse laadimisel läks midagi valesti.</string>
 </resources>

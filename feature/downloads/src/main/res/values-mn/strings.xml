@@ -60,6 +60,8 @@
 
     <string name="downloads_delete_dialog_title">%1$s-г устгах уу?</string>
     <string name="downloads_delete_dialog_message">Татсан файлууд энэ төхөөрөмжөөс устгагдана. Та дараа нь дахин татаж болно.</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">Устгах</string>
 
     <string name="downloads_progress_of">%1$s / %2$s</string>

@@ -6,6 +6,7 @@ import dev.jellyboost.player.report.PlaybackReporter
 import dev.jellyboost.player.session.PlaybackHandover
 import dev.jellyboost.player.syncplay.SyncPlayStatusHolder
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -79,6 +80,7 @@ internal class MusicControllerHarness {
     }
 
     private fun stubReporter() {
+        every { reporter.sessionOpened(any()) } answers { }
         coEvery { reporter.reportMusicStart(any(), any(), any(), any(), any()) } answers {
             val target = firstArg<MusicReportTarget>()
             reports +=

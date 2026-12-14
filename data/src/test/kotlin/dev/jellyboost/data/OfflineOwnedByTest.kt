@@ -13,7 +13,9 @@ import dev.jellyboost.core.database.entities.ItemSource
 import dev.jellyboost.core.network.SessionRepository
 import dev.jellyboost.core.network.model.SessionState
 import dev.jellyboost.data.cache.ArtworkOrigin
+import dev.jellyboost.data.cache.CacheFixtures
 import dev.jellyboost.data.cache.CacheFixtures.IDENTITY_A
+import dev.jellyboost.data.cache.CacheFixtures.IDENTITY_B
 import dev.jellyboost.data.cache.CacheFixtures.SERVER_A
 import dev.jellyboost.data.cache.CacheFixtures.SERVER_B
 import dev.jellyboost.data.cache.CacheFixtures.entity
@@ -42,8 +44,8 @@ import org.junit.jupiter.api.Test
 import java.util.UUID
 
 /**
- * Another server's downloads read while [SERVER_A] is signed in: that server's rows only, its cached blob as the
- * watch state, its stored artwork, and nothing that needs an account.
+ * Another server's downloads read while [SERVER_A] is signed in: that server's rows only, the user data of the
+ * account that downloaded each item over its cached blob, its stored artwork, and nothing that needs an account.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class OfflineOwnedByTest {
@@ -85,10 +87,11 @@ class OfflineOwnedByTest {
     private val owned = OfflineLocalCopies(repository).of(SERVER_B.toString())
 
     @Test
-    fun `an item is read from the owner's row, with its stored artwork and no account's user data`() =
+    fun `an item is read from the owner's row, with its stored artwork and its cached watch state`() =
         runTest {
             coEvery { itemDao.getItem(SERVER_B, uuid(1)) } returns
                 entity(movie(uuid(1), "Arrival (B)", played = true), serverId = SERVER_B)
+            coEvery { userDataDao.getDownloadOwnersUserData(SERVER_B, listOf(uuid(1))) } returns emptyList()
 
             val item = owned.getItem(uuid(1).toString()).getOrNull().shouldNotBeNull()
 
@@ -100,26 +103,66 @@ class OfflineOwnedByTest {
         }
 
     @Test
-    fun `seasons and episodes are the owner's downloaded rows, with no user data joined`() =
+    fun `the downloader's local user data outranks the cached blob`() =
+        runTest {
+            coEvery { itemDao.getItem(SERVER_B, uuid(1)) } returns
+                entity(movie(uuid(1), "Arrival (B)", played = false), serverId = SERVER_B)
+            coEvery { userDataDao.getDownloadOwnersUserData(SERVER_B, listOf(uuid(1))) } returns
+                listOf(ownerRow(uuid(1), positionTicks = RESUME_TICKS, isFavorite = true))
+
+            val item = owned.getItem(uuid(1).toString()).getOrNull().shouldNotBeNull()
+
+            item.userData.playbackPositionTicks shouldBe RESUME_TICKS
+            item.userData.isFavorite shouldBe true
+            coVerify(exactly = 0) { userDataDao.getUserData(any(), IDENTITY_A.userId) }
+        }
+
+    @Test
+    fun `seasons and episodes are the owner's downloaded rows, with their downloader's user data`() =
         runTest {
             coEvery {
                 itemDao.episodesOfSeason(SERVER_B, ItemSource.DOWNLOAD, uuid(3), ItemType.EPISODE)
-            } returns listOf(entity(episode(uuid(2)), serverId = SERVER_B))
+            } returns
+                listOf(
+                    entity(episode(uuid(2)), serverId = SERVER_B),
+                    entity(episode(uuid(5)), serverId = SERVER_B),
+                )
+            coEvery { userDataDao.getDownloadOwnersUserData(SERVER_B, listOf(uuid(2), uuid(5))) } returns
+                listOf(ownerRow(uuid(2), played = true))
 
-            owned
-                .getEpisodes(
-                    uuid(4).toString(),
-                    uuid(3).toString(),
-                ).getOrNull()
-                .shouldNotBeNull()
-                .single()
-                .name shouldBe
-                "E2"
+            val episodes =
+                owned
+                    .getEpisodes(uuid(4).toString(), uuid(3).toString())
+                    .getOrNull()
+                    .shouldNotBeNull()
+
+            episodes.map { it.name to it.userData.played } shouldBe listOf("E2" to true, "E5" to false)
             coVerify(exactly = 0) { userDataDao.getUserDataFor(any(), any()) }
         }
 
     @Test
-    fun `next up for a series is the first episode its cached blob calls unplayed`() =
+    fun `next up for a series is the first episode its downloader has not watched`() =
+        runTest {
+            coEvery {
+                itemDao.episodesOfSeries(SERVER_B, ItemSource.DOWNLOAD, uuid(4), ItemType.EPISODE)
+            } returns
+                listOf(
+                    entity(episode(uuid(2)), serverId = SERVER_B),
+                    entity(episode(uuid(5)), serverId = SERVER_B),
+                )
+            coEvery { userDataDao.getDownloadOwnersUserData(SERVER_B, any()) } returns
+                listOf(ownerRow(uuid(2), played = true))
+
+            owned
+                .getNextUpForSeries(uuid(4).toString())
+                .getOrNull()
+                .shouldNotBeNull()
+                .id shouldBe uuid(5).toString()
+            coVerify(exactly = 0) { itemDao.unwatchedDownloadedEpisodes(any(), any(), any(), any(), any()) }
+        }
+
+    @Test
+    fun `next up falls back to the cached blob where the downloader left no row`() =
         runTest {
             coEvery {
                 itemDao.episodesOfSeries(SERVER_B, ItemSource.DOWNLOAD, uuid(4), ItemType.EPISODE)
@@ -128,13 +171,13 @@ class OfflineOwnedByTest {
                     entity(episode(uuid(2), played = true), serverId = SERVER_B),
                     entity(episode(uuid(5)), serverId = SERVER_B),
                 )
+            coEvery { userDataDao.getDownloadOwnersUserData(SERVER_B, any()) } returns emptyList()
 
             owned
                 .getNextUpForSeries(uuid(4).toString())
                 .getOrNull()
                 .shouldNotBeNull()
                 .id shouldBe uuid(5).toString()
-            coVerify(exactly = 0) { itemDao.unwatchedDownloadedEpisodes(any(), any(), any(), any(), any()) }
         }
 
     @Test
@@ -183,6 +226,19 @@ class OfflineOwnedByTest {
             coVerify { itemDao.getItem(UUID(0L, 0L), uuid(1)) }
             coVerify(exactly = 0) { itemDao.getItem(SERVER_A, any()) }
         }
+
+    private fun ownerRow(
+        itemId: UUID,
+        played: Boolean = false,
+        positionTicks: Long = 0L,
+        isFavorite: Boolean = false,
+    ) = CacheFixtures.userData(
+        itemId = itemId,
+        played = played,
+        positionTicks = positionTicks,
+        isFavorite = isFavorite,
+        owner = IDENTITY_B,
+    )
 
     private fun movie(
         id: UUID,
@@ -235,4 +291,8 @@ class OfflineOwnedByTest {
             url = "https://test-server/Items/$itemId/Images/Primary?tag=p",
             status = DownloadStatus.DOWNLOADED,
         )
+
+    private companion object {
+        const val RESUME_TICKS = 12_000_000_000L
+    }
 }

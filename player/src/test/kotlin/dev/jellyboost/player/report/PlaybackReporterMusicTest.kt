@@ -12,6 +12,7 @@ import io.kotest.matchers.shouldBe
 import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -26,6 +27,7 @@ import org.jellyfin.sdk.model.api.PlaybackStopInfo
 import org.jellyfin.sdk.model.api.RepeatMode
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.io.IOException
 import java.util.UUID
 
 /**
@@ -47,6 +49,7 @@ class PlaybackReporterMusicTest {
         every { api.deviceId } returns "device-1"
         every { connectionState.state } returns state
         coEvery { userDataRepository.setPosition(any(), any()) } returns AppResult.Success(UserData())
+        coEvery { userDataRepository.setReportedPosition(any(), any()) } returns AppResult.Success(UserData())
         coEvery { userDataRepository.setPlayed(any(), any()) } returns AppResult.Success(UserData())
     }
 
@@ -110,8 +113,20 @@ class PlaybackReporterMusicTest {
         runTest {
             reporter().reportMusicStop(target(), positionTicks = 300_000_000L, hasEnded = false)
 
-            coVerify(exactly = 1) { userDataRepository.setPosition(ITEM_ID.toString(), 300_000_000L) }
+            coVerify(exactly = 1) { userDataRepository.setReportedPosition(ITEM_ID.toString(), 300_000_000L) }
+            coVerify(exactly = 0) { userDataRepository.setPosition(any(), any()) }
             coVerify(exactly = 0) { userDataRepository.setPlayed(any(), any()) }
+        }
+
+    @Test
+    fun `a track whose stop report the server never took still owes its position`() =
+        runTest {
+            coEvery { api.reportPlaybackStopped(any()) } throws IOException("unreachable")
+
+            reporter().reportMusicStop(target(), positionTicks = 300_000_000L, hasEnded = false)
+
+            coVerify(exactly = 1) { userDataRepository.setPosition(ITEM_ID.toString(), 300_000_000L) }
+            coVerify(exactly = 0) { userDataRepository.setReportedPosition(any(), any()) }
         }
 
     @Test
@@ -163,19 +178,51 @@ class PlaybackReporterMusicTest {
         }
 
     @Test
-    fun `another server's downloaded track reports nothing and writes nothing`() =
+    fun `another server's downloaded track reports nothing and writes for the account that downloaded it`() =
         runTest {
-            val target = target().copy(foreign = true)
+            coEvery { userDataRepository.writeForDownloadOwner(any(), any(), any()) } returns
+                AppResult.Success(UserData())
+            val target = target(playSessionId = null).copy(ownerServerId = OWNER)
 
             reporter().reportMusicStart(target, 0L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
             reporter().reportMusicProgress(target, 900L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
             reporter().reportMusicStop(target, 900L, hasEnded = true)
 
+            coVerifyOrder {
+                userDataRepository.writeForDownloadOwner(
+                    OWNER.toString(),
+                    ITEM_ID.toString(),
+                    UserDataRepository.Write.Position(900L),
+                )
+                userDataRepository.writeForDownloadOwner(
+                    OWNER.toString(),
+                    ITEM_ID.toString(),
+                    UserDataRepository.Write.Played(played = true),
+                )
+            }
             coVerify(exactly = 0) { api.reportPlaybackStart(any()) }
             coVerify(exactly = 0) { api.reportPlaybackProgress(any()) }
             coVerify(exactly = 0) { api.reportPlaybackStopped(any()) }
+            coVerify(exactly = 0) { api.stopEncodingProcess(any(), any()) }
             coVerify(exactly = 0) { userDataRepository.setPosition(any(), any()) }
             coVerify(exactly = 0) { userDataRepository.setPlayed(any(), any()) }
+        }
+
+    @Test
+    fun `another server's track carrying a session id still reports nothing`() =
+        runTest {
+            coEvery { userDataRepository.writeForDownloadOwner(any(), any(), any()) } returns
+                AppResult.Success(UserData())
+            val target = target(playMethod = PlayMethod.TRANSCODE).copy(ownerServerId = OWNER)
+
+            reporter().reportMusicStart(target, 0L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
+            reporter().reportMusicProgress(target, 900L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
+            reporter().reportMusicStop(target, 900L, hasEnded = false)
+
+            coVerify(exactly = 0) { api.reportPlaybackStart(any()) }
+            coVerify(exactly = 0) { api.reportPlaybackProgress(any()) }
+            coVerify(exactly = 0) { api.reportPlaybackStopped(any()) }
+            coVerify(exactly = 0) { api.stopEncodingProcess(any(), any()) }
         }
 
     @Test
@@ -183,6 +230,7 @@ class PlaybackReporterMusicTest {
         runTest {
             var current: SessionIdentity? = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
             val reporter = reporter(ReportSessionGuard { current })
+            reporter.sessionOpened(target().itemId)
             reporter.reportMusicStart(target(), 0L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
 
             current = SessionIdentity(UUID(0L, 1L), UUID(0L, 3L), generation = 2)
@@ -192,6 +240,31 @@ class PlaybackReporterMusicTest {
             coVerify(exactly = 0) { api.reportPlaybackProgress(any()) }
             coVerify(exactly = 0) { api.reportPlaybackStopped(any()) }
             coVerify(exactly = 0) { userDataRepository.setPosition(any(), any()) }
+        }
+
+    @Test
+    fun `a track opened under one account sends no start once another is current`() =
+        runTest {
+            var current: SessionIdentity? = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
+            val reporter = reporter(ReportSessionGuard { current })
+            reporter.sessionOpened(target().itemId)
+
+            current = SessionIdentity(UUID(0L, 1L), UUID(0L, 3L), generation = 2)
+            reporter.reportMusicStart(target(), 0L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
+
+            coVerify(exactly = 0) { api.reportPlaybackStart(any()) }
+        }
+
+    @Test
+    fun `a track still under the account that opened it starts as before`() =
+        runTest {
+            val same = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
+            val reporter = reporter(ReportSessionGuard { same })
+            reporter.sessionOpened(target().itemId)
+
+            reporter.reportMusicStart(target(), 0L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
+
+            coVerify(exactly = 1) { api.reportPlaybackStart(any()) }
         }
 
     private fun kotlinx.coroutines.test.TestScope.reporter(guard: ReportSessionGuard = ReportSessionGuard.Unguarded) =
@@ -218,5 +291,6 @@ class PlaybackReporterMusicTest {
         val ITEM_ID: UUID = UUID.fromString("11111111-1111-4111-8111-111111111111")
         const val PLAY_SESSION_ID = "music-session-1"
         const val RUN_TIME_TICKS = 2_400_000_000L
+        val OWNER: UUID = UUID.fromString("22222222-2222-4222-8222-222222222222")
     }
 }

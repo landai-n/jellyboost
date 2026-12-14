@@ -78,6 +78,7 @@ class UserDataSyncTrigger
             if (pending == 0) return
 
             Timber.i("%d user-data row(s) pending and the server is reachable; scheduling a sync", pending)
-            scheduler.enqueue()
+            // Its own unique work: a backoff drain parked by an earlier outage cannot swallow it.
+            scheduler.enqueueTriggered()
         }
     }

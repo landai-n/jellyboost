@@ -64,9 +64,10 @@ current before acting on the answer.
 |---|---|---|
 | Pending user-data drain (`UserDataSyncer`) | `getPendingSync(serverId, userId)` | drain stops; the row is not pushed, adopted or abandoned; worker retries |
 | Local-first write (`UserDataRepositoryImpl`) | row stamped with the active server | push skipped, flag kept, drain scheduled |
+| Another server's download's watch state (`UserDataRepository.writeForDownloadOwner`) | the account its download row names, read in the write's transaction; local only, pending until that account's drain | no download row: refused, nothing written |
 | Browse-cache write-through (`BrowseCacheWriter`) | identity captured by `OnlineJellyfinRepository` before the fetch | write dropped |
 | Offline reads (`OfflineJellyfinRepository`) | active server, active account | nothing is read with no session |
-| Another server's download page (`OfflineJellyfinRepository.ownedBy`, via `JellyfinRepository.LocalCopies`) | the route's owner server, no account (blob user data) | lists needing an account answer empty |
+| Another server's download page (`OfflineJellyfinRepository.ownedBy`, via `JellyfinRepository.LocalCopies`) | the route's owner server; each item's downloader's `user_data`, else the blob | lists needing an account answer empty |
 | Enqueue (`DownloadEnqueuer`) | rows stamped with the enqueueing identity | `Unauthorized`, nothing written |
 | Download queue (`DownloadQueue`) | `nextRunnable(serverId)` | transfer stops, row back to `QUEUED`, no attempt spent |
 | Metadata refresh, subtitle top-up | active server's rows | nothing stored |

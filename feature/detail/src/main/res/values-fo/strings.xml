@@ -71,6 +71,8 @@
     <string name="detail_delete_download_dialog_title">Strika niðurhal?</string>
     <string name="detail_delete_download_dialog_message">Hetta tekur tað burtur frá hesum tólinum. Tú kanst hala tað niður aftur, tá ið tú vilt.</string>
     <string name="detail_delete_download_dialog_confirm">Strika</string>
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Naka fór skeivt, tá hesin luturin varð heintur.</string>
 </resources>

@@ -77,6 +77,8 @@
     <string name="detail_delete_download_dialog_title">Izbriši prenos?</string>
     <string name="detail_delete_download_dialog_message">S tem ga odstranite s te naprave. Kadar koli ga lahko znova prenesete.</string>
     <string name="detail_delete_download_dialog_confirm">Izbriši</string>
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Pri nalaganju tega predmeta je prišlo do napake.</string>
 </resources>

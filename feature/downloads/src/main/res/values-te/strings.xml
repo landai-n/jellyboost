@@ -60,6 +60,8 @@
 
     <string name="downloads_delete_dialog_title">%1$sను తొలగించాలా?</string>
     <string name="downloads_delete_dialog_message">డౌన్‌లోడ్ చేసిన ఫైళ్లు ఈ పరికరం నుండి తీసివేయబడతాయి. మీరు తర్వాత దీన్ని మళ్లీ డౌన్‌లోడ్ చేసుకోవచ్చు.</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">తొలగించండి</string>
 
     <string name="downloads_progress_of">%2$sలో %1$s</string>

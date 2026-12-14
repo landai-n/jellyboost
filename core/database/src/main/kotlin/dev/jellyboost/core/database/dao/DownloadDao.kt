@@ -453,7 +453,7 @@ interface DownloadDao {
     )
 
     /** Keeps a `UserDataEntity` that still owes the server a change; the cascade drops only synced rows. */
-    @Query("DELETE FROM user_data WHERE serverId = :serverId AND itemId IN (:itemIds) AND toBeSynced = 0")
+    @Query(UserDataSql.DELETE_SYNCED_OF_ITEMS)
     suspend fun deleteSyncedUserData(
         serverId: UUID,
         itemIds: List<UUID>,

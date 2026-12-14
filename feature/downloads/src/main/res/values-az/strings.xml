@@ -53,6 +53,8 @@
     <string name="downloads_cancel_all_dialog_dismiss">Saxla</string>
     <string name="downloads_delete_dialog_title">%1$s silinsin?</string>
     <string name="downloads_delete_dialog_message">Yüklənmiş fayllar bu cihazdan silinir. Daha sonra yenidən yükləyə bilərsiniz.</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">Sil</string>
     <string name="downloads_progress_of">%1$s / %2$s</string>
     <string name="downloads_progress_of_approx">%1$s / ~%2$s</string>

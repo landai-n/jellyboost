@@ -49,6 +49,7 @@ class PlaybackReporterSyncPlayTest {
         every { api.deviceId } returns DEVICE_ID
         every { connectionState.state } returns state
         coEvery { userDataRepository.setPosition(any(), any()) } returns AppResult.Success(UserData())
+        coEvery { userDataRepository.setReportedPosition(any(), any()) } returns AppResult.Success(UserData())
         coEvery { userDataRepository.setPlayed(any(), any()) } returns AppResult.Success(UserData())
         syncPlay.setInGroup(true)
         syncPlay.setMintedPlaySessionId(MINTED_ID)
@@ -102,7 +103,7 @@ class PlaybackReporterSyncPlayTest {
 
             info.captured.positionTicks shouldBe 950_000_000L
             info.captured.playSessionId shouldBe MINTED_ID
-            coVerify(exactly = 1) { userDataRepository.setPosition(any(), 950_000_000L) }
+            coVerify(exactly = 1) { userDataRepository.setReportedPosition(any(), 950_000_000L) }
         }
 
     @Test

@@ -44,14 +44,26 @@ data class ItemDetailUiState(
     val showDeleteConfirmation: Boolean = false,
     /** Set when the page shows another server's download from this device's copy of it. */
     val ownerServerId: String? = null,
+    /** [ownerServerId]'s name, for the delete dialog; `null` when unknown. */
+    val ownerServerName: String? = null,
 ) {
     val isLoaded: Boolean get() = !isLoading && item != null
 
-    /** Every action that asks or writes to a server is absent; only Play (from disk) and Remove remain. */
+    /**
+     * Every action that asks a server is absent; Play (from disk), Remove, and watched and favourite for the
+     * account that downloaded it remain.
+     */
     val isForeign: Boolean get() = ownerServerId != null
 
     /** Episode long-press enters batch selection, whose actions all write to the signed-in server. */
     val offersSelection: Boolean get() = !isForeign
+
+    /**
+     * Watched and the favourite heart. On a foreign page they need the download row that names the account
+     * they are written for: a series or season has none, and a removed download no longer has one.
+     */
+    val offersWatchState: Boolean
+        get() = !isForeign || (!isDownloadContainer && downloadState is DownloadState.Downloaded)
 
     /**
      * A series or season is a container: Play must resolve to an episode. A season falls back to its
@@ -92,6 +104,10 @@ data class ItemDetailUiState(
                 else -> listOf(item.id)
             }
 }
+
+/** The heart in the overlay nav: every layout but the wide one, whose action row carries it instead. */
+internal fun ItemDetailUiState.overlaysFavorite(layout: DetailLayout): Boolean =
+    item != null && layout != DetailLayout.WIDE && offersWatchState
 
 /**
  * Case order is load-bearing — it is what the button should offer next. The *Downloading* progress

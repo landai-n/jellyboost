@@ -71,6 +71,8 @@
     <string name="detail_delete_download_dialog_title">Ta bort nedladdning?</string>
     <string name="detail_delete_download_dialog_message">Det här tar bort den från den här enheten. Du kan ladda ner den igen när som helst.</string>
     <string name="detail_delete_download_dialog_confirm">Ta bort</string>
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Något gick fel när objektet lästes in.</string>
 </resources>

@@ -71,6 +71,8 @@
     <string name="detail_delete_download_dialog_title">ޑައުންލޯޑް ފޮހެލަންހޭ؟</string>
     <string name="detail_delete_download_dialog_message">މިކަމުން މި ޑިވައިސްއިން އެ ނަގާނެ. ކޮންމެ ވަގުތެއްގައިވެސް އަލުން ޑައުންލޯޑްކުރެވިދާނެ.</string>
     <string name="detail_delete_download_dialog_confirm">ފޮހެލާ</string>
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">މި އައިޓަމް ލޯޑްކުރުމުގައި ގޯހެއް ދިމާވެއްޖެ.</string>
 </resources>

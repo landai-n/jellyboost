@@ -12,6 +12,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
+import java.util.UUID
 
 // Every queue entry gets its own play session id: two tracks sharing one would make the second's
 // start report close the first's session.
@@ -37,6 +38,37 @@ class MusicStreamResolverTest {
             stream.isLocal shouldBe true
             // Not one URL was built: offline means offline, right down to the string.
             urls.requests.shouldHaveSize(0)
+        }
+
+    @Test
+    fun `another server's downloaded track carries the server it belongs to`() =
+        runTest {
+            val downloaded = mockk<DownloadedMedia> { every { foreign } returns true }
+            coEvery { downloaded.mediaUri } returns "file:///storage/music/track.flac"
+            coEvery { downloaded.mediaSourceId } returns "source-1"
+            coEvery { downloaded.runTimeTicks } returns 1_234L
+            coEvery { downloads.get(MusicFixtures.TRACK_IDS[0], OWNER) } returns downloaded
+
+            val stream =
+                resolver.resolve(MusicFixtures.track(0).copy(ownerServerId = OWNER.toString())).shouldNotBeNull()
+
+            stream.ownerServerId shouldBe OWNER
+            stream.playSessionId shouldBe null
+        }
+
+    @Test
+    fun `the signed-in server's own download names no owner`() =
+        runTest {
+            val downloaded = mockk<DownloadedMedia> { every { foreign } returns false }
+            coEvery { downloaded.mediaUri } returns "file:///storage/music/track.flac"
+            coEvery { downloaded.mediaSourceId } returns "source-1"
+            coEvery { downloaded.runTimeTicks } returns 1_234L
+            coEvery { downloads.get(MusicFixtures.TRACK_IDS[0], OWNER) } returns downloaded
+
+            val stream =
+                resolver.resolve(MusicFixtures.track(0).copy(ownerServerId = OWNER.toString())).shouldNotBeNull()
+
+            stream.ownerServerId shouldBe null
         }
 
     @Test
@@ -112,4 +144,8 @@ class MusicStreamResolverTest {
 
             resolver.resolve(MusicFixtures.track(0).copy(id = "not-an-id")) shouldBe null
         }
+
+    private companion object {
+        val OWNER: UUID = UUID.fromString("77777777-7777-7777-7777-777777777777")
+    }
 }

@@ -230,11 +230,13 @@ PlayerViewModel ──► PlaybackSourceResolver
                        └── PlaybackInfoResolver ──► jellyfin-sdk
 
 PlaybackReporter ──► PlayerApi            (only when remote AND ConnectionState.ONLINE)
-                 └─► UserDataRepository   (always)
-                          └─► user_data (toBeSynced = true)
-                                  ▲
+                 └─► UserDataRepository   (always; never sends)
+                          ├─► user_data (toBeSynced = true)
+                          │       ▲
+                          └─► UserDataSyncer.requestSync   (online: sent at once, in-app)
+                                  │  one mutex: the only sender of user data
 ConnectionStateProvider ──► UserDataSyncTrigger ──► WorkManager ──► UserDataSyncWorker
-                                                                        └── UserDataSyncer
+                                                                        └── UserDataSyncer.sync
 ```
 
 `:player` still does not depend on `:core:database`; the DAO work sits in `:data:downloads`, which
@@ -384,6 +386,9 @@ time, online or not) — see `DECISIONS.md`, 2026-07-29, for why the "enqueue on
 deliberately not mirrored for the offline case: `UserDataSyncTrigger` already owns draining
 everything pending on the next reconnect, so an offline write only needs to leave `toBeSynced = true`
 behind, which `storeLocally` already did before this change and still does.
+
+Since 2026-12-14 the repository sends nothing at all: it signals `UserDataSyncer`, the one sender, and the
+connectivity gate is `UserDataSyncer.requestSync`'s first check (`DECISIONS.md`, "One sender for user data").
 <!-- END: Settings + app polish (M9) -->
 
 <!-- BEGIN: Download quality (M9) -->

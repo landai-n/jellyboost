@@ -12,24 +12,32 @@ import org.jellyfin.sdk.model.api.UpdateUserItemDataDto
  * > `markPlayedItem` **clears the server's resume position**. Anything asserting a position
  * > alongside a played state must send the position *after* it, never before.
  *
- * [pushUserData] asserts the whole row in that order — what `UserDataSyncer` needs, since a pending
- * row may batch several operations from an offline session. A single app-originated operation sends
- * only its own request; the dedicated played/favourite endpoints carry server-side side effects (the
- * play count) that the merge endpoint does not.
- *
- * Routing everything through [pushUserData] instead would turn each of `PlaybackReporter`'s
- * five-second `setPosition` ticks into three requests, one of which clears the position the next
- * restores.
+ * [pushUserData] is the only way user data reaches a server, and `UserDataSyncer` its only caller. Only the
+ * [fields] being pushed go through their dedicated endpoints, which carry server-side side effects (the play
+ * count) the merge endpoint does not. Then, when [fetched], the whole state goes out, every field the row did
+ * not win carrying the server's own value (`mergedOver`); unfetched, a position goes out alone with its play
+ * date, and nothing the row does not owe is sent. A position-only row is one request either way.
  */
-internal suspend fun ApiClient.pushUserData(row: UserDataEntity) {
-    pushPlayedState(row)
-    pushFavoriteState(row)
+internal suspend fun ApiClient.pushUserData(
+    row: UserDataEntity,
+    fields: Int,
+    fetched: Boolean,
+) {
+    if (fields and UserDataEntity.PLAYED != 0) pushPlayedState(row)
+    if (fields and UserDataEntity.FAVORITE != 0) pushFavoriteState(row)
     // Last, per the rule at the top of this file.
-    pushFullState(row)
+    when {
+        fetched -> pushFullState(row)
+        row.positionStillOwed(fields) -> pushPosition(row)
+    }
 }
 
+/** A watched mark pushed with it already cleared the position, which is what the row says too. */
+private fun UserDataEntity.positionStillOwed(fields: Int): Boolean =
+    fields and UserDataEntity.POSITION != 0 && !(fields and UserDataEntity.PLAYED != 0 && played)
+
 /** The dedicated endpoints — the ones that also move the play count. */
-internal suspend fun ApiClient.pushPlayedState(row: UserDataEntity) {
+private suspend fun ApiClient.pushPlayedState(row: UserDataEntity) {
     if (row.played) {
         playStateApi.markPlayedItem(
             itemId = row.itemId,
@@ -41,7 +49,7 @@ internal suspend fun ApiClient.pushPlayedState(row: UserDataEntity) {
     }
 }
 
-internal suspend fun ApiClient.pushFavoriteState(row: UserDataEntity) {
+private suspend fun ApiClient.pushFavoriteState(row: UserDataEntity) {
     if (row.isFavorite) {
         userLibraryApi.markFavoriteItem(itemId = row.itemId, userId = row.userId)
     } else {
@@ -49,8 +57,8 @@ internal suspend fun ApiClient.pushFavoriteState(row: UserDataEntity) {
     }
 }
 
-/** The **whole** state, not the changed field: the endpoint merges, so a partial DTO resets the rest. */
-internal suspend fun ApiClient.pushFullState(row: UserDataEntity) {
+/** Every field: only ever built from a state merged over the server's, fetched in the same run. */
+private suspend fun ApiClient.pushFullState(row: UserDataEntity) {
     itemsApi.updateItemUserData(
         itemId = row.itemId,
         userId = row.userId,
@@ -59,6 +67,23 @@ internal suspend fun ApiClient.pushFullState(row: UserDataEntity) {
                 playbackPositionTicks = row.playbackPositionTicks,
                 played = row.played,
                 isFavorite = row.isFavorite,
+                lastPlayedDate = row.lastPlayedDate?.toSdkDateTime(),
+            ),
+    )
+}
+
+/**
+ * The position and its play date alone. The server applies only the fields a body carries and leaves the rest as
+ * it holds them (`UserDataManager.SaveUserData(User, BaseItem, UpdateUserItemDataDto, …)`, every field behind
+ * `HasValue`, stock since 10.9), and the SDK's serializer leaves null fields out of the body.
+ */
+private suspend fun ApiClient.pushPosition(row: UserDataEntity) {
+    itemsApi.updateItemUserData(
+        itemId = row.itemId,
+        userId = row.userId,
+        data =
+            UpdateUserItemDataDto(
+                playbackPositionTicks = row.playbackPositionTicks,
                 lastPlayedDate = row.lastPlayedDate?.toSdkDateTime(),
             ),
     )

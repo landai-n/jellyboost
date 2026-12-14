@@ -56,7 +56,7 @@ class UserDataSyncTriggerTest {
 
             // The state flow replays its current value, so the first collection *is* the app-start
             // check.
-            verify(exactly = 1) { scheduler.enqueue() }
+            verify(exactly = 1) { scheduler.enqueueTriggered() }
         }
 
     @Test
@@ -65,7 +65,7 @@ class UserDataSyncTriggerTest {
             trigger().start()
             runCurrent()
 
-            verify(exactly = 0) { scheduler.enqueue() }
+            verify(exactly = 0) { scheduler.enqueueTriggered() }
         }
 
     @Test
@@ -79,7 +79,9 @@ class UserDataSyncTriggerTest {
             state.value = ConnectionState.ONLINE
             runCurrent()
 
-            verify(exactly = 1) { scheduler.enqueue() }
+            verify(exactly = 1) { scheduler.enqueueTriggered() }
+            // The backoff drain, parked by an earlier outage, would hold these rows up for its whole backoff.
+            verify(exactly = 0) { scheduler.enqueue() }
         }
 
     @Test
@@ -92,7 +94,7 @@ class UserDataSyncTriggerTest {
             state.value = ConnectionState.OFFLINE_FORCED
             runCurrent()
 
-            verify(exactly = 1) { scheduler.enqueue() }
+            verify(exactly = 1) { scheduler.enqueueTriggered() }
         }
 
     @Test
@@ -106,7 +108,7 @@ class UserDataSyncTriggerTest {
             state.value = ConnectionState.OFFLINE_SERVER_UNREACHABLE
             runCurrent()
 
-            verify(exactly = 0) { scheduler.enqueue() }
+            verify(exactly = 0) { scheduler.enqueueTriggered() }
         }
 
     @Test
@@ -119,7 +121,7 @@ class UserDataSyncTriggerTest {
             trigger.start()
             runCurrent()
 
-            verify(exactly = 1) { scheduler.enqueue() }
+            verify(exactly = 1) { scheduler.enqueueTriggered() }
         }
 
     @Test
@@ -130,7 +132,7 @@ class UserDataSyncTriggerTest {
             trigger().start()
             runCurrent()
 
-            verify(exactly = 0) { scheduler.enqueue() }
+            verify(exactly = 0) { scheduler.enqueueTriggered() }
         }
 
     /**
@@ -144,7 +146,7 @@ class UserDataSyncTriggerTest {
 
             shouldThrow<CancellationException> { trigger().enqueueIfPending(IDENTITY_A) }
 
-            verify(exactly = 0) { scheduler.enqueue() }
+            verify(exactly = 0) { scheduler.enqueueTriggered() }
         }
 
     // ---- one identity's rows ------------------------------------------------------------------
@@ -157,7 +159,7 @@ class UserDataSyncTriggerTest {
             trigger().start()
             runCurrent()
 
-            verify(exactly = 0) { scheduler.enqueue() }
+            verify(exactly = 0) { scheduler.enqueueTriggered() }
             coVerify(exactly = 0) { userDataDao.countPendingSync(IDENTITY_B.serverId, IDENTITY_B.userId) }
         }
 
@@ -171,7 +173,7 @@ class UserDataSyncTriggerTest {
             session.value = loggedIn(IDENTITY_B)
             runCurrent()
 
-            verify(exactly = 1) { scheduler.enqueue() }
+            verify(exactly = 1) { scheduler.enqueueTriggered() }
         }
 
     @Test
@@ -184,11 +186,11 @@ class UserDataSyncTriggerTest {
 
             session.value = loggedIn(IDENTITY_B)
             runCurrent()
-            verify(exactly = 0) { scheduler.enqueue() }
+            verify(exactly = 0) { scheduler.enqueueTriggered() }
 
             state.value = ConnectionState.ONLINE
             runCurrent()
-            verify(exactly = 1) { scheduler.enqueue() }
+            verify(exactly = 1) { scheduler.enqueueTriggered() }
         }
 
     @Test
@@ -203,7 +205,7 @@ class UserDataSyncTriggerTest {
             session.value = loggedIn(IDENTITY_A)
             runCurrent()
 
-            verify(exactly = 1) { scheduler.enqueue() }
+            verify(exactly = 1) { scheduler.enqueueTriggered() }
         }
 
     @Test
@@ -215,7 +217,7 @@ class UserDataSyncTriggerTest {
             runCurrent()
 
             coVerify(exactly = 0) { userDataDao.countPendingSync(any(), any()) }
-            verify(exactly = 0) { scheduler.enqueue() }
+            verify(exactly = 0) { scheduler.enqueueTriggered() }
         }
 
     @Test
@@ -229,7 +231,7 @@ class UserDataSyncTriggerTest {
             runCurrent()
 
             coVerify(exactly = 1) { userDataDao.countPendingSync(any(), any()) }
-            verify(exactly = 1) { scheduler.enqueue() }
+            verify(exactly = 1) { scheduler.enqueueTriggered() }
         }
 
     /**

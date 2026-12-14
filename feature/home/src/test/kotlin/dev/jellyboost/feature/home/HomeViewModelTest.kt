@@ -39,6 +39,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
+import java.util.UUID
 import dev.jellyboost.core.ui.R as CoreUiR
 
 // One class rather than one per row (hence `@Suppress("LargeClass")`): splitting it would scatter
@@ -478,7 +479,7 @@ class HomeViewModelTest {
             advanceUntilIdle()
 
             coEvery { repository.getNextUp(any()) } returns AppResult.Success(listOf(episode("e2", "Chestnut")))
-            eventBus.emit(UserDataChange("e1", UserData(played = true)))
+            markedWatchedAndSent("e1")
             advanceUntilIdle()
 
             viewModel.uiState.value.nextUp
@@ -501,7 +502,7 @@ class HomeViewModelTest {
             advanceUntilIdle()
 
             coEvery { repository.getNextUp(any()) } returns AppResult.Success(emptyList())
-            eventBus.emit(UserDataChange("series-1", UserData(played = true)))
+            markedWatchedAndSent("series-1")
             advanceUntilIdle()
 
             viewModel.uiState.value.nextUp
@@ -519,7 +520,7 @@ class HomeViewModelTest {
             advanceUntilIdle()
 
             repeat(TOGGLE_BURST) { index ->
-                eventBus.emit(UserDataChange("e$index", UserData(played = true)))
+                markedWatchedAndSent("e$index")
                 advanceTimeBy(WITHIN_DEBOUNCE_MS)
             }
             advanceUntilIdle()
@@ -540,7 +541,7 @@ class HomeViewModelTest {
             val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
-            eventBus.emit(UserDataChange("m1", UserData(played = true)))
+            markedWatchedAndSent("m1")
             advanceUntilIdle()
 
             viewModel.uiState.value.resume
@@ -560,7 +561,7 @@ class HomeViewModelTest {
             val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
-            eventBus.emit(UserDataChange("m1", UserData(played = true)))
+            markedWatchedAndSent("m1")
             advanceUntilIdle()
 
             viewModel.uiState.value.resume
@@ -604,7 +605,7 @@ class HomeViewModelTest {
 
             coEvery { repository.getResumeItems(any()) } returns AppResult.Failure(AppError.Server(503))
             coEvery { repository.getNextUp(any()) } returns AppResult.Failure(AppError.Network())
-            eventBus.emit(UserDataChange("series-1", UserData(played = true)))
+            markedWatchedAndSent("series-1")
             advanceUntilIdle()
 
             val state = viewModel.uiState.value
@@ -613,6 +614,140 @@ class HomeViewModelTest {
             state.errorMessage.shouldBeNull()
             state.isRefreshing shouldBe false
         }
+
+    @Test
+    fun `a watched toggle the server does not hold yet refetches nothing`() =
+        runTest(dispatcher) {
+            stubEverythingEmpty()
+            coEvery { repository.getUserViews() } returns AppResult.Success(listOf(shows))
+
+            HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
+            advanceUntilIdle()
+
+            eventBus.emit(UserDataChange("e1", UserData(played = true)))
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { repository.getNextUp(any()) }
+        }
+
+    @Test
+    fun `a batch marked watched refreshes the rows once, after the server holds it`() =
+        runTest(dispatcher) {
+            stubEverythingEmpty()
+            coEvery { repository.getUserViews() } returns AppResult.Success(listOf(shows))
+
+            HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
+            advanceUntilIdle()
+
+            val batch = List(BATCH) { index -> "e$index" }
+            batch.forEach { eventBus.emit(UserDataChange(it, UserData(played = true))) }
+            // Still being sent, however long it takes: the rows would come back stale.
+            advanceTimeBy(BEYOND_DEBOUNCE_MS)
+            coVerify(exactly = 1) { repository.getNextUp(any()) }
+
+            batch.chunked(BATCH / 2).forEach { sent -> eventBus.emitSynced(synced(played = sent.toSet())) }
+            advanceUntilIdle()
+
+            coVerify(exactly = 2) { repository.getNextUp(any()) }
+            coVerify(exactly = 2) { repository.getResumeItems(any()) }
+        }
+
+    @Test
+    fun `a position the server holds on an item a row shows refetches nothing`() =
+        runTest(dispatcher) {
+            stubEverythingEmpty()
+            coEvery { repository.getUserViews() } returns AppResult.Success(listOf(shows))
+            coEvery { repository.getResumeItems(any()) } returns AppResult.Success(listOf(episode("e1", "Chestnut")))
+
+            HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
+            advanceUntilIdle()
+
+            repeat(3) {
+                eventBus.emitSynced(synced(positions = setOf("e1")))
+                advanceUntilIdle()
+            }
+
+            coVerify(exactly = 1) { repository.getResumeItems(any()) }
+            coVerify(exactly = 1) { repository.getNextUp(any()) }
+        }
+
+    @Test
+    fun `the first position the server holds for an item no row shows brings it into the rows, once`() =
+        runTest(dispatcher) {
+            stubEverythingEmpty()
+            coEvery { repository.getUserViews() } returns AppResult.Success(listOf(shows))
+
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
+            advanceUntilIdle()
+
+            coEvery { repository.getResumeItems(any()) } returns AppResult.Success(listOf(episode("e1", "Chestnut")))
+            eventBus.emit(UserDataChange("e1", UserData(playbackPositionTicks = 100L)))
+            eventBus.emitSynced(synced(positions = setOf("e1")))
+            advanceUntilIdle()
+
+            viewModel.uiState.value.resume
+                .map { it.id }
+                .shouldContainExactly(listOf("e1"))
+            coVerify(exactly = 2) { repository.getResumeItems(any()) }
+        }
+
+    @Test
+    fun `the first position the server holds for an item only Latest shows brings it into Continue watching`() =
+        runTest(dispatcher) {
+            val movie = movie("m1", "Dune")
+            stubEverythingEmpty()
+            coEvery { repository.getUserViews() } returns AppResult.Success(listOf(movies))
+            coEvery { repository.getLatestMedia(any(), any()) } returns AppResult.Success(listOf(movie))
+
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
+            advanceUntilIdle()
+
+            coEvery { repository.getResumeItems(any()) } returns AppResult.Success(listOf(movie))
+            repeat(3) {
+                eventBus.emitSynced(synced(positions = setOf("m1")))
+                advanceTimeBy(BEYOND_DEBOUNCE_MS)
+            }
+            advanceUntilIdle()
+
+            viewModel.uiState.value.resume
+                .map { it.id }
+                .shouldContainExactly(listOf("m1"))
+            coVerify(exactly = 2) { repository.getResumeItems(any()) }
+        }
+
+    @Test
+    fun `positions of an item the refreshed rows still leave out do not turn into a poll`() =
+        runTest(dispatcher) {
+            stubEverythingEmpty()
+            coEvery { repository.getUserViews() } returns AppResult.Success(listOf(shows))
+
+            HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
+            advanceUntilIdle()
+
+            repeat(TOGGLE_BURST) {
+                eventBus.emitSynced(synced(positions = setOf("e1")))
+                advanceTimeBy(BEYOND_DEBOUNCE_MS)
+            }
+            advanceUntilIdle()
+
+            coVerify(exactly = 2) { repository.getResumeItems(any()) }
+        }
+
+    /** A watched toggle, then what the sender announces once the server has it. */
+    private fun markedWatchedAndSent(itemId: String) {
+        eventBus.emit(UserDataChange(itemId, UserData(played = true)))
+        eventBus.emitSynced(synced(played = setOf(itemId)))
+    }
+
+    private fun synced(
+        played: Set<String> = emptySet(),
+        positions: Set<String> = emptySet(),
+    ) = UserDataEventBus.Synced(
+        serverId = UUID.fromString("44444444-4444-4444-4444-444444444444"),
+        userId = UUID.fromString("11111111-1111-1111-1111-111111111111"),
+        playedItemIds = played,
+        positionItemIds = positions,
+    )
 
     @Test
     fun `download state reaches every card that shows the item`() =
@@ -777,7 +912,7 @@ class HomeViewModelTest {
             val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
-            eventBus.emit(UserDataChange("series-1", UserData(played = true)))
+            markedWatchedAndSent("series-1")
             advanceUntilIdle()
 
             coVerify(exactly = 2) { repository.getResumeItems(any()) }
@@ -839,5 +974,7 @@ class HomeViewModelTest {
 
         /** Spacing between those toggles: short enough that the debounce window never elapses. */
         const val WITHIN_DEBOUNCE_MS = 500L
+        const val BEYOND_DEBOUNCE_MS = 5_000L
+        const val BATCH = 40
     }
 }

@@ -71,6 +71,8 @@
     <string name="detail_delete_download_dialog_title">Жүктеуді жою керек пе?</string>
     <string name="detail_delete_download_dialog_message">Бұл оны осы құрылғыдан жояды. Оны кез келген уақытта қайта жүктеп алуға болады.</string>
     <string name="detail_delete_download_dialog_confirm">Жою</string>
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Бұл элементті жүктеу кезінде бірдеңе дұрыс болмады.</string>
 </resources>

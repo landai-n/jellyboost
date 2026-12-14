@@ -71,6 +71,8 @@
     <string name="detail_delete_download_dialog_title">Download löschen?</string>
     <string name="detail_delete_download_dialog_message">Dies entfernt ihn von diesem Gerät. Du kannst ihn jederzeit erneut herunterladen.</string>
     <string name="detail_delete_download_dialog_confirm">Löschen</string>
+    <string name="detail_delete_download_dialog_foreign">Er gehört zu %1$s, daher kannst du ihn nur erneut herunterladen, während du dort angemeldet bist.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">Er gehört zu einem anderen Server, daher kannst du ihn nur erneut herunterladen, während du dort angemeldet bist.</string>
 
     <string name="detail_error_unknown">Beim Laden dieses Titels ist etwas schiefgegangen.</string>
 </resources>

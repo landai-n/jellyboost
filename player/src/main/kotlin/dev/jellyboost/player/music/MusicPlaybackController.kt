@@ -550,6 +550,7 @@ internal class MusicPlaybackController
          */
         private fun markSessionOpen(index: Int): MusicReportTarget? {
             val target = entries.getOrNull(index)?.toReportTarget() ?: return null
+            reporter.sessionOpened(target.itemId)
             openSession = target
             openIndex = index
             return target
@@ -687,7 +688,7 @@ internal class MusicPlaybackController
                 playMethod = playMethod,
                 playSessionId = playSessionId,
                 runTimeTicks = runTimeTicks,
-                foreign = foreign,
+                ownerServerId = ownerServerId,
             )
 
         private companion object {

@@ -362,6 +362,132 @@ class SchemaMigrationTest {
         (tables(15) - "users").forEach { table -> columns(16, table) shouldBe columns(15, table) }
     }
 
+    @Test
+    fun `v16 to v17 adds the changed-fields column to user_data and touches nothing else`() {
+        val before = columns(16, "user_data")
+        val after = columns(17, "user_data")
+
+        (after.keys - before.keys) shouldContainExactly setOf("dirtyFields")
+        (before.keys - after.keys).shouldBeEmpty()
+        before.forEach { (name, column) -> after.getValue(name) shouldBe column }
+    }
+
+    @Test
+    fun `dirtyFields is NOT NULL with a zero default, the legacy every-field reading of a pending row`() {
+        val column = columns(17, "user_data").getValue("dirtyFields")
+
+        column.affinity shouldBe "INTEGER"
+        column.notNull shouldBe true
+        column.defaultValue shouldBe "0"
+    }
+
+    @Test
+    fun `v17 adds no table, removes none and changes no other table's columns`() {
+        tables(17) shouldContainExactly tables(16)
+        (tables(16) - "user_data").forEach { table -> columns(17, table) shouldBe columns(16, table) }
+    }
+
+    @Test
+    fun `v17 to v18 adds the play-state stamp to user_data and touches nothing else`() {
+        val before = columns(17, "user_data")
+        val after = columns(18, "user_data")
+
+        (after.keys - before.keys) shouldContainExactly setOf("playStateChangedAt")
+        (before.keys - after.keys).shouldBeEmpty()
+        before.forEach { (name, column) -> after.getValue(name) shouldBe column }
+    }
+
+    @Test
+    fun `playStateChangedAt is a nullable integer, null on every row written before it`() {
+        val column = columns(18, "user_data").getValue("playStateChangedAt")
+
+        column.affinity shouldBe "INTEGER"
+        column.notNull shouldBe false
+        column.defaultValue shouldBe null
+    }
+
+    @Test
+    fun `v18 adds no table, removes none and changes no other table's columns`() {
+        tables(18) shouldContainExactly tables(17)
+        (tables(17) - "user_data").forEach { table -> columns(18, table) shouldBe columns(17, table) }
+    }
+
+    @Test
+    fun `v18 to v19 adds the played and favourite stamps to user_data and touches nothing else`() {
+        val before = columns(18, "user_data")
+        val after = columns(19, "user_data")
+
+        (after.keys - before.keys) shouldContainExactly setOf("playedChangedAt", "favoriteChangedAt")
+        (before.keys - after.keys).shouldBeEmpty()
+        before.forEach { (name, column) -> after.getValue(name) shouldBe column }
+    }
+
+    @Test
+    fun `the played and favourite stamps are nullable integers, null on every row written before them`() {
+        listOf("playedChangedAt", "favoriteChangedAt").forEach { name ->
+            val column = columns(19, "user_data").getValue(name)
+
+            column.affinity shouldBe "INTEGER"
+            column.notNull shouldBe false
+            column.defaultValue shouldBe null
+        }
+    }
+
+    @Test
+    fun `v19 adds no table, removes none and changes no other table's columns`() {
+        tables(19) shouldContainExactly tables(18)
+        (tables(18) - "user_data").forEach { table -> columns(19, table) shouldBe columns(18, table) }
+    }
+
+    @Test
+    fun `v19 to v20 adds the failure count and retry time to user_data and touches nothing else`() {
+        val before = columns(19, "user_data")
+        val after = columns(20, "user_data")
+
+        (after.keys - before.keys) shouldContainExactly setOf("syncFailures", "syncRetryAfter")
+        (before.keys - after.keys).shouldBeEmpty()
+        before.forEach { (name, column) -> after.getValue(name) shouldBe column }
+    }
+
+    @Test
+    fun `the failure count starts at zero on every row and the retry time is null`() {
+        val count = columns(20, "user_data").getValue("syncFailures")
+        count.affinity shouldBe "INTEGER"
+        count.notNull shouldBe true
+        count.defaultValue shouldBe "0"
+
+        val retryAfter = columns(20, "user_data").getValue("syncRetryAfter")
+        retryAfter.affinity shouldBe "INTEGER"
+        retryAfter.notNull shouldBe false
+        retryAfter.defaultValue shouldBe null
+    }
+
+    @Test
+    fun `v20 adds no table, removes none and changes no other table's columns`() {
+        tables(20) shouldContainExactly tables(19)
+        (tables(19) - "user_data").forEach { table -> columns(20, table) shouldBe columns(19, table) }
+    }
+
+    @Test
+    fun `v20 to v21 adds when a row started failing to user_data and touches nothing else`() {
+        val before = columns(20, "user_data")
+        val after = columns(21, "user_data")
+
+        (after.keys - before.keys) shouldContainExactly setOf("syncFailingSince")
+        (before.keys - after.keys).shouldBeEmpty()
+        before.forEach { (name, column) -> after.getValue(name) shouldBe column }
+        val since = after.getValue("syncFailingSince")
+        since.affinity shouldBe "INTEGER"
+        since.notNull shouldBe false
+        since.defaultValue shouldBe null
+    }
+
+    @Test
+    fun `v21 adds no table, removes none and changes no other table's columns`() {
+        tables(21) shouldContainExactly tables(20)
+        (tables(20) - "user_data").forEach { table -> columns(21, table) shouldBe columns(20, table) }
+    }
+
     private fun schema(version: Int): JsonObject {
         val file = File(SCHEMA_DIR, "$version.json")
         check(file.exists()) { "No exported schema at ${file.absolutePath}; run a build first." }

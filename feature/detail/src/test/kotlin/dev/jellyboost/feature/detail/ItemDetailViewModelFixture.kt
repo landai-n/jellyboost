@@ -12,7 +12,9 @@ import dev.jellyboost.core.common.syncplay.SyncPlayGroupHandle
 import dev.jellyboost.core.common.syncplay.SyncPlaySession
 import dev.jellyboost.data.ConnectivityRefresher
 import dev.jellyboost.data.JellyfinRepository
+import dev.jellyboost.data.downloads.DownloadProvenanceRepository
 import dev.jellyboost.data.downloads.DownloadRepository
+import dev.jellyboost.data.downloads.DownloadServers
 import dev.jellyboost.data.userdata.UserDataChange
 import dev.jellyboost.data.userdata.UserDataRepository
 import io.mockk.coEvery
@@ -39,6 +41,10 @@ internal abstract class ItemDetailViewModelFixture {
     protected val changes =
         MutableSharedFlow<UserDataChange>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
+    /** What [UserDataRepository.writeForDownloadOwner] publishes, for the foreign page to follow. */
+    protected val ownerChanges =
+        MutableSharedFlow<UserDataChange>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
     protected val downloadStates = MutableStateFlow<Map<String, DownloadState>>(emptyMap())
 
     protected val bytesOnDisk = MutableStateFlow<Long?>(null)
@@ -55,6 +61,13 @@ internal abstract class ItemDetailViewModelFixture {
         JellyfinRepository.LocalCopies { serverId ->
             localServers += serverId
             local
+        }
+
+    /** The servers the device knows, as the foreign page's delete dialog names its owner. */
+    protected val downloadServers = MutableStateFlow(DownloadServers())
+    protected val provenance =
+        mockk<DownloadProvenanceRepository> {
+            every { observe() } returns downloadServers
         }
 
     protected val connectivityChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -104,6 +117,7 @@ internal abstract class ItemDetailViewModelFixture {
     @BeforeEach
     fun setUp() {
         every { userDataRepository.changes } returns changes
+        every { userDataRepository.downloadOwnerChanges(any()) } returns ownerChanges
         coEvery { repository.getSeasons(any()) } returns AppResult.Success(emptyList())
         coEvery { repository.getNextUpForSeries(any()) } returns AppResult.Success(null)
         coEvery { repository.getSimilarItems(any(), any()) } returns AppResult.Success(emptyList())
@@ -126,6 +140,7 @@ internal abstract class ItemDetailViewModelFixture {
                 ),
             prune = prune,
             localCopies = localCopies,
+            provenance = provenance,
         )
 
     protected fun givenSeasonWithEpisodes() {

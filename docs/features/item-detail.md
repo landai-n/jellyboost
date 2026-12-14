@@ -45,6 +45,9 @@ row draws a synopsis.
   `download_files` rows, the same figure the Downloads tab shows) — since a transcoded download
   can weigh half the server file. A fully-downloaded container aggregates to `Downloaded` but has
   no download row of its own, so its SUM is `null` and the server figure stays.
+- **Audio and subtitles** section under the overview (after the leaving panel), and on Jellyboost servers
+  greyed placeholder seasons in *Seasons* and placeholder rows in *Episodes*: see
+  [better-version-and-missing.md](better-version-and-missing.md).
 - **Rows**: *Next up* → *Seasons* → *Next episode* → *More from this season* → *Episodes* →
   *More like this*. The middle two are episode-page-only (Up Next button + episode-detail
   shortcuts, DECISIONS.md 2026-08-21): *Next episode* is the positional next episode in series

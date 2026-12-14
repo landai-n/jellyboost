@@ -364,6 +364,24 @@ server-side roots: unfiltered `replacements`, "already kept" answered like "kept
 - **Next:** walk the row, panel and Keep/Undo once the server announces a notice. The server-side roots
   are being fixed in the server fork (separate change).
 
+**Wave 4 — Better version, missing seasons/episodes, Out of sync (2026-12-14; worktree branch, gate green,
+not yet reviewed, not walked).** Built from the approved Claude Design canvas. Movie, episode, season and series
+pages gain an "Audio and subtitles" section under the overview: the file's own languages on any server, both
+flavors, offline too; on a Jellyboost server in the `oss` build, dashed "+ French" tags for what a better version
+would add for this person and a "Find French" pill (status ring + Stop while it runs, "✓ Updated" when found,
+honest notes when nothing was found or it failed). Series and season pages show the seasons and episodes the
+library lacks as greyed cards and rows slotted by number, with Request / Request all in `oss` (Play keeps the
+placeholders, without requests). The player gains an *Out of sync* chip and confirmation (both flavors). Absent
+on stock servers. Contract and rules: [`docs/notes/jellyboost-m15-wave4-spec.md`](docs/notes/jellyboost-m15-wave4-spec.md);
+feature page [`docs/features/better-version-and-missing.md`](docs/features/better-version-and-missing.md);
+DECISIONS.md 2026-12-14, *M15 wave 4*.
+- **Known gaps:** `AudioSubtitlesSectionA11yTest`, `MissingA11yTest`, `OutOfSyncDialogA11yTest` compiled, not
+  run; no device walk; `/adversarial-review` not yet run. Translations of the ~70 new strings were generated for
+  every locale (aliases: es variants share `es`, pt variants share Brazilian Portuguese, `yue` shares `zh-rTW`);
+  the lower-resource locales and the plural forms of ar, iw, lv and the Slavic locales deserve a native check.
+- **Next:** adversarial review, then a device walk on a Jellyboost server (offer, search, Stop, Updated;
+  placeholder seasons/episodes and Request; Out of sync) in both flavors, and the stock-server check.
+
 ## Milestone: M14 — Breadth & theming (paused 2026-12-12: tracks 1, 4 and 6 landed; tracks 2, 3, 5 and track 6's owed checks deferred to after M15; `m14` not yet tagged)
 
 **Track 1 (multi-server and account switching), review fixes (2026-12-12, merged to `main` as

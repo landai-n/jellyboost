@@ -1,7 +1,7 @@
 # M15 wave 5 — Discover: approved design and server contract
 
 The server contract (Jellyboost 12.4 server and web, branch `port/12.4`) and the client rules wave 5 is built
-from. Departures are in `DECISIONS.md` 2026-12-14 *M15 wave 5*.
+from. Departures are in `DECISIONS.md` 2026-12-15 *M15 wave 5*.
 
 Canvas (owner approved 2026-12-14): artifact slug `6fd459cd-d784-429e-81df-0496211f6ae6`
 (boards Main, Service, TitleMovie, TitleSeries, States, HomeSearch, Tablet; notes in canvas.json).

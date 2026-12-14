@@ -106,4 +106,6 @@
     <string name="discover_request_forbidden">Немате дозволу да тражите наслове: обратите се администратору.</string>
     <string name="discover_request_unavailable">Захтеви тренутно нису доступни. Покушајте поново касније.</string>
     <string name="discover_request_failed">Захтев није могао да се пошаље. Покушајте поново касније.</string>
+    <string name="discover_rank">Број %1$d у Топ 10</string>
+    <string name="discover_more_options">Још опција</string>
 </resources>

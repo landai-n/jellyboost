@@ -154,6 +154,8 @@ fun SearchContent(
             }
         }
     }
+    // Outside the column's lazy list, so an open sheet outlives the rows scrolling away.
+    discoverSlots.SearchSheet()
 }
 
 /**

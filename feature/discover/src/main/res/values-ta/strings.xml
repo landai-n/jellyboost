@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">தலைப்புகளைக் கோர உங்களுக்கு அனுமதி இல்லை: நிர்வாகியிடம் கேளுங்கள்.</string>
     <string name="discover_request_unavailable">கோரிக்கைகள் தற்போது கிடைக்கவில்லை. பிறகு முயலவும்.</string>
     <string name="discover_request_failed">கோரிக்கையை அனுப்ப முடியவில்லை. பிறகு முயலவும்.</string>
+    <string name="discover_rank">முதல் 10 இல் எண் %1$d</string>
+    <string name="discover_more_options">மேலும் விருப்பங்கள்</string>
 </resources>

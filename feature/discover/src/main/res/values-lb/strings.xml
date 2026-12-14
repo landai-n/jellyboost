@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Du däerfs keng Titelen ufroen: frot en Administrateur.</string>
     <string name="discover_request_unavailable">Ufroen sinn de Moment net verfügbar. Probéier et méi spéit nach eng Kéier.</string>
     <string name="discover_request_failed">D\'Ufro konnt net geschéckt ginn. Probéier et méi spéit nach eng Kéier.</string>
+    <string name="discover_rank">Plaz %1$d an den Top 10</string>
+    <string name="discover_more_options">Méi Optiounen</string>
 </resources>

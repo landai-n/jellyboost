@@ -64,6 +64,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -138,17 +139,7 @@ internal fun TitleSheetHost(
         val snackbar = rememberOneShotSnackbar(message, onShown = controller::messageShown) { sheetMessageText(it) }
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             if (maxWidth >= SideSheetMinWidth) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.5f))
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                onClick = actions.onClose,
-                            ),
-                )
+                SheetScrim(onClose = actions.onClose)
                 TitleSheetContent(
                     ui = sheet,
                     actions = actions,
@@ -161,6 +152,29 @@ internal fun TitleSheetHost(
         }
     }
 }
+
+/**
+ * The dimmed page beside the side sheet: a tap closes the sheet. Silent to TalkBack — the close button and Back say
+ * and do the same, and a screen-sized unlabelled control would be the first stop in the dialog.
+ */
+@Composable
+internal fun SheetScrim(onClose: () -> Unit) {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = SCRIM_ALPHA))
+                // Outside the click, so the click's own semantics are cleared with the rest.
+                .clearAndSetSemantics {}
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onClose,
+                ),
+    )
+}
+
+private const val SCRIM_ALPHA = 0.5f
 
 @Composable
 internal fun sheetMessageText(message: SheetMessage): String =

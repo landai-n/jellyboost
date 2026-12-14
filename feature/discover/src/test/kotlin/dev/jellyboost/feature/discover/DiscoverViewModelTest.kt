@@ -5,12 +5,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
 import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.discover.DiscoverDownload
 import dev.jellyboost.core.common.discover.DiscoverDownloadEntry
 import dev.jellyboost.core.common.discover.DiscoverGenre
+import dev.jellyboost.core.common.discover.DiscoverItem
 import dev.jellyboost.core.common.discover.DiscoverLive
 import dev.jellyboost.core.common.discover.DiscoverMediaType
 import dev.jellyboost.core.common.discover.DiscoverPage
@@ -25,6 +27,8 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -416,5 +420,60 @@ class DiscoverViewModelTest {
             runCurrent()
 
             repository.calls.count { it == "row(recent-8-all,1,movie)" } shouldBe 1
+        }
+
+    @Test
+    fun `a service row drawn past the first two loads again in the other media type`() =
+        vmTest {
+            repository.meta.value = Fixtures.meta()
+            val vm = viewModel()
+            vm.selectService(8)
+            runCurrent()
+            vm.onRowShown(Fixtures.recentOne.id)
+            runCurrent()
+
+            vm.selectType(DiscoverMediaType.TV)
+            runCurrent()
+
+            repository.calls shouldContain "row(recent-8-all,1,tv)"
+        }
+
+    @Test
+    fun `a home tile's launch is taken once, and Discover coming back does not replay it`() =
+        vmTest {
+            repository.meta.value = Fixtures.meta()
+            val vm = viewModel()
+            runCurrent()
+            launch.openService(9)
+            runCurrent()
+            vm.view.value.service shouldBe 9
+
+            vm.selectService(null)
+            repository.meta.value = null
+            runCurrent()
+            repository.meta.value = Fixtures.meta()
+            runCurrent()
+
+            vm.view.value.service
+                .shouldBeNull()
+        }
+
+    @Test
+    fun `another service's catalogue starts from an empty list, not the previous service's titles`() =
+        vmTest {
+            repository.catalogPages = { Fixtures.page(Fixtures.movie(1)) }
+            repository.meta.value = Fixtures.meta()
+            val vm = viewModel()
+            vm.selectService(8)
+            runCurrent()
+            val seen = mutableListOf<PagingData<DiscoverItem>>()
+            backgroundScope.launch { vm.catalogItems.collect { seen += it } }
+            runCurrent()
+            val before = seen.size
+
+            vm.selectService(9)
+            runCurrent()
+
+            flowOf(seen[before]).asSnapshot().shouldBeEmpty()
         }
 }

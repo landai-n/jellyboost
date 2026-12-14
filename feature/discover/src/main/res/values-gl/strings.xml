@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Non tes permiso para solicitar títulos: consulta cun administrador.</string>
     <string name="discover_request_unavailable">As solicitudes non están dispoñibles agora. Téntao máis tarde.</string>
     <string name="discover_request_failed">Non se puido enviar a solicitude. Téntao máis tarde.</string>
+    <string name="discover_rank">Número %1$d no Top 10</string>
+    <string name="discover_more_options">Máis opcións</string>
 </resources>

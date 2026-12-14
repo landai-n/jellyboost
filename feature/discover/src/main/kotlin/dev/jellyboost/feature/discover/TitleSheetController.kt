@@ -123,6 +123,8 @@ internal class TitleSheetController(
 
     fun open(item: DiscoverItem) {
         detailsJob?.cancel()
+        // A message is about the sheet it was posted on; the snackbar host closes with the sheet.
+        mutableMessage.value = null
         opened.value = Opened(card = item)
         detailsJob =
             scope.launch {
@@ -149,6 +151,7 @@ internal class TitleSheetController(
 
     fun close() {
         detailsJob?.cancel()
+        mutableMessage.value = null
         opened.value = null
     }
 
@@ -194,8 +197,16 @@ internal class TitleSheetController(
                             )
                         }
                     }
-                    mutableMessage.value =
-                        if (seasons != null) SheetMessage.RequestedSeasons(seasons.size) else SheetMessage.RequestSent
+                    if (stillOpen) {
+                        mutableMessage.value =
+                            if (seasons !=
+                                null
+                            ) {
+                                SheetMessage.RequestedSeasons(seasons.size)
+                            } else {
+                                SheetMessage.RequestSent
+                            }
+                    }
                     live.refresh()
                 }
                 is DiscoverRequestOutcome.Refused ->
@@ -223,12 +234,14 @@ internal class TitleSheetController(
             when (outcome) {
                 DiscoverRequestOutcome.Sent -> {
                     if (stillOpen) opened.update { it?.copy(searchPending = false) }
-                    mutableMessage.value =
-                        if (seasons != null && request.seasons.size > 1) {
-                            SheetMessage.SearchingAgainSeasons(seasons.size)
-                        } else {
-                            SheetMessage.SearchingAgain
-                        }
+                    if (stillOpen) {
+                        mutableMessage.value =
+                            if (seasons != null && request.seasons.size > 1) {
+                                SheetMessage.SearchingAgainSeasons(seasons.size)
+                            } else {
+                                SheetMessage.SearchingAgain
+                            }
+                    }
                     live.refresh()
                 }
                 is DiscoverRequestOutcome.Refused ->

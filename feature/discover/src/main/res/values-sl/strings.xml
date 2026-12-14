@@ -106,4 +106,6 @@
     <string name="discover_request_forbidden">Nimate dovoljenja za zahtevanje naslovov: obrnite se na skrbnika.</string>
     <string name="discover_request_unavailable">Zahteve trenutno niso na voljo. Poskusite znova pozneje.</string>
     <string name="discover_request_failed">Zahteve ni bilo mogoče poslati. Poskusite znova pozneje.</string>
+    <string name="discover_rank">Številka %1$d na lestvici Top 10</string>
+    <string name="discover_more_options">Več možnosti</string>
 </resources>

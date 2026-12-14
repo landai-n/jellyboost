@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Nincs jogosultságod címeket kérni: fordulj egy adminisztrátorhoz.</string>
     <string name="discover_request_unavailable">A kérések jelenleg nem érhetők el. Próbáld újra később.</string>
     <string name="discover_request_failed">A kérést nem sikerült elküldeni. Próbáld újra később.</string>
+    <string name="discover_rank">A Top 10 %1$d. helyezettje</string>
+    <string name="discover_more_options">További lehetőségek</string>
 </resources>

@@ -100,4 +100,6 @@
     <string name="discover_request_forbidden">Não tem permissão para pedir títulos: fale com um administrador.</string>
     <string name="discover_request_unavailable">Os pedidos não estão disponíveis neste momento. Tente novamente mais tarde.</string>
     <string name="discover_request_failed">Não foi possível enviar o pedido. Tente novamente mais tarde.</string>
+    <string name="discover_rank">Número %1$d no Top 10</string>
+    <string name="discover_more_options">Mais opções</string>
 </resources>

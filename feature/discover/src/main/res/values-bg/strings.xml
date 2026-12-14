@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Нямате право да заявявате заглавия: обърнете се към администратор.</string>
     <string name="discover_request_unavailable">Заявките не са налични в момента. Опитайте по-късно.</string>
     <string name="discover_request_failed">Заявката не можа да бъде изпратена. Опитайте по-късно.</string>
+    <string name="discover_rank">Номер %1$d в Топ 10</string>
+    <string name="discover_more_options">Още опции</string>
 </resources>

@@ -358,4 +358,43 @@ class TitleSheetControllerTest {
             rig.sheet.ui.value
                 .shouldBeNull()
         }
+
+    @Test
+    fun `a request answered after its sheet closed posts no message, so no other title shows it`() =
+        runTest {
+            val answer = CompletableDeferred<DiscoverRequestOutcome>()
+            repository.requestGate = { answer }
+            val rig = rig()
+            rig.sheet.open(Fixtures.movie(1))
+            runCurrent()
+            rig.sheet.request()
+            runCurrent()
+            rig.sheet.close()
+            answer.complete(DiscoverRequestOutcome.Sent)
+            runCurrent()
+
+            rig.sheet.message.value
+                .shouldBeNull()
+            rig.sheet.open(Fixtures.movie(2))
+            runCurrent()
+            rig.sheet.message.value
+                .shouldBeNull()
+        }
+
+    @Test
+    fun `a message not shown yet goes with its sheet`() =
+        runTest {
+            val rig = rig()
+            rig.sheet.open(Fixtures.movie(1))
+            runCurrent()
+            rig.sheet.request()
+            runCurrent()
+            rig.sheet.message.value shouldBe SheetMessage.RequestSent
+
+            rig.sheet.open(Fixtures.movie(2))
+            runCurrent()
+
+            rig.sheet.message.value
+                .shouldBeNull()
+        }
 }

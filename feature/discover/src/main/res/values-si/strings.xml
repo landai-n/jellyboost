@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">ශීර්ෂ ඉල්ලීමට ඔබට අවසර නැත: පරිපාලකයෙකුගෙන් විමසන්න.</string>
     <string name="discover_request_unavailable">ඉල්ලීම් දැනට නොමැත. පසුව නැවත උත්සාහ කරන්න.</string>
     <string name="discover_request_failed">ඉල්ලීම යැවීමට නොහැකි විය. පසුව නැවත උත්සාහ කරන්න.</string>
+    <string name="discover_rank">ටොප් 10 හි අංක %1$d</string>
+    <string name="discover_more_options">තවත් විකල්ප</string>
 </resources>

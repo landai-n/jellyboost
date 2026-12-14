@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Ez duzu titulurik eskatzeko baimenik: galdetu administratzaile bati.</string>
     <string name="discover_request_unavailable">Eskaerak ez daude erabilgarri une honetan. Saiatu berriro geroago.</string>
     <string name="discover_request_failed">Ezin izan da eskaera bidali. Saiatu berriro geroago.</string>
+    <string name="discover_rank">%1$d. postua Top 10ean</string>
+    <string name="discover_more_options">Aukera gehiago</string>
 </resources>

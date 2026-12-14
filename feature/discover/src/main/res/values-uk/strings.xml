@@ -106,4 +106,6 @@
     <string name="discover_request_forbidden">Ви не маєте права запитувати назви: зверніться до адміністратора.</string>
     <string name="discover_request_unavailable">Запити зараз недоступні. Спробуйте пізніше.</string>
     <string name="discover_request_failed">Не вдалося надіслати запит. Спробуйте пізніше.</string>
+    <string name="discover_rank">Номер %1$d у Топ-10</string>
+    <string name="discover_more_options">Додаткові параметри</string>
 </resources>

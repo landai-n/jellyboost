@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Du darfst keine Titel anfragen: Frag einen Administrator.</string>
     <string name="discover_request_unavailable">Anfragen sind gerade nicht verfügbar. Versuche es später erneut.</string>
     <string name="discover_request_failed">Die Anfrage konnte nicht gesendet werden. Versuche es später erneut.</string>
+    <string name="discover_rank">Platz %1$d in den Top 10</string>
+    <string name="discover_more_options">Weitere Optionen</string>
 </resources>

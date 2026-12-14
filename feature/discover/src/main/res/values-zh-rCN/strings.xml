@@ -88,4 +88,6 @@
     <string name="discover_request_forbidden">你无权请求影片：请联系管理员。</string>
     <string name="discover_request_unavailable">暂时无法请求。请稍后重试。</string>
     <string name="discover_request_failed">无法发送请求。请稍后重试。</string>
+    <string name="discover_rank">前 10 名中的第 %1$d 名</string>
+    <string name="discover_more_options">更多选项</string>
 </resources>

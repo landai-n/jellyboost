@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Du får inte önska titlar: fråga en administratör.</string>
     <string name="discover_request_unavailable">Önskemål är inte tillgängliga just nu. Försök igen senare.</string>
     <string name="discover_request_failed">Önskemålet kunde inte skickas. Försök igen senare.</string>
+    <string name="discover_rank">Nummer %1$d på Topp 10</string>
+    <string name="discover_more_options">Fler alternativ</string>
 </resources>

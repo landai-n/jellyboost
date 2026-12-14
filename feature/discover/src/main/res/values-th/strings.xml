@@ -88,4 +88,6 @@
     <string name="discover_request_forbidden">คุณไม่ได้รับอนุญาตให้ขอเรื่อง: โปรดสอบถามผู้ดูแลระบบ</string>
     <string name="discover_request_unavailable">ขณะนี้ยังขอไม่ได้ โปรดลองใหม่ภายหลัง</string>
     <string name="discover_request_failed">ส่งคำขอไม่ได้ โปรดลองใหม่ภายหลัง</string>
+    <string name="discover_rank">อันดับ %1$d ใน 10 อันดับแรก</string>
+    <string name="discover_more_options">ตัวเลือกเพิ่มเติม</string>
 </resources>

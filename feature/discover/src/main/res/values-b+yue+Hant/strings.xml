@@ -88,4 +88,6 @@
     <string name="discover_request_forbidden">你冇權限請求作品：請聯絡管理員。</string>
     <string name="discover_request_unavailable">而家用唔到請求功能，遲啲再試。</string>
     <string name="discover_request_failed">傳送唔到請求，遲啲再試。</string>
+    <string name="discover_rank">Top 10 第 %1$d 位</string>
+    <string name="discover_more_options">更多選項</string>
 </resources>

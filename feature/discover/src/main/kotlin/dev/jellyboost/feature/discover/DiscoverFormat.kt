@@ -236,8 +236,20 @@ internal class DiscoverFormat(
         }
     }
 
-    /** What the card says to a screen reader: "title, subtitle". */
-    fun cardLabel(item: DiscoverItem): String = "${item.title}, ${cardSubtitle(item)}"
+    /**
+     * What the card says to a screen reader, everything its artwork shows: "Number 3 in the Top 10, title, subtitle,
+     * In your library". The status is left out when missing, and when the subtitle already says it (a download or a
+     * request).
+     */
+    fun cardLabel(item: DiscoverItem): String =
+        listOfNotNull(
+            item.rank?.let { strings.get(R.string.discover_rank, it) },
+            item.title,
+            cardSubtitle(item),
+            status(item.status).takeIf {
+                item.status != DiscoverStatus.MISSING && item.download == null && item.request == null
+            },
+        ).joinToString(", ")
 
     fun status(status: DiscoverStatus): String =
         strings.get(

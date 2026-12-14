@@ -4,9 +4,11 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -62,6 +64,7 @@ class DiscoverA11yTest {
                 DiscoverCard(
                     item = movie(1, jellyfinId = "id"),
                     subtitle = "2024 · Movie",
+                    label = "Harbour Lights 1, 2024 · Movie",
                     actions = noActions,
                     width = PhoneCardWidth,
                 )
@@ -77,6 +80,11 @@ class DiscoverA11yTest {
         assertEquals(
             listOf(rule.activity.getString(R.string.discover_play), rule.activity.getString(R.string.discover_details)),
             actions,
+        )
+        // The long press opens a menu, and says so.
+        assertEquals(
+            rule.activity.getString(R.string.discover_more_options),
+            node.config.getOrNull(SemanticsActions.OnLongClick)?.label,
         )
         checks.assertClean()
     }
@@ -155,6 +163,14 @@ class DiscoverA11yTest {
             ).assertIsOff()
             .assertIsNotEnabled()
         rule.onNodeWithText(rule.activity.getString(R.string.discover_season, 2), substring = true).assertIsOn()
+        checks.assertClean()
+    }
+
+    @Test
+    fun theSideSheetScrimIsNotATalkBackStop() {
+        rule.setContent { JellyfinTheme { SheetScrim(onClose = {}) } }
+
+        rule.onAllNodes(hasClickAction()).assertCountEquals(0)
         checks.assertClean()
     }
 

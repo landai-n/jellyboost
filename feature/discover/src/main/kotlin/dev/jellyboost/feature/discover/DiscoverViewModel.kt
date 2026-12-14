@@ -29,10 +29,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -174,13 +176,7 @@ internal class DiscoverViewModel
                         service,
                         view.type,
                         view.sort,
-                        if (known !=
-                            null
-                        ) {
-                            validGenre(view.genre, known)
-                        } else {
-                            view.genre
-                        },
+                        if (known != null) validGenre(view.genre, known) else view.genre,
                     )
                 }
             }.distinctUntilChanged()
@@ -190,10 +186,17 @@ internal class DiscoverViewModel
                             DiscoverPagingSource { page ->
                                 repository.catalog(it.service, it.type, it.sort, it.genre, page)
                             }
-                        }.flow
-                    } ?: emptyFlow()
+                        }.flow.startingEmpty()
+                    } ?: flowOf(PagingData.empty())
                 }.cachedIn(viewModelScope)
                 .withLive()
+
+        /**
+         * A new key starts from an empty list: the grid's presenter keeps the previous key's titles until the new first
+         * page lands, so a slow or failed first page would leave another service's catalogue under this one's chips.
+         */
+        private fun Flow<PagingData<DiscoverItem>>.startingEmpty(): Flow<PagingData<DiscoverItem>> =
+            onStart { emit(PagingData.empty()) }
 
         /** The See all row's every page. */
         val seeAllItems: Flow<PagingData<DiscoverItem>> =
@@ -204,10 +207,16 @@ internal class DiscoverViewModel
                     key?.let {
                         Pager(DiscoverPagingSource.Config) {
                             DiscoverPagingSource { page -> repository.row(it.rowId, page, it.type) }
-                        }.flow
-                    } ?: emptyFlow()
+                        }.flow.startingEmpty()
+                    } ?: flowOf(PagingData.empty())
                 }.cachedIn(viewModelScope)
                 .withLive()
+
+        /**
+         * Rows the screen has drawn. A row still on screen when the media type changes is not drawn anew (its id is
+         * the same for both types), so the view's own load asks for it in the new type.
+         */
+        private val shownRows = mutableSetOf<String>()
 
         init {
             live.start(meta.map { it != null })
@@ -220,11 +229,12 @@ internal class DiscoverViewModel
                 }
             }
             viewModelScope.launch {
-                combine(launcher.service.filterNotNull(), meta.filterNotNull()) { service, meta -> service to meta }
-                    .collect { (service, meta) ->
-                        launcher.consume(service)
-                        if (meta.services.any { it.providerId == service }) selectService(service)
-                    }
+                // Each launch is taken once: a later meta emission (offline and back) must not replay it.
+                launcher.service.filterNotNull().collect { service ->
+                    val meta = meta.filterNotNull().first()
+                    launcher.consume(service)
+                    if (meta.services.any { it.providerId == service }) selectService(service)
+                }
             }
         }
 
@@ -254,6 +264,7 @@ internal class DiscoverViewModel
 
         /** A row scrolled into view: its first page is read once per media type. */
         fun onRowShown(rowId: String) {
+            shownRows += rowId
             load(RowKey(rowId, mutableView.value.type))
         }
 
@@ -268,14 +279,14 @@ internal class DiscoverViewModel
             combine(meta.filterNotNull(), view) { meta, view -> meta to view }.collect { (meta, view) ->
                 val service = view.service?.takeIf { id -> meta.services.any { it.providerId == id } }
                 if (service == null) {
-                    featuredRows(meta.rows, view.type).take(EAGER_ROWS).forEach { load(RowKey(it.id, view.type)) }
+                    val rows = featuredRows(meta.rows, view.type)
+                    rows.take(EAGER_ROWS).forEach { load(RowKey(it.id, view.type)) }
+                    rows.filter { it.id in shownRows }.forEach { load(RowKey(it.id, view.type)) }
                     if (meta.recommendations) loadRecommendations(view.type)
                 } else {
-                    serviceRows(
-                        meta.rows,
-                        view.type,
-                        service,
-                    ).take(EAGER_SERVICE_ROWS).forEach { load(RowKey(it.id, view.type)) }
+                    val rows = serviceRows(meta.rows, view.type, service)
+                    rows.take(EAGER_SERVICE_ROWS).forEach { load(RowKey(it.id, view.type)) }
+                    rows.filter { it.id in shownRows }.forEach { load(RowKey(it.id, view.type)) }
                     loadGenres(view.type)
                 }
             }

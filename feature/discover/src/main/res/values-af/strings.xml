@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Jy mag nie titels aanvra nie: vra ’n administrateur.</string>
     <string name="discover_request_unavailable">Versoeke is nou nie beskikbaar nie. Probeer later weer.</string>
     <string name="discover_request_failed">Die versoek kon nie gestuur word nie. Probeer later weer.</string>
+    <string name="discover_rank">Nommer %1$d in die Top 10</string>
+    <string name="discover_more_options">Meer opsies</string>
 </resources>

@@ -106,4 +106,6 @@
     <string name="discover_request_forbidden">Neturite teisės užsakyti pavadinimų: kreipkitės į administratorių.</string>
     <string name="discover_request_unavailable">Užsakymai šiuo metu nepasiekiami. Bandykite vėliau.</string>
     <string name="discover_request_failed">Nepavyko išsiųsti užsakymo. Bandykite vėliau.</string>
+    <string name="discover_rank">Nr. %1$d Top 10 sąraše</string>
+    <string name="discover_more_options">Daugiau parinkčių</string>
 </resources>

@@ -80,33 +80,39 @@ internal fun DiscoverRowHeader(
     note: String? = null,
     onSeeAll: (() -> Unit)? = null,
 ) {
+    // MediaRow's layout: the heading group takes what is left, so See all ends at the row's padding.
     Row(
         modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.ScreenPadding),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall),
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(
-            text = title,
-            style = JellyfinTypeExtras.SectionTitle,
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier =
-                Modifier.weight(1f, fill = false).semantics {
-                    heading()
-                    contentDescription = listOfNotNull(title, note).joinToString(", ")
-                },
-        )
-        if (note != null) {
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall),
+        ) {
             Text(
-                text = note,
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = title,
+                style = JellyfinTypeExtras.SectionTitle,
+                color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
-                modifier = Modifier.clearAndSetSemantics {},
+                overflow = TextOverflow.Ellipsis,
+                modifier =
+                    Modifier.weight(1f, fill = false).semantics {
+                        heading()
+                        contentDescription = listOfNotNull(title, note).joinToString(", ")
+                    },
             )
+            if (note != null) {
+                Text(
+                    text = note,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
+            }
         }
-        Box(modifier = Modifier.weight(1f, fill = true))
         if (onSeeAll != null) {
             val described = stringResource(dev.jellyboost.core.ui.R.string.media_row_see_all_section, title)
             TextButton(
@@ -147,6 +153,7 @@ internal fun DiscoverTitleRow(
                 DiscoverCard(
                     item = item,
                     subtitle = format.cardSubtitle(item),
+                    label = format.cardLabel(item),
                     actions = actions,
                     width = cardWidth,
                     hideAvailable = hideAvailable,

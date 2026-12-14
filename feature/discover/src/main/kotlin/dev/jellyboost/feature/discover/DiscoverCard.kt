@@ -84,14 +84,15 @@ internal class CardActions(
 /**
  * A Discover poster: the artwork (the library's when the title is there), the Top 10 rank, one corner badge, the
  * title and one fact. A tap opens the title sheet; a long press offers Play on Jellyfin (titles in the library) and
- * Details. [width] `null` fills a grid cell. Spoken as one sentence, "title, subtitle", with the same two choices
- * as custom actions.
+ * Details. [width] `null` fills a grid cell. Spoken as one sentence, [label] ([DiscoverFormat.cardLabel]: rank,
+ * title, subtitle, status), with the same two choices as custom actions.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun DiscoverCard(
     item: DiscoverItem,
     subtitle: String,
+    label: String,
     actions: CardActions,
     width: Dp?,
     modifier: Modifier = Modifier,
@@ -106,11 +107,12 @@ internal fun DiscoverCard(
                 .clip(RoundedCornerShape(Dimens.CardCornerRadius))
                 .combinedClickable(onClick = { actions.onOpen(item) }, onLongClick = { menu = true })
                 .cardSemantics(
-                    label = "${item.title}, $subtitle",
+                    label = label,
                     item = item,
                     actions = actions,
                     playLabel = stringResource(R.string.discover_play),
                     detailsLabel = stringResource(R.string.discover_details),
+                    menuLabel = stringResource(R.string.discover_more_options),
                     onMenu = { menu = true },
                 ),
         verticalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraSmall),
@@ -148,13 +150,15 @@ private fun Modifier.cardSemantics(
     actions: CardActions,
     playLabel: String,
     detailsLabel: String,
+    menuLabel: String,
     onMenu: () -> Unit,
 ): Modifier {
     val jellyfinId = item.jellyfinId
     return clearAndSetSemantics {
         contentDescription = label
         role = Role.Button
-        onLongClick(label = playLabel.takeIf { jellyfinId != null } ?: detailsLabel) {
+        // The long press opens the menu; its two choices are also the custom actions below.
+        onLongClick(label = menuLabel) {
             onMenu()
             true
         }

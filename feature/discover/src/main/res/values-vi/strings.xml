@@ -88,4 +88,6 @@
     <string name="discover_request_forbidden">Bạn không được phép yêu cầu phim: hãy hỏi quản trị viên.</string>
     <string name="discover_request_unavailable">Hiện chưa thể yêu cầu. Vui lòng thử lại sau.</string>
     <string name="discover_request_failed">Không gửi được yêu cầu. Vui lòng thử lại sau.</string>
+    <string name="discover_rank">Số %1$d trong Top 10</string>
+    <string name="discover_more_options">Tùy chọn khác</string>
 </resources>

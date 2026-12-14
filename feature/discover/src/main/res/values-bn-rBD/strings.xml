@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">শিরোনামের অনুরোধ করার অনুমতি আপনার নেই: অ্যাডমিনিস্ট্রেটরকে জিজ্ঞেস করুন।</string>
     <string name="discover_request_unavailable">অনুরোধ এখন উপলব্ধ নয়। পরে আবার চেষ্টা করুন।</string>
     <string name="discover_request_failed">অনুরোধটি পাঠানো যায়নি। পরে আবার চেষ্টা করুন।</string>
+    <string name="discover_rank">টপ ১০-এ নম্বর %1$d</string>
+    <string name="discover_more_options">আরও বিকল্প</string>
 </resources>

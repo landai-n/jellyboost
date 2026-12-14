@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Sinulla ei ole oikeutta pyytää nimikkeitä: kysy ylläpitäjältä.</string>
     <string name="discover_request_unavailable">Pyynnöt eivät ole nyt käytettävissä. Yritä myöhemmin uudelleen.</string>
     <string name="discover_request_failed">Pyyntöä ei voitu lähettää. Yritä myöhemmin uudelleen.</string>
+    <string name="discover_rank">Sija %1$d Top 10:ssä</string>
+    <string name="discover_more_options">Lisää vaihtoehtoja</string>
 </resources>

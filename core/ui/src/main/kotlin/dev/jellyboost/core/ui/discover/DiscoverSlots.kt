@@ -16,12 +16,19 @@ interface DiscoverSlots {
     @Composable
     fun HomeTiles(modifier: Modifier)
 
-    /** Search's "Not in your library" and "Request other seasons" rows for [query], with their title sheet. */
+    /** Search's "Not in your library" and "Request other seasons" rows for [query]; may sit in a lazy item. */
     @Composable
     fun SearchRows(
         query: String,
         modifier: Modifier,
     )
+
+    /**
+     * The title sheet those rows open. Drawn by the screen itself, outside any lazy list: a sheet inside a lazy item
+     * would be dismissed whenever the item left the viewport and pop back when it returned.
+     */
+    @Composable
+    fun SearchSheet()
 }
 
 /** Draws nothing: the `play` build, previews, and any screen outside the app's own host. */
@@ -34,6 +41,9 @@ object NoDiscoverSlots : DiscoverSlots {
         query: String,
         modifier: Modifier,
     ) = Unit
+
+    @Composable
+    override fun SearchSheet() = Unit
 }
 
 val LocalDiscoverSlots = staticCompositionLocalOf<DiscoverSlots> { NoDiscoverSlots }

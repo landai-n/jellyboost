@@ -100,4 +100,6 @@
     <string name="discover_request_forbidden">Nemate dopuštenje za traženje naslova: obratite se administratoru.</string>
     <string name="discover_request_unavailable">Zahtjevi trenutačno nisu dostupni. Pokušajte ponovno kasnije.</string>
     <string name="discover_request_failed">Zahtjev nije bilo moguće poslati. Pokušajte ponovno kasnije.</string>
+    <string name="discover_rank">Broj %1$d u Top 10</string>
+    <string name="discover_more_options">Više opcija</string>
 </resources>

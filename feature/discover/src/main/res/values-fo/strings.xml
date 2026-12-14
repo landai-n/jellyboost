@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Tú hevur ikki loyvi at biðja um titlar: spyr ein umsitara.</string>
     <string name="discover_request_unavailable">Umbønir eru ikki tøkar nú. Royn aftur seinni.</string>
     <string name="discover_request_failed">Umbønin kundi ikki sendast. Royn aftur seinni.</string>
+    <string name="discover_rank">Nummar %1$d á Top 10</string>
+    <string name="discover_more_options">Fleiri møguleikar</string>
 </resources>

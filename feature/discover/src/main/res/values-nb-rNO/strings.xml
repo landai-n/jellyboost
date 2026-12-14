@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Du har ikke lov til å be om titler: spør en administrator.</string>
     <string name="discover_request_unavailable">Forespørsler er ikke tilgjengelige akkurat nå. Prøv igjen senere.</string>
     <string name="discover_request_failed">Forespørselen kunne ikke sendes. Prøv igjen senere.</string>
+    <string name="discover_rank">Nummer %1$d på Topp 10</string>
+    <string name="discover_more_options">Flere alternativer</string>
 </resources>

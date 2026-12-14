@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">اجازه درخواست عنوان را ندارید: از یک مدیر بپرسید.</string>
     <string name="discover_request_unavailable">درخواست‌ها اکنون در دسترس نیستند. بعداً دوباره امتحان کنید.</string>
     <string name="discover_request_failed">درخواست ارسال نشد. بعداً دوباره امتحان کنید.</string>
+    <string name="discover_rank">شماره %1$d در ۱۰ برتر</string>
+    <string name="discover_more_options">گزینه‌های بیشتر</string>
 </resources>

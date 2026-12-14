@@ -185,6 +185,21 @@ class DiscoverFormatTest {
         }
 
         @Test
+        fun `a card says what its badge and rank show`() {
+            format.cardLabel(item.copy(status = DiscoverStatus.AVAILABLE)) shouldBe
+                "Paper Harbour, 2024 · Movie, In your library"
+            format.cardLabel(item.copy(status = DiscoverStatus.PARTIAL)) shouldBe
+                "Paper Harbour, 2024 · Movie, Partly in your library"
+            // The 60 s local override: requested, with no request object yet.
+            format.cardLabel(item.copy(status = DiscoverStatus.REQUESTED)) shouldBe
+                "Paper Harbour, 2024 · Movie, Requested"
+            format.cardLabel(item.copy(rank = 3)) shouldBe "Number 3 in the Top 10, Paper Harbour, 2024 · Movie"
+            val download = DiscoverDownload(entry(), emptyList())
+            format.cardLabel(item.copy(status = DiscoverStatus.REQUESTED, download = download)) shouldBe
+                "Paper Harbour, Downloading · 42%"
+        }
+
+        @Test
         fun `a request says who asked and when`() {
             val at = Instant.parse("2026-12-02T09:00:00Z")
             format.requestedBy(DiscoverRequest(DiscoverRequestState.SEARCHING, at, "Alex", emptyList())) shouldBe

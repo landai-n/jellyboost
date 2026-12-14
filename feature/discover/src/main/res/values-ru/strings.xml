@@ -106,4 +106,6 @@
     <string name="discover_request_forbidden">У вас нет права запрашивать фильмы и сериалы: обратитесь к администратору.</string>
     <string name="discover_request_unavailable">Запросы сейчас недоступны. Повторите попытку позже.</string>
     <string name="discover_request_failed">Не удалось отправить запрос. Повторите попытку позже.</string>
+    <string name="discover_rank">Номер %1$d в топ-10</string>
+    <string name="discover_more_options">Дополнительные параметры</string>
 </resources>

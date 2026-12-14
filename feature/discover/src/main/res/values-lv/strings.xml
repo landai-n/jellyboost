@@ -100,4 +100,6 @@
     <string name="discover_request_forbidden">Jums nav atļaujas pieprasīt nosaukumus: vērsieties pie administratora.</string>
     <string name="discover_request_unavailable">Pieprasījumi pašlaik nav pieejami. Vēlāk mēģiniet vēlreiz.</string>
     <string name="discover_request_failed">Pieprasījumu nevarēja nosūtīt. Vēlāk mēģiniet vēlreiz.</string>
+    <string name="discover_rank">Nr. %1$d Top 10 sarakstā</string>
+    <string name="discover_more_options">Citas opcijas</string>
 </resources>

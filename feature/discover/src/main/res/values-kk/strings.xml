@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Тақырыптарды сұрауға рұқсатыңыз жоқ: әкімшіге хабарласыңыз.</string>
     <string name="discover_request_unavailable">Сұраулар қазір қолжетімді емес. Кейінірек қайталап көріңіз.</string>
     <string name="discover_request_failed">Сұрауды жіберу мүмкін болмады. Кейінірек қайталап көріңіз.</string>
+    <string name="discover_rank">Топ 10 ішіндегі %1$d-орын</string>
+    <string name="discover_more_options">Қосымша опциялар</string>
 </resources>

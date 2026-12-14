@@ -88,4 +88,6 @@
     <string name="discover_request_forbidden">作品をリクエストする権限がありません。管理者に確認してください。</string>
     <string name="discover_request_unavailable">現在リクエストは利用できません。後でもう一度お試しください。</string>
     <string name="discover_request_failed">リクエストを送信できませんでした。後でもう一度お試しください。</string>
+    <string name="discover_rank">トップ10の%1$d位</string>
+    <string name="discover_more_options">その他のオプション</string>
 </resources>

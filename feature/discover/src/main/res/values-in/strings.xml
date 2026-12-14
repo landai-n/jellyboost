@@ -88,4 +88,6 @@
     <string name="discover_request_forbidden">Anda tidak diizinkan meminta judul: tanyakan ke administrator.</string>
     <string name="discover_request_unavailable">Permintaan sedang tidak tersedia. Coba lagi nanti.</string>
     <string name="discover_request_failed">Permintaan tidak dapat dikirim. Coba lagi nanti.</string>
+    <string name="discover_rank">Nomor %1$d di Top 10</string>
+    <string name="discover_more_options">Opsi lainnya</string>
 </resources>

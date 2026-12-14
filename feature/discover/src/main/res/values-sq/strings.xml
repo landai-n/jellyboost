@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Nuk keni lejen të kërkoni tituj: pyesni një administrator.</string>
     <string name="discover_request_unavailable">Kërkesat nuk janë të disponueshme tani. Provoni përsëri më vonë.</string>
     <string name="discover_request_failed">Kërkesa nuk u dërgua. Provoni përsëri më vonë.</string>
+    <string name="discover_rank">Numri %1$d në Top 10</string>
+    <string name="discover_more_options">Më shumë opsione</string>
 </resources>

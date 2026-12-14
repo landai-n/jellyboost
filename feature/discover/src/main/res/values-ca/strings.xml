@@ -100,4 +100,6 @@
     <string name="discover_request_forbidden">No tens permís per sol·licitar títols: consulta un administrador.</string>
     <string name="discover_request_unavailable">Les sol·licituds no estan disponibles ara mateix. Torna-ho a provar més tard.</string>
     <string name="discover_request_failed">No s\'ha pogut enviar la sol·licitud. Torna-ho a provar més tard.</string>
+    <string name="discover_rank">Número %1$d al Top 10</string>
+    <string name="discover_more_options">Més opcions</string>
 </resources>

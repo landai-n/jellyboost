@@ -100,4 +100,6 @@
     <string name="discover_request_forbidden">אין לך הרשאה לבקש כותרים: פנה למנהל.</string>
     <string name="discover_request_unavailable">בקשות אינן זמינות כרגע. נסה שוב מאוחר יותר.</string>
     <string name="discover_request_failed">לא ניתן היה לשלוח את הבקשה. נסה שוב מאוחר יותר.</string>
+    <string name="discover_rank">מקום %1$d ב-Top 10</string>
+    <string name="discover_more_options">אפשרויות נוספות</string>
 </resources>

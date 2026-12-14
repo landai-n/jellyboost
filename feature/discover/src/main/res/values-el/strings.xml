@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Δεν επιτρέπεται να ζητάτε τίτλους: ρωτήστε έναν διαχειριστή.</string>
     <string name="discover_request_unavailable">Τα αιτήματα δεν είναι διαθέσιμα αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.</string>
     <string name="discover_request_failed">Το αίτημα δεν ήταν δυνατό να σταλεί. Δοκιμάστε ξανά αργότερα.</string>
+    <string name="discover_rank">Νούμερο %1$d στο Top 10</string>
+    <string name="discover_more_options">Περισσότερες επιλογές</string>
 </resources>

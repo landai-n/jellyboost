@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">آپ کو ٹائٹلز کی درخواست کی اجازت نہیں ہے: کسی ایڈمنسٹریٹر سے رابطہ کریں۔</string>
     <string name="discover_request_unavailable">درخواستیں فی الحال دستیاب نہیں ہیں۔ بعد میں دوبارہ کوشش کریں۔</string>
     <string name="discover_request_failed">درخواست بھیجی نہیں جا سکی۔ بعد میں دوبارہ کوشش کریں۔</string>
+    <string name="discover_rank">ٹاپ 10 میں نمبر %1$d</string>
+    <string name="discover_more_options">مزید اختیارات</string>
 </resources>

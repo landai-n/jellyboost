@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">आपको शीर्षकों का अनुरोध करने की अनुमति नहीं है: किसी एडमिन से पूछें।</string>
     <string name="discover_request_unavailable">अनुरोध अभी उपलब्ध नहीं हैं। बाद में फिर कोशिश करें।</string>
     <string name="discover_request_failed">अनुरोध नहीं भेजा जा सका। बाद में फिर कोशिश करें।</string>
+    <string name="discover_rank">टॉप 10 में नंबर %1$d</string>
+    <string name="discover_more_options">अधिक विकल्प</string>
 </resources>

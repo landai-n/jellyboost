@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Hindi ka pinapayagang humiling ng mga titulo: magtanong sa administrator.</string>
     <string name="discover_request_unavailable">Hindi available ang mga kahilingan ngayon. Subukan muli mamaya.</string>
     <string name="discover_request_failed">Hindi naipadala ang kahilingan. Subukan muli mamaya.</string>
+    <string name="discover_rank">Numero %1$d sa Top 10</string>
+    <string name="discover_more_options">Higit pang opsyon</string>
 </resources>

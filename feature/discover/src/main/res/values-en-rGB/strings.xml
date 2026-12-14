@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">You are not allowed to request titles: ask an administrator.</string>
     <string name="discover_request_unavailable">Requests are not available right now. Try again later.</string>
     <string name="discover_request_failed">The request could not be sent. Try again later.</string>
+    <string name="discover_rank">Number %1$d in the Top 10</string>
+    <string name="discover_more_options">More options</string>
 </resources>

@@ -100,4 +100,6 @@
     <string name="discover_request_forbidden">Nu ai voie să soliciți titluri: cere unui administrator.</string>
     <string name="discover_request_unavailable">Solicitările nu sunt disponibile acum. Încearcă din nou mai târziu.</string>
     <string name="discover_request_failed">Solicitarea nu a putut fi trimisă. Încearcă din nou mai târziu.</string>
+    <string name="discover_rank">Locul %1$d în Top 10</string>
+    <string name="discover_more_options">Mai multe opțiuni</string>
 </resources>

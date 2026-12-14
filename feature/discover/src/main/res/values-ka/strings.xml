@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">თქვენ არ გაქვთ ფილმების და სერიალების მოთხოვნის უფლება: მიმართეთ ადმინისტრატორს.</string>
     <string name="discover_request_unavailable">მოთხოვნები ახლა მიუწვდომელია. სცადეთ მოგვიანებით.</string>
     <string name="discover_request_failed">მოთხოვნის გაგზავნა ვერ მოხერხდა. სცადეთ მოგვიანებით.</string>
+    <string name="discover_rank">ტოპ 10-ში ნომერი %1$d</string>
+    <string name="discover_more_options">მეტი პარამეტრი</string>
 </resources>

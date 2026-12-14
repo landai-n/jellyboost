@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">ಶೀರ್ಷಿಕೆಗಳನ್ನು ವಿನಂತಿಸಲು ನಿಮಗೆ ಅನುಮತಿ ಇಲ್ಲ: ನಿರ್ವಾಹಕರನ್ನು ಕೇಳಿ.</string>
     <string name="discover_request_unavailable">ವಿನಂತಿಗಳು ಈಗ ಲಭ್ಯವಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="discover_request_failed">ವಿನಂತಿಯನ್ನು ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="discover_rank">ಟಾಪ್ 10 ರಲ್ಲಿ ಸಂಖ್ಯೆ %1$d</string>
+    <string name="discover_more_options">ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳು</string>
 </resources>

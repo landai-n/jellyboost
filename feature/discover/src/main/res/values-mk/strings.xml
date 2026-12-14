@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Немате дозвола да барате наслови: обратете се на администратор.</string>
     <string name="discover_request_unavailable">Барањата моментално не се достапни. Обидете се подоцна.</string>
     <string name="discover_request_failed">Барањето не можеше да се испрати. Обидете се подоцна.</string>
+    <string name="discover_rank">Број %1$d во Топ 10</string>
+    <string name="discover_more_options">Повеќе опции</string>
 </resources>

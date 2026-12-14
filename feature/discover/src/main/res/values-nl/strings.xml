@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Je mag geen titels aanvragen: vraag het een beheerder.</string>
     <string name="discover_request_unavailable">Aanvragen zijn nu niet beschikbaar. Probeer het later opnieuw.</string>
     <string name="discover_request_failed">De aanvraag kon niet worden verzonden. Probeer het later opnieuw.</string>
+    <string name="discover_rank">Nummer %1$d in de Top 10</string>
+    <string name="discover_more_options">Meer opties</string>
 </resources>

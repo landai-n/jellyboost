@@ -106,4 +106,6 @@
     <string name="discover_request_forbidden">Nemáte povolené vyžadovať tituly: obráťte sa na správcu.</string>
     <string name="discover_request_unavailable">Žiadosti momentálne nie sú dostupné. Skúste to neskôr.</string>
     <string name="discover_request_failed">Žiadosť sa nepodarilo odoslať. Skúste to neskôr.</string>
+    <string name="discover_rank">Číslo %1$d v Top 10</string>
+    <string name="discover_more_options">Ďalšie možnosti</string>
 </resources>

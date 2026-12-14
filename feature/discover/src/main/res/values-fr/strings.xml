@@ -100,4 +100,6 @@
     <string name="discover_request_forbidden">Vous n\'avez pas le droit de demander des titres : voyez avec un administrateur.</string>
     <string name="discover_request_unavailable">Les demandes sont indisponibles pour le moment. Réessayez plus tard.</string>
     <string name="discover_request_failed">La demande n\'a pas pu être envoyée. Réessayez plus tard.</string>
+    <string name="discover_rank">Numéro %1$d du Top 10</string>
+    <string name="discover_more_options">Plus d’options</string>
 </resources>

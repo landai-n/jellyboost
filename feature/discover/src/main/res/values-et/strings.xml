@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">Sul pole õigust pealkirju taotleda: küsi administraatorilt.</string>
     <string name="discover_request_unavailable">Taotlused pole praegu saadaval. Proovi hiljem uuesti.</string>
     <string name="discover_request_failed">Taotlust ei õnnestunud saata. Proovi hiljem uuesti.</string>
+    <string name="discover_rank">Number %1$d Top 10-s</string>
+    <string name="discover_more_options">Veel valikuid</string>
 </resources>

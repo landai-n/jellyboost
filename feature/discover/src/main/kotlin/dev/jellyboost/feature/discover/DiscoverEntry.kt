@@ -128,8 +128,14 @@ private class OssDiscoverSlots(
                 format,
                 actions,
                 cardWidth,
+                hideAvailable = true,
             )
         }
+    }
+
+    @Composable
+    override fun SearchSheet() {
+        val viewModel: SearchDiscoverViewModel = hiltViewModel()
         TitleSheetHost(controller = viewModel.sheet, onPlay = onOpenItem)
     }
 }

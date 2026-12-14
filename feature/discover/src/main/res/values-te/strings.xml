@@ -94,4 +94,6 @@
     <string name="discover_request_forbidden">టైటిళ్లను అభ్యర్థించడానికి మీకు అనుమతి లేదు: అడ్మినిస్ట్రేటర్‌ను అడగండి.</string>
     <string name="discover_request_unavailable">అభ్యర్థనలు ప్రస్తుతం అందుబాటులో లేవు. తర్వాత మళ్లీ ప్రయత్నించండి.</string>
     <string name="discover_request_failed">అభ్యర్థనను పంపలేకపోయాం. తర్వాత మళ్లీ ప్రయత్నించండి.</string>
+    <string name="discover_rank">టాప్ 10లో నంబర్ %1$d</string>
+    <string name="discover_more_options">మరిన్ని ఎంపికలు</string>
 </resources>

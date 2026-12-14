@@ -244,7 +244,6 @@ private fun LazyGridScope.featured(
                 format,
                 cardActions,
                 cardWidth,
-                hideAvailable = true,
             )
         }
     }
@@ -343,6 +342,7 @@ private fun LazyGridScope.pagedGrid(
         DiscoverCard(
             item = item,
             subtitle = format.cardSubtitle(item),
+            label = format.cardLabel(item),
             actions = cardActions,
             width = null,
             modifier = Modifier.padding(start = start, end = end),

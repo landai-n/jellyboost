@@ -219,6 +219,7 @@ internal class UserDataRepositoryImpl
                                     dirtyFields = current.dirtyFieldsAfter(change),
                                     syncFailures = 0,
                                     syncRetryAfter = null,
+                                    syncFailingSince = null,
                                 ).let { next -> if (reported) next.reportedOver(current, change) else next }
                                 .stampedFor(change.fields, clock.instant())
                                 .also { userDataDao.upsert(it) }

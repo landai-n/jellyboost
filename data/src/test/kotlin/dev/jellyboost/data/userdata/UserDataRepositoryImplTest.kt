@@ -400,6 +400,7 @@ class UserDataRepositoryImplTest {
                     dirtyFields = UserDataEntity.FAVORITE,
                     syncFailures = 3,
                     syncRetryAfter = now,
+                    syncFailingSince = now.minusSeconds(7_200),
                 )
             val stored = slot<UserDataEntity>()
             coEvery { userDataDao.upsert(capture(stored)) } just Runs
@@ -408,6 +409,7 @@ class UserDataRepositoryImplTest {
 
             stored.captured.syncFailures shouldBe 0
             stored.captured.syncRetryAfter shouldBe null
+            stored.captured.syncFailingSince shouldBe null
         }
 
     @Test

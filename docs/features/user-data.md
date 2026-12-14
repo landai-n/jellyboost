@@ -201,10 +201,10 @@ which is a server-side question. Two rules keep it honest:
   item and re-applies it on top of whatever comes back (`HomeUiState.mergeLocalUserData`), which is
   the same rule `StaleUserDataRegressionTest` pins in `:data`: a server read is authoritative
   unless a local write is still waiting.
-- **Only `played`, or a first position no row shows, triggers it.** Settled positions of an item a
-  row already shows, or already asked about since the last full load, do not, even though they reorder
+- **Only `played`, or a first position the resume rows do not show, triggers it.** Settled positions
+  of an item the resume rows already show, or already asked about since the last full load, do not, even though they reorder
   *Continue watching*: `PlaybackReporter` writes one every five seconds, so a position-triggered refresh
-  would be a poll for the length of a film. The first one of an item no row shows does, once, which is
+  would be a poll for the length of a film. The first one of an item the resume rows do not show (*Latest* or *Next up* may) does, once, which is
   how a film started from a detail page joins *Continue watching*. A finished item is marked played by
   that same reporter, so returning from the player still corrects the row.
 
@@ -300,8 +300,8 @@ marked watched 40.
 
 | Failure | Effect |
 |---|---|
-| Transport (IO, timeout, refused connection), `401`, and `408`, `429`, `502`, `503`, `504` (the server not there, as `DelegatingJellyfinRepository` also reads them) | **stops the run**, every row kept, nothing counted; the online stretch starts again and the worker retries with backoff |
-| `403` | counted against its row once another row of the same run went through; two before that **stop the run** with nothing counted (a session no longer allowed anything), and the refused rows go to the back of this process's later runs so the rows ahead of them can tell |
+| Transport (IO, timeout, refused connection), `401`, `502`, `503`, `504` (the server not there, as `DelegatingJellyfinRepository` also reads them), and `408`, `429` (this sender's own choice: a timed-out or throttled request says nothing about its item) | **stops the run**, every row kept, nothing counted; the online stretch starts again and the worker retries with backoff |
+| `403` | counted against its row once another row of the same run went through. A run that ends with `403`s no accepted row vouched for (two in a row end it, or a lone `403` row) asks `GET /Users/Me`: allowed, they count; refused (`401`/`403`) or unanswered, nothing counts and the run stops. Refused rows go to the back of this process's later runs |
 | Any other status (`500`, `400`, …), or an error outside the taxonomy | counted against its row (`user_data.syncFailures`, `syncFailingSince`), and the run **goes on**, ending `RETRY` |
 | `404` | **abandons** the row (flag cleared, logged: the item is gone) |
 

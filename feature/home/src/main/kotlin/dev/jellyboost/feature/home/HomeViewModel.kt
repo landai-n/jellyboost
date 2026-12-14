@@ -76,8 +76,8 @@ class HomeViewModel
         private val knownUserData = mutableMapOf<String, UserData>()
 
         /**
-         * Items no row showed when a synced change of theirs already queued a membership refresh, since the last
-         * full load. Only touched from `viewModelScope`.
+         * Items the resume rows did not show when a synced change of theirs already queued a membership refresh,
+         * since the last full load. Only touched from `viewModelScope`.
          */
         private val unshownAlreadyAsked = mutableSetOf<String>()
 
@@ -120,16 +120,16 @@ class HomeViewModel
         /**
          * What a patch cannot express — which episode replaces a watched one in *Next up*, an item returning
          * after being un-marked, *Mark watched* on a series whose id no row contains, the first position of an
-         * item *Continue watching* does not show yet — queues a debounced [refreshMembershipRows] pass, once the
-         * server holds the change: before that, the rows it would fetch are still the old ones. A position on an
-         * item a row shows, or on one already asked about, does not: `PlaybackReporter` writes one every five
-         * seconds, which would turn the debounce into a poll for the length of a film.
+         * item the resume rows do not show yet (*Latest* or *Next up* may) — queues a debounced
+         * [refreshMembershipRows] pass, once the server holds the change: before that, the rows it would fetch are
+         * still the old ones. A position on an item the resume rows show, or on one already asked about, does
+         * not: `PlaybackReporter` writes one every five seconds, which would turn the debounce into a poll for the
+         * length of a film.
          */
         private fun observeSyncedPlayStates() {
             viewModelScope.launch {
                 userDataEvents.synced.collect { synced ->
-                    val unshown =
-                        (synced.playedItemIds + synced.positionItemIds).filter { currentUserData(it) == null }
+                    val unshown = (synced.playedItemIds + synced.positionItemIds).filterNot(::inResumeRows)
                     val newlyUnshown = unshown.filter { unshownAlreadyAsked.add(it) }
                     if (synced.playedItemIds.isNotEmpty() || newlyUnshown.isNotEmpty()) {
                         membershipRefreshRequests.tryEmit(Unit)
@@ -138,14 +138,8 @@ class HomeViewModel
             }
         }
 
-        private fun currentUserData(itemId: String): UserData? =
-            with(_uiState.value) {
-                (
-                    resume.asSequence() + nextUp.asSequence() + resumeAudio.asSequence() +
-                        latest.asSequence().flatMap { it.items }
-                ).firstOrNull { it.id == itemId }
-                    ?.userData
-            }
+        private fun inResumeRows(itemId: String): Boolean =
+            with(_uiState.value) { resume.any { it.id == itemId } || resumeAudio.any { it.id == itemId } }
 
         /**
          * Silent by design: no spinner, no `isRefreshing`, no error state. It runs because the user

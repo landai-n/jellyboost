@@ -6,8 +6,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 
 /**
- * **Local-first, always**: every operation writes Room with `toBeSynced = true` before any server is
- * contacted, so the returned [AppResult] describes the **local** write. A [AppResult.Success] means the
+ * **Local-first, always**: every operation writes Room with `toBeSynced = true` and never contacts a server
+ * itself, so the returned [AppResult] describes the **local** write. A [AppResult.Success] means the
  * change is durable and visible, not that a server has heard about it. The signed-in account's writes
  * are published on [changes]; [writeForDownloadOwner]'s on [downloadOwnerChanges] instead.
  */

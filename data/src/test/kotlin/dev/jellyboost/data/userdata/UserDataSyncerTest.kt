@@ -255,7 +255,7 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
         }
 
     @Test
-    fun `one unreachable row does not hold back the others`() =
+    fun `a row sent before an unreachable one stays sent`() =
         runTest {
             val good = row(lastPlayedDate = now)
             val bad = row(itemId = otherItemUuid, lastPlayedDate = now)
@@ -268,6 +268,30 @@ internal class UserDataSyncerTest : UserDataSyncerFixture() {
             // The reachable row is done with; only the failed one comes back next time.
             coVerify(exactly = 1) { userDataDao.clearPendingSync(itemUuid, userId, now) }
             coVerify(exactly = 0) { userDataDao.clearPendingSync(otherItemUuid, any(), any()) }
+        }
+
+    @Test
+    fun `an unreachable server stops the pass before the next row's request`() =
+        runTest {
+            pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
+            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws IOException("offline")
+
+            syncer.sync(identity) shouldBe SyncOutcome.RETRY
+
+            coVerify(exactly = 0) { userLibraryApi.getItem(otherItemUuid, any()) }
+            coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
+        }
+
+    @Test
+    fun `a server error stops the pass like a transport failure, the row kept`() =
+        runTest {
+            pending(row(lastPlayedDate = now), row(itemId = otherItemUuid, lastPlayedDate = now))
+            coEvery { userLibraryApi.getItem(itemUuid, userId) } throws InvalidStatusException(status = 503)
+
+            syncer.sync(identity) shouldBe SyncOutcome.RETRY
+
+            coVerify(exactly = 0) { userLibraryApi.getItem(otherItemUuid, any()) }
+            stored.getValue(itemUuid to userId).toBeSynced shouldBe true
         }
 
     @Test

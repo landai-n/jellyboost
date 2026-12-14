@@ -74,39 +74,37 @@ internal fun UserDataEntity.stampedFor(
     )
 }
 
-/** Whether this device wrote any of [fields] of this row after [snapshot] of it was read. */
-internal fun UserDataEntity.wroteSince(
-    snapshot: UserDataEntity,
-    fields: Int,
-): Boolean {
-    fun has(field: Int) = fields and field != 0
-
-    fun after(
-        now: Instant?,
-        then: Instant?,
-    ) = now != null && (then == null || now.isAfter(then))
-
-    return (has(UserDataEntity.PLAYED) && after(playedChangedAt, snapshot.playedChangedAt)) ||
-        (has(UserDataEntity.POSITION) && after(playStateChangedAt, snapshot.playStateChangedAt)) ||
-        (has(UserDataEntity.FAVORITE) && after(favoriteChangedAt, snapshot.favoriteChangedAt))
-}
-
 /** [UserDataEntity.dirtyFields] as the drain reads it: a legacy pending row's `0` is every field. */
 internal val UserDataEntity.changedFields: Int
     get() = if (dirtyFields == 0) UserDataEntity.ALL_FIELDS else dirtyFields
+
+/** A server's user data for one item, as the sender reads it and as it leaves it after a push. */
+internal data class ServerUserData(
+    val played: Boolean,
+    val isFavorite: Boolean,
+    val playbackPositionTicks: Long,
+    val lastPlayedDate: Instant?,
+)
+
+internal fun UserItemDataDto.toServerUserData(): ServerUserData =
+    ServerUserData(
+        played = played,
+        isFavorite = isFavorite,
+        playbackPositionTicks = playbackPositionTicks,
+        lastPlayedDate = lastPlayedDate?.toSdkInstant(),
+    )
 
 /**
  * This row's [fields] over [server]'s values for the rest. `lastPlayedDate` travels with the played state and the
  * position, which are the writes that stamp it. With no server state there is nothing to merge.
  */
 internal fun UserDataEntity.mergedOver(
-    server: UserItemDataDto?,
+    server: ServerUserData?,
     fields: Int = changedFields,
 ): UserDataEntity {
     if (server == null) return this
-    val changed = fields
 
-    fun has(field: Int) = changed and field != 0
+    fun has(field: Int) = fields and field != 0
 
     return copy(
         played = if (has(UserDataEntity.PLAYED)) played else server.played,
@@ -114,10 +112,6 @@ internal fun UserDataEntity.mergedOver(
         playbackPositionTicks =
             if (has(UserDataEntity.POSITION)) playbackPositionTicks else server.playbackPositionTicks,
         lastPlayedDate =
-            if (has(UserDataEntity.PLAYED or UserDataEntity.POSITION)) {
-                lastPlayedDate
-            } else {
-                server.lastPlayedDate?.toSdkInstant()
-            },
+            if (has(UserDataEntity.PLAYED or UserDataEntity.POSITION)) lastPlayedDate else server.lastPlayedDate,
     )
 }

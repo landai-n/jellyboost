@@ -8,25 +8,19 @@ import dev.jellyboost.core.common.model.UserData
 import dev.jellyboost.core.database.TransactionRunner
 import dev.jellyboost.core.database.dao.UserDataDao
 import dev.jellyboost.core.database.entities.UserDataEntity
-import dev.jellyboost.core.network.ConnectionState
 import dev.jellyboost.core.network.SessionRepository
-import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
 import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.model.SessionState
-import dev.jellyboost.core.network.session.SessionGate
 import dev.jellyboost.data.cache.RecordingTransactionRunner
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify
-import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
-import io.mockk.mockkStatic
 import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
@@ -35,44 +29,23 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import org.jellyfin.sdk.api.client.ApiClient
-import org.jellyfin.sdk.api.client.Response
-import org.jellyfin.sdk.api.client.extensions.itemsApi
-import org.jellyfin.sdk.api.client.extensions.playStateApi
-import org.jellyfin.sdk.api.client.extensions.userLibraryApi
-import org.jellyfin.sdk.api.operations.ItemsApi
-import org.jellyfin.sdk.api.operations.PlayStateApi
-import org.jellyfin.sdk.api.operations.UserLibraryApi
-import org.jellyfin.sdk.model.api.UpdateUserItemDataDto
-import org.jellyfin.sdk.model.api.UserItemDataDto
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import java.io.IOException
 import java.time.Clock
 import java.time.Instant
-import java.time.LocalDateTime
-import java.time.ZoneId
 import java.time.ZoneOffset
-import java.util.TimeZone
 import java.util.UUID
 
 /**
- * The promise pinned here: the Room row and the event bus come first, the push is best effort, and a
- * failed push leaves `toBeSynced` set and schedules a retry.
+ * The write half of local-first: the Room row and the event bus, then a signal to the sender, and never a request.
+ * What the sender does with the row is pinned by [UserDataSenderTest] over the same repository.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class UserDataRepositoryImplTest {
     private val userDataDao = mockk<UserDataDao>()
-    private val apiClient = mockk<ApiClient>()
-    private val playStateApi = mockk<PlayStateApi>()
-    private val userLibraryApi = mockk<UserLibraryApi>()
-    private val itemsApi = mockk<ItemsApi>()
     private val sessionRepository = mockk<SessionRepository>()
-    private val sessionGate = mockk<SessionGate>()
-    private val syncScheduler = mockk<UserDataSyncScheduler>(relaxUnitFun = true)
-    private val connectionState = mockk<ConnectionStateProvider>()
-    private val state = MutableStateFlow(ConnectionState.ONLINE)
+    private val sender = mockk<UserDataSyncer>(relaxUnitFun = true)
     private val eventBus = UserDataEventBus()
 
     private val userId = UUID.fromString("11111111-1111-1111-1111-111111111111")
@@ -93,54 +66,27 @@ class UserDataRepositoryImplTest {
     private fun repository(runner: TransactionRunner = transactionRunner) =
         UserDataRepositoryImpl(
             userDataDao = userDataDao,
-            apiClient = apiClient,
             sessionRepository = sessionRepository,
-            sessionGate = sessionGate,
             eventBus = eventBus,
-            syncScheduler = syncScheduler,
-            connectionState = connectionState,
             transactionRunner = runner,
             downloadOwners = mockk(),
             clock = clock,
             ioDispatcher = UnconfinedTestDispatcher(),
+            sender = sender,
         )
 
     private val repository = repository()
 
-    private val originalTimeZone: TimeZone = TimeZone.getDefault()
-
     @BeforeEach
     fun setUp() {
-        // The SDK serialises dates as `value.atZone(systemDefault())`, so only a non-UTC default
-        // zone makes a wrong conversion visible.
-        TimeZone.setDefault(TimeZone.getTimeZone(TEST_ZONE))
-        mockkStatic("org.jellyfin.sdk.api.client.extensions.ApiClientExtensionsKt")
-        every { apiClient.playStateApi } returns playStateApi
-        every { apiClient.userLibraryApi } returns userLibraryApi
-        every { apiClient.itemsApi } returns itemsApi
-
         every { sessionRepository.sessionState } returns MutableStateFlow(loggedIn())
-        every { sessionGate.currentIdentity() } returns identity
-        every { connectionState.state } returns state
 
         coEvery { userDataDao.getUserData(any(), any()) } returns null
-        coEvery { userDataDao.getPendingRow(any(), any()) } returns null
         coEvery { userDataDao.upsert(any()) } just Runs
-        coEvery { userDataDao.clearPendingSync(any(), any(), any()) } returns 1
-        coEvery { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) } returns 1
-
-        coEvery { playStateApi.markPlayedItem(any(), any(), any()) } returns userDataResponse()
-        coEvery { playStateApi.markUnplayedItem(any(), any()) } returns userDataResponse()
-        coEvery { userLibraryApi.markFavoriteItem(any(), any()) } returns userDataResponse()
-        coEvery { userLibraryApi.unmarkFavoriteItem(any(), any()) } returns userDataResponse()
-        coEvery { itemsApi.updateItemUserData(any(), any(), any()) } returns userDataResponse()
     }
 
     @AfterEach
-    fun tearDown() {
-        unmockkAll()
-        TimeZone.setDefault(originalTimeZone)
-    }
+    fun tearDown() = unmockkAll()
 
     // ---- the local write is atomic -------------------------------------------------------------
 
@@ -186,92 +132,32 @@ class UserDataRepositoryImplTest {
             result.shouldBeInstanceOf<AppResult.Success<UserData>>().value.played shouldBe true
             stored.played shouldBe true
             stored.playbackPositionTicks shouldBe 5L
-            pushedState().played shouldBe true
+            // What the sender then reads and pushes is this row: `UserDataSenderTest` pins the push.
+            verify(exactly = 1) { sender.requestSync(identity) }
         }
-
-    private fun pushedState(): UpdateUserItemDataDto {
-        val pushed = slot<UpdateUserItemDataDto>()
-        coVerify { itemsApi.updateItemUserData(any(), any(), capture(pushed)) }
-        return pushed.captured
-    }
 
     // ---- local-first ordering ---------------------------------------------------------------
 
     @Test
-    fun `writes Room with the pending flag before it touches the server`() =
+    fun `writes Room with the pending flag, then publishes, then signals the sender`() =
         runTest {
             val stored = slot<UserDataEntity>()
-            coEvery { userDataDao.upsert(capture(stored)) } just Runs
+            val order = mutableListOf<String>()
+            coEvery { userDataDao.upsert(capture(stored)) } answers { order += "stored" }
+            every { sender.requestSync(any()) } answers { order += "signalled" }
 
-            repository.setPlayed(itemId, played = true)
+            eventBus.changes.test {
+                repository.setPlayed(itemId, played = true)
 
-            coVerifyOrder {
-                userDataDao.upsert(any())
-                playStateApi.markPlayedItem(any(), any(), any())
+                awaitItem().userData.played shouldBe true
+                order shouldBe listOf("stored", "signalled")
+                cancelAndIgnoreRemainingEvents()
             }
             stored.captured.toBeSynced shouldBe true
             stored.captured.updatedAt shouldBe now
             stored.captured.itemId shouldBe itemUuid
             stored.captured.userId shouldBe userId
             stored.captured.serverId shouldBe serverId
-        }
-
-    @Test
-    fun `publishes the change on the event bus even when the server push fails`() =
-        runTest {
-            coEvery { playStateApi.markPlayedItem(any(), any(), any()) } throws IOException("offline")
-
-            eventBus.changes.test {
-                val result = repository.setPlayed(itemId, played = true)
-
-                val change = awaitItem()
-                change.itemId shouldBe itemId
-                change.userData.played shouldBe true
-                // Local-first: the operation succeeded because the change is durable and on screen.
-                result.shouldBeInstanceOf<AppResult.Success<*>>()
-                cancelAndIgnoreRemainingEvents()
-            }
-        }
-
-    @Test
-    fun `clears the pending flag once the server accepts the write`() =
-        runTest {
-            repository.setPlayed(itemId, played = true)
-
-            // The fields it sent, against the stamps it sent them at: a newer write of either stays owed.
-            coVerify(exactly = 1) {
-                userDataDao.settlePushedFields(
-                    itemUuid,
-                    userId,
-                    UserDataEntity.PLAYED or UserDataEntity.POSITION,
-                    now,
-                    now,
-                    null,
-                )
-            }
-            verify(exactly = 0) { syncScheduler.enqueue() }
-        }
-
-    @Test
-    fun `keeps the pending flag and enqueues the sync worker when the push fails`() =
-        runTest {
-            coEvery { playStateApi.markPlayedItem(any(), any(), any()) } throws IOException("offline")
-
-            repository.setPlayed(itemId, played = true)
-
-            coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
-            coVerify(exactly = 0) { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) }
-            verify(exactly = 1) { syncScheduler.enqueue() }
-        }
-
-    @Test
-    fun `a server rejection is still only a scheduled retry, never a failed operation`() =
-        runTest {
-            coEvery { playStateApi.markPlayedItem(any(), any(), any()) } throws IOException("offline")
-
-            val result = repository.setPlayed(itemId, played = true)
-
-            (result as AppResult.Success).value.played shouldBe true
         }
 
     // ---- setPlayed --------------------------------------------------------------------------
@@ -292,76 +178,7 @@ class UserDataRepositoryImplTest {
             (result as AppResult.Success).value.playbackPositionTicks shouldBe 0L
         }
 
-    @Test
-    fun `marking unwatched keeps the resume position and calls the unplayed endpoint`() =
-        runTest {
-            coEvery { userDataDao.getUserData(any(), any()) } returns
-                storedRow(played = true, playbackPositionTicks = 12_000_000_000L)
-            val stored = slot<UserDataEntity>()
-            coEvery { userDataDao.upsert(capture(stored)) } just Runs
-
-            repository.setPlayed(itemId, played = false)
-
-            stored.captured.played shouldBe false
-            stored.captured.playbackPositionTicks shouldBe 12_000_000_000L
-            coVerify(exactly = 1) { playStateApi.markUnplayedItem(itemUuid, userId) }
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
-        }
-
-    /**
-     * `datePlayed` as UTC wall-clock time would let the SDK stamp the *device's* offset onto it —
-     * 10:00Z goes out as `10:00+02:00` and is stored two hours early.
-     */
-    @Test
-    fun `sends the played date so the server receives the correct instant`() =
-        runTest {
-            val sent = slot<LocalDateTime>()
-            coEvery { playStateApi.markPlayedItem(any(), any(), capture(sent)) } returns userDataResponse()
-
-            repository.setPlayed(itemId, played = true)
-
-            sent.captured shouldBe LocalDateTime.ofInstant(now, ZoneId.of(TEST_ZONE))
-            // What the SDK will actually put on the wire resolves back to the instant we stored.
-            sent.captured.atZone(ZoneId.of(TEST_ZONE)).toInstant() shouldBe now
-        }
-
-    @Test
-    fun `sends the position write's last-played date as the same instant`() =
-        runTest {
-            val pushed = slot<UpdateUserItemDataDto>()
-            coEvery { itemsApi.updateItemUserData(any(), any(), capture(pushed)) } returns userDataResponse()
-
-            repository.setPosition(itemId, positionTicks = 5L)
-
-            pushed.captured.lastPlayedDate
-                ?.atZone(ZoneId.of(TEST_ZONE))
-                ?.toInstant() shouldBe now
-        }
-
     // ---- setFavorite ------------------------------------------------------------------------
-
-    @Test
-    fun `favouriting an item writes locally and marks it on the server`() =
-        runTest {
-            val stored = slot<UserDataEntity>()
-            coEvery { userDataDao.upsert(capture(stored)) } just Runs
-
-            val result = repository.setFavorite(itemId, favorite = true)
-
-            stored.captured.isFavorite shouldBe true
-            (result as AppResult.Success).value.isFavorite shouldBe true
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(itemUuid, userId) }
-        }
-
-    @Test
-    fun `unfavouriting an item calls the unmark endpoint`() =
-        runTest {
-            coEvery { userDataDao.getUserData(any(), any()) } returns storedRow(isFavorite = true)
-
-            repository.setFavorite(itemId, favorite = false)
-
-            coVerify(exactly = 1) { userLibraryApi.unmarkFavoriteItem(itemUuid, userId) }
-        }
 
     @Test
     fun `a favourite toggle leaves the watched state alone`() =
@@ -378,21 +195,6 @@ class UserDataRepositoryImplTest {
         }
 
     // ---- setPosition ------------------------------------------------------------------------
-
-    @Test
-    fun `recording a position pushes the full desired state, not just the position`() =
-        runTest {
-            coEvery { userDataDao.getUserData(any(), any()) } returns storedRow(isFavorite = true)
-            val pushed = slot<UpdateUserItemDataDto>()
-            coEvery { itemsApi.updateItemUserData(any(), any(), capture(pushed)) } returns userDataResponse()
-
-            repository.setPosition(itemId, positionTicks = 9_000_000_000L)
-
-            pushed.captured.playbackPositionTicks shouldBe 9_000_000_000L
-            pushed.captured.isFavorite shouldBe true
-            pushed.captured.played shouldBe false
-            pushed.captured.lastPlayedDate.shouldNotBeNull()
-        }
 
     @Test
     fun `a negative position is clamped to zero`() =
@@ -416,6 +218,7 @@ class UserDataRepositoryImplTest {
 
             (result as AppResult.Failure).error.shouldBeInstanceOf<AppError.Unauthorized>()
             coVerify(exactly = 0) { userDataDao.upsert(any()) }
+            verify(exactly = 0) { sender.requestSync(any()) }
         }
 
     @Test
@@ -439,7 +242,8 @@ class UserDataRepositoryImplTest {
                 expectNoEvents()
                 cancelAndIgnoreRemainingEvents()
             }
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            // Nothing stored, so the sender is not even asked.
+            verify(exactly = 0) { sender.requestSync(any()) }
         }
 
     /**
@@ -450,16 +254,6 @@ class UserDataRepositoryImplTest {
     fun `a cancelled local write propagates instead of being reported as a storage failure`() =
         runTest {
             coEvery { userDataDao.upsert(any()) } throws CancellationException("scope cancelled")
-
-            shouldThrow<CancellationException> { repository.setPlayed(itemId, played = true) }
-        }
-
-    @Test
-    fun `a cancelled pending-flag clear propagates instead of being swallowed as best effort`() =
-        runTest {
-            // Best effort — the row stays pending — but not to the point of eating a cancellation.
-            coEvery { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) } throws
-                CancellationException("scope cancelled")
 
             shouldThrow<CancellationException> { repository.setPlayed(itemId, played = true) }
         }
@@ -545,122 +339,12 @@ class UserDataRepositoryImplTest {
             stored.captured.dirtyFields shouldBe 0
         }
 
-    @Test
-    fun `an online heart on a row still owing an offline watch settles the heart alone`() =
-        runTest {
-            val owing =
-                storedRow(played = true)
-                    .copy(toBeSynced = true, dirtyFields = UserDataEntity.PLAYED or UserDataEntity.POSITION)
-            coEvery { userDataDao.getUserData(any(), any()) } returns owing
-            // Still owes the watch once the heart is settled.
-            coEvery { userDataDao.getPendingRow(any(), any()) } returns owing
-
-            repository.setFavorite(itemId, favorite = true)
-
-            coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(itemUuid, userId) }
-            coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
-            coVerify(exactly = 1) {
-                userDataDao.settlePushedFields(itemUuid, userId, UserDataEntity.FAVORITE, null, null, now)
-            }
-            verify(exactly = 1) { syncScheduler.enqueue() }
-        }
-
-    @Test
-    fun `an online write on a row pending since before the mask leaves it pending whole for the drain`() =
-        runTest {
-            coEvery { userDataDao.getUserData(any(), any()) } returns storedRow().copy(toBeSynced = true)
-
-            repository.setFavorite(itemId, favorite = true)
-
-            coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
-            coVerify(exactly = 0) { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) }
-            verify(exactly = 1) { syncScheduler.enqueue() }
-        }
-
-    // ---- offline: the push is not even attempted ----------------------------------------------
-
-    /**
-     * Without the guard an offline session fires one doomed request and one warning stack per
-     * five-second `setPosition` tick, buying nothing the trigger's next drain would not.
-     *
-     * Every *other* test here leaves the fixture at [ConnectionState.ONLINE], which pins the online
-     * branch as unchanged.
-     */
-    @Test
-    fun `an offline write never touches the network`() =
-        runTest {
-            state.value = ConnectionState.OFFLINE_NO_NETWORK
-
-            repository.setPosition(itemId, positionTicks = 5L)
-
-            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), any(), any()) }
-        }
-
-    @Test
-    fun `an offline write does not schedule the sync worker per tick`() =
-        runTest {
-            state.value = ConnectionState.OFFLINE_NO_NETWORK
-
-            repository.setPosition(itemId, positionTicks = 5L)
-
-            // Redundant: the trigger drains on the OFFLINE -> ONLINE edge and at app start.
-            verify(exactly = 0) { syncScheduler.enqueue() }
-            coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
-            coVerify(exactly = 0) { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) }
-        }
-
-    @Test
-    fun `an offline write still stores the pending row and publishes it`() =
-        runTest {
-            state.value = ConnectionState.OFFLINE_FORCED
-            val stored = slot<UserDataEntity>()
-            coEvery { userDataDao.upsert(capture(stored)) } just Runs
-
-            eventBus.changes.test {
-                repository.setPosition(itemId, positionTicks = 5L)
-
-                val change = awaitItem()
-                change.itemId shouldBe itemId
-                change.userData.playbackPositionTicks shouldBe 5L
-                cancelAndIgnoreRemainingEvents()
-            }
-
-            coVerify(exactly = 1) { userDataDao.upsert(any()) }
-            stored.captured.toBeSynced shouldBe true
-            stored.captured.playbackPositionTicks shouldBe 5L
-        }
-
-    @Test
-    fun `a skipped offline push is still a successful operation`() =
-        runTest {
-            state.value = ConnectionState.OFFLINE_SERVER_UNREACHABLE
-
-            val result = repository.setPosition(itemId, positionTicks = 5L)
-
-            // Skipping the push must not invent a failure mode the failing push never had.
-            (result as AppResult.Success).value.playbackPositionTicks shouldBe 5L
-        }
-
-    @Test
-    fun `a write while online still pushes`() =
-        runTest {
-            state.value = ConnectionState.ONLINE
-
-            repository.setPosition(itemId, positionTicks = 5L)
-
-            coVerify(exactly = 1) { itemsApi.updateItemUserData(itemUuid, userId, any()) }
-            coVerify(exactly = 1) {
-                userDataDao.settlePushedFields(itemUuid, userId, UserDataEntity.POSITION, null, now, null)
-            }
-        }
-
     // ---- one identity's rows -------------------------------------------------------------------
 
     @Test
     fun `a write is stamped with the server of whoever is signed in`() =
         runTest {
             every { sessionRepository.sessionState } returns MutableStateFlow(loggedIn(otherIdentity))
-            every { sessionGate.currentIdentity() } returns otherIdentity
             val stored = slot<UserDataEntity>()
             coEvery { userDataDao.upsert(capture(stored)) } just Runs
 
@@ -669,59 +353,6 @@ class UserDataRepositoryImplTest {
             stored.captured.serverId shouldBe otherIdentity.serverId
             stored.captured.userId shouldBe otherIdentity.userId
             coVerify(exactly = 1) { userDataDao.getUserData(itemUuid, otherIdentity.userId) }
-        }
-
-    @Test
-    fun `a row whose session was left before its push stays pending and is not pushed`() =
-        runTest {
-            every { sessionGate.currentIdentity() } returns otherIdentity
-
-            val result = repository.setPlayed(itemId, played = true)
-
-            result.shouldBeInstanceOf<AppResult.Success<UserData>>()
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
-            coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
-            coVerify(exactly = 0) { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) }
-            verify(exactly = 1) { syncScheduler.enqueue() }
-        }
-
-    @Test
-    fun `a client not yet carrying the session holds the push and schedules the drain`() =
-        runTest {
-            every { sessionGate.currentIdentity() } returns null
-
-            repository.setPlayed(itemId, played = true)
-
-            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
-            verify(exactly = 1) { syncScheduler.enqueue() }
-        }
-
-    @Test
-    fun `a push answered after the session moved does not clear the pending flag`() =
-        runTest {
-            every { sessionGate.currentIdentity() } returnsMany listOf(identity, otherIdentity)
-
-            repository.setPlayed(itemId, played = true)
-
-            coVerify(exactly = 1) { playStateApi.markPlayedItem(any(), any(), any()) }
-            coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
-            coVerify(exactly = 0) { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) }
-            verify(exactly = 1) { syncScheduler.enqueue() }
-        }
-
-    @Test
-    fun `a push answered after a switch away and back does not clear the pending flag`() =
-        runTest {
-            // A → B → A: the same account again, but not the session the push went out under.
-            every { sessionGate.currentIdentity() } returnsMany
-                listOf(identity.copy(generation = 1), identity.copy(generation = 2))
-
-            repository.setPlayed(itemId, played = true)
-
-            coVerify(exactly = 1) { playStateApi.markPlayedItem(any(), any(), any()) }
-            coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
-            coVerify(exactly = 0) { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) }
-            verify(exactly = 1) { syncScheduler.enqueue() }
         }
 
     // ---- helpers ----------------------------------------------------------------------------
@@ -748,24 +379,4 @@ class UserDataRepositoryImplTest {
         playbackPositionTicks = playbackPositionTicks,
         updatedAt = now.minusSeconds(60),
     )
-
-    private companion object {
-        /** A fixed non-UTC zone with a non-zero offset all year round. */
-        const val TEST_ZONE = "Europe/Paris"
-    }
-
-    private fun userDataResponse() =
-        Response(
-            content =
-                UserItemDataDto(
-                    playbackPositionTicks = 0L,
-                    playCount = 0,
-                    isFavorite = false,
-                    played = false,
-                    key = "key",
-                    itemId = itemUuid,
-                ),
-            status = 200,
-            headers = emptyMap(),
-        )
 }

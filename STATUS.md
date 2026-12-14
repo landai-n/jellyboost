@@ -12,6 +12,29 @@ device walk, and expect its downloads and database not to carry over. Full gate 
 the rename: ktlint + detekt + unit tests + `assembleDebug` + `assembleRelease` all green,
 baseline profile still compiles into the release APK (`assets/dexopt/baseline.prof`).
 
+## Distribution flavors `oss` / `play` (2026-12-14 — landed on a worktree branch, gate green; no device walk: nothing user-visible changes in `play`)
+
+Owner decision, DECISIONS.md 2026-12-14 (supersedes M12's "no product flavors"). `oss` has no
+Google Play services and no Chromecast and is the only flavor that may carry the M15 acquisition
+features; `play` keeps Chromecast exactly as before and must never carry them. Same applicationId.
+- **Done:** `jellyboost.android.distribution` convention plugin on `:app`, `:player`,
+  `:baselineprofile`; every GMS type in `player/src/play/`, no-op twins in `player/src/oss/`
+  (`CastFlavorModule` per flavor); `DistributionFeatures` (`:core:common`) bound per flavor in
+  `:app`, pinned by a test per flavor; `:app:checkDistributionClasspaths` (GMS/Firebase in `oss`,
+  `:feature:discover` in `play`) wired into `/verify`, CI and CLAUDE.md; flavor source sets
+  covered by detekt, the pattern ratchet, the redaction and stock-compat scripts; task names
+  updated in CLAUDE.md, skills, CI, README, PLAN, the M15 plan note, ARCHITECTURE.
+- **Gate now:** `gradlew-remote ktlintCheck detekt testDebugUnitTest :app:lintPlayDebug :app:lintOssDebug assemblePlayDebug assembleOssDebug :app:checkDistributionClasspaths`;
+  device walks install `installPlayDebug`.
+- **Evidence:** `oss` debug APK: `apkanalyzer dex packages` lists 0 `com.google.android.gms`,
+  0 `com.google.firebase`, 0 `androidx.mediarouter`, 0 `androidx.media3.cast` entries; its merged
+  manifest has no Cast meta-data, activity or receiver. `assembleOssRelease` and
+  `assemblePlayRelease` both pass R8.
+- **Next:** M15 waves 4–5 plug into the gate (DECISIONS 2026-12-14; `docs/notes/jellyboost-m15-plan.md`,
+  "Distribution rule"). Owed: a `play` smoke on the tablet at the next walk (cast button present,
+  one cast session) — the refactor moved files, not behaviour, and the Hilt graph compiles per
+  flavor, but no device has run it yet.
+
 ## Build infrastructure: `gradlew-remote` delegation to a build host (2026-08-28)
 
 Every documented Gradle invocation now goes through `gradlew-remote`, an out-of-tree

@@ -68,27 +68,18 @@ internal abstract class UserDataSenderHarness {
     protected val clock = MutableClock(NOW)
     protected val transactionRunner = RecordingTransactionRunner()
 
+    /** Who is signed in: what [sessionGate] answers and what [sessionRepository]'s state says. */
     protected var current: SessionIdentity? = IDENTITY_A
+        set(value) {
+            field = value
+            session.value = value.asSessionState()
+        }
 
     /** Each account's user data per item on its server, keyed by user and item; unknown items are blank. */
     protected val serverState = mutableMapOf<Pair<UUID, UUID>, UserItemDataDto>()
     protected val sessionGate = mockk<SessionGate> { every { currentIdentity() } answers { current } }
-    protected val sessionRepository =
-        mockk<SessionRepository> {
-            every { sessionState } answers {
-                MutableStateFlow(
-                    current?.let {
-                        SessionState.LoggedIn(
-                            serverId = it.serverId,
-                            userId = it.userId,
-                            userName = "casey",
-                            serverName = "test-server",
-                            serverVersion = "10.11.0",
-                        )
-                    } ?: SessionState.LoggedOut,
-                )
-            }
-        }
+    private val session = MutableStateFlow(IDENTITY_A.asSessionState())
+    protected val sessionRepository = mockk<SessionRepository> { every { sessionState } returns session }
     protected val connection = MutableStateFlow(ConnectionState.ONLINE)
     private val connectionState = mockk<ConnectionStateProvider> { every { state } returns connection }
 
@@ -100,6 +91,7 @@ internal abstract class UserDataSenderHarness {
             userDataDao = rows,
             apiClient = apiClient,
             sessionGate = sessionGate,
+            sessionRepository = sessionRepository,
             eventBus = eventBus,
             clock = clock,
             ioDispatcher = UnconfinedTestDispatcher(),
@@ -296,7 +288,7 @@ internal class FakeUserDataDao : UserDataDao {
         syncedAt: Instant,
     ): Int {
         val row = table[itemId to userId]?.takeIf { !it.updatedAt.isAfter(syncedAt) } ?: return 0
-        table[itemId to userId] = row.copy(toBeSynced = false, dirtyFields = 0, syncFailures = 0, syncRetryAfter = null)
+        table[itemId to userId] = row.copy(toBeSynced = false, dirtyFields = 0).failuresCleared()
         return 1
     }
 
@@ -330,11 +322,13 @@ internal class FakeUserDataDao : UserDataDao {
         itemId: UUID,
         userId: UUID,
         readAt: Instant,
+        now: Instant,
         limit: Int,
+        spanStartedBy: Instant,
         retryAfter: Instant,
     ): Int {
         val row = table[itemId to userId]?.takeIf { it.updatedAt == readAt && it.toBeSynced } ?: return 0
-        table[itemId to userId] = row.failedOnce(limit, retryAfter)
+        table[itemId to userId] = row.failedOnce(now, limit, spanStartedBy, retryAfter)
         return 1
     }
 
@@ -378,17 +372,35 @@ internal fun UserDataEntity.settledAs(
         lastPlayedDate = if (takeLastPlayed && positionUnwritten) server.lastPlayedDate else lastPlayedDate,
         dirtyFields = mask,
         toBeSynced = mask != 0,
-        syncFailures = 0,
-        syncRetryAfter = null,
-    )
+    ).failuresCleared()
 }
+
+internal fun UserDataEntity.failuresCleared(): UserDataEntity =
+    copy(syncFailures = 0, syncRetryAfter = null, syncFailingSince = null)
 
 /** `UserDataSql.RECORD_SYNC_FAILURE` on one row, its guard already passed. */
 internal fun UserDataEntity.failedOnce(
+    now: Instant,
     limit: Int,
+    spanStartedBy: Instant,
     retryAfter: Instant,
-): UserDataEntity =
-    copy(
+): UserDataEntity {
+    val since = syncFailingSince ?: now
+    return copy(
         syncFailures = syncFailures + 1,
-        syncRetryAfter = if (syncFailures + 1 >= limit) retryAfter else syncRetryAfter,
+        syncFailingSince = since,
+        syncRetryAfter = if (syncFailures + 1 >= limit && !since.isAfter(spanStartedBy)) retryAfter else syncRetryAfter,
     )
+}
+
+private fun SessionIdentity?.asSessionState(): SessionState =
+    this?.let {
+        SessionState.LoggedIn(
+            serverId = it.serverId,
+            userId = it.userId,
+            userName = "casey",
+            serverName = "test-server",
+            serverVersion = "10.11.0",
+            generation = it.generation,
+        )
+    } ?: SessionState.LoggedOut

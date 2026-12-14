@@ -16,7 +16,7 @@ class DownloadOwnerUserDataSqlTest {
     private val db = JdbcSqlite()
 
     @BeforeEach
-    fun schema() = db.createSchema(version = 20)
+    fun schema() = db.createSchema(version = 21)
 
     @AfterEach
     fun close() = db.close()
@@ -202,66 +202,86 @@ class DownloadOwnerUserDataSqlTest {
     // ---- a row the server keeps refusing: RECORD_SYNC_FAILURE ----------------------------------------
 
     @Test
-    fun `each refused run counts against the row, and the limit sets when it is tried again`() {
+    fun `refused runs spanning the window count against the row and set when it is tried again`() {
         pendingRow(ITEM, dirty = 2, favourite = 1, favoriteAt = 5)
 
-        repeat(3) { failed(ITEM, readAt = 5, retryAfter = 99) }
+        listOf(10L, 25L, 40L).forEach { at -> failed(ITEM, readAt = 5, at = at) }
 
-        failures() shouldContainExactly listOf(listOf(ITEM, "3", "99", "1"))
+        failures() shouldContainExactly listOf(listOf(ITEM, "3", "10", "99", "1"))
+    }
+
+    @Test
+    fun `refused runs crowded inside the window set no retry time, however many`() {
+        pendingRow(ITEM, dirty = 2, favourite = 1, favoriteAt = 5)
+
+        (10L..21L).forEach { at -> failed(ITEM, readAt = 5, at = at) }
+
+        failures() shouldContainExactly listOf(listOf(ITEM, "12", "10", "null", "1"))
     }
 
     @Test
     fun `below the limit a refused run sets no retry time`() {
         pendingRow(ITEM, dirty = 2, favourite = 1, favoriteAt = 5)
 
-        repeat(2) { failed(ITEM, readAt = 5, retryAfter = 99) }
+        listOf(10L, 60L).forEach { at -> failed(ITEM, readAt = 5, at = at) }
 
-        failures() shouldContainExactly listOf(listOf(ITEM, "2", "null", "1"))
+        failures() shouldContainExactly listOf(listOf(ITEM, "2", "10", "null", "1"))
     }
 
     @Test
     fun `a refusal is not counted against a row written since it was read`() {
         pendingRow(ITEM, dirty = 2, favourite = 1, favoriteAt = 50, updatedAt = 50)
 
-        failed(ITEM, readAt = 5, retryAfter = 99)
+        failed(ITEM, readAt = 5, at = 60)
 
-        failures() shouldContainExactly listOf(listOf(ITEM, "0", "null", "1"))
+        failures() shouldContainExactly listOf(listOf(ITEM, "0", "null", "null", "1"))
     }
 
     @Test
     fun `a settle starts the count again`() {
         pendingRow(ITEM, dirty = 2, favourite = 1, favoriteAt = 5)
-        repeat(3) { failed(ITEM, readAt = 5, retryAfter = 99) }
+        listOf(10L, 25L, 40L).forEach { at -> failed(ITEM, readAt = 5, at = at) }
 
         settle(ITEM, owed = 2, read = Stamps(null, null, 5))
 
-        failures() shouldContainExactly listOf(listOf(ITEM, "0", "null", "0"))
+        failures() shouldContainExactly listOf(listOf(ITEM, "0", "null", "null", "0"))
     }
 
     @Test
     fun `clearing a row starts the count again`() {
         pendingRow(ITEM, dirty = 0, favourite = 1)
-        repeat(3) { failed(ITEM, readAt = 5, retryAfter = 99) }
+        listOf(10L, 25L, 40L).forEach { at -> failed(ITEM, readAt = 5, at = at) }
 
         db.execNamed(UserDataSql.CLEAR_PENDING, mapOf("itemId" to ITEM, "userId" to USER_B, "syncedAt" to 5))
 
-        failures() shouldContainExactly listOf(listOf(ITEM, "0", "null", "0"))
+        failures() shouldContainExactly listOf(listOf(ITEM, "0", "null", "null", "0"))
     }
 
+    /** One refused run at [at], with a window of 30 and a retry time of 99. */
     private fun failed(
         item: String,
         readAt: Long,
-        retryAfter: Long,
+        at: Long,
     ) = db.execNamed(
         UserDataSql.RECORD_SYNC_FAILURE,
-        mapOf("itemId" to item, "userId" to USER_B, "readAt" to readAt, "limit" to 3, "retryAfter" to retryAfter),
+        mapOf(
+            "itemId" to item,
+            "userId" to USER_B,
+            "readAt" to readAt,
+            "now" to at,
+            "limit" to 3,
+            "spanStartedBy" to at - 30,
+            "retryAfter" to 99,
+        ),
     )
 
-    /** Item, `syncFailures`, `syncRetryAfter`, `toBeSynced`. */
+    /** Item, `syncFailures`, `syncFailingSince`, `syncRetryAfter`, `toBeSynced`. */
     private fun failures(): List<List<String>> =
         db
-            .rows("SELECT itemId, syncFailures, syncRetryAfter, toBeSynced FROM user_data ORDER BY updatedAt")
-            .map { row -> row.map { it.toString() } }
+            .rows(
+                "SELECT itemId, syncFailures, syncFailingSince, syncRetryAfter, toBeSynced FROM user_data " +
+                    "ORDER BY updatedAt",
+            ).map { row -> row.map { it.toString() } }
 
     @Suppress("LongParameterList")
     private fun pendingRow(

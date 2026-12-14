@@ -201,10 +201,12 @@ which is a server-side question. Two rules keep it honest:
   item and re-applies it on top of whatever comes back (`HomeUiState.mergeLocalUserData`), which is
   the same rule `StaleUserDataRegressionTest` pins in `:data`: a server read is authoritative
   unless a local write is still waiting.
-- **Only `played` triggers it.** Settled positions do not, even though they reorder *Continue
-  watching*: `PlaybackReporter` writes one every five seconds, so a position-triggered refresh
-  would be a poll for the length of a film. A finished item is marked played by that same reporter,
-  so returning from the player still corrects the row.
+- **Only `played`, or a first position no row shows, triggers it.** Settled positions of an item a
+  row already shows, or already asked about since the last full load, do not, even though they reorder
+  *Continue watching*: `PlaybackReporter` writes one every five seconds, so a position-triggered refresh
+  would be a poll for the length of a film. The first one of an item no row shows does, once, which is
+  how a film started from a detail page joins *Continue watching*. A finished item is marked played by
+  that same reporter, so returning from the player still corrects the row.
 
 ## `UserDataSyncWorker` — real since M8
 
@@ -277,27 +279,37 @@ was read, so a heart, an unheart and a heart again while the first push is out s
 to the value sent. The screens are told only when a server value actually landed over a local one. A pre-v17
 row is pushed whole and cleared with `clearPendingSync` (guarded on `updatedAt`), as every row was before.
 
-**Request volume.** The server's state is fetched for a row unless every field it owes was written inside
-the current uninterrupted online stretch and no run has failed on it (`OnlineStretch`). The stretch starts on
-each `OFFLINE → ONLINE` edge and on the first `ONLINE` a process sees, and starts again on an identity change
-and on any transport failure. A field written online moments before its push can lose only to a play made
-elsewhere in that window, the old immediate push's blind spot; anything written offline, before the process
-started, under another session or before a failure is fetched first, so a position written offline never
-goes out blind over a later play elsewhere. An unfetched row is sent through its own endpoints alone — a heart
-is `markFavoriteItem`, a watched tap `markPlayedItem` (which clears the server's resume position itself), a
-position the full state — never a full state built from fields it did not change. Steady playback is one
-request per tick, a heart or watched tap one request, a 40-item batch marked watched 40.
+**Request volume.** The server's state is fetched for a row unless every field it owes was written by its own
+identity, online, while that identity was the active session, inside the current stretch, and no run has failed
+on it (`OnlineStretch`). The stretch starts on each `OFFLINE → ONLINE` edge, on the first `ONLINE` a process
+sees, on every change of the active session (another account, or the same one signed in again) and on any
+transport failure; it belongs to the identity active when it started. A field written online moments before its
+push can lose only to a play made elsewhere in that window, the old immediate push's blind spot. Anything
+written offline, before the process started, before a failure, or for another account (a download owner's
+write while someone else is signed in) is fetched first, so it never goes out blind over a later change made
+elsewhere. An unfetched row never sends a field it does not owe: a heart is `markFavoriteItem`, a watched tap
+`markPlayedItem` (which clears the server's resume position itself), and a position is an `UpdateItemUserData`
+body carrying only `PlaybackPositionTicks` and `LastPlayedDate`. That relies on the stock server applying only
+the fields a body carries (`UserDataManager.SaveUserData(User, BaseItem, UpdateUserItemDataDto, …)`, every
+field behind `HasValue`, since 10.9) and on the SDK leaving null fields out of the body (`explicitNulls = false`,
+pinned by `UserDataPushBodyTest`). A fetched row sends the full state, every field it did not win carrying the
+server's own value. Steady playback is one request per tick, a heart or watched tap one request, a 40-item batch
+marked watched 40.
 
-**Failures** are classified. A transport failure (IO, timeout, refused connection) or a `401` (the session
-itself refused) **stops the run**: every row behind it would fail the same way; the rows stay pending, the
-online stretch starts again and the worker retries with backoff. An error the server answers about one item
-— a `5xx`, a `400`, a `403` for an item the account may not see — counts against that row
-(`user_data.syncFailures`, schema v20) and the run **goes on** to the rows behind it, ending `RETRY` so the
-worker comes back. After three such runs in a row the row rests: runs leave it, logged, until six hours have
-passed (`syncRetryAfter`) or it is written again (a write starts the count afresh, as a settle does). It is
-never dropped: the change stays pending and on screen. A `404` **abandons** the row (flag cleared, logged: the
-item is gone from the server) — only for the identity the client is signed in as, since the session is
-re-checked under the mutex before every request and again before acting on its answer. A cancellation
+**Failures** are classified.
+
+| Failure | Effect |
+|---|---|
+| Transport (IO, timeout, refused connection), `401`, and `408`, `429`, `502`, `503`, `504` (the server not there, as `DelegatingJellyfinRepository` also reads them) | **stops the run**, every row kept, nothing counted; the online stretch starts again and the worker retries with backoff |
+| `403` | counted against its row once another row of the same run went through; two before that **stop the run** with nothing counted (a session no longer allowed anything), and the refused rows go to the back of this process's later runs so the rows ahead of them can tell |
+| Any other status (`500`, `400`, …), or an error outside the taxonomy | counted against its row (`user_data.syncFailures`, `syncFailingSince`), and the run **goes on**, ending `RETRY` |
+| `404` | **abandons** the row (flag cleared, logged: the item is gone) |
+
+A row rests only after three counted runs in a row **spanning at least 30 minutes** (`syncFailingSince`, schema
+v21): runs then leave it, logged, until six hours have passed (`syncRetryAfter`) or it is written again (a write
+starts the count afresh, as a settle does). Failures crowded into a short outage never park it. It is never
+dropped: the change stays pending and on screen. A `404` abandons only for the identity the client is signed in
+as, since the session is re-checked under the mutex before every request and again before acting on its answer. A cancellation
 propagates, leaving the row owed. Only the signed-in identity's rows are sent; another
 account's — a foreign download's owner — wait for that account's own session.
 

@@ -174,6 +174,26 @@ internal class DownloadOwnerWriteTest : UserDataSenderHarness() {
         }
 
     @Test
+    fun `a row written for the owner while another account was active is checked against its server after a switch`() =
+        runTest {
+            clock.now = NOW.plusSeconds(5)
+            // A plays B's download; B's heart and watched mark were made on another client since its last sync.
+            writePosition(POSITION)
+            serverHolds(serverData(isFavorite = true, played = true, lastPlayed = NOW.plusSeconds(1)), IDENTITY_B)
+            clock.now = NOW.plusSeconds(10)
+            current = IDENTITY_B
+            clock.now = NOW.plusSeconds(15)
+
+            syncer.sync(IDENTITY_B) shouldBe SyncOutcome.DRAINED
+
+            coVerify(exactly = 1) { userLibraryApi.getItem(ITEM, IDENTITY_B.userId) }
+            serverNow(IDENTITY_B).isFavorite shouldBe true
+            serverNow(IDENTITY_B).played shouldBe true
+            serverNow(IDENTITY_B).playbackPositionTicks shouldBe POSITION
+            rows.row(ITEM, IDENTITY_B).shouldNotBeNull().toBeSynced shouldBe false
+        }
+
+    @Test
     fun `a write for the owner is published on its own feed, keyed by the owner's server`() =
         runTest {
             repository.downloadOwnerChanges(SERVER_B.toString()).test {

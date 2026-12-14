@@ -653,7 +653,46 @@ class HomeViewModelTest {
         }
 
     @Test
-    fun `a position the server holds refetches nothing`() =
+    fun `a position the server holds on an item a row shows refetches nothing`() =
+        runTest(dispatcher) {
+            stubEverythingEmpty()
+            coEvery { repository.getUserViews() } returns AppResult.Success(listOf(shows))
+            coEvery { repository.getResumeItems(any()) } returns AppResult.Success(listOf(episode("e1", "Chestnut")))
+
+            HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
+            advanceUntilIdle()
+
+            repeat(3) {
+                eventBus.emitSynced(synced(positions = setOf("e1")))
+                advanceUntilIdle()
+            }
+
+            coVerify(exactly = 1) { repository.getResumeItems(any()) }
+            coVerify(exactly = 1) { repository.getNextUp(any()) }
+        }
+
+    @Test
+    fun `the first position the server holds for an item no row shows brings it into the rows, once`() =
+        runTest(dispatcher) {
+            stubEverythingEmpty()
+            coEvery { repository.getUserViews() } returns AppResult.Success(listOf(shows))
+
+            val viewModel = HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
+            advanceUntilIdle()
+
+            coEvery { repository.getResumeItems(any()) } returns AppResult.Success(listOf(episode("e1", "Chestnut")))
+            eventBus.emit(UserDataChange("e1", UserData(playbackPositionTicks = 100L)))
+            eventBus.emitSynced(synced(positions = setOf("e1")))
+            advanceUntilIdle()
+
+            viewModel.uiState.value.resume
+                .map { it.id }
+                .shouldContainExactly(listOf("e1"))
+            coVerify(exactly = 2) { repository.getResumeItems(any()) }
+        }
+
+    @Test
+    fun `positions of an item the refreshed rows still leave out do not turn into a poll`() =
         runTest(dispatcher) {
             stubEverythingEmpty()
             coEvery { repository.getUserViews() } returns AppResult.Success(listOf(shows))
@@ -661,10 +700,13 @@ class HomeViewModelTest {
             HomeViewModel(repository, homeLayout, eventBus, downloads, connectivityRefresher, prune)
             advanceUntilIdle()
 
-            eventBus.emitSynced(synced(positions = setOf("e1")))
+            repeat(TOGGLE_BURST) {
+                eventBus.emitSynced(synced(positions = setOf("e1")))
+                advanceTimeBy(BEYOND_DEBOUNCE_MS)
+            }
             advanceUntilIdle()
 
-            coVerify(exactly = 1) { repository.getNextUp(any()) }
+            coVerify(exactly = 2) { repository.getResumeItems(any()) }
         }
 
     /** A watched toggle, then what the sender announces once the server has it. */

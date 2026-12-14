@@ -39,6 +39,7 @@ import javax.inject.Singleton
  * A row belongs to the identity signed in when it was written, and is pushed and cleared only while
  * [SessionGate.currentIdentity] still names that identity; otherwise it stays pending and the drain is
  * scheduled, since a client that is merely not carrying the session yet is a transient state.
+ * [writeForDownloadOwner] takes step 1 alone, for the identity a download row names.
  */
 @Singleton
 internal class UserDataRepositoryImpl
@@ -55,6 +56,7 @@ internal class UserDataRepositoryImpl
         private val syncScheduler: UserDataSyncScheduler,
         private val connectionState: ConnectionStateProvider,
         private val transactionRunner: TransactionRunner,
+        private val downloadOwners: DownloadOwners,
         private val clock: Clock,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) : UserDataRepository {
@@ -64,62 +66,64 @@ internal class UserDataRepositoryImpl
             itemId: String,
             played: Boolean,
         ): AppResult<UserData> =
-            write(
-                itemId = itemId,
-                edit = { current ->
-                    current.copy(
-                        played = played,
-                        // The server clears the resume position when an item is marked watched;
-                        // mirror it or a watched card keeps its progress bar until the next sync.
-                        playbackPositionTicks = if (played) 0L else current.playbackPositionTicks,
-                        lastPlayedDate = if (played) clock.instant() else current.lastPlayedDate,
-                    )
-                },
-                // No position re-assertion: the edit above already mirrors what `markPlayedItem`
-                // clears server-side. See [pushUserData] for the rule.
-                push = { row -> apiClient.pushPlayedState(row) },
-            )
+            // No position re-assertion: the edit already mirrors what `markPlayedItem` clears
+            // server-side. See [pushUserData] for the rule.
+            write(itemId, UserDataRepository.Write.Played(played)) { row -> apiClient.pushPlayedState(row) }
 
         override suspend fun setFavorite(
             itemId: String,
             favorite: Boolean,
         ): AppResult<UserData> =
-            write(
-                itemId = itemId,
-                edit = { current -> current.copy(isFavorite = favorite) },
-                push = { row -> apiClient.pushFavoriteState(row) },
-            )
+            write(itemId, UserDataRepository.Write.Favorite(favorite)) { row -> apiClient.pushFavoriteState(row) }
 
         override suspend fun setPosition(
             itemId: String,
             positionTicks: Long,
         ): AppResult<UserData> =
-            write(
-                itemId = itemId,
-                edit = { current ->
-                    current.copy(
-                        playbackPositionTicks = positionTicks.coerceAtLeast(0L),
-                        lastPlayedDate = clock.instant(),
-                    )
-                },
-                push = { row -> apiClient.pushFullState(row) },
-            )
+            write(itemId, UserDataRepository.Write.Position(positionTicks)) { row -> apiClient.pushFullState(row) }
+
+        override suspend fun writeForDownloadOwner(
+            serverId: String,
+            itemId: String,
+            write: UserDataRepository.Write,
+        ): AppResult<UserData> {
+            val server = serverId.toUuidOrNull() ?: return AppResult.Failure(AppError.NotFound(serverId))
+            val id = itemId.toUuidOrNull() ?: return AppResult.Failure(AppError.NotFound(itemId))
+            val stored =
+                storeLocally(
+                    id = id,
+                    owner = { downloadOwners.ownerOf(server, id) },
+                    seed = { owner -> downloadOwners.cachedRow(owner, id, clock.instant()) },
+                    edit = { current -> write.applyTo(current) },
+                )
+            return when (stored) {
+                is AppResult.Failure -> stored
+
+                null -> {
+                    Timber.w("Refusing a user-data write for %s: no download of it from %s names an owner", id, server)
+                    AppResult.Failure(AppError.NotFound(itemId))
+                }
+
+                is AppResult.Success -> AppResult.Success(stored.value.toDomain())
+            }
+        }
 
         @Suppress(
             "ReturnCount",
         )
         private suspend fun write(
             itemId: String,
-            edit: (UserDataEntity) -> UserDataEntity,
+            change: UserDataRepository.Write,
             push: suspend (UserDataEntity) -> Unit,
         ): AppResult<UserData> {
             val owner = currentIdentity() ?: return AppResult.Failure(AppError.Unauthorized())
             val id = itemId.toUuidOrNull() ?: return AppResult.Failure(AppError.NotFound(itemId))
 
             val stored =
-                when (val result = storeLocally(id, owner, edit)) {
+                when (val result = storeLocally(id, owner = { owner }, edit = { change.applyTo(it) })) {
                     is AppResult.Failure -> return result
                     is AppResult.Success -> result.value
+                    null -> return AppResult.Failure(AppError.Unauthorized())
                 }
 
             // Publish before touching the network: the whole point of local-first.
@@ -130,34 +134,60 @@ internal class UserDataRepositoryImpl
             return AppResult.Success(stored.toDomain())
         }
 
+        private fun UserDataRepository.Write.applyTo(current: UserDataEntity): UserDataEntity =
+            when (this) {
+                is UserDataRepository.Write.Played ->
+                    current.copy(
+                        played = played,
+                        // The server clears the resume position when an item is marked watched;
+                        // mirror it or a watched card keeps its progress bar until the next sync.
+                        playbackPositionTicks = if (played) 0L else current.playbackPositionTicks,
+                        lastPlayedDate = if (played) clock.instant() else current.lastPlayedDate,
+                    )
+
+                is UserDataRepository.Write.Favorite -> current.copy(isFavorite = favorite)
+
+                is UserDataRepository.Write.Position ->
+                    current.copy(
+                        playbackPositionTicks = positionTicks.coerceAtLeast(0L),
+                        lastPlayedDate = clock.instant(),
+                    )
+            }
+
         /**
          * Read-modify-write over a row two independent callers touch, so it must stay **one
          * transaction**: `PlaybackReporter` calls [setPosition] every five seconds and rewrites the
          * whole row, so a "mark watched" landing between a tick's read and its write would be
-         * overwritten locally *and* pushed back as `played = false`.
+         * overwritten locally *and* pushed back as `played = false`. [owner] is read inside it too, so
+         * a download row deleted mid-write cannot leave a row filed under an owner it no longer names.
+         *
+         * @return `null` when [owner] names nobody.
          */
         private suspend fun storeLocally(
             id: UUID,
-            owner: SessionIdentity,
+            owner: suspend () -> SessionIdentity?,
+            seed: suspend (SessionIdentity) -> UserDataEntity? = { null },
             edit: (UserDataEntity) -> UserDataEntity,
-        ): AppResult<UserDataEntity> =
+        ): AppResult<UserDataEntity>? =
             withContext(ioDispatcher) {
                 try {
                     val next =
                         transactionRunner.inTransaction {
+                            val account = owner() ?: return@inTransaction null
                             val current =
-                                userDataDao.getUserData(id, owner.userId)
+                                userDataDao.getUserData(id, account.userId)
+                                    ?: seed(account)
                                     ?: UserDataEntity(
                                         itemId = id,
-                                        userId = owner.userId,
-                                        serverId = owner.serverId,
+                                        userId = account.userId,
+                                        serverId = account.serverId,
                                         updatedAt = clock.instant(),
                                     )
                             edit(current)
-                                .copy(serverId = owner.serverId, toBeSynced = true, updatedAt = clock.instant())
+                                .copy(serverId = account.serverId, toBeSynced = true, updatedAt = clock.instant())
                                 .also { userDataDao.upsert(it) }
                         }
-                    AppResult.Success(next)
+                    next?.let { AppResult.Success(it) }
                 } catch (cancellation: CancellationException) {
                     throw cancellation
                 } catch (error: SQLiteException) {

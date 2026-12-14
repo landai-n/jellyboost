@@ -71,6 +71,8 @@
     <string name="detail_delete_download_dialog_title">Slette nedlasting?</string>
     <string name="detail_delete_download_dialog_message">Dette fjerner den fra denne enheten. Du kan laste den ned igjen når som helst.</string>
     <string name="detail_delete_download_dialog_confirm">Slett</string>
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">Noe gikk galt under lasting av dette elementet.</string>
 </resources>

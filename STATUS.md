@@ -280,6 +280,10 @@ write land under the incoming account. DECISIONS.md 2026-12-12, *M14 track 1 rev
   episode's season and series pages (no foreign episode on the device). The instrumented
   `ForeignDetailActionsTest` compiles but has not run (the tablet refuses test APKs). Unrelated to this fix:
   the video player's media notification carries no artwork for any server's title (only music sets it).
+- **Foreign downloads keep their watch state (2026-12-14, branch `agent/foreign-watch-state`, gate green; device
+  walk owed):** a foreign play's position, played-at-end and the foreign page's restored watched/heart are
+  written locally for the account that downloaded the item and synced when that account is active; no server is
+  told during the play. DECISIONS.md 2026-12-14 *…keeps its watch state*.
 - **Wave 3 `LeavingA11yTest` (2026-12-14):** the first instrumented run (from the 12.4 port session, `:core:ui`
   only) failed two cases. `offlineEveryControlSaysWhyItDoesNothing` found a real defect, fixed: "Keep it" carried
   its "Keep <title>" name on a wrapper instead of the focusable pill. `aPanelLineSaysItsSeasonAndCountdownAndAnnouncesIt`

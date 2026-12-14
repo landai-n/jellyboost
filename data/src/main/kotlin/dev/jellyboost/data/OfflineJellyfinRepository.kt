@@ -52,9 +52,10 @@ import javax.inject.Singleton
  * item id), user data and libraries of its account only. With no identity there is nothing to read,
  * and every call answers empty.
  *
- * [ownedBy] reads another server's rows instead, whoever is signed in: no account's `user_data` (the
- * cached blob is the watch state), artwork from that server's stored files, and the lists that need an
- * account (libraries, home rows, the grid, search) answer empty.
+ * [ownedBy] reads another server's rows instead, whoever is signed in: each item's `user_data` is that of
+ * the account its download row names (the cached blob where there is none, or no download row), artwork
+ * from that server's stored files, and the lists that need an account (libraries, home rows, the grid,
+ * search) answer empty.
  */
 @Singleton
 @Suppress(
@@ -292,7 +293,11 @@ internal class OfflineJellyfinRepository private constructor(
             val owner = readScope() ?: return@onIo unavailable(id)
             val uuid = id.toUuidOrNull() ?: return@onIo unavailable(id)
             val entity = itemDao.getItem(owner.serverId, uuid) ?: return@onIo unavailable(id)
-            val userData = owner.userId?.let { userDataDao.getUserData(uuid, it) }
+            val userData =
+                when (val userId = owner.userId) {
+                    null -> userDataDao.getDownloadOwnersUserData(owner.serverId, listOf(uuid)).firstOrNull()
+                    else -> userDataDao.getUserData(uuid, userId)
+                }
             mapper.toDomainOrNull(entity, userData, mapper.artworkOf(owner.serverId)) ?: unavailable(id)
         }
 
@@ -332,7 +337,7 @@ internal class OfflineJellyfinRepository private constructor(
             val series = seriesId.toUuidOrNull() ?: return@onIo null
             val userId = owner.userId
             if (userId == null) {
-                // No account's user data to join: the first episode its cached blob calls unplayed.
+                // The first episode its download's owner, or failing that its cached blob, calls unplayed.
                 return@onIo itemDao
                     .episodesOfSeries(owner.serverId, ItemSource.DOWNLOAD, series, ItemType.EPISODE)
                     .withLocalUserData(owner)
@@ -449,11 +454,12 @@ internal class OfflineJellyfinRepository private constructor(
 
     private suspend fun List<ItemEntity>.withLocalUserData(owner: ReadScope): List<JellyfinItem> {
         if (isEmpty()) return emptyList()
+        val ids = map { row -> row.id }
         val userData: Map<UUID, UserDataEntity> =
-            owner.userId
-                ?.let { userId ->
-                    userDataDao.getUserDataFor(map { row -> row.id }, userId).associateBy { it.itemId }
-                }.orEmpty()
+            when (val userId = owner.userId) {
+                null -> userDataDao.getDownloadOwnersUserData(owner.serverId, ids)
+                else -> userDataDao.getUserDataFor(ids, userId)
+            }.associateBy { it.itemId }
         return mapper.toDomain(this, userData, mapper.artworkOf(owner.serverId))
     }
 
@@ -549,7 +555,10 @@ internal class OfflineLocalCopies
         }
     }
 
-/** Whose rows a read sees: one server's, and one account's user data when [userId] is set. */
+/**
+ * Whose rows a read sees: one server's, and one account's user data when [userId] is set; with none, each
+ * item's download owner's.
+ */
 internal data class ReadScope(
     val serverId: UUID,
     val userId: UUID?,

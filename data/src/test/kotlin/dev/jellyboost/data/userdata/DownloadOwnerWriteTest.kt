@@ -1,0 +1,394 @@
+package dev.jellyboost.data.userdata
+
+import app.cash.turbine.test
+import dev.jellyboost.core.common.AppError
+import dev.jellyboost.core.common.AppResult
+import dev.jellyboost.core.common.model.DownloadStatus
+import dev.jellyboost.core.common.model.UserData
+import dev.jellyboost.core.database.dao.DownloadDao
+import dev.jellyboost.core.database.dao.ItemDao
+import dev.jellyboost.core.database.dao.UserDataDao
+import dev.jellyboost.core.database.entities.DownloadEntity
+import dev.jellyboost.core.database.entities.UserDataEntity
+import dev.jellyboost.core.network.ConnectionState
+import dev.jellyboost.core.network.SessionRepository
+import dev.jellyboost.core.network.connectivity.ConnectionStateProvider
+import dev.jellyboost.core.network.model.SessionIdentity
+import dev.jellyboost.core.network.model.SessionState
+import dev.jellyboost.core.network.session.SessionGate
+import dev.jellyboost.data.cache.CacheFixtures
+import dev.jellyboost.data.cache.CacheFixtures.IDENTITY_A
+import dev.jellyboost.data.cache.CacheFixtures.IDENTITY_B
+import dev.jellyboost.data.cache.CacheFixtures.NOW
+import dev.jellyboost.data.cache.CacheFixtures.SERVER_B
+import dev.jellyboost.data.cache.CacheFixtures.uuid
+import dev.jellyboost.data.cache.RecordingTransactionRunner
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.slot
+import io.mockk.unmockkAll
+import io.mockk.verify
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.jellyfin.sdk.api.client.ApiClient
+import org.jellyfin.sdk.api.client.Response
+import org.jellyfin.sdk.api.client.exception.InvalidStatusException
+import org.jellyfin.sdk.api.client.extensions.itemsApi
+import org.jellyfin.sdk.api.client.extensions.playStateApi
+import org.jellyfin.sdk.api.client.extensions.userLibraryApi
+import org.jellyfin.sdk.api.operations.ItemsApi
+import org.jellyfin.sdk.api.operations.PlayStateApi
+import org.jellyfin.sdk.api.operations.UserLibraryApi
+import org.jellyfin.sdk.model.api.BaseItemDto
+import org.jellyfin.sdk.model.api.BaseItemKind
+import org.jellyfin.sdk.model.api.UpdateUserItemDataDto
+import org.jellyfin.sdk.model.api.UserItemDataDto
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import java.util.UUID
+
+/**
+ * Another server's download, written while [IDENTITY_A] is signed in: the row goes to [IDENTITY_B], the
+ * account its download row names, stays pending through A's drains, and is pushed by B's own drain.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class DownloadOwnerWriteTest {
+    private val rows = FakeUserDataDao()
+    private val downloadDao = mockk<DownloadDao>()
+    private val itemDao = mockk<ItemDao>()
+    private val apiClient = mockk<ApiClient>()
+    private val playStateApi = mockk<PlayStateApi>()
+    private val userLibraryApi = mockk<UserLibraryApi>()
+    private val itemsApi = mockk<ItemsApi>()
+    private val syncScheduler = mockk<UserDataSyncScheduler>(relaxUnitFun = true)
+    private val eventBus = UserDataEventBus()
+    private val transactionRunner = RecordingTransactionRunner()
+    private val clock = Clock.fixed(NOW, ZoneOffset.UTC)
+
+    private var current: SessionIdentity? = IDENTITY_A
+    private val sessionGate = mockk<SessionGate> { every { currentIdentity() } answers { current } }
+    private val sessionRepository =
+        mockk<SessionRepository> {
+            every { sessionState } answers {
+                MutableStateFlow(
+                    current?.let {
+                        SessionState.LoggedIn(
+                            serverId = it.serverId,
+                            userId = it.userId,
+                            userName = "casey",
+                            serverName = "test-server",
+                            serverVersion = "10.11.0",
+                        )
+                    } ?: SessionState.LoggedOut,
+                )
+            }
+        }
+    private val connectionState =
+        mockk<ConnectionStateProvider> { every { state } returns MutableStateFlow(ConnectionState.ONLINE) }
+
+    private val repository =
+        UserDataRepositoryImpl(
+            userDataDao = rows,
+            apiClient = apiClient,
+            sessionRepository = sessionRepository,
+            sessionGate = sessionGate,
+            eventBus = eventBus,
+            syncScheduler = syncScheduler,
+            connectionState = connectionState,
+            transactionRunner = transactionRunner,
+            downloadOwners = DownloadOwners(downloadDao, itemDao, CacheFixtures.mapper),
+            clock = clock,
+            ioDispatcher = UnconfinedTestDispatcher(),
+        )
+
+    private val syncer =
+        UserDataSyncer(
+            userDataDao = rows,
+            apiClient = apiClient,
+            sessionGate = sessionGate,
+            eventBus = eventBus,
+            clock = clock,
+            ioDispatcher = UnconfinedTestDispatcher(),
+        )
+
+    @BeforeEach
+    fun setUp() {
+        mockkStatic("org.jellyfin.sdk.api.client.extensions.ApiClientExtensionsKt")
+        every { apiClient.playStateApi } returns playStateApi
+        every { apiClient.userLibraryApi } returns userLibraryApi
+        every { apiClient.itemsApi } returns itemsApi
+        coEvery { downloadDao.get(any(), any()) } returns null
+        coEvery { downloadDao.get(SERVER_B, ITEM) } returns download(IDENTITY_B)
+        coEvery { itemDao.getItem(any(), any()) } returns null
+        coEvery { playStateApi.markPlayedItem(any(), any(), any()) } returns userDataResponse()
+        coEvery { playStateApi.markUnplayedItem(any(), any()) } returns userDataResponse()
+        coEvery { userLibraryApi.markFavoriteItem(any(), any()) } returns userDataResponse()
+        coEvery { userLibraryApi.unmarkFavoriteItem(any(), any()) } returns userDataResponse()
+        coEvery { itemsApi.updateItemUserData(any(), any(), any()) } returns userDataResponse()
+    }
+
+    @AfterEach
+    fun tearDown() = unmockkAll()
+
+    // ---- the write -----------------------------------------------------------------------------
+
+    @Test
+    fun `a position is filed under the account the download row names, pending, and sent nowhere`() =
+        runTest {
+            eventBus.changes.test {
+                val result = writePosition(POSITION)
+
+                result.shouldBeInstanceOf<AppResult.Success<UserData>>().value.playbackPositionTicks shouldBe POSITION
+                expectNoEvents()
+                cancelAndIgnoreRemainingEvents()
+            }
+
+            val row = rows.row(ITEM, IDENTITY_B).shouldNotBeNull()
+            row.serverId shouldBe SERVER_B
+            row.toBeSynced shouldBe true
+            row.playbackPositionTicks shouldBe POSITION
+            rows.row(ITEM, IDENTITY_A).shouldBeNull()
+            coVerify(exactly = 0) { itemsApi.updateItemUserData(any(), any(), any()) }
+            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+            verify(exactly = 0) { syncScheduler.enqueue() }
+        }
+
+    @Test
+    fun `watched and favourite are filed the same way`() =
+        runTest {
+            write(UserDataRepository.Write.Favorite(true))
+            write(UserDataRepository.Write.Played(true))
+
+            val row = rows.row(ITEM, IDENTITY_B).shouldNotBeNull()
+            row.isFavorite shouldBe true
+            row.played shouldBe true
+            row.lastPlayedDate shouldBe NOW
+            coVerify(exactly = 0) { userLibraryApi.markFavoriteItem(any(), any()) }
+            coVerify(exactly = 0) { playStateApi.markPlayedItem(any(), any(), any()) }
+        }
+
+    @Test
+    fun `no download of the item from that server refuses the write`() =
+        runTest {
+            coEvery { downloadDao.get(SERVER_B, ITEM) } returns null
+
+            val result = writePosition(POSITION)
+
+            result.shouldBeInstanceOf<AppResult.Failure>().error.shouldBeInstanceOf<AppError.NotFound>()
+            rows.all().shouldBeEmpty()
+        }
+
+    @Test
+    fun `the signed-in server's download of the same id is not the owner's`() =
+        runTest {
+            coEvery { downloadDao.get(IDENTITY_A.serverId, ITEM) } returns download(IDENTITY_A)
+            coEvery { downloadDao.get(SERVER_B, ITEM) } returns null
+
+            writePosition(POSITION).shouldBeInstanceOf<AppResult.Failure>()
+
+            rows.all().shouldBeEmpty()
+        }
+
+    @Test
+    fun `the owner is read inside the write's transaction`() =
+        runTest {
+            val depths = mutableListOf<Int>()
+            coEvery { downloadDao.get(SERVER_B, ITEM) } answers {
+                depths += transactionRunner.depth
+                download(IDENTITY_B)
+            }
+
+            writePosition(POSITION)
+
+            depths shouldBe listOf(1)
+            transactionRunner.opened shouldBe 1
+        }
+
+    @Test
+    fun `a first write starts from what the owner's server last said, so a favourite is not cleared`() =
+        runTest {
+            coEvery { itemDao.getItem(SERVER_B, ITEM) } returns
+                CacheFixtures.entity(
+                    CacheFixtures.movieDto(ITEM, "Arrival").copy(userData = serverData(isFavorite = true)),
+                    serverId = SERVER_B,
+                )
+
+            writePosition(POSITION)
+
+            val row = rows.row(ITEM, IDENTITY_B).shouldNotBeNull()
+            row.isFavorite shouldBe true
+            row.playbackPositionTicks shouldBe POSITION
+        }
+
+    @Test
+    fun `an owner row already on the device is edited, not replaced`() =
+        runTest {
+            rows.upsert(pendingRow(IDENTITY_B, ITEM).copy(isFavorite = true, toBeSynced = false))
+
+            writePosition(POSITION)
+
+            rows.row(ITEM, IDENTITY_B).shouldNotBeNull().isFavorite shouldBe true
+            coVerify(exactly = 0) { itemDao.getItem(any(), any()) }
+        }
+
+    // ---- the drain -----------------------------------------------------------------------------
+
+    @Test
+    fun `a row written for another account survives this account's drains and is pushed after a switch`() =
+        runTest {
+            writePosition(POSITION)
+            // A's own pending row, gone from A's server: the 404 abandons it and only it.
+            rows.upsert(pendingRow(IDENTITY_A, OTHER_ITEM))
+            coEvery { userLibraryApi.getItem(OTHER_ITEM, IDENTITY_A.userId) } throws InvalidStatusException(404)
+
+            syncer.sync(IDENTITY_A) shouldBe SyncOutcome.DRAINED
+
+            rows.row(OTHER_ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false
+            rows.row(ITEM, IDENTITY_B).shouldNotBeNull().toBeSynced shouldBe true
+            coVerify(exactly = 0) { userLibraryApi.getItem(ITEM, any()) }
+            coVerify(exactly = 0) { itemsApi.updateItemUserData(ITEM, any(), any()) }
+
+            current = IDENTITY_B
+            coEvery { userLibraryApi.getItem(ITEM, IDENTITY_B.userId) } returns
+                Response(
+                    content = BaseItemDto(id = ITEM, type = BaseItemKind.MOVIE, userData = serverData()),
+                    status = 200,
+                    headers = emptyMap(),
+                )
+            val pushed = slot<UpdateUserItemDataDto>()
+            coEvery { itemsApi.updateItemUserData(ITEM, IDENTITY_B.userId, capture(pushed)) } returns
+                userDataResponse()
+
+            syncer.sync(IDENTITY_B) shouldBe SyncOutcome.DRAINED
+
+            pushed.captured.playbackPositionTicks shouldBe POSITION
+            rows.row(ITEM, IDENTITY_B).shouldNotBeNull().toBeSynced shouldBe false
+        }
+
+    private suspend fun writePosition(ticks: Long) = write(UserDataRepository.Write.Position(ticks))
+
+    private suspend fun write(change: UserDataRepository.Write) =
+        repository.writeForDownloadOwner(SERVER_B.toString(), ITEM.toString(), change)
+
+    private fun download(owner: SessionIdentity) =
+        DownloadEntity(
+            itemId = ITEM,
+            serverId = owner.serverId,
+            userId = owner.userId,
+            status = DownloadStatus.DOWNLOADED,
+            directoryName = "Arrival",
+            itemName = "Arrival",
+            createdAt = NOW,
+            updatedAt = NOW,
+        )
+
+    private fun pendingRow(
+        owner: SessionIdentity,
+        itemId: UUID,
+    ) = UserDataEntity(
+        itemId = itemId,
+        userId = owner.userId,
+        serverId = owner.serverId,
+        playbackPositionTicks = 1L,
+        toBeSynced = true,
+        updatedAt = NOW.minusSeconds(60),
+    )
+
+    private fun serverData(isFavorite: Boolean = false) =
+        UserItemDataDto(
+            playbackPositionTicks = 0L,
+            playCount = 0,
+            isFavorite = isFavorite,
+            played = false,
+            key = "key",
+            itemId = ITEM,
+        )
+
+    private fun userDataResponse() = Response(content = serverData(), status = 200, headers = emptyMap())
+
+    private companion object {
+        val ITEM: UUID = uuid(1)
+        val OTHER_ITEM: UUID = uuid(2)
+        const val POSITION = 9_000_000_000L
+    }
+}
+
+/** `user_data` as its statements read it: keyed by item and user, the drain filtered by server and user. */
+private class FakeUserDataDao : UserDataDao {
+    private val table = mutableMapOf<Pair<UUID, UUID>, UserDataEntity>()
+
+    fun row(
+        itemId: UUID,
+        owner: SessionIdentity,
+    ): UserDataEntity? = table[itemId to owner.userId]
+
+    fun all(): List<UserDataEntity> = table.values.toList()
+
+    override suspend fun upsert(userData: UserDataEntity) {
+        table[userData.itemId to userData.userId] = userData
+    }
+
+    override suspend fun upsertAll(userData: List<UserDataEntity>) = userData.forEach { upsert(it) }
+
+    override suspend fun getPendingSyncIds(
+        itemIds: List<UUID>,
+        userId: UUID,
+    ): List<UUID> =
+        table.values
+            .filter { it.userId == userId && it.itemId in itemIds && it.toBeSynced }
+            .map { it.itemId }
+
+    override suspend fun getUserData(
+        itemId: UUID,
+        userId: UUID,
+    ): UserDataEntity? = table[itemId to userId]
+
+    override suspend fun getUserDataFor(
+        itemIds: List<UUID>,
+        userId: UUID,
+    ): List<UserDataEntity> = table.values.filter { it.userId == userId && it.itemId in itemIds }
+
+    override suspend fun getDownloadOwnersUserData(
+        serverId: UUID,
+        itemIds: List<UUID>,
+    ): List<UserDataEntity> = error("Not read by the write path")
+
+    override suspend fun getPendingSync(
+        serverId: UUID,
+        userId: UUID,
+    ): List<UserDataEntity> =
+        table.values
+            .filter { it.serverId == serverId && it.userId == userId && it.toBeSynced }
+            .sortedBy(UserDataEntity::updatedAt)
+
+    override suspend fun countPendingSync(
+        serverId: UUID,
+        userId: UUID,
+    ): Int = getPendingSync(serverId, userId).size
+
+    override suspend fun clearPendingSync(
+        itemId: UUID,
+        userId: UUID,
+        syncedAt: Instant,
+    ): Int {
+        val row = table[itemId to userId]?.takeIf { !it.updatedAt.isAfter(syncedAt) } ?: return 0
+        table[itemId to userId] = row.copy(toBeSynced = false)
+        return 1
+    }
+
+    override suspend fun deleteSynced(userId: UUID) = error("Not part of a write or a drain")
+}

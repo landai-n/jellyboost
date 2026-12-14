@@ -37,4 +37,38 @@ interface UserDataRepository {
         itemId: String,
         positionTicks: Long,
     ): AppResult<UserData>
+
+    /**
+     * [write] for the account that downloaded [itemId] from [serverId] — another server's download —
+     * rather than the signed-in one. The account is read from that download row, never from the
+     * session, and a missing row refuses the write with [dev.jellyboost.core.common.AppError.NotFound].
+     *
+     * Local only: the row is stored `toBeSynced = true` under that account, nothing is sent to any
+     * server, and nothing is published on [changes], which carries the signed-in account's state (item
+     * ids repeat across servers). The account's own drain pushes it the next time it is the active one.
+     * A first write starts from the download's cached item, so a field it does not touch keeps the
+     * value that server last gave.
+     */
+    suspend fun writeForDownloadOwner(
+        serverId: String,
+        itemId: String,
+        write: Write,
+    ): AppResult<UserData>
+
+    /** One of the three changes this repository makes, as a value. */
+    sealed interface Write {
+        /** [setPlayed]'s change, resume position cleared alike. */
+        data class Played(
+            val played: Boolean,
+        ) : Write
+
+        data class Favorite(
+            val favorite: Boolean,
+        ) : Write
+
+        /** In Jellyfin ticks. */
+        data class Position(
+            val positionTicks: Long,
+        ) : Write
+    }
 }

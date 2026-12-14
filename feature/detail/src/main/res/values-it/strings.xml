@@ -66,6 +66,8 @@
     <string name="detail_delete_download_dialog_title">Eliminare il download?</string>
     <string name="detail_delete_download_dialog_message">Questo lo rimuove da questo dispositivo. Puoi scaricarlo di nuovo in qualsiasi momento.</string>
     <string name="detail_delete_download_dialog_confirm">Elimina</string>
+    <string name="detail_delete_download_dialog_foreign">Appartiene a %1$s, quindi potrai scaricarlo di nuovo solo mentre hai effettuato l’accesso lì.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">Appartiene a un altro server, quindi potrai scaricarlo di nuovo solo mentre hai effettuato l’accesso lì.</string>
 
     <string name="detail_error_unknown">Si è verificato un errore durante il caricamento di questo elemento.</string>
 </resources>

@@ -7,6 +7,24 @@ import dev.jellyboost.core.database.entities.UserDataEntity
 import java.time.Instant
 import java.util.UUID
 
+/** Statements shared with the real-SQLite tests, which run them against the exported schema. */
+internal object UserDataSql {
+    const val DOWNLOAD_OWNERS_ROWS =
+        "SELECT user_data.* FROM user_data INNER JOIN downloads " +
+            "ON downloads.itemId = user_data.itemId AND downloads.userId = user_data.userId " +
+            "AND downloads.serverId = user_data.serverId " +
+            "WHERE downloads.serverId = :serverId AND user_data.itemId IN (:itemIds)"
+
+    const val DELETE_SYNCED = "DELETE FROM user_data WHERE userId = :userId AND toBeSynced = 0"
+
+    const val DELETE_SYNCED_OF_ITEMS =
+        "DELETE FROM user_data WHERE serverId = :serverId AND itemId IN (:itemIds) AND toBeSynced = 0"
+
+    const val PENDING_SYNC =
+        "SELECT * FROM user_data WHERE serverId = :serverId AND userId = :userId AND toBeSynced = 1 " +
+            "ORDER BY updatedAt ASC"
+}
+
 @Dao
 interface UserDataDao {
     @Upsert
@@ -51,13 +69,21 @@ interface UserDataDao {
     ): List<UserDataEntity>
 
     /**
+     * Another server's items as the account that downloaded each one left them: per item, the row of the
+     * user its `downloads` row names. An item with no download row of [serverId] (a series, a season)
+     * has no owner and answers nothing.
+     */
+    @Query(UserDataSql.DOWNLOAD_OWNERS_ROWS)
+    suspend fun getDownloadOwnersUserData(
+        serverId: UUID,
+        itemIds: List<UUID>,
+    ): List<UserDataEntity>
+
+    /**
      * One identity's rows only. Unfiltered, a drain pushed every account's pending rows at whichever server
      * the client happened to be pointed at, and that server's `404` then read as "the item is gone".
      */
-    @Query(
-        "SELECT * FROM user_data WHERE serverId = :serverId AND userId = :userId AND toBeSynced = 1 " +
-            "ORDER BY updatedAt ASC",
-    )
+    @Query(UserDataSql.PENDING_SYNC)
     suspend fun getPendingSync(
         serverId: UUID,
         userId: UUID,
@@ -90,6 +116,6 @@ interface UserDataDao {
      * change the server has not seen and must survive to be pushed when the account signs back in. (The
      * per-item version of the rule is `DownloadDao.deleteSyncedUserData`.)
      */
-    @Query("DELETE FROM user_data WHERE userId = :userId AND toBeSynced = 0")
+    @Query(UserDataSql.DELETE_SYNCED)
     suspend fun deleteSynced(userId: UUID)
 }

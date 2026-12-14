@@ -12,7 +12,9 @@ import dev.jellyboost.core.common.syncplay.SyncPlayGroupHandle
 import dev.jellyboost.core.common.syncplay.SyncPlaySession
 import dev.jellyboost.data.ConnectivityRefresher
 import dev.jellyboost.data.JellyfinRepository
+import dev.jellyboost.data.downloads.DownloadProvenanceRepository
 import dev.jellyboost.data.downloads.DownloadRepository
+import dev.jellyboost.data.downloads.DownloadServers
 import dev.jellyboost.data.userdata.UserDataChange
 import dev.jellyboost.data.userdata.UserDataRepository
 import io.mockk.coEvery
@@ -55,6 +57,13 @@ internal abstract class ItemDetailViewModelFixture {
         JellyfinRepository.LocalCopies { serverId ->
             localServers += serverId
             local
+        }
+
+    /** The servers the device knows, as the foreign page's delete dialog names its owner. */
+    protected val downloadServers = MutableStateFlow(DownloadServers())
+    protected val provenance =
+        mockk<DownloadProvenanceRepository> {
+            every { observe() } returns downloadServers
         }
 
     protected val connectivityChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -126,6 +135,7 @@ internal abstract class ItemDetailViewModelFixture {
                 ),
             prune = prune,
             localCopies = localCopies,
+            provenance = provenance,
         )
 
     protected fun givenSeasonWithEpisodes() {

@@ -52,7 +52,7 @@ internal class MusicStreamResolver
                     playMethod = PlayMethod.DIRECT_PLAY,
                     mediaSourceId = downloaded.mediaSourceId,
                     runTimeTicks = downloaded.runTimeTicks,
-                    foreign = downloaded.foreign,
+                    ownerServerId = owner.takeIf { downloaded.foreign },
                 )
             }
 
@@ -134,8 +134,8 @@ internal data class MusicStream(
     val playMethod: PlayMethod,
     val mediaSourceId: String,
     val runTimeTicks: Long,
-    /** Another server's download: see `PlaybackReporter.isForeignDownload`. */
-    val foreign: Boolean = false,
+    /** The server another server's download belongs to; `null` otherwise. See `PlaybackReporter.isForeignDownload`. */
+    val ownerServerId: UUID? = null,
 ) {
     /** `true` for a downloaded file: nothing to report, nothing to tear down. */
     val isLocal: Boolean get() = playSessionId == null

@@ -71,6 +71,8 @@
     <string name="detail_delete_download_dialog_title">பதிவிறக்கத்தை நீக்கவா?</string>
     <string name="detail_delete_download_dialog_message">இது இதை இந்தச் சாதனத்திலிருந்து அகற்றும். எப்போது வேண்டுமானாலும் மீண்டும் பதிவிறக்கலாம்.</string>
     <string name="detail_delete_download_dialog_confirm">நீக்கு</string>
+    <string name="detail_delete_download_dialog_foreign">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="detail_delete_download_dialog_foreign_unknown">It belongs to another server, so you can download it again only while signed in there.</string>
 
     <string name="detail_error_unknown">இந்த உருப்படியை ஏற்றுவதில் ஏதோ தவறு நடந்தது.</string>
 </resources>

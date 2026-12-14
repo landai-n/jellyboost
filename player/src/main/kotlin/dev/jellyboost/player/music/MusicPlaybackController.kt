@@ -687,7 +687,7 @@ internal class MusicPlaybackController
                 playMethod = playMethod,
                 playSessionId = playSessionId,
                 runTimeTicks = runTimeTicks,
-                foreign = foreign,
+                ownerServerId = ownerServerId,
             )
 
         private companion object {

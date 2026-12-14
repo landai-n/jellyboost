@@ -44,14 +44,25 @@ data class ItemDetailUiState(
     val showDeleteConfirmation: Boolean = false,
     /** Set when the page shows another server's download from this device's copy of it. */
     val ownerServerId: String? = null,
+    /** [ownerServerId]'s name, for the delete dialog; `null` when unknown. */
+    val ownerServerName: String? = null,
 ) {
     val isLoaded: Boolean get() = !isLoading && item != null
 
-    /** Every action that asks or writes to a server is absent; only Play (from disk) and Remove remain. */
+    /**
+     * Every action that asks a server is absent; Play (from disk), Remove, and watched and favourite for the
+     * account that downloaded it remain.
+     */
     val isForeign: Boolean get() = ownerServerId != null
 
     /** Episode long-press enters batch selection, whose actions all write to the signed-in server. */
     val offersSelection: Boolean get() = !isForeign
+
+    /**
+     * Watched and the favourite heart. A foreign series or season has no download row of its own to name the
+     * account they would be written for, so they are absent there.
+     */
+    val offersWatchState: Boolean get() = !isForeign || !isDownloadContainer
 
     /**
      * A series or season is a container: Play must resolve to an episode. A season falls back to its

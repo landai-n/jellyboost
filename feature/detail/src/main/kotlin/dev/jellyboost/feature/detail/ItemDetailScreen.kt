@@ -138,7 +138,7 @@ fun ItemDetailScreen(
             isSelecting = isSelecting,
             selection = selectionState,
             favorite = state.item?.userData?.isFavorite,
-            showFavorite = state.item != null && layout != DetailLayout.WIDE && !state.isForeign,
+            showFavorite = state.item != null && layout != DetailLayout.WIDE && state.offersWatchState,
             onSelection = viewModel::onSelection,
             onBack = onBack,
             onHome = onHome,
@@ -153,6 +153,8 @@ fun ItemDetailScreen(
 
         if (state.showDeleteConfirmation) {
             DeleteDownloadDialog(
+                foreign = state.isForeign,
+                ownerServerName = state.ownerServerName,
                 onDismiss = viewModel::dismissDeleteConfirmation,
                 onConfirm = viewModel::confirmDeleteDownload,
             )
@@ -170,21 +172,33 @@ private fun detailActions(
     viewModel: ItemDetailViewModel,
 ): DetailActionHandlers =
     if (state.isForeign) {
-        foreignActions(state, viewModel)
+        foreignActions(
+            state = state,
+            onPlay = viewModel::onPlay,
+            onDownload = viewModel::onDownloadClick,
+            onToggleWatched = viewModel::toggleWatched,
+            onToggleFavorite = viewModel::toggleFavorite,
+        )
     } else {
         signedInActions(state, activeGroup, viewModel)
     }
 
-/** Another server's download: Play from disk, and Remove once it is finished; nothing that asks a server. */
+/**
+ * Another server's download: Play from disk, Remove once it is finished, and watched and favourite for the
+ * account that downloaded it; nothing that asks a server.
+ */
 internal fun foreignActions(
     state: ItemDetailUiState,
-    viewModel: ItemDetailViewModel,
+    onPlay: (JellyfinItem) -> Unit,
+    onDownload: () -> Unit,
+    onToggleWatched: () -> Unit,
+    onToggleFavorite: () -> Unit,
 ): DetailActionHandlers =
     DetailActionHandlers(
-        onPlay = { state.playTarget?.let(viewModel::onPlay) },
-        onDownload = viewModel::onDownloadClick.takeIf { state.downloadState is DownloadState.Downloaded },
-        onToggleWatched = null,
-        onToggleFavorite = null,
+        onPlay = { state.playTarget?.let(onPlay) },
+        onDownload = onDownload.takeIf { state.downloadState is DownloadState.Downloaded },
+        onToggleWatched = onToggleWatched.takeIf { state.offersWatchState },
+        onToggleFavorite = onToggleFavorite.takeIf { state.offersWatchState },
     )
 
 private fun signedInActions(
@@ -361,14 +375,24 @@ private fun SelectionOverlay(
     )
 }
 
+/** @param foreign adds where the download can be fetched again, naming [ownerServerName] when known. */
 @Composable
 private fun DeleteDownloadDialog(
+    foreign: Boolean,
+    ownerServerName: String?,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
+    val message = stringResource(R.string.detail_delete_download_dialog_message)
+    val belongs =
+        when {
+            !foreign -> null
+            ownerServerName != null -> stringResource(R.string.detail_delete_download_dialog_foreign, ownerServerName)
+            else -> stringResource(R.string.detail_delete_download_dialog_foreign_unknown)
+        }
     ConfirmDialog(
         title = stringResource(R.string.detail_delete_download_dialog_title),
-        text = stringResource(R.string.detail_delete_download_dialog_message),
+        text = belongs?.let { "$message\n\n$it" } ?: message,
         confirmLabel = stringResource(R.string.detail_delete_download_dialog_confirm),
         onConfirm = onConfirm,
         onDismiss = onDismiss,

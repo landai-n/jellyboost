@@ -103,7 +103,25 @@ sync).** Conflicts were the 1.8→1.9 user-data call names only. Main's sender a
 took the renames (`userDataApi` for played/favourite/full-state writes, `libraryApi.getItem` for
 the pre-push read), and main's docs wording was kept with the new names. Gate green on the rebased
 tree: 4,189 unit tests re-run, 0 failures; all 8 guardrails ok. The device walk below predates the
-rebase. Re-walk the user-data sync on the merged build: offline heart/watched, then reconnect.
+rebase, apart from the user-data sync re-walk next.
+
+**User-data sync re-walk (test tablet, rebased build `8d199e04`, 2026-12-14, 12.4 staging copy):**
+upgraded in place over the v16 database, which migrated to v21. The item is the signed-in server's
+own download, and offline means the tablet's Wi-Fi is off. Every request went to staging.
+
+| # | Offline change, then reconnect | Queued fields | Requests on reconnect | Server afterwards (fresh read) | Result |
+|---|---|---|---|---|---|
+| 1 | Heart + watched set online, then 25 s offline play | position | `GET /Items/{id}`, then one position `POST …/UserData`; no `DELETE` | watched and favourite kept (also left Latest) | PASS |
+| 2 | Heart removed | favourite | `GET`, `DELETE /UserFavoriteItems`, `POST …/UserData` | unfavourited, watched kept | PASS |
+| 3 | Marked unwatched | played | `GET`, `DELETE /UserPlayedItems`, `POST …/UserData` | unwatched | PASS |
+| 3b | Heart set online, then marked watched offline | played + position | `GET`, `POST /UserPlayedItems`, `POST …/UserData`; no favourite request | watched, favourite kept | PASS |
+
+This morning's walk had a short offline play push `DELETE /UserPlayedItems` and `DELETE
+/UserFavoriteItems` on reconnect. That no longer happens. Online taps send one request each (no
+full-state push), and progress saves while continuously online skip the read. Not walked: a change
+from a second client while this device is offline (needs another signed-in client); unit tests
+cover it. The app's pre-walk database and prefs were restored afterwards (live's address, no walk
+rows).
 
 **Device walk (test tablet, build `7ab5bf5d`, 2026-12-14, against the dev server's 12.4 staging
 copy; upgraded in place over a main build, the saved admin session restored):**

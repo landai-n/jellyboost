@@ -296,7 +296,7 @@ internal class FakeUserDataDao : UserDataDao {
         syncedAt: Instant,
     ): Int {
         val row = table[itemId to userId]?.takeIf { !it.updatedAt.isAfter(syncedAt) } ?: return 0
-        table[itemId to userId] = row.copy(toBeSynced = false, dirtyFields = 0)
+        table[itemId to userId] = row.copy(toBeSynced = false, dirtyFields = 0, syncFailures = 0, syncRetryAfter = null)
         return 1
     }
 
@@ -314,7 +314,7 @@ internal class FakeUserDataDao : UserDataDao {
         lastPlayedDate: Instant?,
         takeLastPlayed: Boolean,
     ): Int {
-        val row = table[itemId to userId] ?: return 0
+        val row = table[itemId to userId]?.takeIf { it.dirtyFields != 0 } ?: return 0
         table[itemId to userId] =
             row.settledAs(
                 owed = owed,
@@ -323,6 +323,18 @@ internal class FakeUserDataDao : UserDataDao {
                 server = ServerUserData(played, isFavorite, positionTicks, lastPlayedDate),
                 takeLastPlayed = takeLastPlayed,
             )
+        return 1
+    }
+
+    override suspend fun recordSyncFailure(
+        itemId: UUID,
+        userId: UUID,
+        readAt: Instant,
+        limit: Int,
+        retryAfter: Instant,
+    ): Int {
+        val row = table[itemId to userId]?.takeIf { it.updatedAt == readAt && it.toBeSynced } ?: return 0
+        table[itemId to userId] = row.failedOnce(limit, retryAfter)
         return 1
     }
 
@@ -366,5 +378,17 @@ internal fun UserDataEntity.settledAs(
         lastPlayedDate = if (takeLastPlayed && positionUnwritten) server.lastPlayedDate else lastPlayedDate,
         dirtyFields = mask,
         toBeSynced = mask != 0,
+        syncFailures = 0,
+        syncRetryAfter = null,
     )
 }
+
+/** `UserDataSql.RECORD_SYNC_FAILURE` on one row, its guard already passed. */
+internal fun UserDataEntity.failedOnce(
+    limit: Int,
+    retryAfter: Instant,
+): UserDataEntity =
+    copy(
+        syncFailures = syncFailures + 1,
+        syncRetryAfter = if (syncFailures + 1 >= limit) retryAfter else syncRetryAfter,
+    )

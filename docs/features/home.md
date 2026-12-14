@@ -124,7 +124,8 @@ to is never the screen they left. None of them shows a spinner or touches `isRef
 
 | Signal | Source | Effect |
 |---|---|---|
-| `UserDataEventBus` | any watched/favourite/position write in the app | patch the cards in place, and re-fetch the two rows whose *membership* depends on watched state — skipping either if the configured layout hides it |
+| `UserDataEventBus.changes` | any watched/favourite/position write in the app | patch the cards in place |
+| `UserDataEventBus.synced` | a sender run that settled a played state with the server | re-fetch the two rows whose *membership* depends on watched state — skipping either if the configured layout hides it |
 | `DownloadRepository.observeStates()` | the download engine | re-stamp every card's badge |
 | `ConnectivityRefresher.connectivityChanged` | both online↔offline edges | full reload — the other source answers now |
 
@@ -137,14 +138,16 @@ screen under that exact id, cannot express on its own. `HomeViewModel` handles i
 - **Instant, request-free:** `HomeUiState.withUserData` evicts an item from those two rows when the
   change says it is played (elsewhere — *Latest* — it patches as before). Marking a movie watched
   makes it leave *Continue watching* in the same frame, offline included.
-- **Debounced silent refresh:** a change whose `played` flipped — or one for an item no row shows,
-  which is exactly what *Mark watched* on a **series or season** page publishes — queues a
-  re-fetch of `getResumeItems()` + `getNextUp()`, 1.5 s after the last such change. That is what
-  advances *Next up* to the following episode, brings an un-marked item back, and fixes the rows
-  after a container toggle; the debounce turns "mark a season watched" (one write per episode) into
-  one pair of requests. Online only, and a row whose call fails keeps what it had.
+- **Debounced silent refresh, once the server holds it:** a sender run that settled a played state
+  (`UserDataEventBus.synced`, any item — *Mark watched* on a **series or season** page included)
+  queues a re-fetch of `getResumeItems()` + `getNextUp()`, 1.5 s after the last such announcement. A
+  local write alone does not: writes only reach the device, and a 40-item batch is still being sent
+  when its last write lands, so rows fetched then would come back stale and a series could vanish
+  from *Next up*. The refresh advances *Next up* to the following episode, brings an un-marked item
+  back, and fixes the rows after a container toggle; the debounce turns a season's worth of writes
+  into one pair of requests. Online only, and a row whose call fails keeps what it had.
 
-Position-only writes deliberately do **not** trigger it (`PlaybackReporter` writes one every five
+Settled positions deliberately do **not** trigger it (`PlaybackReporter` writes one every five
 seconds); the played flag it sets when playback finishes does. Local changes are re-applied on top
 of whatever the refresh fetches, so a read cannot overtake its own write — see
 `docs/features/user-data.md` and DECISIONS.md, 2026-07-29.

@@ -46,6 +46,16 @@ interface UserDataRepository {
     ): AppResult<UserData>
 
     /**
+     * [setPosition] for a position the signed-in server already holds, because the stop report that carried it
+     * was accepted: stored and published, but not owed. Pushing it as well would undo what the server decided on
+     * that report — past its resume threshold, the item is marked played and its resume position cleared.
+     */
+    suspend fun setReportedPosition(
+        itemId: String,
+        positionTicks: Long,
+    ): AppResult<UserData>
+
+    /**
      * [write] for the account that downloaded [itemId] from [serverId] — another server's download —
      * rather than the signed-in one. The account is read from that download row, never from the
      * session, and a missing row refuses the write with [dev.jellyboost.core.common.AppError.NotFound].

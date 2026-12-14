@@ -57,6 +57,32 @@ class UserDataEventBus
             mutableChanges.tryEmit(change)
         }
 
+        /**
+         * Items whose played state or position a sender run has just settled with [serverId]'s server for
+         * [userId]: pushed, or taken from the server. Server-derived membership (*Next up*, *Continue watching*)
+         * is current from here on, which it is not while the change was only written on the device.
+         */
+        data class Synced(
+            val serverId: UUID,
+            val userId: UUID,
+            val playedItemIds: Set<String>,
+            val positionItemIds: Set<String>,
+        )
+
+        private val mutableSynced =
+            MutableSharedFlow<Synced>(
+                replay = 0,
+                extraBufferCapacity = CHANGE_BUFFER,
+                onBufferOverflow = BufferOverflow.DROP_OLDEST,
+            )
+
+        /** One per sender run that settled a played state or a position, in run order. */
+        val synced: SharedFlow<Synced> = mutableSynced.asSharedFlow()
+
+        fun emitSynced(synced: Synced) {
+            mutableSynced.tryEmit(synced)
+        }
+
         /** [emit]'s counterpart for [downloadOwnerChanges]. */
         fun emitForDownloadOwner(
             serverId: UUID,

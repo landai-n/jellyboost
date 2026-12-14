@@ -57,6 +57,7 @@ class PlaybackReporterIntroTest {
         every { api.deviceId } returns "device-1"
         every { connectionState.state } returns MutableStateFlow(ConnectionState.ONLINE)
         coEvery { userDataRepository.setPosition(any(), any()) } returns AppResult.Success(UserData())
+        coEvery { userDataRepository.setReportedPosition(any(), any()) } returns AppResult.Success(UserData())
         coEvery { userDataRepository.setPlayed(any(), any()) } returns AppResult.Success(UserData())
     }
 
@@ -251,7 +252,7 @@ class PlaybackReporterIntroTest {
                 api.reportPlaybackStopped(match { it.itemId == film.itemId && it.positionTicks == 200_000_000L })
             }
             coVerify(exactly = 1) { api.stopEncodingProcess("device-1", "film") }
-            coVerify(exactly = 1) { userDataRepository.setPosition(film.itemId.toString(), 200_000_000L) }
+            coVerify(exactly = 1) { userDataRepository.setReportedPosition(film.itemId.toString(), 200_000_000L) }
             coVerify(exactly = 0) { api.reportPlaybackStart(any()) }
         }
 

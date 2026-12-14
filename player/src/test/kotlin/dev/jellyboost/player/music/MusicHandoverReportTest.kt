@@ -42,6 +42,7 @@ class MusicHandoverReportTest {
         coEvery { api.reportPlaybackStart(capture(starts)) } returns Unit
         coEvery { api.reportPlaybackStopped(capture(stops)) } returns Unit
         coEvery { userData.setPosition(any(), any()) } returns AppResult.Success(UserData())
+        coEvery { userData.setReportedPosition(any(), any()) } returns AppResult.Success(UserData())
         coEvery { userData.setPlayed(any(), any()) } returns AppResult.Success(UserData())
     }
 

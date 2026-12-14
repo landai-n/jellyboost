@@ -21,7 +21,7 @@ internal object UserDataSql {
         "DELETE FROM user_data WHERE serverId = :serverId AND itemId IN (:itemIds) AND toBeSynced = 0"
 
     const val CLEAR_PENDING =
-        "UPDATE user_data SET toBeSynced = 0, dirtyFields = 0 " +
+        "UPDATE user_data SET toBeSynced = 0, dirtyFields = 0, syncFailures = 0, syncRetryAfter = NULL " +
             "WHERE itemId = :itemId AND userId = :userId AND updatedAt <= :syncedAt"
 
     /** The fields this device has not written since the sender read the row: their stamps are still the ones read. */
@@ -43,9 +43,15 @@ internal object UserDataSql {
             "lastPlayedDate = CASE WHEN :takeLastPlayed " +
             "AND playStateChangedAt IS :playStateAt THEN :lastPlayedDate ELSE lastPlayedDate END, " +
             "toBeSynced = CASE WHEN (dirtyFields & ~$SETTLED) = 0 THEN 0 ELSE 1 END, " +
-            "dirtyFields = (dirtyFields & ~$SETTLED) " +
+            "dirtyFields = (dirtyFields & ~$SETTLED), syncFailures = 0, syncRetryAfter = NULL " +
             // A row from before the mask is settled whole, by CLEAR_PENDING, never field by field.
             "WHERE itemId = :itemId AND userId = :userId AND dirtyFields != 0"
+
+    /** Guarded on the `updatedAt` the sender read: a row written since starts its count afresh. */
+    const val RECORD_SYNC_FAILURE =
+        "UPDATE user_data SET syncFailures = syncFailures + 1, " +
+            "syncRetryAfter = CASE WHEN syncFailures + 1 >= :limit THEN :retryAfter ELSE syncRetryAfter END " +
+            "WHERE itemId = :itemId AND userId = :userId AND updatedAt = :readAt AND toBeSynced = 1"
 
     const val PENDING_SYNC =
         "SELECT * FROM user_data WHERE serverId = :serverId AND userId = :userId AND toBeSynced = 1 " +
@@ -136,13 +142,29 @@ interface UserDataDao {
     ): Int
 
     /**
+     * One more run in which the server answered this row's request with an error about the item; once that makes
+     * [limit] in a row, the sender leaves it until [retryAfter]. Nothing is recorded against a row written since
+     * [readAt], the `updatedAt` the sender read.
+     *
+     * @return the number of rows matched.
+     */
+    @Query(UserDataSql.RECORD_SYNC_FAILURE)
+    suspend fun recordSyncFailure(
+        itemId: UUID,
+        userId: UUID,
+        readAt: Instant,
+        limit: Int,
+        retryAfter: Instant,
+    ): Int
+
+    /**
      * The sender's settle of a row it has just reconciled, in one statement. [owed] is the row's mask as read and
      * [playedAt], [playStateAt] (the position's stamp) and [favoriteAt] its stamps as read. Every owed field this
      * device has not written since — its stamp unchanged — leaves the mask, whether it was pushed or lost to the
      * server; the flag clears once nothing is left owed. Every field in [taken] (the ones the server's state was
      * kept for) that has not been written since gets the server's value written back, and so does
      * `lastPlayedDate` when [takeLastPlayed]. A field written since keeps its newer local value and stays owed.
-     * A row written before the mask existed is not touched.
+     * A row written before the mask existed is not touched. A settled row's failure count starts again.
      *
      * @return the number of rows matched.
      */

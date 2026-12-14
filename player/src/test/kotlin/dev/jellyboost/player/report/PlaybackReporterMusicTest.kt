@@ -27,6 +27,7 @@ import org.jellyfin.sdk.model.api.PlaybackStopInfo
 import org.jellyfin.sdk.model.api.RepeatMode
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.io.IOException
 import java.util.UUID
 
 /**
@@ -48,6 +49,7 @@ class PlaybackReporterMusicTest {
         every { api.deviceId } returns "device-1"
         every { connectionState.state } returns state
         coEvery { userDataRepository.setPosition(any(), any()) } returns AppResult.Success(UserData())
+        coEvery { userDataRepository.setReportedPosition(any(), any()) } returns AppResult.Success(UserData())
         coEvery { userDataRepository.setPlayed(any(), any()) } returns AppResult.Success(UserData())
     }
 
@@ -111,8 +113,20 @@ class PlaybackReporterMusicTest {
         runTest {
             reporter().reportMusicStop(target(), positionTicks = 300_000_000L, hasEnded = false)
 
-            coVerify(exactly = 1) { userDataRepository.setPosition(ITEM_ID.toString(), 300_000_000L) }
+            coVerify(exactly = 1) { userDataRepository.setReportedPosition(ITEM_ID.toString(), 300_000_000L) }
+            coVerify(exactly = 0) { userDataRepository.setPosition(any(), any()) }
             coVerify(exactly = 0) { userDataRepository.setPlayed(any(), any()) }
+        }
+
+    @Test
+    fun `a track whose stop report the server never took still owes its position`() =
+        runTest {
+            coEvery { api.reportPlaybackStopped(any()) } throws IOException("unreachable")
+
+            reporter().reportMusicStop(target(), positionTicks = 300_000_000L, hasEnded = false)
+
+            coVerify(exactly = 1) { userDataRepository.setPosition(ITEM_ID.toString(), 300_000_000L) }
+            coVerify(exactly = 0) { userDataRepository.setReportedPosition(any(), any()) }
         }
 
     @Test

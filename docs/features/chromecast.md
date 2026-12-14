@@ -373,8 +373,9 @@ the first reconnect on (`rememberCastStatusIsLive`), so the return to "Casting t
 too.
 
 What the `POST /UserItems/{id}/UserData` after every progress tick is: `PlaybackReporter.reportProgress`
-also calls `UserDataRepository.setPosition`, which writes the local row (`toBeSynced`) and immediately
-pushes the whole row (`pushFullState`: position, played, favourite, last played) to the server. It writes
+also calls `UserDataRepository.setPosition`, which writes the local row (`toBeSynced`) and signals
+`UserDataSyncer`, the one sender, which pushes the position with the item's full state (position, played,
+favourite, last played) at once while online. It writes
 whatever position the tick carried, so a zero tick wrote zero twice, once as progress and once as user
 data. Vetted ticks never carry that zero now, and a home reopen starts at the last valid position, so
 its own ticks carry that position.

@@ -341,6 +341,75 @@ class UserDataRepositoryImplTest {
 
     // ---- one identity's rows -------------------------------------------------------------------
 
+    // ---- a position the server already holds ------------------------------------------------------
+
+    @Test
+    fun `a position a stop report carried is stored and published, owed nothing and sent nowhere`() =
+        runTest {
+            coEvery { userDataDao.getUserData(any(), any()) } returns storedRow(isFavorite = true)
+            val stored = slot<UserDataEntity>()
+            coEvery { userDataDao.upsert(capture(stored)) } just Runs
+
+            eventBus.changes.test {
+                repository.setReportedPosition(itemId, positionTicks = 8L)
+
+                awaitItem().userData.playbackPositionTicks shouldBe 8L
+                cancelAndIgnoreRemainingEvents()
+            }
+
+            stored.captured.playbackPositionTicks shouldBe 8L
+            stored.captured.toBeSynced shouldBe false
+            stored.captured.dirtyFields shouldBe 0
+            stored.captured.playStateChangedAt shouldBe now
+            verify(exactly = 0) { sender.requestSync(any()) }
+        }
+
+    @Test
+    fun `a reported position clears a tick still owed and keeps the other fields owed`() =
+        runTest {
+            coEvery { userDataDao.getUserData(any(), any()) } returns
+                storedRow().copy(toBeSynced = true, dirtyFields = UserDataEntity.POSITION or UserDataEntity.FAVORITE)
+            val stored = slot<UserDataEntity>()
+            coEvery { userDataDao.upsert(capture(stored)) } just Runs
+
+            repository.setReportedPosition(itemId, positionTicks = 8L)
+
+            stored.captured.dirtyFields shouldBe UserDataEntity.FAVORITE
+            stored.captured.toBeSynced shouldBe true
+        }
+
+    @Test
+    fun `a reported position on a row pending since before the mask leaves it pending whole`() =
+        runTest {
+            coEvery { userDataDao.getUserData(any(), any()) } returns storedRow().copy(toBeSynced = true)
+            val stored = slot<UserDataEntity>()
+            coEvery { userDataDao.upsert(capture(stored)) } just Runs
+
+            repository.setReportedPosition(itemId, positionTicks = 8L)
+
+            stored.captured.dirtyFields shouldBe 0
+            stored.captured.toBeSynced shouldBe true
+        }
+
+    @Test
+    fun `a write starts the row's failure count afresh`() =
+        runTest {
+            coEvery { userDataDao.getUserData(any(), any()) } returns
+                storedRow().copy(
+                    toBeSynced = true,
+                    dirtyFields = UserDataEntity.FAVORITE,
+                    syncFailures = 3,
+                    syncRetryAfter = now,
+                )
+            val stored = slot<UserDataEntity>()
+            coEvery { userDataDao.upsert(capture(stored)) } just Runs
+
+            repository.setFavorite(itemId, favorite = true)
+
+            stored.captured.syncFailures shouldBe 0
+            stored.captured.syncRetryAfter shouldBe null
+        }
+
     @Test
     fun `a write is stamped with the server of whoever is signed in`() =
         runTest {

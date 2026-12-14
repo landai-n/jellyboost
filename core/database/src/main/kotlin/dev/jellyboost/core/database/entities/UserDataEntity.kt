@@ -26,6 +26,9 @@ import java.util.UUID
  * @property playedChangedAt when this device last wrote [PLAYED], and [favoriteChangedAt] when it last wrote
  *   [FAVORITE] (v19): a push of a field is settled only while that field's stamp is still the one pushed, so a
  *   field written again since — even back to the value sent — stays owed.
+ * @property syncFailures how many runs in a row the server answered this row's request with an error about the
+ *   item (v20), and [syncRetryAfter] until when the sender leaves it be once that reaches its limit. A local write
+ *   or a settle resets both.
  * @property serverId the server [userId] belongs to. Not part of the key — a user id is a random GUID, so
  *   it already names its server — but the pending drain filters on it: a row may only ever be pushed to the
  *   server it was written against.
@@ -56,6 +59,9 @@ data class UserDataEntity(
     val playStateChangedAt: Instant? = null,
     val playedChangedAt: Instant? = null,
     val favoriteChangedAt: Instant? = null,
+    @ColumnInfo(defaultValue = "0")
+    val syncFailures: Int = 0,
+    val syncRetryAfter: Instant? = null,
 ) {
     companion object {
         const val PLAYED = 1

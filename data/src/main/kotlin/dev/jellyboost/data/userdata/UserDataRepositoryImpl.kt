@@ -77,6 +77,11 @@ internal class UserDataRepositoryImpl
             positionTicks: Long,
         ): AppResult<UserData> = write(itemId, UserDataRepository.Write.Position(positionTicks))
 
+        override suspend fun setReportedPosition(
+            itemId: String,
+            positionTicks: Long,
+        ): AppResult<UserData> = write(itemId, UserDataRepository.Write.Position(positionTicks), reported = true)
+
         override suspend fun writeForDownloadOwner(
             serverId: String,
             itemId: String,
@@ -113,19 +118,20 @@ internal class UserDataRepositoryImpl
         private suspend fun write(
             itemId: String,
             change: UserDataRepository.Write,
+            reported: Boolean = false,
         ): AppResult<UserData> {
             val owner = currentIdentity() ?: return AppResult.Failure(AppError.Unauthorized())
             val id = itemId.toUuidOrNull() ?: return AppResult.Failure(AppError.NotFound(itemId))
 
             val stored =
-                when (val result = storeLocally(id, owner = { owner }, change = change)) {
+                when (val result = storeLocally(id, owner = { owner }, change = change, reported = reported)) {
                     is AppResult.Failure -> return result
                     is AppResult.Success -> result.value
                     null -> return AppResult.Failure(AppError.Unauthorized())
                 }
 
             eventBus.emit(UserDataChange(itemId = itemId, userData = stored.toDomain()))
-            sender.requestSync(writtenFor = owner)
+            if (!reported) sender.requestSync(writtenFor = owner)
 
             return AppResult.Success(stored.toDomain())
         }
@@ -140,6 +146,19 @@ internal class UserDataRepositoryImpl
                 dirtyFields == 0 -> 0
                 else -> dirtyFields or change.fields
             }
+
+        /**
+         * A change the server already holds, from the report that carried it: [change]'s fields leave what the row
+         * owes rather than join it. A row pending since before the mask owes an unknown set and stays pending whole.
+         */
+        private fun UserDataEntity.reportedOver(
+            current: UserDataEntity,
+            change: UserDataRepository.Write,
+        ): UserDataEntity {
+            if (current.toBeSynced && current.dirtyFields == 0) return this
+            val owed = if (current.toBeSynced) current.dirtyFields and change.fields.inv() else 0
+            return copy(dirtyFields = owed, toBeSynced = owed != 0)
+        }
 
         private fun UserDataRepository.Write.applyTo(current: UserDataEntity): UserDataEntity =
             when (this) {
@@ -175,6 +194,7 @@ internal class UserDataRepositoryImpl
             owner: suspend () -> SessionIdentity?,
             seed: suspend (SessionIdentity) -> UserDataEntity? = { null },
             change: UserDataRepository.Write,
+            reported: Boolean = false,
         ): AppResult<UserDataEntity>? =
             withContext(ioDispatcher) {
                 try {
@@ -197,7 +217,10 @@ internal class UserDataRepositoryImpl
                                     toBeSynced = true,
                                     updatedAt = clock.instant(),
                                     dirtyFields = current.dirtyFieldsAfter(change),
-                                ).stampedFor(change.fields, clock.instant())
+                                    syncFailures = 0,
+                                    syncRetryAfter = null,
+                                ).let { next -> if (reported) next.reportedOver(current, change) else next }
+                                .stampedFor(change.fields, clock.instant())
                                 .also { userDataDao.upsert(it) }
                         }
                     next?.let { AppResult.Success(it) }

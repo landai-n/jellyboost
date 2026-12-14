@@ -81,6 +81,7 @@ class HomeViewModel
         init {
             load(isRefresh = false)
             observeUserDataChanges()
+            observeSyncedPlayStates()
             observeMembershipRefreshRequests()
             observeDownloadStates()
             observeConnectivityChanges()
@@ -100,43 +101,31 @@ class HomeViewModel
             }
         }
 
-        /**
-         * A patch is never a refetch. What a patch cannot express — which episode replaces a watched
-         * one in *Next up*, an item returning after being un-marked, *Mark watched* on a series
-         * whose id no row contains — queues a debounced [refreshMembershipRows] pass instead.
-         */
+        /** A patch is never a refetch: the rows change in place, in the frame the write lands. */
         private fun observeUserDataChanges() {
             viewModelScope.launch {
                 userDataEvents.changes.collect { change ->
-                    val previous = knownUserData[change.itemId] ?: currentUserData(change.itemId)
                     knownUserData[change.itemId] = change.userData
                     _uiState.update { it.withUserData(change.itemId, change.userData) }
-                    if (movesRowMembership(previous, change.userData)) {
-                        membershipRefreshRequests.tryEmit(Unit)
-                    }
                 }
             }
         }
 
         /**
-         * Position is deliberately excluded even though it reorders *Continue watching*:
-         * `PlaybackReporter` writes one every five seconds, which would turn the debounce into a
-         * poll for the length of a film. A [previous] of `null` counts as a possible move — that is
-         * the series or season whose *Mark watched* changed the episodes in the rows.
+         * What a patch cannot express — which episode replaces a watched one in *Next up*, an item returning
+         * after being un-marked, *Mark watched* on a series whose id no row contains — queues a debounced
+         * [refreshMembershipRows] pass, once the server holds the played state: before that, the rows it would
+         * fetch are still the old ones. Positions are deliberately excluded even though they reorder *Continue
+         * watching*: `PlaybackReporter` writes one every five seconds, which would turn the debounce into a poll
+         * for the length of a film.
          */
-        private fun movesRowMembership(
-            previous: UserData?,
-            next: UserData,
-        ): Boolean = previous == null || previous.played != next.played
-
-        private fun currentUserData(itemId: String): UserData? =
-            with(_uiState.value) {
-                (
-                    resume.asSequence() + nextUp.asSequence() + resumeAudio.asSequence() +
-                        latest.asSequence().flatMap { it.items }
-                ).firstOrNull { it.id == itemId }
-                    ?.userData
+        private fun observeSyncedPlayStates() {
+            viewModelScope.launch {
+                userDataEvents.synced.collect { synced ->
+                    if (synced.playedItemIds.isNotEmpty()) membershipRefreshRequests.tryEmit(Unit)
+                }
             }
+        }
 
         /**
          * Silent by design: no spinner, no `isRefreshing`, no error state. It runs because the user

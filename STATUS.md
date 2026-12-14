@@ -284,8 +284,8 @@ write land under the incoming account. DECISIONS.md 2026-12-12, *M14 track 1 rev
   only) failed two cases. `offlineEveryControlSaysWhyItDoesNothing` found a real defect, fixed: "Keep it" carried
   its "Keep <title>" name on a wrapper instead of the focusable pill. `aPanelLineSaysItsSeasonAndCountdownAndAnnouncesIt`
   had a wrong fixture (12 h left is "Leaves tomorrow" under the web's round-up rule), corrected; DECISIONS.md
-  2026-12-14. Re-run owed: the tablet refused the test APK (the ROM's "Install via USB" prompt needs a tap on the
-  device).
+  2026-12-14. Re-run on the test tablet the same day: `LeavingA11yTest` 6/6 and the whole `:core:ui` instrumented
+  suite 32/32 pass.
 - **Known issue — `:feature:auth` a11y debt:** the module left the a11y scaffolding allowlist when
   its first instrumented suite landed (the script works per module), but that suite covers only the
   saved-server cards, the saved-accounts screen and the Forget dialog. Login (error and progress

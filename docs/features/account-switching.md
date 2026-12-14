@@ -16,7 +16,8 @@ one's per-user artwork; see [server-scoping.md](server-scoping.md#images-m15-wav
 
 An account whose token the server no longer honours turns into a sign-in with the username prefilled.
 Downloads belong to the device, not the account: the Downloads tab lists them all, names the server of those
-that are not the active one, and plays them from disk.
+that are not the active one, draws their stored artwork, opens another server's film or episode on its own
+detail page read from this device, and plays them from disk.
 
 Signing out (see [auth.md](auth.md)) removes only the active account's token.
 
@@ -198,7 +199,29 @@ Delete, still applies to a foreign row. Built from the written brief without a c
 
 A download of a server other than the signed-in one:
 
-- Plays from disk. The Downloads tab passes `ownerServerId` to the player route (`Routes.Player.serverId`);
+- **Opens its detail page (film, episode).** The Downloaded row's tap (click label "Open details",
+  `DownloadItem.opensDetails`) navigates to `Routes.ItemDetail(itemId, serverId = owner)`. `ItemDetailViewModel`
+  reads the page through `JellyfinRepository.LocalCopies.of(owner)` (`OfflineJellyfinRepository.ownedBy`): that
+  server's rows on this device, never a request to the signed-in server or the owner, online or offline; the
+  cached blob is the watch state (no account's `user_data` is joined). Absent there: favourite, watched, the
+  download/retry/cancel button (only "Remove download" for a finished one, deleting that server's rows), batch
+  selection, SyncPlay group actions, the leaving panel and keep forever, similar items (none offline); the
+  connectivity reload and the user-data change feed are not subscribed. The series/season chips and every card
+  on the page open the same server's page (`itemRoute(item, owner)`); music pages are not reachable from it.
+  Play sends `PlayRequest(ownerServerId = owner)` straight to the foreign player route below, at the blob's
+  resume position — no SyncPlay check. Own rows still play directly on tap (M10 precedent); a foreign track
+  still plays directly (tracks have no detail page here), and so does a foreign row whose cached item is gone.
+- **Draws its stored artwork.** Image URLs are never built against the signed-in server for another server's
+  row (that server may hand out the same id for a different item). `ItemEntityMapper.artworkOf(owner)` indexes the
+  owner's finished `IMAGE_PRIMARY`, `IMAGE_SERIES_PRIMARY` and `IMAGE_BACKDROP` files; the mapper then emits a
+  `jellyboost-artwork://<server>/<item>/<Primary|Backdrop>?tag=` reference only where a file exists and `null`
+  elsewhere, so the ordinary fallback chain picks what is on disk (an episode's still for its backdrop, the series
+  poster for a season header). Thumbs and logos are never stored, so they are absent. `DownloadedArtworkInterceptor`
+  answers a reference from its file before anything loads (`DownloadedMediaProvider.artworkFile` →
+  `ItemEntityMapper.storedArtworkFile`, read again at load time, signed in or not). This covers the Downloads rows
+  and group headers, the detail page, and a foreign track's mini-player, Now Playing and media notification
+  (they draw the row's item). A row mapped with no artwork of its server draws nothing rather than a wrong URL.
+- Plays from disk. The detail page (or, for a track, the Downloads row) passes the owner to the player route (`Routes.Player.serverId`);
   `PlaybackSourceResolver.isForeign` answers from `LocalPlaybackResolver` or fails `NotFound`. It never
   streams, negotiates or falls back to the signed-in server. A foreign item that is not on disk fails
   rather than streaming from the wrong server.
@@ -285,6 +308,9 @@ Each claim and the test that pins it:
 | refused token lands on sign-in with the username prefilled | `AccountSwitcherViewModelTest`, `SavedAccountsViewModelTest`, `LoginViewModelTest` (`prefilledUserNameSeedsTheField`), `SignInAsViewModelTest` |
 | saved servers: ordering, forget rules, downloads kept or deleted | `SavedAccountsRepositoryTest`, `SavedServersViewModelTest`, `SavedServerTest` |
 | Downloads provenance and "Waiting for" | `DownloadsViewModelTest`, `DownloadSpeedTrackerTest`, `DownloadProgressRatchetTest`, `NotificationProgressTest` |
+| foreign row opens its detail page; tracks and own rows play | `DownloadedRowTapTest`, `ItemRouteTest` |
+| foreign detail page: owner's rows only, no server action, foreign Play | `ItemDetailForeignTest`, `OfflineOwnedByTest` |
+| foreign artwork from stored files, never a signed-in server URL | `StoredArtworkTest`, `DownloadedArtworkTest`, `DownloadedArtworkInterceptorTest`, `DownloadRepositoryImplTest` |
 | metadata refresh after a switch | `DownloadedMetadataRefresherTest` |
 | saved tabs dropped on switch | instrumented `SwitchClearsSavedTabsTest` |
 | a11y, fontScale 2.0, compact and wide, live regions, one sentence per row | instrumented `SavedAccountsA11yTest`, `AccountSwitcherA11yTest`; `AccountChipSpeechTest`; the Account page rows ride `SettingsCategoryPagesA11yTest` |
@@ -305,5 +331,7 @@ run only where a device accepts them.
 - New strings are translated for fr/de/es/it; other locales carry the English text until the translation
   pass.
 - A foreign download cannot be played locally around a live cast session; it is refused.
-- A foreign row's detail page does not exist; its rows play directly.
+- A foreign page shows what the owner's downloads cached: a season poster, a series backdrop, thumbs, logos and
+  cast headshots are not stored with a download, so the fallbacks above stand in or the slot is empty. A
+  foreign series/season page lists only that server's downloaded seasons and episodes.
 - The throwaway token check costs one OkHttp instance per switch.

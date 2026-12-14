@@ -13,6 +13,9 @@ import kotlinx.coroutines.flow.Flow
  * `:data:downloads`. Every read is a Room `Flow` and nothing here caches: the screens are a projection
  * of the database and stay correct across process death by construction.
  */
+@Suppress(
+    "TooManyFunctions",
+)
 interface DownloadRepository {
     /**
      * The active server's download states, keyed by item id: a card is an item of the server being
@@ -31,6 +34,15 @@ interface DownloadRepository {
 
     /** Bytes the active server's [itemId] occupies on disk, or `null` when nothing of it is downloaded. */
     fun observeBytesOnDisk(itemId: String): Flow<Long?>
+
+    /**
+     * [serverId]'s download states, keyed by item id, whoever is signed in: another server's detail page
+     * marks its own downloads, never the signed-in server's rows of the same ids.
+     */
+    fun observeStatesOf(serverId: String): Flow<Map<String, DownloadState>>
+
+    /** [observeBytesOnDisk] for a row of any server. */
+    fun observeBytesOnDiskOf(row: DownloadKey): Flow<Long?>
 
     fun observeStorageLocations(): Flow<StorageLocations>
 

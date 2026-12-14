@@ -41,6 +41,7 @@
 
     <!-- Row actions -->
     <string name="downloads_action_delete">डाउनलोड हटाएँ</string>
+    <string name="downloads_action_open_details">Open details</string>
     <string name="downloads_action_cancel">डाउनलोड रद्द करें</string>
     <string name="downloads_action_pause">डाउनलोड रोकें</string>
     <string name="downloads_action_resume">डाउनलोड फिर से शुरू करें</string>

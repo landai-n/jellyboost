@@ -38,6 +38,8 @@
     <string name="downloads_queue_row_description">%1$s, %2$d%%, %3$s</string>
 
     <string name="downloads_action_delete">பதிவிறக்கத்தை நீக்கு</string>
+
+    <string name="downloads_action_open_details">Open details</string>
     <string name="downloads_action_cancel">பதிவிறக்கத்தை ரத்துசெய்</string>
     <string name="downloads_action_pause">பதிவிறக்கத்தை இடைநிறுத்து</string>
     <string name="downloads_action_resume">பதிவிறக்கத்தைத் தொடர்</string>

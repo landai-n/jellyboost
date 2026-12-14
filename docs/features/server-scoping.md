@@ -66,6 +66,7 @@ current before acting on the answer.
 | Local-first write (`UserDataRepositoryImpl`) | row stamped with the active server | push skipped, flag kept, drain scheduled |
 | Browse-cache write-through (`BrowseCacheWriter`) | identity captured by `OnlineJellyfinRepository` before the fetch | write dropped |
 | Offline reads (`OfflineJellyfinRepository`) | active server, active account | nothing is read with no session |
+| Another server's download page (`OfflineJellyfinRepository.ownedBy`, via `JellyfinRepository.LocalCopies`) | the route's owner server, no account (blob user data) | lists needing an account answer empty |
 | Enqueue (`DownloadEnqueuer`) | rows stamped with the enqueueing identity | `Unauthorized`, nothing written |
 | Download queue (`DownloadQueue`) | `nextRunnable(serverId)` | transfer stops, row back to `QUEUED`, no attempt spent |
 | Metadata refresh, subtitle top-up | active server's rows | nothing stored |
@@ -109,7 +110,7 @@ process-wide cache is keyed by item id alone.
 | Builder | Images and tags |
 |---|---|
 | `ItemMapper` (every card, hero, row, search result, home row, music, people, the player title art, cast metadata, the SyncPlay queue, up-next) | primary: own `ImageTags.Primary` → album `AlbumPrimaryImageTag` → series `SeriesPrimaryImageTag` → parent `ParentPrimaryImageTag`; backdrop: own `BackdropImageTags[0]` → `ParentBackdropImageTags[0]`; thumb: own → `SeriesThumbImageTag` → `ParentThumbImageTag`; logo: own → `ParentLogoImageTag`; a person's headshot: `BaseItemPerson.PrimaryImageTag` |
-| `ItemEntityMapper` (offline) | items: the blob through `ItemMapper`; the series/album fallback cards: `SeriesPrimaryImageTag`/`SeriesThumbImageTag`, `AlbumPrimaryImageTag`; library tiles: the stored own primary/thumb tags |
+| `ItemEntityMapper` (offline) | items: the blob through `ItemMapper`; the series/album fallback cards: `SeriesPrimaryImageTag`/`SeriesThumbImageTag`, `AlbumPrimaryImageTag`; library tiles: the stored own primary/thumb tags. A row of a server other than the signed-in one gets no server URL: a `jellyboost-artwork://` reference to its own stored file where one exists, nothing elsewhere (see [account-switching.md](account-switching.md#foreign-downloads)) |
 | `DownloadFilePlanner` (stored artwork) | own primary, own first backdrop, `SeriesPrimaryImageTag`, a track's `AlbumPrimaryImageTag`; refreshed on tag change (see [downloads.md](downloads.md)) |
 | `SavedServer.avatarUrlOf`, `publicUserAvatarUrl` (`LoginViewModel`) (user avatars) | the user's `PrimaryImageTag`; no URL without one |
 

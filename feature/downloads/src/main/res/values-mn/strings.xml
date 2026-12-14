@@ -38,6 +38,8 @@
     <string name="downloads_queue_row_description">%1$s, %2$d%%, %3$s</string>
 
     <string name="downloads_action_delete">Татсан файлыг устгах</string>
+
+    <string name="downloads_action_open_details">Open details</string>
     <string name="downloads_action_cancel">Татаж авалтыг цуцлах</string>
     <string name="downloads_action_pause">Татаж авалтыг түр зогсоох</string>
     <string name="downloads_action_resume">Татаж авалтыг үргэлжлүүлэх</string>

@@ -38,6 +38,8 @@
     <string name="downloads_queue_row_description">%1$s, %2$d%%, %3$s</string>
 
     <string name="downloads_action_delete">डाउनलोड हटवा</string>
+
+    <string name="downloads_action_open_details">Open details</string>
     <string name="downloads_action_cancel">डाउनलोड रद्द करा</string>
     <string name="downloads_action_pause">डाउनलोड थांबवा</string>
     <string name="downloads_action_resume">डाउनलोड पुन्हा सुरू करा</string>

@@ -44,6 +44,8 @@
     <string name="downloads_queue_row_description">%1$s, %2$d%%, %3$s</string>
 
     <string name="downloads_action_delete">Odstrániť stiahnutie</string>
+
+    <string name="downloads_action_open_details">Open details</string>
     <string name="downloads_action_cancel">Zrušiť stiahnutie</string>
     <string name="downloads_action_pause">Pozastaviť stiahnutie</string>
     <string name="downloads_action_resume">Pokračovať v stiahnutí</string>

@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
@@ -42,6 +43,10 @@ import javax.inject.Inject
  * The detail path deliberately re-fetches the item in full rather than reusing the lean one a list
  * handed it. Failure policy matches the home screen: only the item itself failing produces an error
  * state; a related row that fails is simply absent.
+ *
+ * With an owner server on the route (another server's download) the page is read from that server's
+ * rows on this device and nothing else: no request to the signed-in server, no user-data write, no
+ * download enqueue, no SyncPlay, no leaving panel. Removing the download is the one action left.
  */
 @HiltViewModel
 class ItemDetailViewModel
@@ -55,6 +60,7 @@ class ItemDetailViewModel
         private val syncPlaySession: SyncPlaySession,
         savedStateHandle: SavedStateHandle,
         prune: PruneRepository,
+        localCopies: JellyfinRepository.LocalCopies,
     ) : ViewModel() {
         /** Navigation stores a type-safe route's arguments under its property names. */
         private val itemId: String =
@@ -62,7 +68,13 @@ class ItemDetailViewModel
                 "ItemDetail route is missing its '$ARG_ITEM_ID' argument"
             }
 
-        private val _uiState = MutableStateFlow(ItemDetailUiState())
+        private val ownerServerId: String? = savedStateHandle.get<String>(ARG_SERVER_ID)
+
+        private val isForeign: Boolean = ownerServerId != null
+
+        private val reads: JellyfinRepository = ownerServerId?.let(localCopies::of) ?: repository
+
+        private val _uiState = MutableStateFlow(ItemDetailUiState(ownerServerId = ownerServerId))
 
         /** Not injectable: three of its four collaborators are this instance's own. */
         private val downloadsDelegate =
@@ -71,6 +83,7 @@ class ItemDetailViewModel
                 state = _uiState,
                 itemId = itemId,
                 scope = viewModelScope,
+                ownerServerId = ownerServerId,
             )
 
         /** Stateless, and both its collaborators are already this ViewModel's — so built, not injected. */
@@ -78,8 +91,12 @@ class ItemDetailViewModel
 
         val uiState: StateFlow<ItemDetailUiState> = _uiState.asStateFlow()
 
-        /** The leaving panel and keep-forever toggle; the screen calls it directly. */
-        internal val leaving = DetailLeaving(prune, _uiState.map { it.item }, viewModelScope)
+        /**
+         * The leaving panel and keep-forever toggle; the screen calls it directly. Never fed another
+         * server's title.
+         */
+        internal val leaving =
+            DetailLeaving(prune, if (isForeign) flowOf(null) else _uiState.map { it.item }, viewModelScope)
 
         /** Its own flow: a countdown or a keep must not recompose the page with the download progress. */
         val leavingUi: StateFlow<DetailLeavingUi> = leaving.ui
@@ -111,10 +128,17 @@ class ItemDetailViewModel
 
         init {
             load(isRefresh = false)
-            observeUserDataChanges()
             downloadsDelegate.start()
-            observeConnectivityChanges()
-            leaving.start()
+            if (!isForeign) {
+                observeUserDataChanges()
+                observeConnectivityChanges()
+                leaving.start()
+            }
+        }
+
+        /** The page coming back to the screen. */
+        fun onScreenStart() {
+            if (!isForeign) leaving.onStart()
         }
 
         /**
@@ -127,10 +151,11 @@ class ItemDetailViewModel
 
         fun refresh() {
             load(isRefresh = true)
-            leaving.refresh()
+            if (!isForeign) leaving.refresh()
         }
 
         fun toggleWatched() {
+            if (isForeign) return
             val item = _uiState.value.item ?: return
             viewModelScope.launch {
                 _uiState.report(
@@ -141,6 +166,7 @@ class ItemDetailViewModel
         }
 
         fun toggleFavorite() {
+            if (isForeign) return
             val item = _uiState.value.item ?: return
             viewModelScope.launch {
                 _uiState.report(
@@ -162,6 +188,7 @@ class ItemDetailViewModel
          * not something the user asked for (docs/features/batch-selection.md).
          */
         fun onSelection(intent: SelectionIntent) {
+            if (isForeign) return
             val ids = _selection.value.ids.toList()
             // Read before the `when` clears it: a Run acts on what was selected when it was tapped.
             val action = (intent as? SelectionIntent.Run)?.action
@@ -193,6 +220,13 @@ class ItemDetailViewModel
         /** In a group this deliberately **does not navigate** — see [VideoLaunch.SENT_TO_GROUP]. */
         fun onPlay(target: JellyfinItem) {
             val startPositionTicks = playbackStartTicks(target)
+            if (ownerServerId != null) {
+                // From disk, through the foreign player route: no group, no launch negotiation.
+                viewModelScope.launch {
+                    playRequestChannel.send(PlayRequest(target.id, startPositionTicks, ownerServerId))
+                }
+                return
+            }
             viewModelScope.launch {
                 when (playLauncher.launch(target.id, startPositionTicks, target)) {
                     VideoLaunch.OPEN_PLAYER -> playRequestChannel.send(PlayRequest(target.id, startPositionTicks))
@@ -211,6 +245,7 @@ class ItemDetailViewModel
          * group or nothing playable — reaching that is a race with the group ending, not an error.
          */
         fun onGroupAction(action: GroupAction) {
+            if (isForeign) return
             val target = _uiState.value.groupTarget ?: return
             if (syncPlaySession.activeGroup.value == null) return
 
@@ -252,7 +287,7 @@ class ItemDetailViewModel
                     it.copy(isLoading = !isRefresh, isRefreshing = isRefresh, errorMessage = null)
                 }
 
-                when (val result = repository.getItem(itemId)) {
+                when (val result = reads.getItem(itemId)) {
                     is AppResult.Failure ->
                         _uiState.update {
                             it.copy(
@@ -277,12 +312,12 @@ class ItemDetailViewModel
                 val episodeSeasonId = item.seasonId
 
                 val seasons =
-                    if (isSeries) async { repository.getSeasons(item.id).getOrNull().orEmpty() } else null
+                    if (isSeries) async { reads.getSeasons(item.id).getOrNull().orEmpty() } else null
                 val nextUp =
-                    if (isSeries) async { repository.getNextUpForSeries(item.id).getOrNull() } else null
+                    if (isSeries) async { reads.getNextUpForSeries(item.id).getOrNull() } else null
                 val episodes =
                     if (seasonId != null && seriesId != null) {
-                        async { repository.getEpisodes(seriesId, seasonId).getOrNull().orEmpty() }
+                        async { reads.getEpisodes(seriesId, seasonId).getOrNull().orEmpty() }
                     } else {
                         null
                     }
@@ -290,20 +325,20 @@ class ItemDetailViewModel
                 // batch-selection and download.
                 val seasonEpisodes =
                     if (isEpisode && seriesId != null && episodeSeasonId != null) {
-                        async { repository.getEpisodes(seriesId, episodeSeasonId).getOrNull().orEmpty() }
+                        async { reads.getEpisodes(seriesId, episodeSeasonId).getOrNull().orEmpty() }
                     } else {
                         null
                     }
                 // Not `getNextUpForSeries`: that is next-*unwatched* and wrong on a rewatch.
                 val seriesEpisodesForNext =
                     if (isEpisode && seriesId != null) {
-                        async { repository.getSeriesEpisodes(seriesId).getOrNull().orEmpty() }
+                        async { reads.getSeriesEpisodes(seriesId).getOrNull().orEmpty() }
                     } else {
                         null
                     }
                 val similar =
                     if (item.type in SIMILAR_TYPES) {
-                        async { repository.getSimilarItems(item.id).getOrNull().orEmpty() }
+                        async { reads.getSimilarItems(item.id).getOrNull().orEmpty() }
                     } else {
                         null
                     }
@@ -350,6 +385,9 @@ class ItemDetailViewModel
         companion object {
             /** Must match `Routes.ItemDetail`'s property name. */
             const val ARG_ITEM_ID = "itemId"
+
+            /** Must match `Routes.ItemDetail`'s property name. */
+            const val ARG_SERVER_ID = "serverId"
         }
     }
 

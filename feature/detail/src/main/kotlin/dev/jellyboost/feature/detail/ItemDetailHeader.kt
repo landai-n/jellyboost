@@ -277,11 +277,12 @@ internal fun detailLockupCopyZone(fontScale: Float): Dp {
     return DetailLockupFrame + DetailLockupText * (1f + growth)
 }
 
+/** A `null` action is absent from the page, not disabled: another server's download offers no server action. */
 data class DetailActionHandlers(
     val onPlay: () -> Unit,
-    val onDownload: () -> Unit,
-    val onToggleWatched: () -> Unit,
-    val onToggleFavorite: () -> Unit,
+    val onDownload: (() -> Unit)?,
+    val onToggleWatched: (() -> Unit)?,
+    val onToggleFavorite: (() -> Unit)?,
     /** Non-null changes what [onPlay] *means*: in a group a play is the group's play. */
     val group: DetailGroupActions? = null,
     val leaving: DetailLeavingHandlers = DetailLeavingHandlers.None,
@@ -688,6 +689,7 @@ private fun DetailBody(
 }
 
 /** Compact has no favourite heart here: it lives in `ItemDetailScreen`'s overlay nav instead. */
+@Suppress("LongMethod")
 @Composable
 private fun DetailActions(
     item: JellyfinItem,
@@ -712,17 +714,21 @@ private fun DetailActions(
                 verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium),
             ) {
                 PrimaryPillButton(text = label, onClick = actions.onPlay, leadingIcon = playIcon)
-                DownloadButton(state = downloadState, onClick = actions.onDownload, labelled = true)
-                FavoriteButton(
-                    favorite = item.userData.isFavorite,
-                    onClick = actions.onToggleFavorite,
-                    modifier = Modifier.align(Alignment.CenterVertically),
-                )
-                WatchedButton(
-                    watched = watched,
-                    onClick = actions.onToggleWatched,
-                    modifier = Modifier.align(Alignment.CenterVertically),
-                )
+                actions.onDownload?.let { DownloadButton(state = downloadState, onClick = it, labelled = true) }
+                actions.onToggleFavorite?.let {
+                    FavoriteButton(
+                        favorite = item.userData.isFavorite,
+                        onClick = it,
+                        modifier = Modifier.align(Alignment.CenterVertically),
+                    )
+                }
+                actions.onToggleWatched?.let {
+                    WatchedButton(
+                        watched = watched,
+                        onClick = it,
+                        modifier = Modifier.align(Alignment.CenterVertically),
+                    )
+                }
                 DetailForeverToggle(
                     leaving = leaving,
                     onToggle = actions.leaving.onToggleKeepForever,
@@ -742,8 +748,8 @@ private fun DetailActions(
                     modifier = Modifier.weight(1f),
                     leadingIcon = playIcon,
                 )
-                DownloadButton(state = downloadState, onClick = actions.onDownload)
-                WatchedButton(watched = watched, onClick = actions.onToggleWatched)
+                actions.onDownload?.let { DownloadButton(state = downloadState, onClick = it) }
+                actions.onToggleWatched?.let { WatchedButton(watched = watched, onClick = it) }
                 DetailForeverToggle(leaving = leaving, onToggle = actions.leaving.onToggleKeepForever)
             }
         }

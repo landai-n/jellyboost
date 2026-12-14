@@ -32,6 +32,7 @@
     <string name="downloads_usage_queue_label">Tiến độ hàng đợi</string>
     <string name="downloads_queue_row_description">%1$s, %2$d%%, %3$s</string>
     <string name="downloads_action_delete">Xóa tải xuống</string>
+    <string name="downloads_action_open_details">Open details</string>
     <string name="downloads_action_cancel">Hủy tải xuống</string>
     <string name="downloads_action_pause">Tạm dừng tải xuống</string>
     <string name="downloads_action_resume">Tiếp tục tải xuống</string>

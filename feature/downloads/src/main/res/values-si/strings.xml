@@ -35,6 +35,7 @@
     <string name="downloads_usage_queue_label">පෝලිමේ ප්‍රගතිය</string>
     <string name="downloads_queue_row_description">%1$s, %2$d%%, %3$s</string>
     <string name="downloads_action_delete">බාගත කිරීම මකන්න</string>
+    <string name="downloads_action_open_details">Open details</string>
     <string name="downloads_action_cancel">බාගත කිරීම අවලංගු කරන්න</string>
     <string name="downloads_action_pause">බාගත කිරීම විරාම කරන්න</string>
     <string name="downloads_action_resume">බාගත කිරීම නැවත ආරම්භ කරන්න</string>

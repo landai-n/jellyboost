@@ -42,8 +42,13 @@ data class ItemDetailUiState(
     /** One-shot; cleared by `ItemDetailViewModel.consumeMessage`. */
     val userMessage: UserMessage? = null,
     val showDeleteConfirmation: Boolean = false,
+    /** Set when the page shows another server's download from this device's copy of it. */
+    val ownerServerId: String? = null,
 ) {
     val isLoaded: Boolean get() = !isLoading && item != null
+
+    /** Every action that asks or writes to a server is absent; only Play (from disk) and Remove remain. */
+    val isForeign: Boolean get() = ownerServerId != null
 
     /**
      * A series or season is a container: Play must resolve to an episode. A season falls back to its
@@ -128,6 +133,8 @@ enum class GroupAction {
 data class PlayRequest(
     val itemId: String,
     val startPositionTicks: Long,
+    /** Another server's download, played from disk; `null` for the signed-in server's items. */
+    val ownerServerId: String? = null,
 )
 
 fun playbackStartTicks(item: JellyfinItem): Long =

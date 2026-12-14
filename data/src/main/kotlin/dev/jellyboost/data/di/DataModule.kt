@@ -9,6 +9,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dev.jellyboost.data.DelegatingJellyfinRepository
 import dev.jellyboost.data.JellyfinRepository
+import dev.jellyboost.data.OfflineLocalCopies
+import dev.jellyboost.data.cache.ArtworkOrigin
+import dev.jellyboost.data.cache.SessionArtworkOrigin
 import dev.jellyboost.data.mapper.ArtworkRequestWidths
 import dev.jellyboost.data.mapper.ImageUrlFactory
 import dev.jellyboost.data.mapper.SdkImageUrlFactory
@@ -29,7 +32,15 @@ internal interface DataModule {
 
     @Binds
     @Singleton
+    fun bindLocalCopies(impl: OfflineLocalCopies): JellyfinRepository.LocalCopies
+
+    @Binds
+    @Singleton
     fun bindImageUrlFactory(impl: SdkImageUrlFactory): ImageUrlFactory
+
+    @Binds
+    @Singleton
+    fun bindArtworkOrigin(impl: SessionArtworkOrigin): ArtworkOrigin
 
     @Binds
     @Singleton

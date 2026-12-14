@@ -110,6 +110,8 @@ class DownloadRepositoryImplTest {
         // The demote transaction answers "was the live transfer among the rows I took?"; most tests act
         // on rows the worker is not on, so the default answer is no.
         coEvery { downloadDao.demoteRunnable(any(), any(), any(), any()) } returns false
+        // Every server draws its own URLs unless a test says otherwise.
+        coEvery { itemMapper.artworkOf(any()) } returns null
         givenCachedItems()
     }
 
@@ -1209,6 +1211,75 @@ class DownloadRepositoryImplTest {
                 rows.map { it.key }.distinct().size shouldBe 2
                 awaitComplete()
             }
+        }
+
+    @Test
+    fun `another server's rows are mapped with that server's stored artwork, the signed-in server's without`() =
+        runTest {
+            val stored = mockk<ItemEntityMapper.Artwork>()
+            coEvery { itemMapper.artworkOf(SERVER_B) } returns stored
+            every { downloadDao.observeAll() } returns
+                flowOf(
+                    listOf(
+                        DownloadWithFiles(download(), emptyList()),
+                        DownloadWithFiles(download(serverId = SERVER_B), emptyList()),
+                    ),
+                )
+            givenCachedItems(ITEM_ROW, ITEM_ROW_B)
+            every { itemMapper.toDomainOrNull(ITEM_ROW, null, null) } returns MOVIE
+            every { itemMapper.toDomainOrNull(ITEM_ROW_B, null, stored) } returns MOVIE_B
+
+            repository().observeDownloads().test {
+                awaitItem().map { it.item } shouldBe listOf(MOVIE, MOVIE_B)
+                awaitComplete()
+            }
+            coVerify(exactly = 0) { itemMapper.toDomainOrNull(ITEM_ROW_B, null, null) }
+        }
+
+    @Test
+    fun `the rows are mapped again once the session is on another server`() =
+        runTest {
+            val session = MutableStateFlow<SessionState>(LOGGED_IN)
+            every { sessionRepository.sessionState } returns session
+            val stored = mockk<ItemEntityMapper.Artwork>()
+            coEvery { itemMapper.artworkOf(SERVER_B) } returns stored
+            val table = MutableStateFlow(listOf(DownloadWithFiles(download(serverId = SERVER_B), emptyList())))
+            every { downloadDao.observeAll() } returns table
+            givenCachedItems(ITEM_ROW_B)
+            val asForeign = MOVIE_B.copy(primaryImageUrl = "jellyboost-artwork://stored")
+            every { itemMapper.toDomainOrNull(ITEM_ROW_B, null, stored) } returns asForeign
+            every { itemMapper.toDomainOrNull(ITEM_ROW_B, null, null) } returns MOVIE_B
+
+            repository().observeDownloads().test {
+                awaitItem().single().item shouldBe asForeign
+
+                session.value = LOGGED_IN_B
+                coEvery { itemMapper.artworkOf(SERVER_B) } returns null
+                table.value =
+                    listOf(DownloadWithFiles(download(serverId = SERVER_B, bytesDownloaded = 1L), emptyList()))
+
+                awaitItem().single().item shouldBe MOVIE_B
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `another server's states and footprint are read by its own server id`() =
+        runTest {
+            every { downloadDao.observeProgress(SERVER_B) } returns
+                flowOf(listOf(progress(uuid(1), DownloadStatus.DOWNLOADED, serverId = SERVER_B)))
+            every { downloadDao.observeBytesOnDisk(SERVER_B, uuid(1)) } returns flowOf(300L)
+
+            repository().observeStatesOf(SERVER_B.toString()).test {
+                awaitItem() shouldBe mapOf(uuid(1).toString() to DownloadState.Downloaded)
+                awaitComplete()
+            }
+            repository().observeBytesOnDiskOf(DownloadKey(SERVER_B.toString(), uuid(1).toString())).test {
+                awaitItem() shouldBe 300L
+                awaitComplete()
+            }
+            verify(exactly = 0) { downloadDao.observeProgress(SERVER_A) }
+            verify(exactly = 0) { downloadDao.observeBytesOnDisk(SERVER_A, any()) }
         }
 
     @Test

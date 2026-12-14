@@ -90,6 +90,14 @@ interface DownloadDao {
         urlNeedle: String,
     ): List<DownloadFileEntity>
 
+    /** One server's finished files of [types], whichever server is signed in. */
+    @Query("SELECT * FROM download_files WHERE serverId = :serverId AND type IN (:types) AND status = :status")
+    suspend fun filesOfTypes(
+        serverId: UUID,
+        types: List<DownloadFileType>,
+        status: DownloadStatus,
+    ): List<DownloadFileEntity>
+
     /** Every server's row for one item id — more than one only when two servers hand out the same id. */
     @Query("SELECT * FROM downloads WHERE itemId = :itemId")
     suspend fun getOnAnyServer(itemId: UUID): List<DownloadEntity>

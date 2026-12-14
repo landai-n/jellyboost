@@ -64,12 +64,15 @@ internal val UserDataEntity.changedFields: Int
     get() = if (dirtyFields == 0) UserDataEntity.ALL_FIELDS else dirtyFields
 
 /**
- * This row's changed fields over [server]'s values for the rest. `lastPlayedDate` travels with the played state
- * and the position, which are the writes that stamp it. With no server state there is nothing to merge.
+ * This row's [fields] over [server]'s values for the rest. `lastPlayedDate` travels with the played state and the
+ * position, which are the writes that stamp it. With no server state there is nothing to merge.
  */
-internal fun UserDataEntity.mergedOver(server: UserItemDataDto?): UserDataEntity {
+internal fun UserDataEntity.mergedOver(
+    server: UserItemDataDto?,
+    fields: Int = changedFields,
+): UserDataEntity {
     if (server == null) return this
-    val changed = changedFields
+    val changed = fields
 
     fun has(field: Int) = changed and field != 0
 

@@ -228,6 +228,31 @@ class PlaybackReporterMusicTest {
             coVerify(exactly = 0) { userDataRepository.setPosition(any(), any()) }
         }
 
+    @Test
+    fun `a track opened under one account sends no start once another is current`() =
+        runTest {
+            var current: SessionIdentity? = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
+            val reporter = reporter(ReportSessionGuard { current })
+            reporter.sessionOpened(target().itemId)
+
+            current = SessionIdentity(UUID(0L, 1L), UUID(0L, 3L), generation = 2)
+            reporter.reportMusicStart(target(), 0L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
+
+            coVerify(exactly = 0) { api.reportPlaybackStart(any()) }
+        }
+
+    @Test
+    fun `a track still under the account that opened it starts as before`() =
+        runTest {
+            val same = SessionIdentity(UUID(0L, 1L), UUID(0L, 2L), generation = 1)
+            val reporter = reporter(ReportSessionGuard { same })
+            reporter.sessionOpened(target().itemId)
+
+            reporter.reportMusicStart(target(), 0L, false, RepeatMode.REPEAT_NONE, PlaybackOrder.DEFAULT)
+
+            coVerify(exactly = 1) { api.reportPlaybackStart(any()) }
+        }
+
     private fun kotlinx.coroutines.test.TestScope.reporter(guard: ReportSessionGuard = ReportSessionGuard.Unguarded) =
         PlaybackReporter(
             api = api,

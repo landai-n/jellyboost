@@ -22,8 +22,11 @@ import org.jellyfin.sdk.model.api.UpdateUserItemDataDto
  * five-second `setPosition` ticks into three requests, one of which clears the position the next
  * restores.
  */
-internal suspend fun ApiClient.pushUserData(row: UserDataEntity) {
-    val changed = row.changedFields
+internal suspend fun ApiClient.pushUserData(
+    row: UserDataEntity,
+    fields: Int = row.changedFields,
+) {
+    val changed = fields
     if (changed and UserDataEntity.PLAYED != 0) pushPlayedState(row)
     if (changed and UserDataEntity.FAVORITE != 0) pushFavoriteState(row)
     // Last, per the rule at the top of this file.

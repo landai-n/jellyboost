@@ -35,7 +35,8 @@ import javax.inject.Singleton
  * 1. upsert the Room row with `toBeSynced = true` and a fresh `updatedAt`;
  * 2. publish the new value on [UserDataEventBus];
  * 3. push to the server;
- * 4. on success clear `toBeSynced`; on failure leave it set and enqueue [UserDataSyncWorker].
+ * 4. on success settle the fields it sent (the flag clears once the row owes nothing else); on failure leave
+ *    it set and enqueue [UserDataSyncWorker].
  *
  * Steps 1 and 2 are the contract; 3 and 4 are best effort — a failing push is a logged warning and
  * a scheduled retry, never a failed operation, because the change is already durable and on screen.
@@ -63,6 +64,8 @@ internal class UserDataRepositoryImpl
         private val downloadOwners: DownloadOwners,
         private val clock: Clock,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+        /** Defaulted so a repository built alone serialises only its own pushes; the graph shares one. */
+        private val syncLock: UserDataSyncLock = UserDataSyncLock(),
     ) : UserDataRepository {
         override val changes: SharedFlow<UserDataChange> get() = eventBus.changes
 
@@ -214,6 +217,12 @@ internal class UserDataRepositoryImpl
                                     toBeSynced = true,
                                     updatedAt = clock.instant(),
                                     dirtyFields = current.dirtyFieldsAfter(change),
+                                    playStateChangedAt =
+                                        if (change.fields and PLAY_STATE != 0) {
+                                            clock.instant()
+                                        } else {
+                                            current.playStateChangedAt
+                                        },
                                 ).also { userDataDao.upsert(it) }
                         }
                     next?.let { AppResult.Success(it) }
@@ -242,6 +251,15 @@ internal class UserDataRepositoryImpl
                 Timber.d("User data for %s stays pending (offline, not pushing)", row.itemId)
                 return
             }
+            syncLock.withLock { pushAsOwner(row, sent, push) }
+        }
+
+        /** Under [syncLock], so the session it checks is the one the push goes out under. */
+        private suspend fun pushAsOwner(
+            row: UserDataEntity,
+            sent: Int,
+            push: suspend (UserDataEntity) -> Unit,
+        ) {
             val owner = SessionIdentity(serverId = row.serverId, userId = row.userId)
             // The session the push goes out under, generation and all: the check after the push must
             // fail for an A → B → A switch, which a comparison with the row's account cannot see.
@@ -273,23 +291,27 @@ internal class UserDataRepositoryImpl
         }
 
         /**
-         * A push sends the one field its write changed ([sent]). Whatever else the row still owes the server — an
-         * offline session's played state under an online heart — stays pending, narrowed to those fields, for the
-         * drain to push; a row written before the mask existed owes an unknown set and stays pending whole.
+         * A push sends the field its write changed ([sent]) and settles exactly that one
+         * ([UserDataDao.settlePushedFields]): whatever else the row still owes the server — an offline session's
+         * played state under an online heart — stays pending for the drain, which is scheduled. A row written
+         * before the mask existed owes an unknown set and stays pending whole.
          */
         private suspend fun settlePushed(
             row: UserDataEntity,
             sent: Int,
         ) {
-            val unsent = if (row.dirtyFields == 0) UserDataEntity.ALL_FIELDS else row.dirtyFields and sent.inv()
+            val legacy = row.dirtyFields == 0
             withContext(ioDispatcher) {
                 try {
-                    // Guarded on `updatedAt`: a row the user toggled again mid-push keeps its flag
-                    // instead of being declared synced.
-                    when {
-                        unsent == 0 -> userDataDao.clearPendingSync(row.itemId, row.userId, row.updatedAt)
-                        row.dirtyFields == 0 -> Unit
-                        else -> userDataDao.keepPendingFields(row.itemId, row.userId, row.updatedAt, unsent)
+                    if (!legacy) {
+                        userDataDao.settlePushedFields(
+                            itemId = row.itemId,
+                            userId = row.userId,
+                            sent = sent,
+                            played = row.played,
+                            isFavorite = row.isFavorite,
+                            positionTicks = row.playbackPositionTicks,
+                        )
                     }
                 } catch (cancellation: CancellationException) {
                     throw cancellation
@@ -297,7 +319,7 @@ internal class UserDataRepositoryImpl
                     Timber.w(error, "Could not clear the pending flag for %s", row.itemId)
                 }
             }
-            if (unsent != 0) {
+            if (legacy || row.dirtyFields and sent.inv() != 0) {
                 Timber.i("User data for %s stays pending for the fields this push did not send", row.itemId)
                 syncScheduler.enqueue()
             }
@@ -305,5 +327,7 @@ internal class UserDataRepositoryImpl
 
         private fun currentIdentity(): SessionIdentity? = sessionRepository.sessionState.value.identity
     }
+
+private const val PLAY_STATE = UserDataEntity.PLAYED or UserDataEntity.POSITION
 
 private fun String.toUuidOrNull(): UUID? = runCatching { UUID.fromString(this) }.getOrNull()

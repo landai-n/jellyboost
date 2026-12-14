@@ -3,7 +3,7 @@ package dev.jellyboost.core.database
 object DatabaseConstants {
     const val DATABASE_NAME = "jellyboost.db"
 
-    const val DATABASE_VERSION = 17
+    const val DATABASE_VERSION = 18
 
     /**
      * The SQL default of every `serverId` column added in v14, and of `library_views.userId`: a row written

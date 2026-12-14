@@ -18,6 +18,10 @@ import java.util.UUID
  *   synced: the drain pushes those and takes the rest from the server, since a pending row may have been started
  *   from an older copy of the server's state. `0` on a pending row means it was written before the column existed
  *   (v17), and every field is pushed, as it was then.
+ * @property playStateChangedAt when this device last wrote [PLAYED] or [POSITION]: the instant the drain weighs
+ *   against the server's `lastPlayedDate` for those two fields. Not [updatedAt], which a favourite write moves
+ *   too, and not [lastPlayedDate], which marking unwatched leaves alone and a seed copies from the server.
+ *   `null` when this device never wrote either (v18).
  * @property serverId the server [userId] belongs to. Not part of the key — a user id is a random GUID, so
  *   it already names its server — but the pending drain filters on it: a row may only ever be pushed to the
  *   server it was written against.
@@ -45,6 +49,7 @@ data class UserDataEntity(
     val updatedAt: Instant,
     @ColumnInfo(defaultValue = "0")
     val dirtyFields: Int = 0,
+    val playStateChangedAt: Instant? = null,
 ) {
     companion object {
         const val PLAYED = 1

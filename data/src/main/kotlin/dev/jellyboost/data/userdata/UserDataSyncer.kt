@@ -17,6 +17,7 @@ import org.jellyfin.sdk.model.api.UserItemDataDto
 import timber.log.Timber
 import java.time.Clock
 import java.time.Instant
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -74,6 +75,9 @@ internal enum class SyncResolution {
  */
 @Singleton
 internal class UserDataSyncer
+    @Suppress(
+        "LongParameterList",
+    )
     @Inject
     constructor(
         private val userDataDao: UserDataDao,
@@ -82,27 +86,68 @@ internal class UserDataSyncer
         private val eventBus: UserDataEventBus,
         private val clock: Clock,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+        /** Defaulted so a syncer built alone serialises only its own rows; the graph shares one. */
+        private val syncLock: UserDataSyncLock = UserDataSyncLock(),
     ) {
-        /** One row failing must not abandon the rest — a 404 on a deleted item holds back nothing. */
+        /**
+         * One row failing must not abandon the rest — a 404 on a deleted item holds back nothing. Rows that become
+         * pending while the drain runs (an online push that left a field owed waited for [syncLock] behind it) are
+         * picked up by another pass, since a reschedule is a no-op while this work runs; a row is visited once per
+         * `updatedAt`, and work still arriving after [MAX_PASSES] is left to a retry.
+         */
         suspend fun sync(identity: SessionIdentity): SyncOutcome =
             withContext(ioDispatcher) {
                 if (sessionGate.currentIdentity() != identity) return@withContext identityChanged()
 
-                val pending = userDataDao.getPendingSync(identity.serverId, identity.userId)
-                if (pending.isEmpty()) return@withContext SyncOutcome.NOTHING_PENDING
+                val visited = mutableSetOf<Pair<UUID, Instant>>()
+                var outcome: SyncOutcome? = null
+                var passes = 0
+                while (outcome == null) {
+                    val pending =
+                        userDataDao
+                            .getPendingSync(identity.serverId, identity.userId)
+                            .filter { (it.itemId to it.updatedAt) !in visited }
+                    outcome =
+                        when {
+                            pending.isEmpty() ->
+                                if (visited.isEmpty()) SyncOutcome.NOTHING_PENDING else SyncOutcome.DRAINED
 
-                Timber.i("Reconciling %d pending user-data row(s)", pending.size)
-                var anyFailed = false
-                for (row in pending) {
-                    when (reconcile(identity, row)) {
-                        SyncResolution.STOPPED -> return@withContext identityChanged()
-                        SyncResolution.FAILED -> anyFailed = true
-                        SyncResolution.PUSHED, SyncResolution.ADOPTED, SyncResolution.ABANDONED -> Unit
-                    }
+                            passes == MAX_PASSES -> SyncOutcome.RETRY
+
+                            else -> drainPass(identity, pending, visited)
+                        }
+                    passes++
                 }
-
-                if (anyFailed) SyncOutcome.RETRY else SyncOutcome.DRAINED
+                outcome
             }
+
+        /** @return `null` to look again for rows that became pending meanwhile. */
+        private suspend fun drainPass(
+            identity: SessionIdentity,
+            pending: List<UserDataEntity>,
+            visited: MutableSet<Pair<UUID, Instant>>,
+        ): SyncOutcome? {
+            Timber.i("Reconciling %d pending user-data row(s)", pending.size)
+            var anyFailed = false
+            for (listed in pending) {
+                visited += listed.itemId to listed.updatedAt
+                val resolution =
+                    syncLock.withLock {
+                        // Read again under the lock: an online push may have settled or narrowed it meanwhile.
+                        userDataDao
+                            .getUserData(listed.itemId, listed.userId)
+                            ?.takeIf { it.toBeSynced }
+                            ?.also { visited += it.itemId to it.updatedAt }
+                            ?.let { reconcile(identity, it) }
+                    }
+                when (resolution) {
+                    SyncResolution.STOPPED -> return identityChanged()
+                    SyncResolution.FAILED -> anyFailed = true
+                    SyncResolution.PUSHED, SyncResolution.ADOPTED, SyncResolution.ABANDONED, null -> Unit
+                }
+            }
+            return if (anyFailed) SyncOutcome.RETRY else null
+        }
 
         private fun identityChanged(): SyncOutcome {
             Timber.i("The session changed; the remaining user data waits for its own account")
@@ -140,15 +185,21 @@ internal class UserDataSyncer
                     is AppResult.Success -> fetched.value
                 }
 
-            val newer = server?.takeIf { it.isNewerThan(row) }
-            // The server's `lastPlayedDate` outranks the played state and the position, which are what it
-            // stamps; it says nothing about a favourite, so a favourite the row changed is pushed regardless.
-            val favourite = row.dirtyFields and UserDataEntity.FAVORITE
-            return when {
-                newer == null -> push(identity, row, server)
-                favourite == 0 -> adopt(row, newer)
-                else -> push(identity, row.copy(dirtyFields = favourite), newer)
-            }
+            val wins = server?.let { row.fieldsWinningOver(it) } ?: row.changedFields
+            return if (wins == 0 && server != null) adopt(row, server) else push(identity, row, wins, server)
+        }
+
+        /**
+         * The fields this row pushes over [server]. A favourite it changed always: `lastPlayedDate` stamps playing,
+         * never favouriting. The played state and the position only when this device wrote them after the server's
+         * last play ([UserDataEntity.playStateChangedAt]; a row from before that column falls back to its
+         * `updatedAt`). A row written before the mask existed is decided whole, on its `updatedAt`.
+         */
+        private fun UserDataEntity.fieldsWinningOver(server: UserItemDataDto): Int {
+            if (dirtyFields == 0) return if (server.isAtLeastAsNewAs(updatedAt)) 0 else UserDataEntity.ALL_FIELDS
+            val serverWonPlayState = server.isAtLeastAsNewAs(playStateChangedAt ?: updatedAt)
+            val playState = if (serverWonPlayState) 0 else UserDataEntity.PLAYED or UserDataEntity.POSITION
+            return dirtyFields and (playState or UserDataEntity.FAVORITE)
         }
 
         private suspend fun fetchServerUserData(row: UserDataEntity): AppResult<UserItemDataDto?> =
@@ -158,10 +209,10 @@ internal class UserDataSyncer
                     .content.userData
             }
 
-        /** "At least as fresh": a tie counts as the server being newer. */
-        private fun UserItemDataDto.isNewerThan(row: UserDataEntity): Boolean {
+        /** A tie counts as the server being newer: it already holds that state. */
+        private fun UserItemDataDto.isAtLeastAsNewAs(local: Instant): Boolean {
             val serverInstant: Instant = lastPlayedDate?.toSdkInstant() ?: return false
-            return !row.updatedAt.isAfter(serverInstant)
+            return !local.isAfter(serverInstant)
         }
 
         /**
@@ -180,15 +231,20 @@ internal class UserDataSyncer
             return SyncResolution.ADOPTED
         }
 
-        /** Request order matters and is defined once, in [pushUserData]. */
+        /**
+         * Request order matters and is defined once, in [pushUserData]. [wins] are pushed; every other field is the
+         * server's and is written back. The settle clears every field the row owed — those pushed, and those the
+         * server won, now holding the server's value — unless a later write has changed it meanwhile.
+         */
         private suspend fun push(
             identity: SessionIdentity,
             row: UserDataEntity,
+            wins: Int,
             server: UserItemDataDto?,
         ): SyncResolution {
-            val merged = row.mergedOver(server)
+            val merged = row.mergedOver(server, fields = wins)
             val pushed =
-                requestAs(identity) { runCatchingApi { apiClient.pushUserData(merged) } }
+                requestAs(identity) { runCatchingApi { apiClient.pushUserData(merged, fields = wins) } }
                     ?: return SyncResolution.STOPPED
 
             return when (pushed) {
@@ -200,11 +256,29 @@ internal class UserDataSyncer
 
                 is AppResult.Success -> {
                     if (merged != row) adoptUnchangedFields(merged)
-                    // Guarded on `updatedAt`: a local write that landed mid-flight keeps its flag.
-                    userDataDao.clearPendingSync(row.itemId, row.userId, row.updatedAt)
+                    settle(row, merged)
                     Timber.i("Pushed the local user data for %s (it was newer)", row.itemId)
                     SyncResolution.PUSHED
                 }
+            }
+        }
+
+        private suspend fun settle(
+            row: UserDataEntity,
+            merged: UserDataEntity,
+        ) {
+            if (row.dirtyFields == 0) {
+                // Guarded on `updatedAt`: a local write that landed mid-flight keeps its flag.
+                userDataDao.clearPendingSync(row.itemId, row.userId, row.updatedAt)
+            } else {
+                userDataDao.settlePushedFields(
+                    itemId = row.itemId,
+                    userId = row.userId,
+                    sent = row.dirtyFields,
+                    played = merged.played,
+                    isFavorite = merged.isFavorite,
+                    positionTicks = merged.playbackPositionTicks,
+                )
             }
         }
 
@@ -236,5 +310,9 @@ internal class UserDataSyncer
             Timber.w("Item %s is gone from the server; dropping its pending user data", row.itemId)
             userDataDao.clearPendingSync(row.itemId, row.userId, row.updatedAt)
             return SyncResolution.ABANDONED
+        }
+
+        private companion object {
+            const val MAX_PASSES = 3
         }
     }

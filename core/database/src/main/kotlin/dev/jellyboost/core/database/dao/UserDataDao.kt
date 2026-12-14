@@ -29,9 +29,16 @@ internal object UserDataSql {
             "playbackPositionTicks = :positionTicks, lastPlayedDate = :lastPlayedDate " +
             "WHERE itemId = :itemId AND userId = :userId AND updatedAt <= :syncedAt"
 
-    const val KEEP_PENDING_FIELDS =
-        "UPDATE user_data SET dirtyFields = :fields " +
-            "WHERE itemId = :itemId AND userId = :userId AND updatedAt <= :syncedAt AND toBeSynced = 1"
+    /** The [SETTLE_PUSHED_FIELDS] bits sent whose value the row still holds. */
+    private const val STILL_AS_SENT =
+        "((CASE WHEN played = :played THEN (:sent & ${UserDataEntity.PLAYED}) ELSE 0 END) | " +
+            "(CASE WHEN isFavorite = :isFavorite THEN (:sent & ${UserDataEntity.FAVORITE}) ELSE 0 END) | " +
+            "(CASE WHEN playbackPositionTicks = :positionTicks THEN (:sent & ${UserDataEntity.POSITION}) ELSE 0 END))"
+
+    const val SETTLE_PUSHED_FIELDS =
+        "UPDATE user_data SET toBeSynced = CASE WHEN (dirtyFields & ~$STILL_AS_SENT) = 0 THEN 0 ELSE 1 END, " +
+            "dirtyFields = (dirtyFields & ~$STILL_AS_SENT) " +
+            "WHERE itemId = :itemId AND userId = :userId AND toBeSynced = 1 AND dirtyFields != 0"
 
     const val PENDING_SYNC =
         "SELECT * FROM user_data WHERE serverId = :serverId AND userId = :userId AND toBeSynced = 1 " +
@@ -140,17 +147,23 @@ interface UserDataDao {
     ): Int
 
     /**
-     * Narrows a pending row to the [fields] a single-field push left unsent, so the drain pushes those and only
-     * those. Guarded on `updatedAt` as [clearPendingSync] is: a newer local write keeps its own mask.
+     * Settles the [sent] fields of a pending row the server has accepted: each one the row still holds at the value
+     * sent leaves the mask, and the flag clears once nothing is left owed. Guarded per field on the value rather
+     * than on `updatedAt`, so a later write of *another* field does not keep a field already sent owed (it would
+     * go out twice, and a second `markPlayedItem` counts a second play), while a later write of a sent field keeps
+     * that field. A row written before the mask existed (`dirtyFields = 0`) is left to [clearPendingSync].
      *
-     * @return the number of rows narrowed (0 when a newer local write superseded the pushed one).
+     * @return the number of pending rows matched.
      */
-    @Query(UserDataSql.KEEP_PENDING_FIELDS)
-    suspend fun keepPendingFields(
+    @Query(UserDataSql.SETTLE_PUSHED_FIELDS)
+    @Suppress("LongParameterList")
+    suspend fun settlePushedFields(
         itemId: UUID,
         userId: UUID,
-        syncedAt: Instant,
-        fields: Int,
+        sent: Int,
+        played: Boolean,
+        isFavorite: Boolean,
+        positionTicks: Long,
     ): Int
 
     /**

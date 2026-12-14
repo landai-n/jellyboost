@@ -220,6 +220,8 @@ internal class OfflineJellyfinRepository private constructor(
     override suspend fun getItems(query: ItemQuery): AppResult<List<JellyfinItem>> =
         onIo {
             val owner = currentAccount() ?: return@onIo emptyList()
+            // An id list comes only from a server answer (Recommended for you), which offline cannot have.
+            if (query.ids.isNotEmpty()) return@onIo emptyList()
             val requested = query.itemTypes.ifEmpty { LIST_ITEM_TYPES }
             val term = query.searchTerm?.trim()
             val rows =

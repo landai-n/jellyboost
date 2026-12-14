@@ -8,6 +8,7 @@ import dev.jellyboost.core.common.model.UserData
 import dev.jellyboost.core.ui.text.UiText
 import dev.jellyboost.data.downloads.withDownloadStates
 import dev.jellyboost.data.homelayout.DEFAULT_HOME_SECTIONS
+import dev.jellyboost.data.homelayout.HomeLayout
 
 /** [sections], not this class's field order, decides what is drawn and in which order. */
 data class HomeUiState(
@@ -25,7 +26,15 @@ data class HomeUiState(
     val resumeAudio: List<JellyfinItem> = emptyList(),
     /** Set only when the screen has nothing to show; a single failed row is left empty instead. */
     val errorMessage: UiText? = null,
+    /** The ten slots [sections] came from, for [discover]'s position. */
+    val slots: List<HomeSectionType> = sections,
+    /** The Jellyboost Discover rows (`oss`, a Jellyboost server, online); `null` draws nothing. */
+    val discover: HomeDiscover? = null,
 ) {
+    /** Where in [sections] the [discover] rows go: before the section at this index, or after the last. */
+    val discoverIndex: Int?
+        get() = discover?.let { HomeLayout(sections, slots).insertionIndex(it.position) }
+
     val isEmpty: Boolean
         get() =
             libraries.isEmpty() &&
@@ -34,6 +43,16 @@ data class HomeUiState(
                 resumeAudio.isEmpty() &&
                 latest.all { it.items.isEmpty() }
 }
+
+/**
+ * "Recommended for you" (library titles, server order) then the Discover tiles, after slot [position] (`-1`: the
+ * end).
+ */
+data class HomeDiscover(
+    val position: Int,
+    val recommended: List<JellyfinItem>,
+    val tiles: Boolean,
+)
 
 data class LatestSection(
     val library: LibraryView,

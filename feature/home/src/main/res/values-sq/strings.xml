@@ -19,4 +19,5 @@
     <string name="home_quick_access_offline">Offline</string>
 
     <string name="home_error_unknown">Diçka shkoi keq gjatë ngarkimit të kryefaqes.</string>
+    <string name="home_section_recommended">Të rekomanduara për ju</string>
 </resources>

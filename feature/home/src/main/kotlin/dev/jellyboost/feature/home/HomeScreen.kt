@@ -80,6 +80,7 @@ import dev.jellyboost.core.ui.component.ThumbCard
 import dev.jellyboost.core.ui.component.libraryIcon
 import dev.jellyboost.core.ui.component.rememberActionSnackbar
 import dev.jellyboost.core.ui.component.rememberWallClockMillis
+import dev.jellyboost.core.ui.discover.LocalDiscoverSlots
 import dev.jellyboost.core.ui.prune.isExpired
 import dev.jellyboost.core.ui.prune.pruneMessageButton
 import dev.jellyboost.core.ui.prune.pruneMessageText
@@ -278,7 +279,9 @@ private fun LazyListScope.sectionRows(
     resumeAfterHero: List<JellyfinItem>,
 ) {
     var librariesDrawn = false
-    state.sections.forEach { section ->
+    val discoverIndex = state.discoverIndex
+    state.sections.forEachIndexed { index, section ->
+        if (index == discoverIndex) discoverRows(state.discover, actions)
         when (section) {
             // Both spellings of *My Media* are one row here — two items under one key would crash
             // the lazy list.
@@ -304,6 +307,32 @@ private fun LazyListScope.sectionRows(
             HomeSectionType.RESUME_BOOK,
             HomeSectionType.LIVE_TV,
             -> Unit
+        }
+    }
+    if (discoverIndex != null && discoverIndex >= state.sections.size) discoverRows(state.discover, actions)
+}
+
+/** "Recommended for you" (library titles, normal cards) then the Discover tiles, which `oss` alone draws. */
+private fun LazyListScope.discoverRows(
+    discover: HomeDiscover?,
+    actions: HomeActions,
+) {
+    if (discover == null) return
+    if (discover.recommended.isNotEmpty()) {
+        item(key = SECTION_RECOMMENDED, contentType = ROW_POSTERS) {
+            MediaRow(
+                title = stringResource(R.string.home_section_recommended),
+                items = discover.recommended,
+                key = JellyfinItem::id,
+                contentType = POSTER_CARD_CONTENT_TYPE,
+            ) { item ->
+                PosterCard(item = item, onClick = { actions.onItemClick(item) })
+            }
+        }
+    }
+    if (discover.tiles) {
+        item(key = SECTION_DISCOVER, contentType = ROW_DISCOVER) {
+            LocalDiscoverSlots.current.HomeTiles(Modifier)
         }
     }
 }
@@ -685,6 +714,9 @@ private const val CARD_LEAVING = "card-leaving"
 private const val SECTION_MY_MEDIA = "section-my-media"
 private const val SECTION_RESUME = "section-resume"
 private const val SECTION_NEXT_UP = "section-next-up"
+private const val SECTION_RECOMMENDED = "section-recommended"
+private const val SECTION_DISCOVER = "section-discover"
+private const val ROW_DISCOVER = "row-discover"
 private const val SECTION_RESUME_AUDIO = "section-resume-audio"
 
 private const val ROW_HERO = "row-hero"

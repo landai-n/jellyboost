@@ -19,4 +19,5 @@
     <string name="home_quick_access_offline">Offline</string>
 
     <string name="home_error_unknown">Ceva nu a mers bine la încărcarea ecranului principal.</string>
+    <string name="home_section_recommended">Recomandate pentru tine</string>
 </resources>

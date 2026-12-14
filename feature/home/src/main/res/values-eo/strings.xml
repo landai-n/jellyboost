@@ -18,4 +18,5 @@
     <string name="home_quick_access_offline">Eksterrete</string>
 
     <string name="home_error_unknown">Io misfunkciis dum ŝargado de la hejma ekrano.</string>
+    <string name="home_section_recommended">Rekomendita por vi</string>
 </resources>

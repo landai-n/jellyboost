@@ -35,11 +35,34 @@ val DEFAULT_HOME_SECTIONS: List<HomeSectionType> = resolveHomeSections(emptyMap(
  * keys its rows by section.
  */
 internal fun resolveHomeSections(customPrefs: Map<String, String?>): List<HomeSectionType> =
-    DEFAULT_SLOTS
-        .mapIndexed { slot, default ->
+    resolveHomeLayout(customPrefs).sections
+
+internal fun resolveHomeLayout(customPrefs: Map<String, String?>): HomeLayout {
+    val slots =
+        DEFAULT_SLOTS.mapIndexed { slot, default ->
             HomeSectionType.fromServerValue(customPrefs["$HOME_SECTION_KEY_PREFIX$slot"]) ?: default
-        }.filterNot { it == HomeSectionType.NONE }
-        .distinct()
+        }
+    return HomeLayout(sections = slots.filterNot { it == HomeSectionType.NONE }.distinct(), slots = slots)
+}
+
+/**
+ * The sections as drawn, and the ten slots (`homesection0…9`, [HomeSectionType.NONE] kept) they came from. Without
+ * the server's answer the slots are not known and are the sections themselves.
+ */
+data class HomeLayout(
+    val sections: List<HomeSectionType>,
+    val slots: List<HomeSectionType> = sections,
+) {
+    /**
+     * Where a row placed "after slot [position]" goes in [sections] (jellyfin-web's numbering: 0 is the first slot,
+     * `-1` the end) — the Jellyboost Discover rows' `home.position`.
+     */
+    fun insertionIndex(position: Int): Int {
+        if (position < 0) return sections.size
+        val before = slots.take(position + 1).toSet()
+        return sections.count { it in before }
+    }
+}
 
 /** One of `DEFAULT_SLOTS.indices` follows this prefix. */
 private const val HOME_SECTION_KEY_PREFIX = "homesection"

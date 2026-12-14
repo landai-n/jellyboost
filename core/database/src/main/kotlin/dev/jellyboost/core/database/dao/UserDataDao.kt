@@ -29,15 +29,18 @@ internal object UserDataSql {
             "playbackPositionTicks = :positionTicks, lastPlayedDate = :lastPlayedDate " +
             "WHERE itemId = :itemId AND userId = :userId AND updatedAt <= :syncedAt"
 
-    /** The [SETTLE_PUSHED_FIELDS] bits sent whose value the row still holds. */
-    private const val STILL_AS_SENT =
-        "((CASE WHEN played = :played THEN (:sent & ${UserDataEntity.PLAYED}) ELSE 0 END) | " +
-            "(CASE WHEN isFavorite = :isFavorite THEN (:sent & ${UserDataEntity.FAVORITE}) ELSE 0 END) | " +
-            "(CASE WHEN playbackPositionTicks = :positionTicks THEN (:sent & ${UserDataEntity.POSITION}) ELSE 0 END))"
+    /**
+     * The [SETTLE_PUSHED_FIELDS] bits sent that nothing has written since: each field's stamp is still the pushed
+     * snapshot's (`IS`, so two nulls match — a row from before the stamps).
+     */
+    private const val UNWRITTEN_SINCE =
+        "((CASE WHEN playedChangedAt IS :playedAt THEN (:sent & ${UserDataEntity.PLAYED}) ELSE 0 END) | " +
+            "(CASE WHEN playStateChangedAt IS :playStateAt THEN (:sent & ${UserDataEntity.POSITION}) ELSE 0 END) | " +
+            "(CASE WHEN favoriteChangedAt IS :favoriteAt THEN (:sent & ${UserDataEntity.FAVORITE}) ELSE 0 END))"
 
     const val SETTLE_PUSHED_FIELDS =
-        "UPDATE user_data SET toBeSynced = CASE WHEN (dirtyFields & ~$STILL_AS_SENT) = 0 THEN 0 ELSE 1 END, " +
-            "dirtyFields = (dirtyFields & ~$STILL_AS_SENT) " +
+        "UPDATE user_data SET toBeSynced = CASE WHEN (dirtyFields & ~$UNWRITTEN_SINCE) = 0 THEN 0 ELSE 1 END, " +
+            "dirtyFields = (dirtyFields & ~$UNWRITTEN_SINCE) " +
             "WHERE itemId = :itemId AND userId = :userId AND toBeSynced = 1 AND dirtyFields != 0"
 
     const val PENDING_SYNC =
@@ -73,6 +76,13 @@ interface UserDataDao {
 
     @Query("SELECT * FROM user_data WHERE itemId = :itemId AND userId = :userId")
     suspend fun getUserData(
+        itemId: UUID,
+        userId: UUID,
+    ): UserDataEntity?
+
+    /** The row while it still owes the server something; `null` once settled (or never written). */
+    @Query("SELECT * FROM user_data WHERE itemId = :itemId AND userId = :userId AND toBeSynced = 1")
+    suspend fun getPendingRow(
         itemId: UUID,
         userId: UUID,
     ): UserDataEntity?
@@ -147,11 +157,13 @@ interface UserDataDao {
     ): Int
 
     /**
-     * Settles the [sent] fields of a pending row the server has accepted: each one the row still holds at the value
-     * sent leaves the mask, and the flag clears once nothing is left owed. Guarded per field on the value rather
-     * than on `updatedAt`, so a later write of *another* field does not keep a field already sent owed (it would
-     * go out twice, and a second `markPlayedItem` counts a second play), while a later write of a sent field keeps
-     * that field. A row written before the mask existed (`dirtyFields = 0`) is left to [clearPendingSync].
+     * Settles the [sent] fields of a pending row the server has accepted: each one this device has not written
+     * since the pushed snapshot — its stamp is still [playedAt], [playStateAt] (the position) or [favoriteAt] —
+     * leaves the mask, and the flag clears once nothing is left owed. A field written again since stays owed, even
+     * when it was written back to the value sent: that value may not be what the server holds now (a heart, an
+     * unheart pushed after it, a heart again). A later write of *another* field does not keep a sent one owed, so
+     * nothing goes out twice (a second `markPlayedItem` counts a second play). A row written before the mask
+     * existed (`dirtyFields = 0`) is left to [clearPendingSync].
      *
      * @return the number of pending rows matched.
      */
@@ -161,9 +173,9 @@ interface UserDataDao {
         itemId: UUID,
         userId: UUID,
         sent: Int,
-        played: Boolean,
-        isFavorite: Boolean,
-        positionTicks: Long,
+        playedAt: Instant?,
+        playStateAt: Instant?,
+        favoriteAt: Instant?,
     ): Int
 
     /**

@@ -21,7 +21,11 @@ import java.util.UUID
  * @property playStateChangedAt when this device last wrote [PLAYED] or [POSITION]: the instant the drain weighs
  *   against the server's `lastPlayedDate` for those two fields. Not [updatedAt], which a favourite write moves
  *   too, and not [lastPlayedDate], which marking unwatched leaves alone and a seed copies from the server.
- *   `null` when this device never wrote either (v18).
+ *   `null` when this device never wrote either (v18). It is also the stamp a push of the position is settled
+ *   against.
+ * @property playedChangedAt when this device last wrote [PLAYED], and [favoriteChangedAt] when it last wrote
+ *   [FAVORITE] (v19): a push of a field is settled only while that field's stamp is still the one pushed, so a
+ *   field written again since — even back to the value sent — stays owed.
  * @property serverId the server [userId] belongs to. Not part of the key — a user id is a random GUID, so
  *   it already names its server — but the pending drain filters on it: a row may only ever be pushed to the
  *   server it was written against.
@@ -50,6 +54,8 @@ data class UserDataEntity(
     @ColumnInfo(defaultValue = "0")
     val dirtyFields: Int = 0,
     val playStateChangedAt: Instant? = null,
+    val playedChangedAt: Instant? = null,
+    val favoriteChangedAt: Instant? = null,
 ) {
     companion object {
         const val PLAYED = 1

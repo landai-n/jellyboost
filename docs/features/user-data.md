@@ -63,10 +63,15 @@ What does **not** change:
 - The return value is still `AppResult.Success`. A skipped push is no more a failure than a failed
   one — the contract above is unconditional.
 - **The online branch** pushes the operation's own request under `UserDataSyncLock` (one push at a time,
-  shared with the drain), then settles exactly the fields it sent (`UserDataDao.settlePushedFields`: each
-  sent field the row still holds at the value sent leaves the mask, and the flag clears once nothing else
-  is owed). A row that still owes other fields — an offline watch under an online heart — stays pending
-  for them and the drain is scheduled; a row pending since before v17 stays pending whole. A failed push is
+  shared with the drain). Under the lock it reads the row again: if the field it is about to send was
+  written again while it waited, it sends the row's current value instead (so a queued push never sends
+  a value already superseded) and settles against that write. It then settles exactly the fields it sent
+  (`UserDataDao.settlePushedFields`: each sent field whose write stamp — `playedChangedAt`,
+  `playStateChangedAt` for the position, `favoriteChangedAt` — is still the one pushed leaves the mask, and
+  the flag clears once nothing else is owed). A field written again since stays owed even when it is back
+  to the value sent: a heart, an unheart and a heart again, the first push still out, must not read as
+  "already sent". A row that still owes anything — an offline watch under an online heart, a field written
+  again — stays pending and the drain is scheduled; a row pending since before v17 stays pending whole. A failed push is
   `Timber.w` plus `syncScheduler.enqueue()`. `UserDataRepositoryImplTest` leaves its fixture at
   `ConnectionState.ONLINE` for every test that is not explicitly about the gate.
 
@@ -258,8 +263,8 @@ endpoints; then `updateItemUserData` carries the full state with the server's ju
 other field (`mergedOver`), in that order (`markPlayedItem` clears the server's resume position, so the
 position has to be asserted after it). Those server values are written back to the row
 (`adoptUnchangedFields`, guarded on `updatedAt`), and the row is settled with `settlePushedFields` on
-everything it owed — pushed fields and fields the server won alike, each one only while the row still holds
-the value now on the server. A pre-v17 row is pushed whole and cleared with `clearPendingSync` (guarded on
+everything it owed — pushed fields and fields the server won alike, each one only while nothing has written
+it since the drain read the row (its stamp unchanged). A pre-v17 row is pushed whole and cleared with `clearPendingSync` (guarded on
 `updatedAt`), as every row was before.
 
 **One push at a time.** Each row is reconciled under `UserDataSyncLock` — read again under it, then fetched,

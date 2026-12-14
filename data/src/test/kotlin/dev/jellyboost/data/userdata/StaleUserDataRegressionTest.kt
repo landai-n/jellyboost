@@ -94,6 +94,9 @@ class StaleUserDataRegressionTest {
         coEvery { libraryViewDao.upsert(any()) } just Runs
 
         coEvery { userDataDao.getUserData(any(), any()) } answers { stored[firstArg<UUID>() to secondArg<UUID>()] }
+        coEvery { userDataDao.getPendingRow(any(), any()) } answers {
+            stored[firstArg<UUID>() to secondArg<UUID>()]?.takeIf { it.toBeSynced }
+        }
         coEvery { userDataDao.upsert(any<UserDataEntity>()) } answers {
             firstArg<UserDataEntity>().let { stored[it.itemId to it.userId] = it }
         }
@@ -106,7 +109,8 @@ class StaleUserDataRegressionTest {
         coEvery { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) } answers {
             val row = stored[firstArg<UUID>() to secondArg<UUID>()]
             if (row != null && row.toBeSynced && row.dirtyFields != 0) {
-                stored[row.itemId to row.userId] = row.settled(arg(2), arg(3), arg(4), arg(5))
+                stored[row.itemId to row.userId] =
+                    row.settled(arg(2), arg<Instant?>(3), arg<Instant?>(4), arg<Instant?>(5))
                 1
             } else {
                 0

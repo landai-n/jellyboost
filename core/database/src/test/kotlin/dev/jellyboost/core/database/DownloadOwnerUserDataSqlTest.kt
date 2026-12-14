@@ -16,7 +16,7 @@ class DownloadOwnerUserDataSqlTest {
     private val db = JdbcSqlite()
 
     @BeforeEach
-    fun schema() = db.createSchema(version = 18)
+    fun schema() = db.createSchema(version = 19)
 
     @AfterEach
     fun close() = db.close()
@@ -141,90 +141,125 @@ class DownloadOwnerUserDataSqlTest {
     @Test
     fun `a push settles the fields it sent and leaves the row owing the rest`() {
         // Owes played, favourite and position; the heart alone was sent.
-        pendingRow(ITEM, played = 1, favourite = 1, position = 0, dirty = 7)
+        pendingRow(ITEM, dirty = 7, playedAt = 3, playStateAt = 3, favoriteAt = 5)
 
-        settle(ITEM, sent = 2, played = 1, favourite = 1, position = 0)
+        settle(ITEM, sent = 2, playedAt = 3, playStateAt = 3, favoriteAt = 5)
 
-        settled().map { listOf(it[0], it[5], it[6]) } shouldContainExactly listOf(listOf(ITEM, "1", "5"))
+        owed() shouldContainExactly listOf(listOf(ITEM, "1", "5"))
     }
 
     @Test
     fun `a push that sent everything the row owed clears its flag`() {
-        pendingRow(ITEM, played = 1, favourite = 0, position = 0, dirty = 5)
+        pendingRow(ITEM, dirty = 5, playedAt = 5, playStateAt = 5)
 
-        settle(ITEM, sent = 5, played = 1, favourite = 0, position = 0)
+        settle(ITEM, sent = 5, playedAt = 5, playStateAt = 5)
 
-        settled().map { listOf(it[0], it[5], it[6]) } shouldContainExactly listOf(listOf(ITEM, "0", "0"))
+        owed() shouldContainExactly listOf(listOf(ITEM, "0", "0"))
     }
 
     @Test
     fun `a later write of another field does not keep a sent field owed`() {
-        // Watched was sent; the heart landed after it (a newer row), its own push still to come.
-        pendingRow(ITEM, played = 1, favourite = 1, position = 0, dirty = 7, updatedAt = 50)
+        // Watched was sent at 5; the heart landed at 50, its own push still to come.
+        pendingRow(ITEM, dirty = 7, playedAt = 5, playStateAt = 5, favoriteAt = 50, updatedAt = 50)
 
-        settle(ITEM, sent = 5, played = 1, favourite = 0, position = 0)
+        settle(ITEM, sent = 5, playedAt = 5, playStateAt = 5)
 
-        settled().map { listOf(it[0], it[5], it[6]) } shouldContainExactly listOf(listOf(ITEM, "1", "2"))
+        owed() shouldContainExactly listOf(listOf(ITEM, "1", "2"))
     }
 
     @Test
     fun `a later write of a sent field keeps that field owed, and only that one`() {
-        // Position 9 and watched were sent; a tick has since moved the position to 12.
-        pendingRow(ITEM, played = 1, favourite = 0, position = 12, dirty = 5, updatedAt = 50)
+        // Position and watched were sent at 5; a tick has since moved the position (and its stamp) on.
+        pendingRow(ITEM, dirty = 5, playedAt = 5, playStateAt = 50, updatedAt = 50)
 
-        settle(ITEM, sent = 5, played = 1, favourite = 0, position = 9)
+        settle(ITEM, sent = 5, playedAt = 5, playStateAt = 5)
 
-        settled().map { listOf(it[0], it[5], it[6]) } shouldContainExactly listOf(listOf(ITEM, "1", "4"))
+        owed() shouldContainExactly listOf(listOf(ITEM, "1", "4"))
+    }
+
+    @Test
+    fun `a heart, an unheart and a heart again keep the favourite owed though it is back to the value sent`() {
+        // The heart pushed was stamped 5; unheart at 20 and heart at 30 landed while it was out.
+        pendingRow(ITEM, dirty = 2, favourite = 1, favoriteAt = 30, updatedAt = 30)
+
+        settle(ITEM, sent = 2, favoriteAt = 5)
+
+        owed() shouldContainExactly listOf(listOf(ITEM, "1", "2"))
+    }
+
+    @Test
+    fun `watched, unwatched and watched again keep the played state owed though it is back to the value sent`() {
+        pendingRow(ITEM, dirty = 5, played = 1, playedAt = 30, playStateAt = 30, updatedAt = 30)
+
+        settle(ITEM, sent = 5, playedAt = 5, playStateAt = 5)
+
+        owed() shouldContainExactly listOf(listOf(ITEM, "1", "5"))
+    }
+
+    @Test
+    fun `a row from before the stamps settles on its missing stamps`() {
+        pendingRow(ITEM, dirty = 2, favourite = 1)
+
+        settle(ITEM, sent = 2)
+
+        owed() shouldContainExactly listOf(listOf(ITEM, "0", "0"))
     }
 
     @Test
     fun `a row written before the mask existed is left whole`() {
-        pendingRow(ITEM, played = 1, favourite = 0, position = 0, dirty = 0)
+        pendingRow(ITEM, dirty = 0, playedAt = 5, playStateAt = 5)
 
-        settle(ITEM, sent = 1, played = 1, favourite = 0, position = 0)
+        settle(ITEM, sent = 1, playedAt = 5, playStateAt = 5)
 
-        settled().map { listOf(it[0], it[5], it[6]) } shouldContainExactly listOf(listOf(ITEM, "1", "0"))
+        owed() shouldContainExactly listOf(listOf(ITEM, "1", "0"))
     }
 
     @Suppress("LongParameterList")
     private fun pendingRow(
         item: String,
-        played: Int,
-        favourite: Int,
-        position: Long,
         dirty: Int,
+        played: Int = 0,
+        favourite: Int = 0,
+        playedAt: Long? = null,
+        playStateAt: Long? = null,
+        favoriteAt: Long? = null,
         updatedAt: Long = 5,
     ) = db.exec(
-        "INSERT INTO user_data (itemId, userId, serverId, played, isFavorite, playbackPositionTicks, " +
-            "toBeSynced, updatedAt, dirtyFields) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)",
+        "INSERT INTO user_data (itemId, userId, serverId, played, isFavorite, playbackPositionTicks, toBeSynced, " +
+            "updatedAt, dirtyFields, playedChangedAt, playStateChangedAt, favoriteChangedAt) " +
+            "VALUES (?, ?, ?, ?, ?, 0, 1, ?, ?, ?, ?, ?)",
         item,
         USER_B,
         SERVER_B,
         played,
         favourite,
-        position,
         updatedAt,
         dirty,
+        playedAt,
+        playStateAt,
+        favoriteAt,
     )
 
-    @Suppress("LongParameterList")
     private fun settle(
         item: String,
         sent: Int,
-        played: Int,
-        favourite: Int,
-        position: Long,
+        playedAt: Long? = null,
+        playStateAt: Long? = null,
+        favoriteAt: Long? = null,
     ) = db.execNamed(
         UserDataSql.SETTLE_PUSHED_FIELDS,
         mapOf(
-            "played" to played,
+            "playedAt" to playedAt,
             "sent" to sent,
-            "isFavorite" to favourite,
-            "positionTicks" to position,
+            "playStateAt" to playStateAt,
+            "favoriteAt" to favoriteAt,
             "itemId" to item,
             "userId" to USER_B,
         ),
     )
+
+    /** Item, `toBeSynced`, `dirtyFields`. */
+    private fun owed(): List<List<String>> = settled().map { listOf(it[0], it[5], it[6]) }
 
     private fun settled(): List<List<String>> =
         db

@@ -2,6 +2,7 @@ package dev.jellyboost.feature.discover
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -147,6 +149,8 @@ internal fun DiscoverContent(
                 chrome = chrome,
                 top = Dimens.SpaceLarge,
                 bottom = Dimens.SpaceLarge,
+                start = Dimens.ScreenPadding,
+                end = Dimens.ScreenPadding,
                 takeChromeTop = true,
                 takeChromeBottom = true,
             )
@@ -158,6 +162,7 @@ internal fun DiscoverContent(
             columns = GridCells.Fixed(columns),
             state = state,
             contentPadding = padding,
+            horizontalArrangement = Arrangement.spacedBy(GridGap),
             verticalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraLarge),
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -171,7 +176,7 @@ internal fun DiscoverContent(
                             onBack = actions.onCloseSeeAll,
                         )
                     }
-                    pagedGrid(seeAllItems, columns, format, cardActions)
+                    pagedGrid(seeAllItems, format, cardActions)
                 }
                 ui.seeAllGone -> {
                     full("see-all-header") {
@@ -187,7 +192,7 @@ internal fun DiscoverContent(
                     full("header") { Header(type = ui.type, onType = actions.onType) }
                     full("chips") { ServiceChips(ui.services, ui.selectedService, actions.onService) }
                     ui.featured?.let { featured(it, format, cardActions, cardWidth, actions) }
-                    ui.service?.let { service(it, format, cardActions, cardWidth, actions, catalog, columns) }
+                    ui.service?.let { service(it, format, cardActions, cardWidth, actions, catalog) }
                 }
             }
         }
@@ -197,7 +202,21 @@ internal fun DiscoverContent(
 private fun LazyGridScope.full(
     key: String,
     content: @Composable () -> Unit,
-) = item(key = key, span = { GridItemSpan(maxLineSpan) }) { content() }
+) = item(key = key, span = { GridItemSpan(maxLineSpan) }) {
+    Box(modifier = Modifier.bleed(Dimens.ScreenPadding)) { content() }
+}
+
+/**
+ * The grid pads its cells by [Dimens.ScreenPadding], so every poster cell is one width and its 2:3 box one height;
+ * a full-width row takes that padding back, so it still scrolls edge to edge and draws its own.
+ */
+private fun Modifier.bleed(horizontal: Dp): Modifier =
+    layout { measurable, constraints ->
+        val extra = horizontal.roundToPx() * 2
+        val width = constraints.maxWidth + extra
+        val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+        layout(constraints.maxWidth, placeable.height) { placeable.place(-extra / 2, 0) }
+    }
 
 private fun LazyGridScope.featured(
     featured: FeaturedUi,
@@ -287,18 +306,16 @@ private fun LazyGridScope.service(
     cardWidth: Dp,
     actions: ScreenActions,
     catalog: LazyPagingItems<DiscoverItem>,
-    columns: Int,
 ) {
     feedRows(service.rows, format, cardActions, cardWidth, actions)
     full("catalogue-header") {
         CatalogueHeader(service = service, format = format, actions = actions)
     }
-    pagedGrid(catalog, columns, format, cardActions)
+    pagedGrid(catalog, format, cardActions)
 }
 
 private fun LazyGridScope.pagedGrid(
     items: LazyPagingItems<DiscoverItem>,
-    columns: Int,
     format: DiscoverFormat,
     cardActions: CardActions,
 ) {
@@ -335,17 +352,12 @@ private fun LazyGridScope.pagedGrid(
         contentType = { POSTER_CARD_CONTENT_TYPE },
     ) { index ->
         val item = items[index] ?: return@items
-        val column = index % columns
-        // The grid has no horizontal padding, so the full-width rows can scroll edge to edge: the cells add it.
-        val start = if (column == 0) Dimens.ScreenPadding else GridGap / 2
-        val end = if (column == columns - 1) Dimens.ScreenPadding else GridGap / 2
         DiscoverCard(
             item = item,
             subtitle = format.cardSubtitle(item),
             label = format.cardLabel(item),
             actions = cardActions,
             width = null,
-            modifier = Modifier.padding(start = start, end = end),
         )
     }
 }

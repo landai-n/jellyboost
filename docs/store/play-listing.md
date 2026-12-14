@@ -99,6 +99,25 @@ WHAT YOU NEED
 A Jellyfin server (self-hosted or otherwise) that you have an account on. Jellyboost does not provide, host, or bundle any media, and cannot connect to anything other than a Jellyfin server you point it at.
 ```
 
+## Screenshots
+
+`docs/store/assets/phone/` and `docs/store/assets/tablet/`, upload order = file order. Every
+work on screen is openly licensed (CC-BY, CC-BY-SA, CC0) and credited in
+`docs/store/assets/ATTRIBUTION.md`; regenerate with `scripts/store-screenshots/` (see its
+README). The phone set is 1080×1920, the tablet set 2560×1530, both players full-screen
+landscape; every file keeps Play's long-side ≤ 2× short-side rule.
+
+| # | Screen | Caption idea |
+|---|---|---|
+| 01 | Home, *Sprite Fright* hero, Continue Watching | Your whole library, one home |
+| 02 | Movies poster grid | Browse it all, downloaded or not |
+| 03 | *Sprite Fright* detail | Resume, download, mark watched |
+| 04 | Season page (ESOcast Light / Hubblecast) | Shows, seasons and next up |
+| 05 | Downloads queue, one item mid-download | Take it offline |
+| 06 | *Sintel* player (subtitle menu on phone, subtitles on screen on tablet) | Direct play, subtitles, speed |
+| 07 | Now Playing (Josh Woodward, *Ashes*) | Music with a real queue |
+| 08 | Music grid, light theme | Light and dark themes |
+
 ## Grounding notes
 
 - 100% native / no WebView, Compose + M3, Hilt/Room/Media3 architecture: `README.md`.

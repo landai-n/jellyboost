@@ -87,7 +87,14 @@ internal class DetailMissing(
             } else {
                 val missing = held?.takeIf { it.itemId == subject.itemId }?.info
                 MissingUi(
-                    seasons = seasonPlan(subject.seasons, missing, distribution.acquisition, inFlight),
+                    // Only a series page has a Seasons row: a season page's info names its own season, which
+                    // must not come back as a placeholder card for the page it is on.
+                    seasons =
+                        if (subject.type == ItemType.SERIES) {
+                            seasonPlan(subject.seasons, missing, distribution.acquisition, inFlight)
+                        } else {
+                            SeasonPlan()
+                        },
                     episodes =
                         episodePlan(
                             subject.episodes,

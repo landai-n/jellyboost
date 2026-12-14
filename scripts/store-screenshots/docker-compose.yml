@@ -1,0 +1,13 @@
+# Throwaway stock Jellyfin for the Play listing screenshots (see README.md here).
+# Media and server state live outside the repo, beside env.sh: ../../../store-demo-media
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:12.4
+    container_name: jellyboost-store-demo
+    ports:
+      - "8096:8096"
+    volumes:
+      - ${STORE_DEMO_ROOT:-../../../store-demo-media}/config:/config
+      - ${STORE_DEMO_ROOT:-../../../store-demo-media}/cache:/cache
+      - ${STORE_DEMO_ROOT:-../../../store-demo-media}/media:/media:ro
+    restart: "no"

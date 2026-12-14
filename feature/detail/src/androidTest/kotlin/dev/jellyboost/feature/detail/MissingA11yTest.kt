@@ -1,13 +1,20 @@
 package dev.jellyboost.feature.detail
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.jellyboost.core.ui.theme.JellyfinTheme
 import dev.jellyboost.feature.detail.missing.EpisodeEntry
@@ -128,5 +135,35 @@ class MissingA11yTest {
 
         rule.onAllNodes(hasClickAction()).assertCountEquals(2)
         checks.assertClean()
+    }
+
+    @Test
+    fun theTextKeepsItsWidthBesideRequestInTheStripAndTheStackedCard() {
+        val requestable = episode(requestable = true)
+        val playBuild = episode(requestable = false, badge = MissingBadge.Missing)
+        val layout = mutableStateOf(true to requestable)
+        rule.setContent {
+            JellyfinTheme {
+                // A phone-wide column for the stacked card; the strip card has its own width.
+                Box(modifier = Modifier.width(PHONE_WIDTH)) {
+                    MissingEpisodeRow(entry = layout.value.second, strip = layout.value.first, onRequest = { _, _ -> })
+                }
+            }
+        }
+
+        val title = rule.activity.getString(R.string.detail_missing_episode_title, 3, "Chestnut")
+        for (case in listOf(true to requestable, false to requestable, true to playBuild, false to playBuild)) {
+            layout.value = case
+            rule.waitForIdle()
+            rule.onNode(hasContentDescription(title, substring = true)).assertWidthIsAtLeast(MIN_TEXT_WIDTH)
+            checks.assertClean()
+        }
+    }
+
+    private companion object {
+        val PHONE_WIDTH = 360.dp
+
+        /** The text column must keep room for a title: the Request button once squeezed it to nothing. */
+        val MIN_TEXT_WIDTH = 96.dp
     }
 }

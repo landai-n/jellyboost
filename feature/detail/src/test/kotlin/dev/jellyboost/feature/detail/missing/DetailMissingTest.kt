@@ -275,4 +275,14 @@ class DetailMissingTest {
             runCurrent()
             arrivals shouldBe 0
         }
+
+    @Test
+    fun `a season page never gets a placeholder season card, only its episodes`() =
+        runTest {
+            repository.info = info(MissingState.MISSING, MissingState.MISSING)
+            val missing = missing()
+
+            missing.ui.value.seasons shouldBe SeasonPlan()
+            missing.ui.value.episodes.placed.size shouldBe 2
+        }
 }

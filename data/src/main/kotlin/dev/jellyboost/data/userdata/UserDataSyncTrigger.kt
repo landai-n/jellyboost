@@ -78,7 +78,7 @@ class UserDataSyncTrigger
             if (pending == 0) return
 
             Timber.i("%d user-data row(s) pending and the server is reachable; scheduling a sync", pending)
-            // Not KEEP: a worker parked in a long backoff from an earlier outage would swallow this drain.
-            scheduler.enqueueReplacingParked()
+            // Its own unique work: a backoff drain parked by an earlier outage cannot swallow it.
+            scheduler.enqueueTriggered()
         }
     }

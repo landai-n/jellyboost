@@ -5,39 +5,35 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
 /**
- * Only a drain that reached the end of its identity's rows, or one handing over to a fresh drain, may tell
- * WorkManager it is done; a retry is the one way to inherit a backoff, so it is kept for a drain nothing superseded.
+ * Only the backoff drain ever retries; a triggered drain that fails hands over to it, so a trigger is never parked
+ * in a backoff of its own.
  */
 class UserDataSyncWorkResultTest {
     @Test
-    fun `a drained or empty queue is a success`() {
-        SyncOutcome.DRAINED.workDecision(followUpRequested = false) shouldBe
-            WorkDecision(ListenableWorker.Result.success(), freshDrain = false)
-        SyncOutcome.NOTHING_PENDING.workDecision(followUpRequested = false) shouldBe
-            WorkDecision(ListenableWorker.Result.success(), freshDrain = false)
+    fun `a drained or empty queue is a success for either drain`() {
+        SyncOutcome.DRAINED.needsRetry shouldBe false
+        SyncOutcome.NOTHING_PENDING.needsRetry shouldBe false
+        Drain.BACKOFF.decide(needsRetry = false) shouldBe success
+        Drain.TRIGGERED.decide(needsRetry = false) shouldBe success
     }
 
     @Test
-    fun `a failed row asks for a retry`() {
-        SyncOutcome.RETRY.workDecision(followUpRequested = false) shouldBe
-            WorkDecision(ListenableWorker.Result.retry(), freshDrain = false)
+    fun `a session switch is no failure, since the switch's own trigger drains the account now signed in`() {
+        SyncOutcome.IDENTITY_CHANGED.needsRetry shouldBe false
     }
 
     @Test
-    fun `a drain stopped by a session switch hands over to a fresh drain, inheriting no backoff`() {
-        SyncOutcome.IDENTITY_CHANGED.workDecision(followUpRequested = false) shouldBe
-            WorkDecision(ListenableWorker.Result.success(), freshDrain = true)
+    fun `a failed backoff drain retries with its backoff`() {
+        SyncOutcome.RETRY.needsRetry shouldBe true
+        Drain.BACKOFF.decide(needsRetry = true) shouldBe
+            WorkDecision(ListenableWorker.Result.retry(), scheduleBackoffDrain = false)
     }
 
     @Test
-    fun `a failed drain a reconnect asked again for hands over to a fresh drain instead of backing off`() {
-        SyncOutcome.RETRY.workDecision(followUpRequested = true) shouldBe
-            WorkDecision(ListenableWorker.Result.success(), freshDrain = true)
+    fun `a failed triggered drain schedules the backoff drain and never retries itself`() {
+        Drain.TRIGGERED.decide(needsRetry = true) shouldBe
+            WorkDecision(ListenableWorker.Result.success(), scheduleBackoffDrain = true)
     }
 
-    @Test
-    fun `a drain asked for again while it ran still gets the fresh one after it`() {
-        SyncOutcome.DRAINED.workDecision(followUpRequested = true) shouldBe
-            WorkDecision(ListenableWorker.Result.success(), freshDrain = true)
-    }
+    private val success = WorkDecision(ListenableWorker.Result.success(), scheduleBackoffDrain = false)
 }

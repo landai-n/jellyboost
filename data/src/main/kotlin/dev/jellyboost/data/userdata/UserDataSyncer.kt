@@ -236,8 +236,7 @@ internal class UserDataSyncer
                             ?: continue
                     step(row)?.let { stopped -> return stopped }
                 }
-                proveRefusals()
-                return outcome
+                return proveRefusals() ?: outcome
             }
 
             /** @return how the run ends, when it ends at [row]. */
@@ -248,7 +247,7 @@ internal class UserDataSyncer
                     SyncResolution.ITEM_FAILED -> null.also { outcome = SyncOutcome.RETRY }
                     SyncResolution.FORBIDDEN -> {
                         outcome = SyncOutcome.RETRY
-                        if (refused(row)) SyncOutcome.RETRY.also { proveRefusals() } else null
+                        if (refused(row)) proveRefusals() ?: SyncOutcome.RETRY else null
                     }
                     SyncResolution.PUSHED, SyncResolution.ADOPTED -> null.also { settledOne(row) }
                     SyncResolution.ABANDONED -> null
@@ -273,11 +272,18 @@ internal class UserDataSyncer
             /**
              * `403`s no accepted row of this run could vouch for: one `GET /Users/Me` tells whether the session is
              * still allowed. Accepted, they were about their items and count; refused, or unanswered, nothing does.
+             *
+             * @return [SyncOutcome.IDENTITY_CHANGED] when another account became current around the check, which
+             *   voids it, as it voids a row's request.
              */
-            private suspend fun proveRefusals() {
-                if (unprovenRefusals.isEmpty()) return
+            private suspend fun proveRefusals(): SyncOutcome? {
+                if (unprovenRefusals.isEmpty()) return null
                 val proof = requestAs(identity) { runCatchingApi { apiClient.userApi.getCurrentUser() } }
                 when {
+                    proof == null -> {
+                        unprovenRefusals.clear()
+                        return identityChanged()
+                    }
                     proof is AppResult.Success -> unprovenRefusals.forEach { recordItemFailure(it) }
                     proof is AppResult.Failure && proof.error.failureKind() == FailureKind.UNREACHABLE -> {
                         Timber.w("The session check after a 403 could not go through: %s", proof.error)
@@ -286,6 +292,7 @@ internal class UserDataSyncer
                     else -> Timber.w("The session itself is refused; %d row(s) wait", unprovenRefusals.size)
                 }
                 unprovenRefusals.clear()
+                return null
             }
 
             private suspend fun settledOne(read: UserDataEntity) {

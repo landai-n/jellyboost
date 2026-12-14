@@ -213,13 +213,20 @@ which is a server-side question. Two rules keep it honest:
 The milestone list said M4 delivers "local-first writes + EventBus; **sync worker stubbed**". M8
 filled in the drain; everything around the worker was already real and is unchanged —
 `NetworkType.CONNECTED`, exponential backoff from 30 s, `enqueueUniqueWork(KEEP)` under the name
-`user-data-sync` (the worker drains whatever is pending when it runs, so a burst of failed toggles
-must not push the one scheduled run further out), and `UserDataDao.getPendingSync(serverId, userId)`
+`user-data-sync` for a failed run (the worker drains whatever is pending when it runs, so a burst of
+failed toggles must not push the one scheduled run further out), and `UserDataDao.getPendingSync(serverId, userId)`
 for the identity the worker was handed by `SessionGate.activeIdentity()`. A drain stops, leaving the
 row untouched, the moment the client is no longer signed in as that identity.
 
-The worker itself is three lines of mapping — `SyncOutcome.NOTHING_PENDING`/`DRAINED` →
-`Result.success()`, `RETRY`/`IDENTITY_CHANGED` (and any unexpected throwable) → `Result.retry()`, never
+`UserDataSyncTrigger`'s drains (app start, back online, account switch while online) go through
+`enqueueReplacingParked()` instead: a drain waiting out a backoff or the network is `REPLACE`d; a running one
+is kept and flagged (`DrainFollowUp`) to hand over when it ends.
+
+The worker itself is a short mapping (`workDecision`): `NOTHING_PENDING`/`DRAINED` → `Result.success()`;
+`RETRY` → `Result.retry()`; `IDENTITY_CHANGED`, or `RETRY` while a follow-up was flagged → `Result.success()`
+plus a fresh drain appended behind it (`APPEND_OR_REPLACE`), so the account now signed in, or the network now
+back, never waits out a backoff the earlier attempt built up (up to five hours). A flagged follow-up after a
+drained run also appends a fresh drain. Any unexpected throwable → `Result.retry()`; never
 `Result.failure()`. The rule lives in **`UserDataSyncer`**, which runs on the JVM and is where
 most-recent-wins is actually decided.
 

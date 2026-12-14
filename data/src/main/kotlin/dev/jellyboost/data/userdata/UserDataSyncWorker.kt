@@ -27,6 +27,8 @@ internal class UserDataSyncWorker
         @Assisted workerParameters: WorkerParameters,
         private val sessionGate: SessionGate,
         private val syncer: UserDataSyncer,
+        private val scheduler: UserDataSyncScheduler,
+        private val followUp: DrainFollowUp,
     ) : CoroutineWorker(appContext, workerParameters) {
         /**
          * A failed drain is [Result.retry], never [Result.failure]: the rows are still pending, and
@@ -41,7 +43,9 @@ internal class UserDataSyncWorker
             }
 
             return try {
-                syncer.sync(identity).toWorkResult()
+                val decision = syncer.sync(identity).workDecision(followUpRequested = followUp.take())
+                if (decision.freshDrain) scheduler.enqueueAfterCurrent()
+                decision.result
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: Exception) {
@@ -58,14 +62,29 @@ internal class UserDataSyncWorker
         }
     }
 
+/** What a drain tells WorkManager, and whether a fresh drain follows it. */
+internal data class WorkDecision(
+    val result: ListenableWorker.Result,
+    val freshDrain: Boolean,
+)
+
 /**
- * Only a drain that reached the end of its identity's rows is a success. [SyncOutcome.IDENTITY_CHANGED]
- * parks like a missing session does, never marking the queue drained: the switch's own trigger can
- * land while this work is still running, where `KEEP` makes its enqueue a no-op, so this retry is what
- * gets the identity now signed in drained.
+ * A drained queue is a success. A failed one retries with backoff, unless a reconnect or a switch asked for a drain
+ * while this one ran ([followUpRequested]): then it hands over to a fresh drain, which starts with no backoff, as
+ * does a drain stopped by a switch ([SyncOutcome.IDENTITY_CHANGED]) — a retry would make the identity now signed in
+ * wait out the backoff the previous one built up, up to five hours.
  */
-internal fun SyncOutcome.toWorkResult(): ListenableWorker.Result =
+internal fun SyncOutcome.workDecision(followUpRequested: Boolean): WorkDecision =
     when (this) {
-        SyncOutcome.NOTHING_PENDING, SyncOutcome.DRAINED -> ListenableWorker.Result.success()
-        SyncOutcome.RETRY, SyncOutcome.IDENTITY_CHANGED -> ListenableWorker.Result.retry()
+        SyncOutcome.NOTHING_PENDING, SyncOutcome.DRAINED ->
+            WorkDecision(ListenableWorker.Result.success(), freshDrain = followUpRequested)
+
+        SyncOutcome.IDENTITY_CHANGED -> WorkDecision(ListenableWorker.Result.success(), freshDrain = true)
+
+        SyncOutcome.RETRY ->
+            if (followUpRequested) {
+                WorkDecision(ListenableWorker.Result.success(), freshDrain = true)
+            } else {
+                WorkDecision(ListenableWorker.Result.retry(), freshDrain = false)
+            }
     }

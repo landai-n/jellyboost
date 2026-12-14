@@ -289,7 +289,8 @@ write land under the incoming account. DECISIONS.md 2026-12-12, *M14 track 1 rev
   once the server holds a watched change; an accepted stop report's position is not pushed again; round 7: an
   unfetched tick sends the position alone, gateway statuses stop the run, a row rests only after failures spanning
   30 min (schema v21), the fetch-skip is per active session; round 8: a write clears the whole failure streak,
-  a lone 403 is settled by a `GET /Users/Me` session check, reconnect drains replace a worker parked in backoff).
+  a lone 403 is settled by a `GET /Users/Me` session check, reconnect drains replace a worker parked in backoff;
+  round 9: a drain stopped by a switch, or failing during a reconnect, hands over to a fresh drain with no backoff).
 - **Wave 3 `LeavingA11yTest` (2026-12-14):** the first instrumented run (from the 12.4 port session, `:core:ui`
   only) failed two cases. `offlineEveryControlSaysWhyItDoesNothing` found a real defect, fixed: "Keep it" carried
   its "Keep <title>" name on a wrapper instead of the focusable pill. `aPanelLineSaysItsSeasonAndCountdownAndAnnouncesIt`

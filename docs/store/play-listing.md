@@ -45,7 +45,9 @@ most distinguish Jellyboost (offline downloads, SyncPlay) without crowding in ev
 
 ## Full description
 
-Character budget: **4000**. Draft below is **3397 characters** (counted with `wc -m`).
+Character budget: **4000**. Draft below is **3615 characters** (counted with `wc -m`). The
+features list (refreshed 2026-12-14) names only what works against a stock Jellyfin server —
+nothing that needs a Jellyboost server.
 
 Written defensively against Play's unauthorized-content / impersonation policy: the first
 sentence states plainly that this is an unofficial, unaffiliated client that connects to a
@@ -66,21 +68,25 @@ FEATURES
 
 • Unified streaming + offline UI — one Home, one Library, one Search, whether an item is streamed live or already downloaded to the device.
 
-• Downloads with a quality selector — choose the quality or bitrate for a download right from the download action: the original file, or a smaller server-side re-encode, so a full season still fits when the original wouldn't.
+• Downloads with a quality setting — the original file, or a smaller server-side re-encode, so a full season still fits when the original wouldn't. An in-app queue with pause, resume, reorder, speed and time left, plus storage-location choice and easy deletion.
 
-• Full download management — an in-app queue with progress tracking, pause/cancel, storage-location choice, and easy deletion of what you no longer need.
+• Watch state that stays in sync — what you watch offline goes back to your server when you reconnect, the most recent change winning, without losing anything to an outage.
 
-• SyncPlay (watch-together) — join or start a Jellyfin SyncPlay group and watch in lockstep with other Jellyfin clients: play, pause, seek, and the queue itself are shared, coordinated by the server.
+• Several servers and accounts — save them and switch in about a second, without signing out. Downloads from each server live side by side.
 
-• SyncPlay with downloaded media — a movie or episode you've already downloaded can take part in a SyncPlay session from local storage, staying in sync with the group and reporting progress to the server like any other member.
+• Plays your library — direct play, direct stream or server transcode, chosen for your device, with Auto quality that measures your connection. Audio and subtitle menus list one row per language, and styled ASS/SSA subtitles are available.
 
-• Chromecast support — cast to the default Google Cast receiver with play/pause/seek, audio and subtitle selection, the quality picker, resume, and progress reporting, all controlled from your phone or tablet.
+• A player with the details right — skip intro and credits, Up Next, seek thumbnails online and offline, Picture-in-Picture, brightness and volume gestures, playback speed.
 
-• A full music experience — browse your Jellyfin music library, queue albums and tracks, shuffle and repeat, search your collection, and download music for offline listening, all with dedicated playback controls.
+• SyncPlay (watch-together) — join or start a Jellyfin SyncPlay group and watch in lockstep with other Jellyfin clients. A movie or episode you've already downloaded can take part from local storage.
 
-• Tablet-first design — built and tested on tablet as well as phone, with layouts that adapt to the extra space instead of just stretching a phone UI.
+• Chromecast support — play/pause/seek, audio and subtitle selection, the quality picker and resume, with handoff between your device and the TV in both directions.
 
-• 69 languages — the interface is localized into 69 languages beyond the base English, generated and reviewed as part of the build.
+• A full music experience — artists, albums and playlists, shuffle and repeat, Instant Mix, synced lyrics, and albums downloaded for offline listening.
+
+• Dark, light or Material You — dynamic color on Android 12 and later, and layouts made for tablets as well as phones.
+
+• 69 languages, and built and tested with TalkBack.
 
 • No analytics, no ads, no tracking, no Jellyboost accounts — the app talks only to the Jellyfin server you configure. See the privacy policy for details.
 
@@ -96,10 +102,14 @@ A Jellyfin server (self-hosted or otherwise) that you have an account on. Jellyb
 ## Grounding notes
 
 - 100% native / no WebView, Compose + M3, Hilt/Room/Media3 architecture: `README.md`.
-- Unified online/offline UI as the differentiator, download quality selector, SyncPlay (incl.
-  with downloaded media), Chromecast: `README.md` "Highlights" section.
-- Music (browse, queue, shuffle/repeat, search, offline downloads): `STATUS.md` M13 milestone
-  entries.
+- Unified online/offline UI as the differentiator, download quality setting and queue, watch-state
+  sync, multiple servers and accounts, playback ladder and Auto quality, track menus and styled
+  ASS/SSA, player details, SyncPlay (incl. with downloaded media), Chromecast handoff, themes:
+  `README.md` "Highlights" section (refreshed 2026-12-14 from `STATUS.md` M11–M15 entries; every
+  item there works against a stock Jellyfin server).
+- Music (browse, queue, shuffle/repeat, Instant Mix, synced lyrics, offline downloads):
+  `STATUS.md` M13 milestone entries.
+- TalkBack: the instrumented accessibility suites under each module's `src/androidTest`.
 - 69 locales: counted from `app/src/main/res/values-*` directories (69 translated locales beyond
   base `values/`).
 - GPL-3.0: `LICENSE`.

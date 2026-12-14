@@ -60,6 +60,8 @@
 
     <string name="downloads_delete_dialog_title">Poistetaanko %1$s?</string>
     <string name="downloads_delete_dialog_message">Ladatut tiedostot poistetaan tältä laitteelta. Voit ladata sen uudelleen myöhemmin.</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">Poista</string>
 
     <string name="downloads_progress_of">%1$s / %2$s</string>

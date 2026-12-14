@@ -60,6 +60,8 @@
 
     <string name="downloads_delete_dialog_title">%1$s ފޮހެލަންހޭ؟</string>
     <string name="downloads_delete_dialog_message">ޑައުންލޯޑްކޮށްފައިވާ ފައިލްތައް މި ޑިވައިސްއިން ނަގާނެ. ފަހުން އަލުން ޑައުންލޯޑްކުރެވިދާނެ.</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">ފޮހެލާ</string>
 
     <string name="downloads_progress_of">%2$s ގެ %1$s</string>

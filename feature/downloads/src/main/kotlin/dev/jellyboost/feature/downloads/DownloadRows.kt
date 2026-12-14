@@ -15,6 +15,8 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -299,8 +301,20 @@ private fun QueueRowText(
     modifier: Modifier = Modifier,
 ) {
     val failed = item.status == DownloadStatus.ERROR
-    val statusColor = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-    val trackFillColor = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+    val held = item.isHeld
+    val colors = MaterialTheme.colorScheme
+    val statusColor =
+        when {
+            failed -> colors.error
+            held -> colors.onSurface
+            else -> colors.onSurfaceVariant
+        }
+    val trackFillColor =
+        when {
+            failed -> colors.error
+            held -> colors.onSurfaceVariant
+            else -> colors.primary
+        }
     val statusText = item.statusLine(speedBytesPerSecond)
     val description =
         stringResource(
@@ -322,15 +336,32 @@ private fun QueueRowText(
             overflow = TextOverflow.Ellipsis,
         )
         QueueTrack(progress = progress, fillColor = trackFillColor)
-        Text(
-            text = statusText,
-            style = if (compact) QueueStatusCompact else QueueStatusWide,
-            color = statusColor,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(HELD_ICON_GAP),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (held) {
+                Icon(
+                    imageVector = Icons.Outlined.Schedule,
+                    contentDescription = null,
+                    modifier = Modifier.size(if (compact) HELD_ICON_COMPACT else HELD_ICON_WIDE),
+                    tint = colors.onSurfaceVariant,
+                )
+            }
+            Text(
+                text = statusText,
+                style = if (compact) QueueStatusCompact else QueueStatusWide,
+                color = statusColor,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
+
+private val HELD_ICON_COMPACT = 13.dp
+private val HELD_ICON_WIDE = 14.dp
+private val HELD_ICON_GAP = 4.dp
 
 /**
  * @param fillColor [MaterialTheme.colorScheme.error] for a failed row, so the bar reads as stopped
@@ -444,11 +475,41 @@ private const val PERCENT_SCALE = 100
 internal fun DownloadItem.rowTitle(inGroup: Boolean = false): String =
     if (inGroup) title else listOfNotNull(groupTitle, title).joinToString(Separators.DOT)
 
+/**
+ * Another server's transfer that would otherwise be running: it waits for its server rather than
+ * moving, so the row is drawn as held. A paused or failed one says so whoever's it is.
+ */
+internal val DownloadItem.isHeld: Boolean
+    get() = foreign && (status == DownloadStatus.QUEUED || status == DownloadStatus.DOWNLOADING)
+
+/** [subtitle] and the provenance segment, `·`-joined; `null` when neither exists. */
+internal fun groupSubtitle(
+    subtitle: String?,
+    fromServer: String?,
+): String? = listOfNotNull(subtitle, fromServer).joinToString(Separators.DOT).ifEmpty { null }
+
+/** Which sentence the delete dialog adds for a row, `null` for the signed-in server's own. */
+internal enum class ForeignDeleteNote { NAMED, UNNAMED }
+
+internal val DownloadItem.foreignDeleteNote: ForeignDeleteNote?
+    get() =
+        when {
+            !foreign -> null
+            serverName != null -> ForeignDeleteNote.NAMED
+            else -> ForeignDeleteNote.UNNAMED
+        }
+
+/** The existing message with the note on its own line after it. */
+internal fun deleteDialogText(
+    message: String,
+    note: String?,
+): String = if (note == null) message else "$message\n$note"
+
 @Composable
 private fun DownloadItem.statusLine(speedBytesPerSecond: Long?): String =
     // Only a row that would otherwise be running: a paused or failed row says so whoever's it is, and
     // its actions still apply — the state they set is what the queue honours once its server is back.
-    if (foreign && (status == DownloadStatus.QUEUED || status == DownloadStatus.DOWNLOADING)) {
+    if (isHeld) {
         serverName?.let { stringResource(R.string.downloads_status_waiting_for_server, it) }
             ?: stringResource(R.string.downloads_status_waiting_for_unknown_server)
     } else {

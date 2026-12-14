@@ -68,6 +68,8 @@
 
     <string name="downloads_delete_dialog_title">למחוק את %1$s?</string>
     <string name="downloads_delete_dialog_message">הקבצים שהורדו יוסרו מהמכשיר הזה. תוכל להוריד אותם שוב מאוחר יותר.</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">מחיקה</string>
 
     <string name="downloads_progress_of">%1$s מתוך %2$s</string>

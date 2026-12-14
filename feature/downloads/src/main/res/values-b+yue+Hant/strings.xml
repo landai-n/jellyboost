@@ -56,6 +56,8 @@
 
     <string name="downloads_delete_dialog_title">刪除 %1$s？</string>
     <string name="downloads_delete_dialog_message">已下載嘅檔案會由呢部裝置度移除。你可以之後再下載過。</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">刪除</string>
 
     <string name="downloads_progress_of">%1$s / %2$s</string>

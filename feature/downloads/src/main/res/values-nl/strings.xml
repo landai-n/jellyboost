@@ -60,6 +60,8 @@
 
     <string name="downloads_delete_dialog_title">%1$s verwijderen?</string>
     <string name="downloads_delete_dialog_message">De gedownloade bestanden worden van dit apparaat verwijderd. Je kunt het later opnieuw downloaden.</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">Verwijderen</string>
 
     <string name="downloads_progress_of">%1$s van %2$s</string>

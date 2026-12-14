@@ -192,8 +192,15 @@ description and announces nothing.
 Only when downloads of more than one server exist, each Downloaded row's subtitle gains a "From <server>"
 segment; a queued or running row of another server reads "Waiting for <server>" (or "Waiting for its
 server" when the name is gone). Paused and failed rows keep their own status. Every row action, including
-Delete, still applies to a foreign row. Built from the written brief without a canvas
-(DECISIONS.md 2026-12-11).
+Delete, still applies to a foreign row. The saved canvas is mirrored at
+`design/screens/downloads-multiserver*.html` (DECISIONS.md 2026-12-14), which settled three additions:
+a series or album group header's subtitle gains the same "From <server>" segment (`Season 1 · From Lake
+house`, or alone when the group has no subtitle; nothing when the name is unknown), and a group is
+keyed by its server for a foreign row so two servers' copies of one show or album never merge; the
+Downloaded tab's delete dialog adds a line for a foreign row ("It belongs to <server>, so you can
+download it again only while signed in there", or "another server" without a name); and a held queue
+row (queued or running, foreign) draws its bar in `onSurfaceVariant` with a leading clock icon before
+a status in `onSurface`, in both the two-tier and one-tier layouts.
 
 ## Foreign downloads
 

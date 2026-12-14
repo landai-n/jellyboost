@@ -53,6 +53,8 @@
     <string name="downloads_cancel_all_dialog_dismiss">Panatilihin</string>
     <string name="downloads_delete_dialog_title">Tanggalin ang %1$s?</string>
     <string name="downloads_delete_dialog_message">Aalisin ang mga na-download na file sa device na ito. Puwede mo itong i-download ulit sa ibang pagkakataon.</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">Tanggalin</string>
     <string name="downloads_progress_of">%1$s ng %2$s</string>
     <string name="downloads_progress_of_approx">%1$s ng ~%2$s</string>

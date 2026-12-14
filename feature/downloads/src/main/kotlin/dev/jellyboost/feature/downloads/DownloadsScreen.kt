@@ -560,6 +560,7 @@ private fun LazyListScope.downloadedGroup(
             GroupHeader(
                 title = group.title,
                 subtitle = group.subtitle,
+                serverName = group.serverName,
                 artworkUrl = group.artworkUrl,
                 kind = kind,
                 itemCount = group.itemCount,
@@ -610,9 +611,16 @@ private fun DeleteDownloadDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
+    val note =
+        when (item.foreignDeleteNote) {
+            ForeignDeleteNote.NAMED ->
+                stringResource(R.string.downloads_delete_dialog_foreign_named, item.serverName.orEmpty())
+            ForeignDeleteNote.UNNAMED -> stringResource(R.string.downloads_delete_dialog_foreign_unnamed)
+            null -> null
+        }
     ConfirmDialog(
         title = stringResource(R.string.downloads_delete_dialog_title, item.rowTitle()),
-        text = stringResource(R.string.downloads_delete_dialog_message),
+        text = deleteDialogText(stringResource(R.string.downloads_delete_dialog_message), note),
         confirmLabel = stringResource(R.string.downloads_delete_dialog_confirm),
         onConfirm = onConfirm,
         onDismiss = onDismiss,
@@ -831,6 +839,8 @@ private fun KindHeader(
  *   never [DownloadKind.MOVIE].
  * @param subtitle the album's artist or the series' season(s), drawn under the title. `null` keeps
  *   the header one line.
+ * @param serverName the group's server where provenance applies, drawn as a "From …" segment after
+ *   [subtitle]; `null` adds nothing.
  * @param artworkUrl the album cover or the season poster, decorative: the merged row already speaks
  *   the title, the subtitle and the count, and a second description would repeat one of them. Drawn
  *   at one square size for both, so a portrait poster is centre-cropped rather than given the
@@ -847,8 +857,11 @@ internal fun GroupHeader(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    serverName: String? = null,
     artworkUrl: String? = null,
 ) {
+    val fromServer = serverName?.let { stringResource(R.string.downloads_row_from_server, it) }
+    val headerSubtitle = groupSubtitle(subtitle, fromServer)
     val expandedState =
         stringResource(if (expanded) R.string.downloads_group_expanded else R.string.downloads_group_collapsed)
     val clickLabel =
@@ -881,24 +894,7 @@ internal fun GroupHeader(
         if (artworkUrl != null) {
             RowArtwork(imageUrl = artworkUrl, width = GroupArtworkSize, height = GroupArtworkSize)
         }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+        GroupHeaderText(title = title, subtitle = headerSubtitle, modifier = Modifier.weight(1f))
         Text(
             text =
                 listOf(kind.itemCountText(itemCount), formatBytes(bytesOnDisk))
@@ -906,6 +902,32 @@ internal fun GroupHeader(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+@Composable
+private fun GroupHeaderText(
+    title: String,
+    subtitle: String?,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (subtitle != null) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

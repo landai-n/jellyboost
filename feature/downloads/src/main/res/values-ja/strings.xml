@@ -56,6 +56,8 @@
 
     <string name="downloads_delete_dialog_title">%1$s を削除しますか？</string>
     <string name="downloads_delete_dialog_message">ダウンロード済みのファイルはこの端末から削除されます。後でもう一度ダウンロードできます。</string>
+    <string name="downloads_delete_dialog_foreign_named">It belongs to %1$s, so you can download it again only while signed in there.</string>
+    <string name="downloads_delete_dialog_foreign_unnamed">It belongs to another server, so you can download it again only while signed in there.</string>
     <string name="downloads_delete_dialog_confirm">削除</string>
 
     <string name="downloads_progress_of">%1$s / %2$s</string>

@@ -291,14 +291,36 @@ private fun trackRowSentence(
     val has = namesOf { it.isHeld() }
     val offered = namesOf { it == TagStyle.OFFER }
     val searching = namesOf { it == TagStyle.SEARCHING }
-    val hasText = if (has.isEmpty() && none) noneText else listText(has)
-    return buildList {
-        add(stringResource(R.string.detail_tracks_row_spoken, label, hasText))
-        if (offered.isNotEmpty()) add(stringResource(R.string.detail_tracks_may_add, listText(offered)))
-        if (searching.isNotEmpty()) add(stringResource(R.string.detail_tracks_looking_for, listText(searching)))
-        count?.let(::add)
-    }.joinToString(". ")
+    val held =
+        when {
+            has.isNotEmpty() -> listText(has)
+            none -> noneText
+            else -> null
+        }
+    val additions =
+        listOfNotNull(
+            offered.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.detail_tracks_may_add, listText(it)) },
+            searching.takeIf { it.isNotEmpty() }?.let {
+                stringResource(
+                    R.string.detail_tracks_looking_for,
+                    listText(it),
+                )
+            },
+            count,
+        )
+    val labelled = stringResource(R.string.detail_tracks_row_spoken, label, held.orEmpty())
+    return rowSentence(label, held?.let { labelled }, additions)
 }
+
+/**
+ * "Audio: English. A better version may add French." — or, when the file's own tracks are not known (a series, a
+ * season none of whose episodes says), the label alone opens the sentence: "Audio. A better version may add French."
+ */
+internal fun rowSentence(
+    label: String,
+    labelledHeld: String?,
+    additions: List<String>,
+): String = (listOf(labelledHeld ?: label) + additions).joinToString(". ")
 
 private fun TagStyle.isHeld(): Boolean = this == TagStyle.HAS || this == TagStyle.GOT
 

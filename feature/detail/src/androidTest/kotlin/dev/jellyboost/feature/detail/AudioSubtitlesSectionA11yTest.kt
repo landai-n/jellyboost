@@ -135,4 +135,22 @@ class AudioSubtitlesSectionA11yTest {
         }
         checks.assertClean()
     }
+
+    @Test
+    fun withTheFileTracksUnknownTheRowOpensWithItsLabelAlone() {
+        // A series page: no tracks of its own, only the offer.
+        val series =
+            offer.copy(
+                audio = listOf(TrackTag("fr", TagStyle.OFFER)),
+                subtitles = emptyList(),
+                subtitlesNone = false,
+            )
+        rule.setContent { JellyfinTheme { AudioSubtitlesSection(ui = series, handlers = TracksHandlers.None) } }
+
+        val audio =
+            rule.activity.getString(R.string.detail_tracks_audio) + ". " +
+                rule.activity.getString(R.string.detail_tracks_may_add, name("fr"))
+        rule.onNodeWithContentDescription(audio).assertExists()
+        checks.assertClean()
+    }
 }

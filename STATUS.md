@@ -373,8 +373,8 @@ server-side roots: unfiltered `replacements`, "already kept" answered like "kept
 - **Next:** walk the row, panel and Keep/Undo once the server announces a notice. The server-side roots
   are being fixed in the server fork (separate change).
 
-**Wave 4 — Better version, missing seasons/episodes, Out of sync (2026-12-14; worktree branch, gate green,
-not yet reviewed, not walked).** Built from the approved Claude Design canvas. Movie, episode, season and series
+**Wave 4 — Better version, missing seasons/episodes, Out of sync (2026-12-14/15; merged to `main`
+`b3a58980` + walk fixes `6b3bc71a`; reviewed, walked).** Built from the approved Claude Design canvas. Movie, episode, season and series
 pages gain an "Audio and subtitles" section under the overview: the file's own languages on any server, both
 flavors, offline too; on a Jellyboost server in the `oss` build, dashed "+ French" tags for what a better version
 would add for this person and a "Find French" pill (status ring + Stop while it runs, "✓ Updated" when found,
@@ -384,12 +384,28 @@ placeholders, without requests). The player gains an *Out of sync* chip and conf
 on stock servers. Contract and rules: [`docs/notes/jellyboost-m15-wave4-spec.md`](docs/notes/jellyboost-m15-wave4-spec.md);
 feature page [`docs/features/better-version-and-missing.md`](docs/features/better-version-and-missing.md);
 DECISIONS.md 2026-12-14, *M15 wave 4*.
-- **Known gaps:** `AudioSubtitlesSectionA11yTest`, `MissingA11yTest`, `OutOfSyncDialogA11yTest` compiled, not
-  run; no device walk; `/adversarial-review` not yet run. Translations of the ~70 new strings were generated for
-  every locale (aliases: es variants share `es`, pt variants share Brazilian Portuguese, `yue` shares `zh-rTW`);
-  the lower-resource locales and the plural forms of ar, iw, lv and the Slavic locales deserve a native check.
-- **Next:** adversarial review, then a device walk on a Jellyboost server (offer, search, Stop, Updated;
-  placeholder seasons/episodes and Request; Out of sync) in both flavors, and the stock-server check.
+- **Review:** `/adversarial-review`, 5 lenses: 6 confirmed (502/503 on a poll wiped a running search and stopped
+  polling, Missing likewise; Out of sync could report a previous item after a late metadata answer; an arrival
+  left a dropped placeholder with no real row; "Audio: ." read for unknown tracks; per-tick placeholder
+  recomposition; an untested detached-change claim), all fixed with tests before merge; 1 refuted.
+- **Device walk (test tablet, `b3a58980` then `fix-missing-season-page`, 2026-12-15, dev server on Jellyboost
+  12.4, owner account; no Find, Request or Remove pressed):** `oss` — a movie lacking English subtitles shows the
+  dashed "+ English" tag and "Find English" pill; a movie already meeting the person's languages shows facts only;
+  series page offers "Find a better version" (+ Original audio, + English subtitles, "4 of 10 episodes") and slots
+  Seasons 1–3 as Missing placeholders with "6 missing" on the partial season; Out of sync chip and dialog (Cancel)
+  in the player. `play` — facts only, no pill; placeholders read "Missing · 8 episodes", no Request. Two bugs found
+  and fixed (`9bf47bf5`, `a121f004`): a season page drew its own season as a placeholder card in a Seasons row,
+  pushing the episodes below the fold; missing-episode cards lost their number/title/date beside Request in the
+  wide strip. Re-walked: season 4 reads missing 1–6 then real 7–8, text shown in landscape and portrait, `play`
+  shows Missing badges.
+- **Known gaps:** `AudioSubtitlesSectionA11yTest`, `MissingA11yTest` (incl. the new text-width case),
+  `OutOfSyncDialogA11yTest` compiled, not run (the ROM refuses instrumented test APKs). Find/Stop/Updated,
+  Request, and an Out of sync report were not pressed on the live server (each changes server state or starts a
+  download). The stock-server walk is covered by unit tests only. Translations of the ~70 new strings were
+  generated for every locale (aliases: es variants share `es`, pt variants share Brazilian Portuguese, `yue` shares
+  `zh-rTW`); the lower-resource locales and the plural forms of ar, iw, lv and the Slavic locales deserve a native
+  check.
+- **Next:** with the owner's go-ahead, one live Find, one Request and one Out of sync report.
 
 ## Milestone: M14 — Breadth & theming (paused 2026-12-12: tracks 1, 4 and 6 landed; tracks 2, 3, 5 and track 6's owed checks deferred to after M15; `m14` not yet tagged)
 

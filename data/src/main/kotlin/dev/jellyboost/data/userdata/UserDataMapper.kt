@@ -59,6 +59,38 @@ internal val UserDataRepository.Write.fields: Int
             is UserDataRepository.Write.Position -> UserDataEntity.POSITION
         }
 
+/** This row with the stamp of every field in [fields] — what a write changed — set to [at]. */
+internal fun UserDataEntity.stampedFor(
+    fields: Int,
+    at: Instant,
+): UserDataEntity {
+    fun wrote(field: Int) = fields and field != 0
+
+    return copy(
+        playedChangedAt = if (wrote(UserDataEntity.PLAYED)) at else playedChangedAt,
+        playStateChangedAt =
+            if (wrote(UserDataEntity.PLAYED or UserDataEntity.POSITION)) at else playStateChangedAt,
+        favoriteChangedAt = if (wrote(UserDataEntity.FAVORITE)) at else favoriteChangedAt,
+    )
+}
+
+/** Whether this device wrote any of [fields] of this row after [snapshot] of it was read. */
+internal fun UserDataEntity.wroteSince(
+    snapshot: UserDataEntity,
+    fields: Int,
+): Boolean {
+    fun has(field: Int) = fields and field != 0
+
+    fun after(
+        now: Instant?,
+        then: Instant?,
+    ) = now != null && (then == null || now.isAfter(then))
+
+    return (has(UserDataEntity.PLAYED) && after(playedChangedAt, snapshot.playedChangedAt)) ||
+        (has(UserDataEntity.POSITION) && after(playStateChangedAt, snapshot.playStateChangedAt)) ||
+        (has(UserDataEntity.FAVORITE) && after(favoriteChangedAt, snapshot.favoriteChangedAt))
+}
+
 /** [UserDataEntity.dirtyFields] as the drain reads it: a legacy pending row's `0` is every field. */
 internal val UserDataEntity.changedFields: Int
     get() = if (dirtyFields == 0) UserDataEntity.ALL_FIELDS else dirtyFields

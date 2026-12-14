@@ -40,6 +40,7 @@ import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -63,6 +64,7 @@ import org.jellyfin.sdk.model.api.UserItemDataDto
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.io.IOException
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -514,6 +516,93 @@ class DownloadOwnerWriteTest {
             coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(any(), any()) }
         }
 
+    // ---- a field written again while its push is out --------------------------------------------------
+
+    @Test
+    fun `a heart, an unheart and a heart again while the first is out never send the unheart`() =
+        runTest {
+            val firstOut = CompletableDeferred<Unit>()
+            // The third push fails.
+            val sent = favouriteCalls(firstOut, failing = 3)
+
+            tapHeart(true, at = NOW)
+            tapHeart(false, at = NOW.plusSeconds(1))
+            tapHeart(true, at = NOW.plusSeconds(2))
+            firstOut.complete(Unit)
+            advanceUntilIdle()
+
+            // The second push sends the row as it is by then: the last tap, not the one it was queued for.
+            sent shouldContainExactly listOf("heart", "heart", "heart")
+            rows.row(ITEM, IDENTITY_A).shouldNotBeNull().isFavorite shouldBe true
+            serverHoldsForA(serverData(isFavorite = true))
+            syncer.sync(IDENTITY_A)
+            sent.contains("unheart") shouldBe false
+            rows.row(ITEM, IDENTITY_A).shouldNotBeNull().toBeSynced shouldBe false
+        }
+
+    @Test
+    fun `the same three taps stay owed for the drain when the later pushes are cancelled`() =
+        runTest {
+            val firstOut = CompletableDeferred<Unit>()
+            val sent = favouriteCalls(firstOut, failing = null)
+
+            tapHeart(true, at = NOW)
+            val later = Job()
+            tapHeart(false, at = NOW.plusSeconds(1), job = later)
+            tapHeart(true, at = NOW.plusSeconds(2), job = later)
+            // The screen goes while both wait for the lock behind the first push.
+            later.cancel()
+            firstOut.complete(Unit)
+            advanceUntilIdle()
+
+            val owed = rows.row(ITEM, IDENTITY_A).shouldNotBeNull()
+            owed.toBeSynced shouldBe true
+            owed.dirtyFields shouldBe UserDataEntity.FAVORITE
+            verify(atLeast = 1) { syncScheduler.enqueue() }
+
+            serverHoldsForA(serverData(isFavorite = true))
+            syncer.sync(IDENTITY_A) shouldBe SyncOutcome.DRAINED
+
+            sent shouldContainExactly listOf("heart", "heart")
+            val settled = rows.row(ITEM, IDENTITY_A).shouldNotBeNull()
+            settled.isFavorite shouldBe true
+            settled.toBeSynced shouldBe false
+        }
+
+    /** Records each favourite call; the first waits for [firstOut], the [failing]th fails. */
+    private fun favouriteCalls(
+        firstOut: CompletableDeferred<Unit>,
+        failing: Int?,
+    ): List<String> {
+        val sent = mutableListOf<String>()
+        coEvery { userLibraryApi.markFavoriteItem(ITEM, IDENTITY_A.userId) } coAnswers {
+            sent += "heart"
+            val nth = sent.count { it == "heart" }
+            if (nth == 1) firstOut.await()
+            if (nth == failing) throw IOException("lost")
+            userDataResponse()
+        }
+        coEvery { userLibraryApi.unmarkFavoriteItem(ITEM, IDENTITY_A.userId) } coAnswers {
+            sent += "unheart"
+            userDataResponse()
+        }
+        return sent
+    }
+
+    private fun kotlinx.coroutines.test.TestScope.tapHeart(
+        favorite: Boolean,
+        at: Instant,
+        job: Job? = null,
+    ) {
+        clock.now = at
+        if (job == null) {
+            launch { repository.setFavorite(ITEM.toString(), favorite) }
+        } else {
+            launch(job) { repository.setFavorite(ITEM.toString(), favorite) }
+        }
+        runCurrent()
+    }
+
     private fun serverHoldsForA(data: UserItemDataDto) {
         coEvery { userLibraryApi.getItem(ITEM, IDENTITY_A.userId) } returns
             Response(
@@ -634,6 +723,11 @@ private class FakeUserDataDao : UserDataDao {
         userId: UUID,
     ): UserDataEntity? = table[itemId to userId]
 
+    override suspend fun getPendingRow(
+        itemId: UUID,
+        userId: UUID,
+    ): UserDataEntity? = table[itemId to userId]?.takeIf { it.toBeSynced }
+
     override suspend fun getUserDataFor(
         itemIds: List<UUID>,
         userId: UUID,
@@ -671,12 +765,12 @@ private class FakeUserDataDao : UserDataDao {
         itemId: UUID,
         userId: UUID,
         sent: Int,
-        played: Boolean,
-        isFavorite: Boolean,
-        positionTicks: Long,
+        playedAt: Instant?,
+        playStateAt: Instant?,
+        favoriteAt: Instant?,
     ): Int {
         val row = table[itemId to userId]?.takeIf { it.toBeSynced && it.dirtyFields != 0 } ?: return 0
-        table[itemId to userId] = row.settled(sent, played, isFavorite, positionTicks)
+        table[itemId to userId] = row.settled(sent, playedAt, playStateAt, favoriteAt)
         return 1
     }
 
@@ -703,17 +797,17 @@ private class FakeUserDataDao : UserDataDao {
     override suspend fun deleteSynced(userId: UUID) = error("Not part of a write or a drain")
 }
 
-/** `UserDataSql.SETTLE_PUSHED_FIELDS` on one row: each sent field still at the value sent leaves the mask. */
+/** `UserDataSql.SETTLE_PUSHED_FIELDS` on one row: each sent field not written since its stamp leaves the mask. */
 internal fun UserDataEntity.settled(
     sent: Int,
-    played: Boolean,
-    isFavorite: Boolean,
-    positionTicks: Long,
+    playedAt: Instant?,
+    playStateAt: Instant?,
+    favoriteAt: Instant?,
 ): UserDataEntity {
-    var stillAsSent = 0
-    if (this.played == played) stillAsSent = stillAsSent or (sent and UserDataEntity.PLAYED)
-    if (this.isFavorite == isFavorite) stillAsSent = stillAsSent or (sent and UserDataEntity.FAVORITE)
-    if (playbackPositionTicks == positionTicks) stillAsSent = stillAsSent or (sent and UserDataEntity.POSITION)
-    val owed = dirtyFields and stillAsSent.inv()
+    var unwritten = 0
+    if (playedChangedAt == playedAt) unwritten = unwritten or (sent and UserDataEntity.PLAYED)
+    if (playStateChangedAt == playStateAt) unwritten = unwritten or (sent and UserDataEntity.POSITION)
+    if (favoriteChangedAt == favoriteAt) unwritten = unwritten or (sent and UserDataEntity.FAVORITE)
+    val owed = dirtyFields and unwritten.inv()
     return copy(dirtyFields = owed, toBeSynced = owed != 0)
 }

@@ -124,6 +124,7 @@ class UserDataRepositoryImplTest {
         every { connectionState.state } returns state
 
         coEvery { userDataDao.getUserData(any(), any()) } returns null
+        coEvery { userDataDao.getPendingRow(any(), any()) } returns null
         coEvery { userDataDao.upsert(any()) } just Runs
         coEvery { userDataDao.clearPendingSync(any(), any(), any()) } returns 1
         coEvery { userDataDao.settlePushedFields(any(), any(), any(), any(), any(), any()) } returns 1
@@ -237,15 +238,15 @@ class UserDataRepositoryImplTest {
         runTest {
             repository.setPlayed(itemId, played = true)
 
-            // The fields it sent, at the values it sent: a newer write of either stays owed.
+            // The fields it sent, against the stamps it sent them at: a newer write of either stays owed.
             coVerify(exactly = 1) {
                 userDataDao.settlePushedFields(
                     itemUuid,
                     userId,
                     UserDataEntity.PLAYED or UserDataEntity.POSITION,
-                    true,
-                    false,
-                    0L,
+                    now,
+                    now,
+                    null,
                 )
             }
             verify(exactly = 0) { syncScheduler.enqueue() }
@@ -547,16 +548,19 @@ class UserDataRepositoryImplTest {
     @Test
     fun `an online heart on a row still owing an offline watch settles the heart alone`() =
         runTest {
-            coEvery { userDataDao.getUserData(any(), any()) } returns
+            val owing =
                 storedRow(played = true)
                     .copy(toBeSynced = true, dirtyFields = UserDataEntity.PLAYED or UserDataEntity.POSITION)
+            coEvery { userDataDao.getUserData(any(), any()) } returns owing
+            // Still owes the watch once the heart is settled.
+            coEvery { userDataDao.getPendingRow(any(), any()) } returns owing
 
             repository.setFavorite(itemId, favorite = true)
 
             coVerify(exactly = 1) { userLibraryApi.markFavoriteItem(itemUuid, userId) }
             coVerify(exactly = 0) { userDataDao.clearPendingSync(any(), any(), any()) }
             coVerify(exactly = 1) {
-                userDataDao.settlePushedFields(itemUuid, userId, UserDataEntity.FAVORITE, true, true, 0L)
+                userDataDao.settlePushedFields(itemUuid, userId, UserDataEntity.FAVORITE, null, null, now)
             }
             verify(exactly = 1) { syncScheduler.enqueue() }
         }
@@ -646,7 +650,7 @@ class UserDataRepositoryImplTest {
 
             coVerify(exactly = 1) { itemsApi.updateItemUserData(itemUuid, userId, any()) }
             coVerify(exactly = 1) {
-                userDataDao.settlePushedFields(itemUuid, userId, UserDataEntity.POSITION, false, false, 5L)
+                userDataDao.settlePushedFields(itemUuid, userId, UserDataEntity.POSITION, null, now, null)
             }
         }
 

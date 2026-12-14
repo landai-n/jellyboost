@@ -217,13 +217,8 @@ internal class UserDataRepositoryImpl
                                     toBeSynced = true,
                                     updatedAt = clock.instant(),
                                     dirtyFields = current.dirtyFieldsAfter(change),
-                                    playStateChangedAt =
-                                        if (change.fields and PLAY_STATE != 0) {
-                                            clock.instant()
-                                        } else {
-                                            current.playStateChangedAt
-                                        },
-                                ).also { userDataDao.upsert(it) }
+                                ).stampedFor(change.fields, clock.instant())
+                                .also { userDataDao.upsert(it) }
                         }
                     next?.let { AppResult.Success(it) }
                 } catch (cancellation: CancellationException) {
@@ -270,14 +265,15 @@ internal class UserDataRepositoryImpl
                 return
             }
 
-            val pushed = withContext(ioDispatcher) { runCatchingApi { push(row) } }
+            val pushing = latest(row, sent)
+            val pushed = withContext(ioDispatcher) { runCatchingApi { push(pushing) } }
 
             when (pushed) {
                 // Which server answered is unknowable once the session moved, so the row stays
                 // pending and its owner's drain settles it.
                 is AppResult.Success ->
                     if (sessionGate.currentIdentity() == sentAs) {
-                        settlePushed(row, sent)
+                        settlePushed(pushing, sent)
                     } else {
                         Timber.i("User data for %s stays pending (the session changed during the push)", row.itemId)
                         syncScheduler.enqueue()
@@ -291,43 +287,65 @@ internal class UserDataRepositoryImpl
         }
 
         /**
+         * The row as it is now, when a write of a [sent] field landed after [row] while this push waited for the
+         * lock: its value is the one to send — never the one it replaced — and its stamps the ones to settle
+         * against. Otherwise [row] itself, which is also what a failed read falls back to.
+         */
+        private suspend fun latest(
+            row: UserDataEntity,
+            sent: Int,
+        ): UserDataEntity =
+            withContext(ioDispatcher) {
+                try {
+                    userDataDao.getPendingRow(row.itemId, row.userId)?.takeIf { it.wroteSince(row, sent) } ?: row
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (error: SQLiteException) {
+                    Timber.w(error, "Could not read %s again before pushing it", row.itemId)
+                    row
+                }
+            }
+
+        /**
          * A push sends the field its write changed ([sent]) and settles exactly that one
-         * ([UserDataDao.settlePushedFields]): whatever else the row still owes the server — an offline session's
-         * played state under an online heart — stays pending for the drain, which is scheduled. A row written
-         * before the mask existed owes an unknown set and stays pending whole.
+         * ([UserDataDao.settlePushedFields]), unless it has been written again since. Whatever the row still owes
+         * the server — an offline session's played state under an online heart, a field written again while this
+         * push was out — keeps it pending, and the drain is scheduled. A row written before the mask existed owes
+         * an unknown set and stays pending whole.
          */
         private suspend fun settlePushed(
             row: UserDataEntity,
             sent: Int,
         ) {
             val legacy = row.dirtyFields == 0
-            withContext(ioDispatcher) {
-                try {
-                    if (!legacy) {
-                        userDataDao.settlePushedFields(
-                            itemId = row.itemId,
-                            userId = row.userId,
-                            sent = sent,
-                            played = row.played,
-                            isFavorite = row.isFavorite,
-                            positionTicks = row.playbackPositionTicks,
-                        )
+            val stillOwed =
+                withContext(ioDispatcher) {
+                    try {
+                        if (!legacy) {
+                            userDataDao.settlePushedFields(
+                                itemId = row.itemId,
+                                userId = row.userId,
+                                sent = sent,
+                                playedAt = row.playedChangedAt,
+                                playStateAt = row.playStateChangedAt,
+                                favoriteAt = row.favoriteChangedAt,
+                            )
+                        }
+                        legacy || userDataDao.getPendingRow(row.itemId, row.userId) != null
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (error: SQLiteException) {
+                        Timber.w(error, "Could not clear the pending flag for %s", row.itemId)
+                        true
                     }
-                } catch (cancellation: CancellationException) {
-                    throw cancellation
-                } catch (error: SQLiteException) {
-                    Timber.w(error, "Could not clear the pending flag for %s", row.itemId)
                 }
-            }
-            if (legacy || row.dirtyFields and sent.inv() != 0) {
-                Timber.i("User data for %s stays pending for the fields this push did not send", row.itemId)
+            if (stillOwed) {
+                Timber.i("User data for %s stays pending for what this push did not settle", row.itemId)
                 syncScheduler.enqueue()
             }
         }
 
         private fun currentIdentity(): SessionIdentity? = sessionRepository.sessionState.value.identity
     }
-
-private const val PLAY_STATE = UserDataEntity.PLAYED or UserDataEntity.POSITION
 
 private fun String.toUuidOrNull(): UUID? = runCatching { UUID.fromString(this) }.getOrNull()

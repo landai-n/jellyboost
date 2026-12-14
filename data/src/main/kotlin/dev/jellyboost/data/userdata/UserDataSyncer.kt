@@ -234,7 +234,7 @@ internal class UserDataSyncer
         /**
          * Request order matters and is defined once, in [pushUserData]. [wins] are pushed; every other field is the
          * server's and is written back. The settle clears every field the row owed — those pushed, and those the
-         * server won, now holding the server's value — unless a later write has changed it meanwhile.
+         * server won, now holding the server's value — unless this device has written it again meanwhile.
          */
         private suspend fun push(
             identity: SessionIdentity,
@@ -256,17 +256,14 @@ internal class UserDataSyncer
 
                 is AppResult.Success -> {
                     if (merged != row) adoptUnchangedFields(merged)
-                    settle(row, merged)
+                    settle(row)
                     Timber.i("Pushed the local user data for %s (it was newer)", row.itemId)
                     SyncResolution.PUSHED
                 }
             }
         }
 
-        private suspend fun settle(
-            row: UserDataEntity,
-            merged: UserDataEntity,
-        ) {
+        private suspend fun settle(row: UserDataEntity) {
             if (row.dirtyFields == 0) {
                 // Guarded on `updatedAt`: a local write that landed mid-flight keeps its flag.
                 userDataDao.clearPendingSync(row.itemId, row.userId, row.updatedAt)
@@ -275,9 +272,9 @@ internal class UserDataSyncer
                     itemId = row.itemId,
                     userId = row.userId,
                     sent = row.dirtyFields,
-                    played = merged.played,
-                    isFavorite = merged.isFavorite,
-                    positionTicks = merged.playbackPositionTicks,
+                    playedAt = row.playedChangedAt,
+                    playStateAt = row.playStateChangedAt,
+                    favoriteAt = row.favoriteChangedAt,
                 )
             }
         }

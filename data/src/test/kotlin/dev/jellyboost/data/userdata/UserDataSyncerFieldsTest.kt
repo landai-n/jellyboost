@@ -41,7 +41,7 @@ internal class UserDataSyncerFieldsTest : UserDataSyncerFixture() {
             pushed.captured.isFavorite shouldBe true
             coVerifyOrder {
                 userDataDao.adoptUnchangedFields(itemUuid, userId, now, true, true, 30_000_000_000L, now)
-                userDataDao.settlePushedFields(itemUuid, userId, UserDataEntity.POSITION, true, true, 30_000_000_000L)
+                userDataDao.settlePushedFields(itemUuid, userId, UserDataEntity.POSITION, null, null, null)
             }
         }
 
@@ -131,7 +131,7 @@ internal class UserDataSyncerFieldsTest : UserDataSyncerFixture() {
             pushed.captured.playbackPositionTicks shouldBe 0L
             coVerifyOrder {
                 userDataDao.adoptUnchangedFields(itemUuid, userId, earlier, true, true, 0L, now)
-                userDataDao.settlePushedFields(itemUuid, userId, UserDataEntity.FAVORITE, true, true, 0L)
+                userDataDao.settlePushedFields(itemUuid, userId, UserDataEntity.FAVORITE, null, null, null)
             }
         }
 

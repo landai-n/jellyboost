@@ -121,8 +121,9 @@ internal fun SeasonPlaceholderCard(
 }
 
 /**
- * An episode the library does not have, in the shape of the page's own episode rows, greyed, with a dashed
- * thumbnail; a Request button or a state badge at the end. Read as one sentence, the button kept as its own action.
+ * An episode the library does not have, in the shape of the page's own episode cards, greyed, with a dashed
+ * thumbnail. The text is read as one sentence; Request (or the state badge) sits where the real card's play button
+ * does — bottom right of a strip card, under the text of a stacked one — so it never takes the text's width.
  */
 @Composable
 internal fun MissingEpisodeRow(
@@ -131,57 +132,74 @@ internal fun MissingEpisodeRow(
     onRequest: (season: Int, episode: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val (title, secondary, sentence) = episodeTexts(entry)
+    val texts = episodeTexts(entry)
     val shape = RoundedCornerShape(Dimens.PanelRadius)
-    Row(
-        modifier =
-            modifier
-                .then(
-                    if (strip) {
-                        Modifier.width(StripCardWidth)
-                    } else {
-                        Modifier.fillMaxWidth().padding(horizontal = DetailEdgePadding)
-                    },
-                ).clip(shape)
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = GHOST_FILL_ALPHA), shape)
-                .padding(CardPadding),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            modifier =
-                Modifier.weight(1f).clearAndSetSemantics {
-                    contentDescription = sentence
-                    entry.progress?.let { progressBarRangeInfo = ProgressBarRangeInfo(it.coerceIn(0f, 1f), 0f..1f) }
-                },
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            GhostArt(
-                aspectRatio = THUMB_ASPECT_RATIO,
-                width = if (strip) StripArtWidth else StackedArtWidth,
-                badge = null,
-                progress = entry.progress,
-            )
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraSmall)) {
-                Text(
-                    text = title,
-                    style = CardTitleStyle,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                secondary?.let {
-                    Text(
-                        text = it,
-                        style = CardMetaStyle,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
+    val card =
+        modifier
+            .then(
+                if (strip) {
+                    Modifier.width(
+                        StripCardWidth,
                     )
+                } else {
+                    Modifier.fillMaxWidth().padding(horizontal = DetailEdgePadding)
+                },
+            ).clip(shape)
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = GHOST_FILL_ALPHA), shape)
+            .padding(CardPadding)
+    if (strip) {
+        Column(modifier = card, verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)) {
+                GhostArt(
+                    aspectRatio = THUMB_ASPECT_RATIO,
+                    width = StripArtWidth,
+                    badge = null,
+                    progress = entry.progress,
+                )
+                EpisodeTextBlock(texts = texts, progress = entry.progress, modifier = Modifier.weight(1f))
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                EpisodeTrailing(entry = entry, onRequest = onRequest)
+            }
+        }
+    } else {
+        Row(modifier = card, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)) {
+            GhostArt(aspectRatio = THUMB_ASPECT_RATIO, width = StackedArtWidth, badge = null, progress = entry.progress)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)) {
+                EpisodeTextBlock(texts = texts, progress = entry.progress, modifier = Modifier.fillMaxWidth())
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                    EpisodeTrailing(entry = entry, onRequest = onRequest)
                 }
             }
         }
-        EpisodeTrailing(entry = entry, onRequest = onRequest)
+    }
+}
+
+/** "3. Name" and "Jun 13, 2024 · Missing", greyed, read as the card's one sentence (with a download's progress). */
+@Composable
+private fun EpisodeTextBlock(
+    texts: EpisodeTexts,
+    progress: Float?,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier =
+            modifier.clearAndSetSemantics {
+                contentDescription = texts.sentence
+                progress?.let { progressBarRangeInfo = ProgressBarRangeInfo(it.coerceIn(0f, 1f), 0f..1f) }
+            },
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraSmall),
+    ) {
+        Text(
+            text = texts.title,
+            style = CardTitleStyle,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        texts.secondary?.let {
+            Text(text = it, style = CardMetaStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+        }
     }
 }
 

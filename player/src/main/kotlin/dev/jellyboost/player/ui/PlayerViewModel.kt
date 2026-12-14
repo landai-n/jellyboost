@@ -162,6 +162,9 @@ internal class PlayerViewModel
          * such. `null` for another server's download and until the item is known.
          */
         private val outOfSyncItem = MutableStateFlow<String?>(null)
+
+        /** The item [metadataLoad] was last started for: only its answer may be written. */
+        private var metadataItemId: String? = null
         private var outOfSyncJob: Job? = null
 
         /** The slow-changing state [PlayerScreen] draws; the position is deliberately not in it. */
@@ -367,10 +370,14 @@ internal class PlayerViewModel
             // A play of another server's download is titled from its own cached metadata once it opens
             // (`loadPlaybackExtras`); the signed-in server holds nothing under this id worth asking about.
             outOfSyncItem.value = null
+            // A late answer for the item played before must not title, or offer Out of sync for, this one.
+            metadataLoad?.cancel()
+            metadataItemId = itemId
             if (sessionStore.ownerServerId != null) return
             metadataLoad =
                 viewModelScope.launch {
                     val item = repository.getItem(itemId).getOrNull() ?: return@launch
+                    if (metadataItemId != itemId) return@launch
                     val label =
                         listOfNotNull(item.displayTitle, item.displaySubtitle)
                             .joinToString(PLAYER_LABEL_SEPARATOR)
@@ -402,6 +409,8 @@ internal class PlayerViewModel
         internal fun reportOutOfSync() {
             val itemId = outOfSyncItem.value ?: return
             if (!_uiState.value.offersOutOfSync || outOfSyncJob?.isActive == true) return
+            // Only the item actually playing: never one the session has since moved away from.
+            if (!sameItem(itemId, source?.itemId)) return
             outOfSyncJob =
                 viewModelScope.launch {
                     val message =
@@ -414,6 +423,12 @@ internal class PlayerViewModel
                     _uiState.update { it.copy(userMessage = message) }
                 }
         }
+
+        private fun sameItem(
+            id: String,
+            playing: UUID?,
+        ): Boolean =
+            playing != null && id.replace("-", "").equals(playing.toString().replace("-", ""), ignoreCase = true)
 
         /** Collected, not read once: the settings screen can change these under a playing item. */
         private fun observePreferences() {

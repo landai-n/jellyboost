@@ -11,8 +11,10 @@ import io.mockk.coVerify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
+import java.util.UUID
 
 /**
  * Route area `Jellyboost/Releases` in the player: Out of sync is offered for a movie or episode of a Jellyboost
@@ -95,4 +97,48 @@ internal class PlayerOutOfSyncTest : PlayerViewModelFixture() {
 
             coVerify(exactly = 1) { releases.outOfSync(any()) }
         }
+
+    @Test
+    fun `a late answer about the item played before cannot make Out of sync act on it`() =
+        runTest(dispatcher) {
+            releasesAvailable.value = true
+            val first = CompletableDeferred<AppResult<JellyfinItem>>()
+            coEvery { repository.getItem(PlayerFixtures.ITEM_ID.toString()) } coAnswers { first.await() }
+            coEvery { repository.getItem(NEXT.toString()) } returns
+                AppResult.Success(JellyfinItem(id = NEXT.toString(), name = "Next", type = ItemType.MOVIE))
+            coEvery { resolver.resolve(any()) } returns AppResult.Success(source.copy(itemId = NEXT))
+            coEvery { releases.outOfSync(any()) } returns OutOfSyncOutcome.REMOVED
+            val model = viewModel()
+            runCurrent()
+
+            model.loadItem(NEXT, 0L)
+            advanceUntilIdle()
+            // The first item's metadata answers only now, after the session moved on.
+            first.complete(AppResult.Success(JellyfinItem(id = "a", name = "Arrival", type = ItemType.MOVIE)))
+            advanceUntilIdle()
+
+            model.uiState.value.title shouldBe "Next"
+            model.reportOutOfSync()
+            advanceUntilIdle()
+            coVerify(exactly = 1) { releases.outOfSync(NEXT.toString()) }
+            coVerify(exactly = 0) { releases.outOfSync(PlayerFixtures.ITEM_ID.toString()) }
+        }
+
+    @Test
+    fun `the report is refused when the item offered is no longer the one playing`() =
+        runTest(dispatcher) {
+            releasesAvailable.value = true
+            coEvery { resolver.resolve(any()) } returns AppResult.Success(source.copy(itemId = NEXT))
+            val model = viewModel()
+            advanceUntilIdle()
+
+            // Offered for the route's item, but the session resolved another one.
+            model.reportOutOfSync()
+            advanceUntilIdle()
+            coVerify(exactly = 0) { releases.outOfSync(any()) }
+        }
+
+    private companion object {
+        val NEXT: UUID = UUID.fromString("00000000-0000-0000-0000-0000000000d4")
+    }
 }

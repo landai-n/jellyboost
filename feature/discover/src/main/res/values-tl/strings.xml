@@ -96,4 +96,6 @@
     <string name="discover_request_failed">Hindi naipadala ang kahilingan. Subukan muli mamaya.</string>
     <string name="discover_rank">Numero %1$d sa Top 10</string>
     <string name="discover_more_options">Higit pang opsyon</string>
+    <string name="discover_trailer">Trailer</string>
+    <string name="discover_trailer_description">Panoorin ang trailer sa YouTube, magbubukas sa labas ng app</string>
 </resources>

@@ -96,4 +96,6 @@
     <string name="discover_request_failed">The request could not be sent. Try again later.</string>
     <string name="discover_rank">Number %1$d in the Top 10</string>
     <string name="discover_more_options">More options</string>
+    <string name="discover_trailer">Trailer</string>
+    <string name="discover_trailer_description">Watch the trailer on YouTube, opens outside the app</string>
 </resources>

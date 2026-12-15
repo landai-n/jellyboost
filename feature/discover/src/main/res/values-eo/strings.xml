@@ -96,4 +96,6 @@
     <string name="discover_request_failed">Ne eblis sendi la peton. Reprovu poste.</string>
     <string name="discover_rank">Numero %1$d en la Supraj 10</string>
     <string name="discover_more_options">Pliaj opcioj</string>
+    <string name="discover_trailer">Antaŭfilmo</string>
+    <string name="discover_trailer_description">Spekti la antaŭfilmon en YouTube, malfermiĝas ekster la apo</string>
 </resources>

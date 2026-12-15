@@ -102,4 +102,6 @@
     <string name="discover_request_failed">לא ניתן היה לשלוח את הבקשה. נסה שוב מאוחר יותר.</string>
     <string name="discover_rank">מקום %1$d ב-Top 10</string>
     <string name="discover_more_options">אפשרויות נוספות</string>
+    <string name="discover_trailer">טריילר</string>
+    <string name="discover_trailer_description">צפייה בטריילר ב-YouTube, נפתח מחוץ לאפליקציה</string>
 </resources>

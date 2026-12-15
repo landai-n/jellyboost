@@ -96,4 +96,6 @@
     <string name="discover_request_failed">Umbønin kundi ikki sendast. Royn aftur seinni.</string>
     <string name="discover_rank">Nummar %1$d á Top 10</string>
     <string name="discover_more_options">Fleiri møguleikar</string>
+    <string name="discover_trailer">Trailari</string>
+    <string name="discover_trailer_description">Hygg at trailaranum á YouTube, letur uttanfyri appina</string>
 </resources>

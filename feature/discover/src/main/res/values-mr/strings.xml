@@ -96,4 +96,6 @@
     <string name="discover_request_failed">विनंती पाठवता आली नाही. नंतर पुन्हा प्रयत्न करा.</string>
     <string name="discover_rank">टॉप 10 मध्ये क्रमांक %1$d</string>
     <string name="discover_more_options">आणखी पर्याय</string>
+    <string name="discover_trailer">ट्रेलर</string>
+    <string name="discover_trailer_description">YouTube वर ट्रेलर पहा, अ‍ॅपच्या बाहेर उघडते</string>
 </resources>

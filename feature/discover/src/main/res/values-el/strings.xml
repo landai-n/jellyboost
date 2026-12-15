@@ -96,4 +96,6 @@
     <string name="discover_request_failed">Το αίτημα δεν ήταν δυνατό να σταλεί. Δοκιμάστε ξανά αργότερα.</string>
     <string name="discover_rank">Νούμερο %1$d στο Top 10</string>
     <string name="discover_more_options">Περισσότερες επιλογές</string>
+    <string name="discover_trailer">Τρέιλερ</string>
+    <string name="discover_trailer_description">Δείτε το τρέιλερ στο YouTube, ανοίγει εκτός εφαρμογής</string>
 </resources>

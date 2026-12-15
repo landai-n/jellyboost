@@ -96,4 +96,6 @@
     <string name="discover_request_failed">Kërkesa nuk u dërgua. Provoni përsëri më vonë.</string>
     <string name="discover_rank">Numri %1$d në Top 10</string>
     <string name="discover_more_options">Më shumë opsione</string>
+    <string name="discover_trailer">Trajler</string>
+    <string name="discover_trailer_description">Shiko trajlerin në YouTube, hapet jashtë aplikacionit</string>
 </resources>

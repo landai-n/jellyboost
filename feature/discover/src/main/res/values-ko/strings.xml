@@ -90,4 +90,6 @@
     <string name="discover_request_failed">요청을 보내지 못했습니다. 나중에 다시 시도하세요.</string>
     <string name="discover_rank">Top 10 중 %1$d위</string>
     <string name="discover_more_options">옵션 더보기</string>
+    <string name="discover_trailer">예고편</string>
+    <string name="discover_trailer_description">YouTube에서 예고편 보기, 앱 밖에서 열림</string>
 </resources>

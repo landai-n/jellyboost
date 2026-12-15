@@ -96,4 +96,6 @@
     <string name="discover_request_failed">درخواست ارسال نشد. بعداً دوباره امتحان کنید.</string>
     <string name="discover_rank">شماره %1$d در ۱۰ برتر</string>
     <string name="discover_more_options">گزینه‌های بیشتر</string>
+    <string name="discover_trailer">تریلر</string>
+    <string name="discover_trailer_description">تماشای تریلر در YouTube، خارج از برنامه باز می‌شود</string>
 </resources>

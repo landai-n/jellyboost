@@ -108,4 +108,6 @@
     <string name="discover_request_failed">Nepavyko išsiųsti užsakymo. Bandykite vėliau.</string>
     <string name="discover_rank">Nr. %1$d Top 10 sąraše</string>
     <string name="discover_more_options">Daugiau parinkčių</string>
+    <string name="discover_trailer">Treileris</string>
+    <string name="discover_trailer_description">Žiūrėti treilerį „YouTube“, atsidaro už programos ribų</string>
 </resources>

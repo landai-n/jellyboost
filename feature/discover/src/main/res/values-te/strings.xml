@@ -96,4 +96,6 @@
     <string name="discover_request_failed">అభ్యర్థనను పంపలేకపోయాం. తర్వాత మళ్లీ ప్రయత్నించండి.</string>
     <string name="discover_rank">టాప్ 10లో నంబర్ %1$d</string>
     <string name="discover_more_options">మరిన్ని ఎంపికలు</string>
+    <string name="discover_trailer">ట్రైలర్</string>
+    <string name="discover_trailer_description">YouTubeలో ట్రైలర్ చూడండి, యాప్ వెలుపల తెరుచుకుంటుంది</string>
 </resources>

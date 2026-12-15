@@ -96,4 +96,6 @@
     <string name="discover_request_failed">Önskemålet kunde inte skickas. Försök igen senare.</string>
     <string name="discover_rank">Nummer %1$d på Topp 10</string>
     <string name="discover_more_options">Fler alternativ</string>
+    <string name="discover_trailer">Trailer</string>
+    <string name="discover_trailer_description">Se trailern på YouTube, öppnas utanför appen</string>
 </resources>

@@ -96,4 +96,6 @@
     <string name="discover_request_failed">Сұрауды жіберу мүмкін болмады. Кейінірек қайталап көріңіз.</string>
     <string name="discover_rank">Топ 10 ішіндегі %1$d-орын</string>
     <string name="discover_more_options">Қосымша опциялар</string>
+    <string name="discover_trailer">Трейлер</string>
+    <string name="discover_trailer_description">Трейлерді YouTube-та қарау, қолданбадан тыс ашылады</string>
 </resources>

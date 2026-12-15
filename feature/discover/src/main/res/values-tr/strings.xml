@@ -96,4 +96,6 @@
     <string name="discover_request_failed">İstek gönderilemedi. Daha sonra tekrar deneyin.</string>
     <string name="discover_rank">İlk 10’da %1$d. sıra</string>
     <string name="discover_more_options">Diğer seçenekler</string>
+    <string name="discover_trailer">Fragman</string>
+    <string name="discover_trailer_description">Fragmanı YouTube\'da izle, uygulama dışında açılır</string>
 </resources>

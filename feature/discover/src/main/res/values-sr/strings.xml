@@ -108,4 +108,6 @@
     <string name="discover_request_failed">Захтев није могао да се пошаље. Покушајте поново касније.</string>
     <string name="discover_rank">Број %1$d у Топ 10</string>
     <string name="discover_more_options">Још опција</string>
+    <string name="discover_trailer">Трејлер</string>
+    <string name="discover_trailer_description">Погледај трејлер на YouTube-у, отвара се ван апликације</string>
 </resources>

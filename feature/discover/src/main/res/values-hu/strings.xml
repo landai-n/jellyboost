@@ -96,4 +96,6 @@
     <string name="discover_request_failed">A kérést nem sikerült elküldeni. Próbáld újra később.</string>
     <string name="discover_rank">A Top 10 %1$d. helyezettje</string>
     <string name="discover_more_options">További lehetőségek</string>
+    <string name="discover_trailer">Előzetes</string>
+    <string name="discover_trailer_description">Előzetes megtekintése a YouTube-on, az alkalmazáson kívül nyílik meg</string>
 </resources>

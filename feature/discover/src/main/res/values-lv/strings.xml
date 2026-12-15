@@ -102,4 +102,6 @@
     <string name="discover_request_failed">Pieprasījumu nevarēja nosūtīt. Vēlāk mēģiniet vēlreiz.</string>
     <string name="discover_rank">Nr. %1$d Top 10 sarakstā</string>
     <string name="discover_more_options">Citas opcijas</string>
+    <string name="discover_trailer">Treileris</string>
+    <string name="discover_trailer_description">Skatīties treileri vietnē YouTube, atveras ārpus lietotnes</string>
 </resources>

@@ -102,4 +102,6 @@
     <string name="discover_request_failed">Solicitarea nu a putut fi trimisă. Încearcă din nou mai târziu.</string>
     <string name="discover_rank">Locul %1$d în Top 10</string>
     <string name="discover_more_options">Mai multe opțiuni</string>
+    <string name="discover_trailer">Trailer</string>
+    <string name="discover_trailer_description">Vizionează trailerul pe YouTube, se deschide în afara aplicației</string>
 </resources>

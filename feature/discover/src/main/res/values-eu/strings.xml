@@ -96,4 +96,6 @@
     <string name="discover_request_failed">Ezin izan da eskaera bidali. Saiatu berriro geroago.</string>
     <string name="discover_rank">%1$d. postua Top 10ean</string>
     <string name="discover_more_options">Aukera gehiago</string>
+    <string name="discover_trailer">Trailerra</string>
+    <string name="discover_trailer_description">Ikusi trailerra YouTuben, aplikaziotik kanpo irekitzen da</string>
 </resources>

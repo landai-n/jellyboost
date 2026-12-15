@@ -96,4 +96,6 @@
     <string name="discover_request_failed">Барањето не можеше да се испрати. Обидете се подоцна.</string>
     <string name="discover_rank">Број %1$d во Топ 10</string>
     <string name="discover_more_options">Повеќе опции</string>
+    <string name="discover_trailer">Трејлер</string>
+    <string name="discover_trailer_description">Погледни го трејлерот на YouTube, се отвора надвор од апликацијата</string>
 </resources>

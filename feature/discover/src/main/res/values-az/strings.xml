@@ -96,4 +96,6 @@
     <string name="discover_request_failed">Sorğu göndərilə bilmədi. Sonra yenidən cəhd edin.</string>
     <string name="discover_rank">Top 10-da %1$d nömrə</string>
     <string name="discover_more_options">Daha çox seçim</string>
+    <string name="discover_trailer">Treyler</string>
+    <string name="discover_trailer_description">Treyleri YouTube-da izlə, tətbiqdən kənarda açılır</string>
 </resources>

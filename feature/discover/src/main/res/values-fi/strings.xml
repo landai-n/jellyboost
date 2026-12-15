@@ -96,4 +96,6 @@
     <string name="discover_request_failed">Pyyntöä ei voitu lähettää. Yritä myöhemmin uudelleen.</string>
     <string name="discover_rank">Sija %1$d Top 10:ssä</string>
     <string name="discover_more_options">Lisää vaihtoehtoja</string>
+    <string name="discover_trailer">Traileri</string>
+    <string name="discover_trailer_description">Katso traileri YouTubessa, avautuu sovelluksen ulkopuolella</string>
 </resources>

@@ -108,4 +108,6 @@
     <string name="discover_request_failed">Zahteve ni bilo mogoče poslati. Poskusite znova pozneje.</string>
     <string name="discover_rank">Številka %1$d na lestvici Top 10</string>
     <string name="discover_more_options">Več možnosti</string>
+    <string name="discover_trailer">Napovednik</string>
+    <string name="discover_trailer_description">Oglejte si napovednik na YouTubu, odpre se zunaj aplikacije</string>
 </resources>

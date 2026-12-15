@@ -61,6 +61,8 @@ internal data class TitleSheetUi(
     val searchPicked: Set<Int>,
     val searchPending: Boolean,
     val searchError: SheetError?,
+    /** The title's trailer on YouTube; `null` while unknown, when there is none, or when asking failed. */
+    val trailerYouTubeId: String? = null,
 ) {
     val isTv: Boolean get() = item.mediaType == DiscoverMediaType.TV
 
@@ -128,6 +130,7 @@ internal class TitleSheetController(
         opened.value = Opened(card = item)
         detailsJob =
             scope.launch {
+                launch { trailerOf(item) }
                 val result = repository.details(item.mediaType, item.tmdbId)
                 opened.update { current ->
                     if (current == null || current.card.key != item.key) return@update current
@@ -147,6 +150,20 @@ internal class TitleSheetController(
                     }
                 }
             }
+    }
+
+    /** Fetched alongside the details; a failure or `{}` simply leaves the sheet without a Trailer button. */
+    private suspend fun trailerOf(item: DiscoverItem) {
+        val id = (repository.trailer(item.mediaType, item.tmdbId) as? AppResult.Success)?.value ?: return
+        opened.update { current ->
+            if (current?.card?.key ==
+                item.key
+            ) {
+                current.copy(trailerYouTubeId = id)
+            } else {
+                current
+            }
+        }
     }
 
     fun close() {
@@ -290,6 +307,7 @@ internal class TitleSheetController(
             searchPicked = opened.searchPicked?.intersect(requestSeasons) ?: requestSeasons,
             searchPending = opened.searchPending,
             searchError = opened.searchError,
+            trailerYouTubeId = opened.trailerYouTubeId,
         )
     }
 
@@ -304,6 +322,7 @@ internal class TitleSheetController(
         val searchPicked: Set<Int>? = null,
         val searchPending: Boolean = false,
         val searchError: SheetError? = null,
+        val trailerYouTubeId: String? = null,
     )
 
     private companion object {

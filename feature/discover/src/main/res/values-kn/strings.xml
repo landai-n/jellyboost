@@ -96,4 +96,6 @@
     <string name="discover_request_failed">ವಿನಂತಿಯನ್ನು ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="discover_rank">ಟಾಪ್ 10 ರಲ್ಲಿ ಸಂಖ್ಯೆ %1$d</string>
     <string name="discover_more_options">ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳು</string>
+    <string name="discover_trailer">ಟ್ರೇಲರ್</string>
+    <string name="discover_trailer_description">YouTube ನಲ್ಲಿ ಟ್ರೇಲರ್ ನೋಡಿ, ಆ್ಯಪ್ ಹೊರಗೆ ತೆರೆಯುತ್ತದೆ</string>
 </resources>

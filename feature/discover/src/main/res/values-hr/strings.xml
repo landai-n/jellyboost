@@ -102,4 +102,6 @@
     <string name="discover_request_failed">Zahtjev nije bilo moguće poslati. Pokušajte ponovno kasnije.</string>
     <string name="discover_rank">Broj %1$d u Top 10</string>
     <string name="discover_more_options">Više opcija</string>
+    <string name="discover_trailer">Trailer</string>
+    <string name="discover_trailer_description">Pogledaj trailer na YouTubeu, otvara se izvan aplikacije</string>
 </resources>

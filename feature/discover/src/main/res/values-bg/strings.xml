@@ -96,4 +96,6 @@
     <string name="discover_request_failed">Заявката не можа да бъде изпратена. Опитайте по-късно.</string>
     <string name="discover_rank">Номер %1$d в Топ 10</string>
     <string name="discover_more_options">Още опции</string>
+    <string name="discover_trailer">Трейлър</string>
+    <string name="discover_trailer_description">Гледай трейлъра в YouTube, отваря се извън приложението</string>
 </resources>

@@ -222,6 +222,37 @@ class DetailTrailerTest {
             }
 
         @Test
+        fun `4 - paused with sound on gives focus back, and resuming asks for it again`() =
+            runTest {
+                val trailer = playing()
+                trailer.onSoundButton()
+                factory.last.focusHeld shouldBe true
+
+                trailer.pause()
+                factory.last.focusHeld shouldBe false
+                uiOf(trailer).muted shouldBe false
+
+                trailer.onSoundButton()
+                factory.last.focusHeld shouldBe true
+                uiOf(trailer).muted shouldBe false
+            }
+
+        @Test
+        fun `4 - resuming with sound on when focus is refused resumes muted`() =
+            runTest {
+                val trailer = playing()
+                trailer.onSoundButton()
+                trailer.pause()
+                factory.last.grantFocus = false
+
+                trailer.onSoundButton()
+
+                stage(trailer) shouldBe TrailerStage.PLAYING
+                uiOf(trailer).muted shouldBe true
+                factory.last.focusHeld shouldBe false
+            }
+
+        @Test
         fun `4 - scrolled out of view pauses, and scrolled back it stays paused`() =
             runTest {
                 val trailer = playing()
@@ -249,6 +280,29 @@ class DetailTrailerTest {
                 uiOf(trailer).videoShown shouldBe false
                 first.released shouldBe true
                 factory.created.size shouldBe 1
+            }
+
+        @Test
+        fun `5 - after a natural end, the first tap on Replay plays it, on the surface the hero kept`() =
+            runTest {
+                val surface = mockk<Surface>()
+                val trailer = playing()
+                trailer.onSurface(surface)
+                factory.last.end()
+                advanceTimeBy(DetailTrailer.PROGRESS_TICK_MS)
+                runCurrent()
+                advanceTimeBy(5_000)
+                runCurrent()
+                stage(trailer) shouldBe TrailerStage.REPLAY
+
+                trailer.onPlayPill()
+                runCurrent()
+
+                factory.created.size shouldBe 2
+                factory.last.attachedSurface shouldBeSameInstanceAs surface
+                factory.last.firstFrame()
+                runCurrent()
+                stage(trailer) shouldBe TrailerStage.PLAYING
             }
 
         @Test

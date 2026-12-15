@@ -52,7 +52,7 @@ internal class FakePlaybackActivity : PlaybackActivity {
 
 /** Records what the controller asked; the test drives [state] as the real player's listener would. */
 internal class FakeTrailerPlayer(
-    private val grantFocus: Boolean,
+    var grantFocus: Boolean,
 ) : TrailerPreviewPlayer {
     override val state = MutableStateFlow(TrailerPlayerState())
     val calls = mutableListOf<String>()
@@ -65,6 +65,9 @@ internal class FakeTrailerPlayer(
     /** Asked for audio focus at least once. */
     var focusRequested = false
 
+    /** Holds the transient grant now, as the real player's sound does: sound on and playing. */
+    var focusHeld = false
+
     override fun prepare(source: TrailerSource) {
         calls += "prepare"
         prepared = source
@@ -72,15 +75,21 @@ internal class FakeTrailerPlayer(
 
     override fun play() {
         calls += "play"
+        if (!state.value.muted && !focusHeld) {
+            focusHeld = grantFocus
+            if (!grantFocus) state.update { it.copy(muted = true) }
+        }
     }
 
     override fun pause() {
         calls += "pause"
+        focusHeld = false
     }
 
     override fun setMuted(muted: Boolean) {
         calls += "setMuted($muted)"
         if (!muted) focusRequested = true
+        focusHeld = !muted && grantFocus
         state.update { it.copy(muted = muted || !grantFocus) }
     }
 
@@ -95,6 +104,7 @@ internal class FakeTrailerPlayer(
     override fun release() {
         calls += "release"
         released = true
+        focusHeld = false
     }
 
     fun firstFrame(aspect: Float? = 16f / 9f) = state.update { it.copy(firstFrame = true, videoAspect = aspect) }

@@ -144,7 +144,9 @@ internal class DetailTrailer(
             }
             TrailerStage.PAUSED -> {
                 player.play()
-                stage.update { it.copy(stage = TrailerStage.PLAYING, notice = null) }
+                stage.update {
+                    it.copy(stage = TrailerStage.PLAYING, muted = player.state.value.muted, notice = null)
+                }
             }
             else -> Unit
         }

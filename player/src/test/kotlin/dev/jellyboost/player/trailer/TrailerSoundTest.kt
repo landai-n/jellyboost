@@ -110,4 +110,61 @@ class TrailerSoundTest {
         port.onStack shouldBe true
         muted shouldContainExactly listOf(false)
     }
+
+    @Test
+    fun `pausing with sound on gives focus back and keeps the sound-on choice`() {
+        sound.setMuted(false)
+
+        sound.pause()
+
+        port.onStack shouldBe false
+        port.calls shouldContainExactly listOf("request", "abandon")
+        muted shouldContainExactly listOf(false)
+    }
+
+    @Test
+    fun `resuming with sound on asks for focus again`() {
+        sound.setMuted(false)
+        sound.pause()
+
+        sound.resume()
+
+        port.onStack shouldBe true
+        port.calls shouldContainExactly listOf("request", "abandon", "request")
+        muted.last() shouldBe false
+        volumes.last() shouldBe 1f
+    }
+
+    @Test
+    fun `resuming with sound on when focus is refused resumes muted`() {
+        sound.setMuted(false)
+        sound.pause()
+        port.grant = false
+
+        sound.resume()
+
+        port.onStack shouldBe false
+        muted.last() shouldBe true
+        volumes.last() shouldBe 0f
+    }
+
+    @Test
+    fun `pausing and resuming muted asks nothing of the system`() {
+        sound.setMuted(true)
+        sound.pause()
+        sound.resume()
+
+        port.calls shouldBe emptyList()
+    }
+
+    @Test
+    fun `a sound-on trailer muted by a loss stays muted on resume`() {
+        sound.setMuted(false)
+        sound.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        sound.pause()
+        sound.resume()
+
+        port.calls shouldContainExactly listOf("request", "abandon")
+        muted.last() shouldBe true
+    }
 }

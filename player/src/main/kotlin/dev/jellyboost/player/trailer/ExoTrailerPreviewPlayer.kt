@@ -69,11 +69,15 @@ internal class ExoTrailerPreviewPlayer(
     }
 
     override fun play() {
-        player?.play()
+        val player = player ?: return
+        sound.resume()
+        player.play()
     }
 
     override fun pause() {
-        player?.pause()
+        val player = player ?: return
+        player.pause()
+        sound.pause()
     }
 
     override fun setMuted(muted: Boolean) {

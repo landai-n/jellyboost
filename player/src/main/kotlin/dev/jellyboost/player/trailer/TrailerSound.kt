@@ -11,7 +11,8 @@ internal interface AudioFocusPort {
 /**
  * A trailer's sound: muted asks nothing of the system; sound on asks for the [port]'s transient focus first and stays
  * muted when it is refused. Muting, any focus loss (transient and ducking ones included, [onFocusChange]) and
- * [release] mute and give the request back, so the app the trailer interrupted gets its focus back.
+ * [release] mute and give the request back, so the app the trailer interrupted gets its focus back. [pause] gives it
+ * back too but keeps the sound-on choice; [resume] asks again and resumes muted when refused.
  */
 internal class TrailerSound(
     private val port: AudioFocusPort,
@@ -19,12 +20,22 @@ internal class TrailerSound(
     private val onMuted: (Boolean) -> Unit,
 ) {
     private var held = false
+    private var soundOn = false
 
     fun setMuted(muted: Boolean) {
         val nowMuted = muted || !request()
         if (nowMuted) abandon()
+        soundOn = !nowMuted
         applyVolume(if (nowMuted) 0f else 1f)
         onMuted(nowMuted)
+    }
+
+    fun pause() {
+        abandon()
+    }
+
+    fun resume() {
+        if (soundOn && !held) setMuted(false)
     }
 
     /** What the platform's focus listener reports: every negative change is a loss. */

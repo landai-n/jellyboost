@@ -154,4 +154,8 @@
     <string name="detail_trailer_sound_on_description">Audio del trailer attivo, %1$s di %2$s. Disattiva l\'audio</string>
     <string name="detail_trailer_paused_description">Trailer in pausa a %1$s. Riprendi</string>
     <string name="detail_trailer_pause">Metti in pausa il trailer</string>
+    <string name="detail_trailer_loading">Caricamento del trailer</string>
+    <string name="detail_trailer_notice_playing">Trailer in riproduzione, senza audio</string>
+    <string name="detail_trailer_notice_finished">Trailer terminato</string>
+    <string name="detail_trailer_notice_failed">Impossibile riprodurre il trailer</string>
 </resources>

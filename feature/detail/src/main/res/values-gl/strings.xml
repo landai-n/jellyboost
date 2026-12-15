@@ -154,4 +154,8 @@
     <string name="detail_trailer_sound_on_description">Son do avance activado, %1$s de %2$s. Desactivar o son</string>
     <string name="detail_trailer_paused_description">Avance en pausa en %1$s. Continuar</string>
     <string name="detail_trailer_pause">Poñer o avance en pausa</string>
+    <string name="detail_trailer_loading">Cargando o avance</string>
+    <string name="detail_trailer_notice_playing">Avance en reprodución, sen son</string>
+    <string name="detail_trailer_notice_finished">Avance rematado</string>
+    <string name="detail_trailer_notice_failed">Non se puido reproducir o avance</string>
 </resources>

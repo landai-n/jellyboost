@@ -177,4 +177,8 @@
     <string name="detail_trailer_sound_on_description">Zvok napovednika vklopljen, %1$s od %2$s. Izklopi zvok</string>
     <string name="detail_trailer_paused_description">Napovednik začasno ustavljen pri %1$s. Nadaljuj</string>
     <string name="detail_trailer_pause">Začasno ustavi napovednik</string>
+    <string name="detail_trailer_loading">Nalaganje napovednika</string>
+    <string name="detail_trailer_notice_playing">Napovednik se predvaja brez zvoka</string>
+    <string name="detail_trailer_notice_finished">Napovednik se je končal</string>
+    <string name="detail_trailer_notice_failed">Napovednika ni bilo mogoče predvajati</string>
 </resources>

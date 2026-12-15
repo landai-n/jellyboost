@@ -159,4 +159,8 @@
     <string name="detail_trailer_sound_on_description">Trailer-Ton an, %1$s von %2$s. Ton ausschalten</string>
     <string name="detail_trailer_paused_description">Trailer pausiert bei %1$s. Fortsetzen</string>
     <string name="detail_trailer_pause">Trailer pausieren</string>
+    <string name="detail_trailer_loading">Trailer wird geladen</string>
+    <string name="detail_trailer_notice_playing">Trailer läuft, stumm</string>
+    <string name="detail_trailer_notice_finished">Trailer beendet</string>
+    <string name="detail_trailer_notice_failed">Der Trailer konnte nicht abgespielt werden</string>
 </resources>

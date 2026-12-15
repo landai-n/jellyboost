@@ -159,4 +159,8 @@
     <string name="detail_trailer_sound_on_description">Трейлер дыбысы қосулы, %1$s / %2$s. Дыбысты өшіру</string>
     <string name="detail_trailer_paused_description">Трейлер %1$s кезінде кідіртілген. Жалғастыру</string>
     <string name="detail_trailer_pause">Трейлерді кідірту</string>
+    <string name="detail_trailer_loading">Трейлер жүктелуде</string>
+    <string name="detail_trailer_notice_playing">Трейлер дыбыссыз ойнатылуда</string>
+    <string name="detail_trailer_notice_finished">Трейлер аяқталды</string>
+    <string name="detail_trailer_notice_failed">Трейлерді ойнату мүмкін болмады</string>
 </resources>

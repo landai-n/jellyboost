@@ -154,4 +154,8 @@
     <string name="detail_trailer_sound_on_description">ট্রেলারের শব্দ চালু, %2$s এর মধ্যে %1$s। শব্দ বন্ধ করুন</string>
     <string name="detail_trailer_paused_description">ট্রেলার %1$s এ বিরতিতে। আবার চালু করুন</string>
     <string name="detail_trailer_pause">ট্রেলার বিরতি দিন</string>
+    <string name="detail_trailer_loading">ট্রেলার লোড হচ্ছে</string>
+    <string name="detail_trailer_notice_playing">ট্রেলার নিঃশব্দে চলছে</string>
+    <string name="detail_trailer_notice_finished">ট্রেলার শেষ হয়েছে</string>
+    <string name="detail_trailer_notice_failed">ট্রেলার চালানো যায়নি</string>
 </resources>

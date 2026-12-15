@@ -159,4 +159,8 @@
     <string name="detail_trailer_sound_on_description">Treileri heli on sees, %1$s / %2$s. Lülita heli välja</string>
     <string name="detail_trailer_paused_description">Treiler peatatud kohas %1$s. Jätka</string>
     <string name="detail_trailer_pause">Peata treiler</string>
+    <string name="detail_trailer_loading">Treilerit laaditakse</string>
+    <string name="detail_trailer_notice_playing">Treiler mängib vaigistatult</string>
+    <string name="detail_trailer_notice_finished">Treiler lõppes</string>
+    <string name="detail_trailer_notice_failed">Treilerit ei õnnestunud esitada</string>
 </resources>

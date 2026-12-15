@@ -159,4 +159,8 @@
     <string name="detail_trailer_sound_on_description">Trailerin ääni päällä, %1$s / %2$s. Mykistä</string>
     <string name="detail_trailer_paused_description">Traileri tauolla kohdassa %1$s. Jatka</string>
     <string name="detail_trailer_pause">Keskeytä traileri</string>
+    <string name="detail_trailer_loading">Ladataan trailerta</string>
+    <string name="detail_trailer_notice_playing">Traileri toistuu äänettömänä</string>
+    <string name="detail_trailer_notice_finished">Traileri päättyi</string>
+    <string name="detail_trailer_notice_failed">Trailerin toisto ei onnistunut</string>
 </resources>

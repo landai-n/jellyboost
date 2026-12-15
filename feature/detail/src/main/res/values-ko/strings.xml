@@ -150,4 +150,8 @@
     <string name="detail_trailer_sound_on_description">예고편 소리 켜짐, %2$s 중 %1$s. 소리 끄기</string>
     <string name="detail_trailer_paused_description">예고편이 %1$s에서 일시중지됨. 계속</string>
     <string name="detail_trailer_pause">예고편 일시중지</string>
+    <string name="detail_trailer_loading">예고편 로드 중</string>
+    <string name="detail_trailer_notice_playing">예고편 재생 중, 음소거됨</string>
+    <string name="detail_trailer_notice_finished">예고편 재생 완료</string>
+    <string name="detail_trailer_notice_failed">예고편을 재생할 수 없습니다</string>
 </resources>

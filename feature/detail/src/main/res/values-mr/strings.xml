@@ -159,4 +159,8 @@
     <string name="detail_trailer_sound_on_description">ट्रेलरचा आवाज सुरू, %2$s पैकी %1$s. आवाज बंद करा</string>
     <string name="detail_trailer_paused_description">ट्रेलर %1$s वर थांबवला. पुन्हा सुरू करा</string>
     <string name="detail_trailer_pause">ट्रेलर थांबवा</string>
+    <string name="detail_trailer_loading">ट्रेलर लोड होत आहे</string>
+    <string name="detail_trailer_notice_playing">ट्रेलर सुरू आहे, म्यूट आहे</string>
+    <string name="detail_trailer_notice_finished">ट्रेलर संपला</string>
+    <string name="detail_trailer_notice_failed">ट्रेलर प्ले होऊ शकला नाही</string>
 </resources>

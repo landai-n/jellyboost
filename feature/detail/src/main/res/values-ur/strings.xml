@@ -159,4 +159,8 @@
     <string name="detail_trailer_sound_on_description">ٹریلر کی آواز آن، %1$s از %2$s۔ آواز بند کریں</string>
     <string name="detail_trailer_paused_description">ٹریلر %1$s پر روکا گیا۔ جاری رکھیں</string>
     <string name="detail_trailer_pause">ٹریلر روکیں</string>
+    <string name="detail_trailer_loading">ٹریلر لوڈ ہو رہا ہے</string>
+    <string name="detail_trailer_notice_playing">ٹریلر چل رہا ہے، خاموش</string>
+    <string name="detail_trailer_notice_finished">ٹریلر ختم ہو گیا</string>
+    <string name="detail_trailer_notice_failed">ٹریلر چل نہیں سکا</string>
 </resources>

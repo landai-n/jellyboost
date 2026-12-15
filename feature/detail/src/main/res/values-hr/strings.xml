@@ -168,4 +168,8 @@
     <string name="detail_trailer_sound_on_description">Zvuk traileru uključen, %1$s od %2$s. Isključi zvuk</string>
     <string name="detail_trailer_paused_description">Trailer pauziran na %1$s. Nastavi</string>
     <string name="detail_trailer_pause">Pauziraj trailer</string>
+    <string name="detail_trailer_loading">Učitavanje trailera</string>
+    <string name="detail_trailer_notice_playing">Trailer se reproducira, bez zvuka</string>
+    <string name="detail_trailer_notice_finished">Trailer je završio</string>
+    <string name="detail_trailer_notice_failed">Trailer se nije mogao reproducirati</string>
 </resources>

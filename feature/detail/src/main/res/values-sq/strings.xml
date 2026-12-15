@@ -159,4 +159,8 @@
     <string name="detail_trailer_sound_on_description">Zëri i trajlerit aktiv, %1$s nga %2$s. Çaktivizo zërin</string>
     <string name="detail_trailer_paused_description">Trajleri u pezullua te %1$s. Vazhdo</string>
     <string name="detail_trailer_pause">Pezullo trajlerin</string>
+    <string name="detail_trailer_loading">Trajleri po ngarkohet</string>
+    <string name="detail_trailer_notice_playing">Trajleri po luhet, pa zë</string>
+    <string name="detail_trailer_notice_finished">Trajleri përfundoi</string>
+    <string name="detail_trailer_notice_failed">Trajleri nuk u luajt dot</string>
 </resources>

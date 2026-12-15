@@ -159,4 +159,8 @@
     <string name="detail_trailer_sound_on_description">Трейлерийн дуу асаалттай, %1$s / %2$s. Дууг унтраах</string>
     <string name="detail_trailer_paused_description">Трейлер %1$s дээр түр зогссон. Үргэлжлүүлэх</string>
     <string name="detail_trailer_pause">Трейлерийг түр зогсоох</string>
+    <string name="detail_trailer_loading">Трейлер ачаалж байна</string>
+    <string name="detail_trailer_notice_playing">Трейлер дуугүй тоглож байна</string>
+    <string name="detail_trailer_notice_finished">Трейлер дууслаа</string>
+    <string name="detail_trailer_notice_failed">Трейлерийг тоглуулж чадсангүй</string>
 </resources>

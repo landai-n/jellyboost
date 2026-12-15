@@ -159,4 +159,8 @@
     <string name="detail_trailer_sound_on_description">Ήχος τρέιλερ ενεργός, %1$s από %2$s. Απενεργοποίηση ήχου</string>
     <string name="detail_trailer_paused_description">Τρέιλερ σε παύση στο %1$s. Συνέχεια</string>
     <string name="detail_trailer_pause">Παύση του τρέιλερ</string>
+    <string name="detail_trailer_loading">Φόρτωση τρέιλερ</string>
+    <string name="detail_trailer_notice_playing">Το τρέιλερ παίζει χωρίς ήχο</string>
+    <string name="detail_trailer_notice_finished">Το τρέιλερ τελείωσε</string>
+    <string name="detail_trailer_notice_failed">Δεν ήταν δυνατή η αναπαραγωγή του τρέιλερ</string>
 </resources>

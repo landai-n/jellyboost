@@ -154,4 +154,8 @@
     <string name="detail_trailer_sound_on_description">Sono de antaŭfilmo ŝaltita, %1$s el %2$s. Malŝalti sonon</string>
     <string name="detail_trailer_paused_description">Antaŭfilmo paŭzigita ĉe %1$s. Daŭrigi</string>
     <string name="detail_trailer_pause">Paŭzigi la antaŭfilmon</string>
+    <string name="detail_trailer_loading">Ŝargas antaŭfilmon</string>
+    <string name="detail_trailer_notice_playing">Antaŭfilmo ludiĝas, sen sono</string>
+    <string name="detail_trailer_notice_finished">Antaŭfilmo finiĝis</string>
+    <string name="detail_trailer_notice_failed">La antaŭfilmo ne povis ludiĝi</string>
 </resources>

@@ -429,6 +429,128 @@ class DetailTrailerTest {
             }
     }
 
+    /** What TalkBack hears, and the node it is on, through each change of the control. */
+    @Nested
+    inner class Announcements {
+        private fun TestScope.pillPage(): DetailTrailer {
+            environment.metered.value = true
+            val trailer = trailer()
+            open(trailer)
+            stage(trailer) shouldBe TrailerStage.PILL
+            return trailer
+        }
+
+        @Test
+        fun `a tapped pill stays in place, marked as loading, until the trailer shows`() =
+            runTest {
+                val trailer = pillPage()
+
+                trailer.onPlayPill()
+                runCurrent()
+
+                uiOf(trailer).stage shouldBe TrailerStage.PREPARING
+                uiOf(trailer).tappedFrom shouldBe TrailerStage.PILL
+            }
+
+        @Test
+        fun `an autoplay load keeps no pill`() =
+            runTest {
+                val trailer = trailer()
+                open(trailer)
+
+                uiOf(trailer).stage shouldBe TrailerStage.PREPARING
+                uiOf(trailer).tappedFrom shouldBe null
+            }
+
+        @Test
+        fun `playing is announced, muted`() =
+            runTest {
+                val trailer = playing()
+
+                uiOf(trailer).notice shouldBe TrailerNotice.PLAYING
+            }
+
+        @Test
+        fun `played to its end is announced as finished`() =
+            runTest {
+                val trailer = playing()
+                factory.last.end()
+                advanceTimeBy(DetailTrailer.PROGRESS_TICK_MS)
+                runCurrent()
+
+                uiOf(trailer).stage shouldBe TrailerStage.REPLAY
+                uiOf(trailer).notice shouldBe TrailerNotice.FINISHED
+            }
+
+        @Test
+        fun `a tapped trailer that fails goes back to its pill and says so`() =
+            runTest {
+                val trailer = pillPage()
+                trailer.onPlayPill()
+                runCurrent()
+                factory.last.fail()
+                runCurrent()
+
+                uiOf(trailer).stage shouldBe TrailerStage.PILL
+                uiOf(trailer).notice shouldBe TrailerNotice.FAILED
+                factory.last.released shouldBe true
+            }
+
+        @Test
+        fun `a tapped Replay that stalls goes back to Replay and says so`() =
+            runTest {
+                val trailer = playing()
+                factory.last.end()
+                advanceTimeBy(DetailTrailer.PROGRESS_TICK_MS)
+                runCurrent()
+                trailer.onPlayPill()
+                runCurrent()
+                advanceTimeBy(DetailTrailer.STALL_MS)
+                runCurrent()
+
+                uiOf(trailer).stage shouldBe TrailerStage.REPLAY
+                uiOf(trailer).notice shouldBe TrailerNotice.FAILED
+            }
+
+        @Test
+        fun `an autoplay failure stays silent`() =
+            runTest {
+                val trailer = trailer()
+                open(trailer)
+                factory.last.fail()
+                runCurrent()
+
+                uiOf(trailer) shouldBe TrailerUi()
+            }
+
+        @Test
+        fun `a tapped load stopped by leaving goes back to its pill, silently`() =
+            runTest {
+                val trailer = pillPage()
+                trailer.onPlayPill()
+                runCurrent()
+                trailer.onStopped()
+                runCurrent()
+
+                uiOf(trailer) shouldBe TrailerUi(stage = TrailerStage.PILL)
+            }
+
+        @Test
+        fun `pausing, sound and leaving clear the last announcement`() =
+            runTest {
+                val trailer = playing()
+                trailer.onSoundButton()
+                uiOf(trailer).notice shouldBe null
+
+                trailer.pause()
+                uiOf(trailer).notice shouldBe null
+
+                val replayed = playing()
+                replayed.onStopped()
+                uiOf(replayed).notice shouldBe null
+            }
+    }
+
     @Nested
     inner class Lifetime {
         @Test

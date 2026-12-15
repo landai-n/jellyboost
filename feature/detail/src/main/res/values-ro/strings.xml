@@ -163,4 +163,8 @@
     <string name="detail_trailer_sound_on_description">Sunet trailer activat, %1$s din %2$s. Dezactivează sunetul</string>
     <string name="detail_trailer_paused_description">Trailer în pauză la %1$s. Reia</string>
     <string name="detail_trailer_pause">Pune trailerul pe pauză</string>
+    <string name="detail_trailer_loading">Se încarcă trailerul</string>
+    <string name="detail_trailer_notice_playing">Trailerul rulează, fără sunet</string>
+    <string name="detail_trailer_notice_finished">Trailerul s-a terminat</string>
+    <string name="detail_trailer_notice_failed">Trailerul nu a putut fi redat</string>
 </resources>

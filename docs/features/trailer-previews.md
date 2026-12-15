@@ -22,7 +22,10 @@ page is exactly as before. Contract: `docs/notes/jellyboost-m15-wave6-spec.md`; 
   (off by default; disabled while the first is off). App-wide, not per server.
 - **TalkBack:** the round button says the state and position ("Trailer muted, 0:41 of 2:10. Turn sound on"), with a
   "Pause the trailer" action while it plays; the pills say "Play the trailer, muted" / "Replay the trailer, muted";
-  the chip and the video are silent and not focusable.
+  the chip and the video are silent and not focusable. A tapped pill stays in place, disabled and "Loading trailer",
+  until the trailer shows, so focus is not dropped. A polite live region says "Trailer playing, muted", "Trailer
+  finished", and "The trailer could not play" when a load the user asked for fails (it returns to its pill); an
+  autoplay failure stays silent. On the wide stage the button comes first in TalkBack's order after the top nav.
 
 ## How it works
 - **Availability:** `TrailerRepository.lookup` (`:core:common`, implemented by `:core:network`
@@ -38,7 +41,8 @@ page is exactly as before. Contract: `docs/notes/jellyboost-m15-wave6-spec.md`; 
   `ExoPlayer` (not the shared one: no handover, media session or notification) over the player's media data source,
   whose OkHttp client adds the `Authorization` header to same-origin requests — the URL carries no token
   (`TrailerSource.toString()` redacts it). Muted, it takes no audio focus; sound on asks for a transient grant
-  (`TrailerSound`), stays muted when refused, and mutes again on loss.
+  (`TrailerSound`), stays muted when refused, and on muting, any loss (transient and ducking included) or release
+  abandons the request, so the app it interrupted gets focus back.
 - **Other playback:** `PlaybackActivity.busy` (`:core:common`, `:player`'s `HandoverPlaybackActivity`).
 - **Drawing:** `BackdropHeader`'s `media` slot puts the video (a `TextureView` via `AndroidEmbeddedExternalSurface`)
   between the picture and its scrim; `TrailerEyebrow` and `TrailerButton` are placed by `ItemDetailHeader`.
@@ -51,7 +55,7 @@ page is exactly as before. Contract: `docs/notes/jellyboost-m15-wave6-spec.md`; 
 `:core:datastore` `DataStoreAppPreferencesTest`; `:player` `TrailerSoundTest`, `HandoverPlaybackActivityTest`;
 `:feature:detail` `TrailerDecisionTest`, `DetailTrailerTest` (states 1–8, lifetimes), `ItemDetailTrailerStockServerTest`,
 `TrailerControlsA11yTest` (device); `:feature:settings` `SettingsViewModelTest`, `TrailerSettingsA11yTest` (device);
-`:feature:discover` `TitleSheetControllerTest`.
+`:feature:discover` `TitleSheetControllerTest`, `DiscoverA11yTest` (device).
 
 ## Known gaps
 - The `ExoPlayer` wiring itself (first frame while paused, crop, fade) is verified only on a device walk.

@@ -159,4 +159,8 @@
     <string name="detail_trailer_sound_on_description">Trailer-Toun un, %1$s vun %2$s. Toun ausschalten</string>
     <string name="detail_trailer_paused_description">Trailer ënnerbrach bei %1$s. Weidermaachen</string>
     <string name="detail_trailer_pause">Trailer ënnerbriechen</string>
+    <string name="detail_trailer_loading">Trailer gëtt gelueden</string>
+    <string name="detail_trailer_notice_playing">Trailer spillt, ouni Toun</string>
+    <string name="detail_trailer_notice_finished">Trailer ass fäerdeg</string>
+    <string name="detail_trailer_notice_failed">Den Trailer konnt net ofgespillt ginn</string>
 </resources>

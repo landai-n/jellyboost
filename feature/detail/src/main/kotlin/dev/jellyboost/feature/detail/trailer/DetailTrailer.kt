@@ -51,8 +51,9 @@ internal data class TrailerPage(
  * The trailer is asked for with one `HEAD` per page (the answer, a failure included, is kept for the page's life).
  * It plays on its own at most once per page: muted, once the page has been open [AUTOPLAY_DELAY_MS] and its first
  * frame is ready, while the page is resumed and the hero on screen. A trailer with no first frame within [STALL_MS]
- * leaves the backdrop as it is. Coming back to a page whose trailer was shown offers "Replay trailer"; one that was
- * stopped before it showed offers "Trailer".
+ * leaves the backdrop as it is; one the user asked for goes back to the button it was asked from and says it failed.
+ * Coming back to a page whose trailer was shown offers "Replay trailer"; one that was stopped before it showed offers
+ * "Trailer".
  */
 @Suppress(
     // One entry point per thing the screen reports or the user taps.
@@ -130,7 +131,7 @@ internal class DetailTrailer(
     fun pause() {
         if (stage.value.stage != TrailerStage.PLAYING) return
         player?.pause()
-        stage.update { it.copy(stage = TrailerStage.PAUSED) }
+        stage.update { it.copy(stage = TrailerStage.PAUSED, notice = null) }
     }
 
     /** The round button: sound on and off while playing, resume while paused. */
@@ -139,11 +140,11 @@ internal class DetailTrailer(
         when (stage.value.stage) {
             TrailerStage.PLAYING -> {
                 player.setMuted(!stage.value.muted)
-                stage.update { it.copy(muted = player.state.value.muted) }
+                stage.update { it.copy(muted = player.state.value.muted, notice = null) }
             }
             TrailerStage.PAUSED -> {
                 player.play()
-                stage.update { it.copy(stage = TrailerStage.PLAYING) }
+                stage.update { it.copy(stage = TrailerStage.PLAYING, notice = null) }
             }
             else -> Unit
         }
@@ -210,16 +211,18 @@ internal class DetailTrailer(
         source: TrailerSource,
         autoplay: Boolean,
     ) {
+        val tappedFrom = stage.value.stage.takeIf { !autoplay }
         releasePlayer()
         val player = playerFactory.create().also { player = it }
         player.setSurface(surface)
         mutableProgress.value = TrailerProgress()
-        stage.value = TrailerUi(stage = TrailerStage.PREPARING)
+        stage.value = TrailerUi(stage = TrailerStage.PREPARING, tappedFrom = tappedFrom)
         player.prepare(source)
         val ready = withTimeoutOrNull(STALL_MS) { player.state.first { it.firstFrame || it.failed } }
         if (ready == null || ready.failed) {
             releasePlayer()
-            stage.value = TrailerUi()
+            stage.value =
+                if (tappedFrom != null) TrailerUi(stage = tappedFrom, notice = TrailerNotice.FAILED) else TrailerUi()
             return
         }
         if (autoplay) {
@@ -227,7 +230,8 @@ internal class DetailTrailer(
             page.first { it.resumed && it.heroVisible }
         }
         player.play()
-        stage.value = TrailerUi(stage = TrailerStage.PLAYING, videoAspect = ready.videoAspect)
+        stage.value =
+            TrailerUi(stage = TrailerStage.PLAYING, videoAspect = ready.videoAspect, notice = TrailerNotice.PLAYING)
         follow(player)
     }
 
@@ -237,7 +241,7 @@ internal class DetailTrailer(
             when {
                 state.ended -> {
                     releasePlayer()
-                    stage.value = TrailerUi(stage = TrailerStage.REPLAY)
+                    stage.value = TrailerUi(stage = TrailerStage.REPLAY, notice = TrailerNotice.FINISHED)
                     return
                 }
                 state.failed -> {
@@ -252,7 +256,10 @@ internal class DetailTrailer(
         }
     }
 
-    /** Stops whatever runs; a trailer that was on screen leaves "Replay trailer" behind, one still loading nothing. */
+    /**
+     * Stops whatever runs; a trailer that was on screen leaves "Replay trailer" behind, one still loading the button it
+     * was asked from, or nothing after an autoplay.
+     */
     private fun interrupt() {
         visit?.cancel()
         visit = null
@@ -260,8 +267,8 @@ internal class DetailTrailer(
         stage.update { current ->
             when (current.stage) {
                 TrailerStage.PLAYING, TrailerStage.PAUSED -> TrailerUi(stage = TrailerStage.REPLAY)
-                TrailerStage.PREPARING -> TrailerUi()
-                else -> current
+                TrailerStage.PREPARING -> current.tappedFrom?.let { TrailerUi(stage = it) } ?: TrailerUi()
+                else -> current.copy(notice = null)
             }
         }
     }

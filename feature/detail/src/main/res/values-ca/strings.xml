@@ -154,4 +154,8 @@
     <string name="detail_trailer_sound_on_description">So de l\'avanç activat, %1$s de %2$s. Desactiva el so</string>
     <string name="detail_trailer_paused_description">Avanç en pausa a %1$s. Reprèn</string>
     <string name="detail_trailer_pause">Posa l\'avanç en pausa</string>
+    <string name="detail_trailer_loading">Carregant l\'avanç</string>
+    <string name="detail_trailer_notice_playing">Avanç en reproducció, sense so</string>
+    <string name="detail_trailer_notice_finished">L\'avanç ha acabat</string>
+    <string name="detail_trailer_notice_failed">No s\'ha pogut reproduir l\'avanç</string>
 </resources>

@@ -159,4 +159,8 @@
     <string name="detail_trailer_sound_on_description">டிரெய்லர் ஒலி இயக்கத்தில், %2$s இல் %1$s. ஒலியை அணை</string>
     <string name="detail_trailer_paused_description">டிரெய்லர் %1$s இல் இடைநிறுத்தப்பட்டது. தொடரவும்</string>
     <string name="detail_trailer_pause">டிரெய்லரை இடைநிறுத்து</string>
+    <string name="detail_trailer_loading">டிரெய்லர் ஏற்றப்படுகிறது</string>
+    <string name="detail_trailer_notice_playing">டிரெய்லர் இயங்குகிறது, ஒலியடக்கம்</string>
+    <string name="detail_trailer_notice_finished">டிரெய்லர் முடிந்தது</string>
+    <string name="detail_trailer_notice_failed">டிரெய்லரை இயக்க முடியவில்லை</string>
 </resources>

@@ -159,4 +159,8 @@
     <string name="detail_trailer_sound_on_description">Trailergeluid aan, %1$s van %2$s. Geluid uitzetten</string>
     <string name="detail_trailer_paused_description">Trailer gepauzeerd op %1$s. Hervatten</string>
     <string name="detail_trailer_pause">Trailer pauzeren</string>
+    <string name="detail_trailer_loading">Trailer laden</string>
+    <string name="detail_trailer_notice_playing">Trailer wordt afgespeeld, zonder geluid</string>
+    <string name="detail_trailer_notice_finished">Trailer afgelopen</string>
+    <string name="detail_trailer_notice_failed">De trailer kon niet worden afgespeeld</string>
 </resources>

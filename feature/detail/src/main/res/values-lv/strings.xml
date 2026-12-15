@@ -168,4 +168,8 @@
     <string name="detail_trailer_sound_on_description">Treilera skaņa ieslēgta, %1$s no %2$s. Izslēgt skaņu</string>
     <string name="detail_trailer_paused_description">Treileris apturēts pie %1$s. Turpināt</string>
     <string name="detail_trailer_pause">Apturēt treileri</string>
+    <string name="detail_trailer_loading">Ielādē treileri</string>
+    <string name="detail_trailer_notice_playing">Treileris tiek atskaņots bez skaņas</string>
+    <string name="detail_trailer_notice_finished">Treileris beidzies</string>
+    <string name="detail_trailer_notice_failed">Treileri neizdevās atskaņot</string>
 </resources>

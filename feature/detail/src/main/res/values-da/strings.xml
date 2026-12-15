@@ -159,4 +159,8 @@
     <string name="detail_trailer_sound_on_description">Trailerlyd slået til, %1$s af %2$s. Slå lyden fra</string>
     <string name="detail_trailer_paused_description">Traileren sat på pause ved %1$s. Fortsæt</string>
     <string name="detail_trailer_pause">Sæt traileren på pause</string>
+    <string name="detail_trailer_loading">Indlæser traileren</string>
+    <string name="detail_trailer_notice_playing">Traileren afspilles uden lyd</string>
+    <string name="detail_trailer_notice_finished">Traileren er slut</string>
+    <string name="detail_trailer_notice_failed">Traileren kunne ikke afspilles</string>
 </resources>

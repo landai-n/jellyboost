@@ -57,8 +57,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -215,7 +217,7 @@ private fun WideStage(
     tracksHandlers: TracksHandlers = TracksHandlers.None,
     trailer: HeroTrailer = HeroTrailer.None,
 ) {
-    Box(modifier = modifier.fillMaxWidth()) {
+    Box(modifier = modifier.fillMaxWidth().semantics { isTraversalGroup = true }) {
         Box(modifier = Modifier.fillMaxWidth().height(backdropHeight)) {
             DetailBackdrop(item = item, height = backdropHeight, stage = true, trailer = trailer)
         }
@@ -266,7 +268,10 @@ private fun WideStage(
     }
 }
 
-/** The eyebrow under the top nav; the round button (or a trailer pill) at the stage's right, level with the lockup. */
+/**
+ * The eyebrow under the top nav; the round button (or a trailer pill) at the stage's right, level with the lockup,
+ * and first in TalkBack's order after the top nav although it is drawn below the poster's top.
+ */
 @Composable
 private fun BoxScope.WideTrailerControls(
     trailer: HeroTrailer,
@@ -286,7 +291,10 @@ private fun BoxScope.WideTrailerControls(
         modifier =
             Modifier
                 .align(Alignment.TopEnd)
-                .padding(
+                .semantics {
+                    isTraversalGroup = true
+                    traversalIndex = -1f
+                }.padding(
                     end = Dimens.SpaceExtraLarge,
                     top = (backdropHeight - POSTER_OVERLAP + FACTS_TOP_PADDING).coerceAtLeast(0.dp),
                 ),

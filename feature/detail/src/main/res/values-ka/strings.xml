@@ -154,4 +154,8 @@
     <string name="detail_trailer_sound_on_description">ტრეილერის ხმა ჩართულია, %1$s %2$s-დან. ხმის გამორთვა</string>
     <string name="detail_trailer_paused_description">ტრეილერი შეჩერებულია %1$s-ზე. გაგრძელება</string>
     <string name="detail_trailer_pause">ტრეილერის შეჩერება</string>
+    <string name="detail_trailer_loading">ტრეილერი იტვირთება</string>
+    <string name="detail_trailer_notice_playing">ტრეილერი უხმოდ უკრავს</string>
+    <string name="detail_trailer_notice_finished">ტრეილერი დასრულდა</string>
+    <string name="detail_trailer_notice_failed">ტრეილერის დაკვრა ვერ მოხერხდა</string>
 </resources>

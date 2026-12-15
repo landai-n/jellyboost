@@ -177,4 +177,8 @@
     <string name="detail_trailer_sound_on_description">Звук трейлера ввімкнено, %1$s з %2$s. Вимкнути звук</string>
     <string name="detail_trailer_paused_description">Трейлер на паузі на %1$s. Продовжити</string>
     <string name="detail_trailer_pause">Призупинити трейлер</string>
+    <string name="detail_trailer_loading">Завантаження трейлера</string>
+    <string name="detail_trailer_notice_playing">Трейлер відтворюється без звуку</string>
+    <string name="detail_trailer_notice_finished">Трейлер завершено</string>
+    <string name="detail_trailer_notice_failed">Не вдалося відтворити трейлер</string>
 </resources>

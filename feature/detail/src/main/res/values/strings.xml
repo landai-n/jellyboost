@@ -190,4 +190,8 @@
     <string name="detail_trailer_sound_on_description">Trailer sound on, %1$s of %2$s. Turn sound off</string>
     <string name="detail_trailer_paused_description">Trailer paused at %1$s. Resume</string>
     <string name="detail_trailer_pause">Pause the trailer</string>
+    <string name="detail_trailer_loading">Loading trailer</string>
+    <string name="detail_trailer_notice_playing">Trailer playing, muted</string>
+    <string name="detail_trailer_notice_finished">Trailer finished</string>
+    <string name="detail_trailer_notice_failed">The trailer could not play</string>
 </resources>

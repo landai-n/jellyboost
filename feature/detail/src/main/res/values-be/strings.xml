@@ -177,4 +177,8 @@
     <string name="detail_trailer_sound_on_description">Гук трэйлера ўключаны, %1$s з %2$s. Выключыць гук</string>
     <string name="detail_trailer_paused_description">Трэйлер на паўзе на %1$s. Працягнуць</string>
     <string name="detail_trailer_pause">Паставіць трэйлер на паўзу</string>
+    <string name="detail_trailer_loading">Трэйлер загружаецца</string>
+    <string name="detail_trailer_notice_playing">Трэйлер ідзе без гуку</string>
+    <string name="detail_trailer_notice_finished">Трэйлер скончыўся</string>
+    <string name="detail_trailer_notice_failed">Не атрымалася прайграць трэйлер</string>
 </resources>

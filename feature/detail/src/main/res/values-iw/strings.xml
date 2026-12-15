@@ -177,4 +177,8 @@
     <string name="detail_trailer_sound_on_description">צליל הטריילר פועל, %1$s מתוך %2$s. כיבוי הצליל</string>
     <string name="detail_trailer_paused_description">הטריילר מושהה ב-%1$s. המשך</string>
     <string name="detail_trailer_pause">השהיית הטריילר</string>
+    <string name="detail_trailer_loading">הטריילר נטען</string>
+    <string name="detail_trailer_notice_playing">הטריילר מתנגן, מושתק</string>
+    <string name="detail_trailer_notice_finished">הטריילר הסתיים</string>
+    <string name="detail_trailer_notice_failed">לא ניתן היה להפעיל את הטריילר</string>
 </resources>

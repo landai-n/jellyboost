@@ -25,7 +25,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,10 +40,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -61,18 +65,22 @@ internal fun TrailerVideo(
     ui: TrailerUi,
     handlers: TrailerHandlers,
 ) {
-    val alpha by animateFloatAsState(
-        targetValue = if (ui.videoShown) 1f else 0f,
-        animationSpec = tween(durationMillis = FADE_MS),
-        label = "trailerFade",
-    )
-    if (!ui.surfaceAttached && alpha == 0f) return
+    val alpha =
+        animateFloatAsState(
+            targetValue = if (ui.videoShown) 1f else 0f,
+            animationSpec = tween(durationMillis = FADE_MS),
+            label = "trailerFade",
+        )
+    val attached = ui.surfaceAttached
+    // Read through a derived state so the fade's frames redraw the layer without recomposing this.
+    val gone by remember(attached) { derivedStateOf { !attached && alpha.value == 0f } }
+    if (gone) return
     BoxWithConstraints(
         modifier =
             Modifier
                 .fillMaxSize()
                 .clipToBounds()
-                .graphicsLayer { this.alpha = alpha }
+                .graphicsLayer { this.alpha = alpha.value }
                 .clearAndSetSemantics {}
                 .pointerInput(handlers) { detectTapGestures { handlers.onPause() } },
     ) {
@@ -117,7 +125,9 @@ internal fun TrailerEyebrow(
 
 /**
  * At the round button's place: the button with its progress ring while the trailer is on screen, "Trailer" (state 6)
- * or "Replay trailer" (state 5) otherwise, nothing in every other state.
+ * or "Replay trailer" (state 5) otherwise, nothing in every other state. A pill the user tapped stays, disabled and
+ * saying "Loading trailer", until the trailer shows, so TalkBack keeps its place. Beside it, a polite live region
+ * says what changed ([TrailerNotice]).
  *
  * @param progress read only here, so the page does not recompose on every tick.
  */
@@ -128,31 +138,62 @@ internal fun TrailerButton(
     handlers: TrailerHandlers,
     modifier: Modifier = Modifier,
 ) {
-    when (ui.stage) {
-        TrailerStage.PLAYING, TrailerStage.PAUSED ->
-            SoundButton(ui = ui, progress = progress, handlers = handlers, modifier = modifier)
-        TrailerStage.PILL ->
-            GhostPillButton(
-                text = stringResource(R.string.detail_trailer_play),
-                onClick = handlers.onPlayPill,
-                leadingIcon = Icons.Filled.PlayArrow,
-                small = true,
-                overMedia = true,
-                contentDescription = stringResource(R.string.detail_trailer_play_description),
-                modifier = modifier,
-            )
-        TrailerStage.REPLAY ->
-            GhostPillButton(
-                text = stringResource(R.string.detail_trailer_replay),
-                onClick = handlers.onPlayPill,
-                leadingIcon = Icons.Filled.Replay,
-                small = true,
-                overMedia = true,
-                contentDescription = stringResource(R.string.detail_trailer_replay_description),
-                modifier = modifier,
-            )
-        TrailerStage.NONE, TrailerStage.PREPARING -> Unit
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        TrailerNoticeRegion(notice = ui.notice)
+        val pill = if (ui.stage == TrailerStage.PREPARING) ui.tappedFrom else ui.stage
+        when {
+            ui.videoShown -> SoundButton(ui = ui, progress = progress, handlers = handlers)
+            pill == TrailerStage.PILL || pill == TrailerStage.REPLAY ->
+                TrailerPill(
+                    replay = pill == TrailerStage.REPLAY,
+                    loading = ui.stage == TrailerStage.PREPARING,
+                    onClick = handlers.onPlayPill,
+                )
+        }
     }
+}
+
+/** One call site for both pills and their loading state, so the node TalkBack is on survives the tap. */
+@Composable
+private fun TrailerPill(
+    replay: Boolean,
+    loading: Boolean,
+    onClick: () -> Unit,
+) {
+    GhostPillButton(
+        text = stringResource(if (replay) R.string.detail_trailer_replay else R.string.detail_trailer_play),
+        onClick = onClick,
+        enabled = !loading,
+        leadingIcon = if (replay) Icons.Filled.Replay else Icons.Filled.PlayArrow,
+        small = true,
+        overMedia = true,
+        contentDescription =
+            stringResource(
+                if (replay) R.string.detail_trailer_replay_description else R.string.detail_trailer_play_description,
+            ),
+        stateDescription = if (loading) stringResource(R.string.detail_trailer_loading) else null,
+    )
+}
+
+/**
+ * Always in place and silent until there is something to say, so the change of its words is what TalkBack announces.
+ */
+@Composable
+private fun TrailerNoticeRegion(notice: TrailerNotice?) {
+    val text =
+        when (notice) {
+            TrailerNotice.PLAYING -> stringResource(R.string.detail_trailer_notice_playing)
+            TrailerNotice.FINISHED -> stringResource(R.string.detail_trailer_notice_finished)
+            TrailerNotice.FAILED -> stringResource(R.string.detail_trailer_notice_failed)
+            null -> null
+        }
+    Box(
+        modifier =
+            Modifier.size(1.dp).semantics {
+                liveRegion = LiveRegionMode.Polite
+                if (text != null) contentDescription = text
+            },
+    )
 }
 
 @Composable
@@ -160,7 +201,6 @@ private fun SoundButton(
     ui: TrailerUi,
     progress: State<TrailerProgress>,
     handlers: TrailerHandlers,
-    modifier: Modifier = Modifier,
 ) {
     val current = progress.value
     val paused = ui.stage == TrailerStage.PAUSED
@@ -168,7 +208,7 @@ private fun SoundButton(
     val pauseLabel = stringResource(R.string.detail_trailer_pause)
     Box(
         modifier =
-            modifier
+            Modifier
                 .size(Dimens.MinTouchTarget)
                 .clip(CircleShape)
                 .background(ControlFill)

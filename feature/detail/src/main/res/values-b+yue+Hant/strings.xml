@@ -150,4 +150,8 @@
     <string name="detail_trailer_sound_on_description">預告片聲音已開，%1$s / %2$s。熄聲音</string>
     <string name="detail_trailer_paused_description">預告片喺 %1$s 暫停咗。繼續</string>
     <string name="detail_trailer_pause">暫停預告片</string>
+    <string name="detail_trailer_loading">預告片載入中</string>
+    <string name="detail_trailer_notice_playing">預告片播放中，已靜音</string>
+    <string name="detail_trailer_notice_finished">預告片播放完畢</string>
+    <string name="detail_trailer_notice_failed">預告片無法播放</string>
 </resources>

@@ -154,4 +154,8 @@
     <string name="detail_trailer_sound_on_description">Naka-on ang tunog ng trailer, %1$s sa %2$s. I-off ang tunog</string>
     <string name="detail_trailer_paused_description">Naka-pause ang trailer sa %1$s. Ituloy</string>
     <string name="detail_trailer_pause">I-pause ang trailer</string>
+    <string name="detail_trailer_loading">Nilo-load ang trailer</string>
+    <string name="detail_trailer_notice_playing">Nagpe-play ang trailer, naka-mute</string>
+    <string name="detail_trailer_notice_finished">Tapos na ang trailer</string>
+    <string name="detail_trailer_notice_failed">Hindi mapatugtog ang trailer</string>
 </resources>

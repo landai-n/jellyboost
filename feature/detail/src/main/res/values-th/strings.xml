@@ -145,4 +145,8 @@
     <string name="detail_trailer_sound_on_description">เปิดเสียงตัวอย่าง, %1$s จาก %2$s ปิดเสียง</string>
     <string name="detail_trailer_paused_description">ตัวอย่างหยุดชั่วคราวที่ %1$s เล่นต่อ</string>
     <string name="detail_trailer_pause">หยุดตัวอย่างชั่วคราว</string>
+    <string name="detail_trailer_loading">กำลังโหลดตัวอย่าง</string>
+    <string name="detail_trailer_notice_playing">กำลังเล่นตัวอย่าง ปิดเสียงอยู่</string>
+    <string name="detail_trailer_notice_finished">ตัวอย่างจบแล้ว</string>
+    <string name="detail_trailer_notice_failed">ไม่สามารถเล่นตัวอย่างได้</string>
 </resources>

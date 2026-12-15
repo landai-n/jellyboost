@@ -145,4 +145,8 @@
     <string name="detail_trailer_sound_on_description">Đoạn giới thiệu đang bật tiếng, %1$s trên %2$s. Tắt tiếng</string>
     <string name="detail_trailer_paused_description">Đoạn giới thiệu tạm dừng ở %1$s. Tiếp tục</string>
     <string name="detail_trailer_pause">Tạm dừng đoạn giới thiệu</string>
+    <string name="detail_trailer_loading">Đang tải đoạn giới thiệu</string>
+    <string name="detail_trailer_notice_playing">Đang phát đoạn giới thiệu, đã tắt tiếng</string>
+    <string name="detail_trailer_notice_finished">Đoạn giới thiệu đã kết thúc</string>
+    <string name="detail_trailer_notice_failed">Không thể phát đoạn giới thiệu</string>
 </resources>

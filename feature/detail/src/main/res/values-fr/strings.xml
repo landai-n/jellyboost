@@ -154,4 +154,8 @@
     <string name="detail_trailer_sound_on_description">Son de la bande-annonce activé, %1$s sur %2$s. Couper le son</string>
     <string name="detail_trailer_paused_description">Bande-annonce en pause à %1$s. Reprendre</string>
     <string name="detail_trailer_pause">Mettre la bande-annonce en pause</string>
+    <string name="detail_trailer_loading">Chargement de la bande-annonce</string>
+    <string name="detail_trailer_notice_playing">Bande-annonce en lecture, sans le son</string>
+    <string name="detail_trailer_notice_finished">Bande-annonce terminée</string>
+    <string name="detail_trailer_notice_failed">La bande-annonce n\'a pas pu être lue</string>
 </resources>

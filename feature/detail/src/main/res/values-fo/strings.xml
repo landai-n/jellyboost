@@ -159,4 +159,8 @@
     <string name="detail_trailer_sound_on_description">Ljóðið í trailarinum er tendrað, %1$s av %2$s. Sløkk ljóð</string>
     <string name="detail_trailer_paused_description">Trailarin steðgaður við %1$s. Hald fram</string>
     <string name="detail_trailer_pause">Steðga trailaranum</string>
+    <string name="detail_trailer_loading">Trailari verður lastaður</string>
+    <string name="detail_trailer_notice_playing">Trailarin spælir, ljóðleysur</string>
+    <string name="detail_trailer_notice_finished">Trailarin er liðugur</string>
+    <string name="detail_trailer_notice_failed">Trailarin kundi ikki spælast</string>
 </resources>

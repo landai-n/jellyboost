@@ -154,4 +154,8 @@
     <string name="detail_trailer_sound_on_description">Treyler səsi açıqdır, %1$s / %2$s. Səsi bağla</string>
     <string name="detail_trailer_paused_description">Treyler %1$s-də dayandırılıb. Davam et</string>
     <string name="detail_trailer_pause">Treyleri dayandır</string>
+    <string name="detail_trailer_loading">Treyler yüklənir</string>
+    <string name="detail_trailer_notice_playing">Treyler səssiz oynadılır</string>
+    <string name="detail_trailer_notice_finished">Treyler bitdi</string>
+    <string name="detail_trailer_notice_failed">Treyleri oynatmaq mümkün olmadı</string>
 </resources>

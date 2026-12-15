@@ -33,12 +33,30 @@ internal data class TrailerUi(
     val muted: Boolean = true,
     /** Width over height; `null` until the video's size is known, when the picture fills the hero's own ratio. */
     val videoAspect: Float? = null,
+    /**
+     * The button ([TrailerStage.PILL] or [TrailerStage.REPLAY]) a tap started this load from: while
+     * [TrailerStage.PREPARING] it stays drawn, disabled, so TalkBack's focus is not dropped; `null` for an autoplay.
+     */
+    val tappedFrom: TrailerStage? = null,
+    /** What TalkBack is told, politely, about the last change; `null` when there is nothing to say. */
+    val notice: TrailerNotice? = null,
 ) {
     /** The video surface is in the hero: loading behind the backdrop, or drawn over it. */
     val surfaceAttached: Boolean get() = stage == TrailerStage.PREPARING || videoShown
 
     /** The video is drawn over the backdrop, faded in. */
     val videoShown: Boolean get() = stage == TrailerStage.PLAYING || stage == TrailerStage.PAUSED
+}
+
+internal enum class TrailerNotice {
+    /** It started, muted. */
+    PLAYING,
+
+    /** It played to its end. */
+    FINISHED,
+
+    /** A load the user asked for failed; an autoplay that fails says nothing (state 8). */
+    FAILED,
 }
 
 @Immutable

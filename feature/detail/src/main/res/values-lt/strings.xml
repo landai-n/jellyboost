@@ -177,4 +177,8 @@
     <string name="detail_trailer_sound_on_description">Treilerio garsas įjungtas, %1$s iš %2$s. Išjungti garsą</string>
     <string name="detail_trailer_paused_description">Treileris pristabdytas ties %1$s. Tęsti</string>
     <string name="detail_trailer_pause">Pristabdyti treilerį</string>
+    <string name="detail_trailer_loading">Įkeliamas treileris</string>
+    <string name="detail_trailer_notice_playing">Treileris leidžiamas be garso</string>
+    <string name="detail_trailer_notice_finished">Treileris baigėsi</string>
+    <string name="detail_trailer_notice_failed">Treilerio nepavyko paleisti</string>
 </resources>

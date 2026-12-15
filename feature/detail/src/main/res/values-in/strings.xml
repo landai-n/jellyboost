@@ -145,4 +145,8 @@
     <string name="detail_trailer_sound_on_description">Suara trailer menyala, %1$s dari %2$s. Matikan suara</string>
     <string name="detail_trailer_paused_description">Trailer dijeda di %1$s. Lanjutkan</string>
     <string name="detail_trailer_pause">Jeda trailer</string>
+    <string name="detail_trailer_loading">Memuat trailer</string>
+    <string name="detail_trailer_notice_playing">Trailer diputar, dibisukan</string>
+    <string name="detail_trailer_notice_finished">Trailer selesai</string>
+    <string name="detail_trailer_notice_failed">Trailer tidak dapat diputar</string>
 </resources>

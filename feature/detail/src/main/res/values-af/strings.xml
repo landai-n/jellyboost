@@ -159,4 +159,8 @@
     <string name="detail_trailer_sound_on_description">Voorblik-klank aan, %1$s van %2$s. Skakel klank af</string>
     <string name="detail_trailer_paused_description">Voorblik onderbreek by %1$s. Hervat</string>
     <string name="detail_trailer_pause">Onderbreek die voorblik</string>
+    <string name="detail_trailer_loading">Voorblik laai</string>
+    <string name="detail_trailer_notice_playing">Voorblik speel, sonder klank</string>
+    <string name="detail_trailer_notice_finished">Voorblik is klaar</string>
+    <string name="detail_trailer_notice_failed">Die voorblik kon nie speel nie</string>
 </resources>

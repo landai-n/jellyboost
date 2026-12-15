@@ -154,4 +154,8 @@
     <string name="detail_trailer_sound_on_description">ට්‍රේලර හඬ ක්‍රියාත්මකයි, %2$s න් %1$s. හඬ නිහඬ කරන්න</string>
     <string name="detail_trailer_paused_description">ට්‍රේලරය %1$s හිදී විරාමයි. දිගටම කරන්න</string>
     <string name="detail_trailer_pause">ට්‍රේලරය විරාම කරන්න</string>
+    <string name="detail_trailer_loading">ට්‍රේලරය පූරණය වෙමින්</string>
+    <string name="detail_trailer_notice_playing">ට්‍රේලරය වාදනය වෙමින්, නිශ්ශබ්ද</string>
+    <string name="detail_trailer_notice_finished">ට්‍රේලරය අවසන්</string>
+    <string name="detail_trailer_notice_failed">ට්‍රේලරය වාදනය කළ නොහැකි විය</string>
 </resources>

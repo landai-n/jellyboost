@@ -154,4 +154,8 @@
     <string name="detail_trailer_sound_on_description">Trailerraren soinua aktibatuta, %1$s / %2$s. Desaktibatu soinua</string>
     <string name="detail_trailer_paused_description">Trailerra pausatuta %1$s-n. Jarraitu</string>
     <string name="detail_trailer_pause">Pausatu trailerra</string>
+    <string name="detail_trailer_loading">Trailerra kargatzen</string>
+    <string name="detail_trailer_notice_playing">Trailerra erreproduzitzen, isilik</string>
+    <string name="detail_trailer_notice_finished">Trailerra amaitu da</string>
+    <string name="detail_trailer_notice_failed">Ezin izan da trailerra erreproduzitu</string>
 </resources>

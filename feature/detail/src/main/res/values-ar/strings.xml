@@ -195,4 +195,8 @@
     <string name="detail_trailer_sound_on_description">صوت الإعلان التشويقي قيد التشغيل، %1$s من %2$s. إيقاف الصوت</string>
     <string name="detail_trailer_paused_description">الإعلان التشويقي متوقف مؤقتًا عند %1$s. متابعة</string>
     <string name="detail_trailer_pause">إيقاف الإعلان التشويقي مؤقتًا</string>
+    <string name="detail_trailer_loading">جارٍ تحميل الإعلان التشويقي</string>
+    <string name="detail_trailer_notice_playing">الإعلان التشويقي قيد التشغيل بدون صوت</string>
+    <string name="detail_trailer_notice_finished">انتهى الإعلان التشويقي</string>
+    <string name="detail_trailer_notice_failed">تعذّر تشغيل الإعلان التشويقي</string>
 </resources>

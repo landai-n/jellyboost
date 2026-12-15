@@ -33,9 +33,13 @@ holds the signed `bundlePlayRelease` AAB, opted into Play App Signing. The uploa
 passwords live beside `env.sh`, outside the repo (`local.properties` points at them; build the
 release with `JB_LOCAL_ONLY=1`, as the build host has no keystore). The privacy policy is served
 from the `gh-pages` branch via GitHub Pages, which had been switched off and was re-enabled.
-**Owed by the owner:** add ≥12 testers to the closed test and send the release for review (Play
-requires 14 days of a 12-tester closed test before a personal account can request production),
-and the trader-status declaration (due February 2027). Optional: upload native debug symbols.
+Release 1 and the tester setup are in review: testers join through a public Google Group (only
+the owner can post or see members), feedback goes to the GitHub issues, and the opt-in link is
+`https://play.google.com/apps/testing/dev.jellyboost`. **Owed by the owner:** recruit ≥12 testers
+who stay opted in for 14 consecutive days (Play's bar before a personal account can request
+production; ship at least one feedback-driven update meanwhile, as the production form asks for
+it), and the trader-status declaration (due February 2027). Optional: upload native debug
+symbols.
 
 ## Play listing screenshots (2026-12-14)
 

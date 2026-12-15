@@ -26,14 +26,14 @@ internal val TWO_VOLUMES =
                     id = "primary",
                     description = "Internal shared storage",
                     isRemovable = false,
-                    path = "/storage/emulated/0/Android/data/dev.jellyboost.app/files",
+                    path = "/storage/emulated/0/Android/data/dev.jellyboost/files",
                     availableBytes = 41_000_000_000L,
                 ),
                 StorageVolumeOption(
                     id = "1A2B-3C4D",
                     description = "SD card",
                     isRemovable = true,
-                    path = "/storage/1A2B-3C4D/Android/data/dev.jellyboost.app/files",
+                    path = "/storage/1A2B-3C4D/Android/data/dev.jellyboost/files",
                     availableBytes = 118_000_000_000L,
                 ),
             ),
@@ -56,7 +56,7 @@ internal val TEST_STATE =
             StorageUsage(
                 usedBytes = 12_300_000_000L,
                 availableBytes = 41_000_000_000L,
-                rootPath = "/storage/emulated/0/Android/data/dev.jellyboost.app/files/downloads",
+                rootPath = "/storage/emulated/0/Android/data/dev.jellyboost/files/downloads",
             ),
         storageLocations = TWO_VOLUMES,
         account =

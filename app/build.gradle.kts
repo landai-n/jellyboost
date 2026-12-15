@@ -51,7 +51,7 @@ android {
     namespace = "dev.jellyboost.app"
 
     defaultConfig {
-        applicationId = "dev.jellyboost.app"
+        applicationId = "dev.jellyboost"
     }
 
     signingConfigs {

@@ -89,7 +89,7 @@ This repository builds with plain `./gradlew` as above. Project tooling instead 
 setup and optional delegation of the build to another machine — outside contributors
 don't need it.
 
-The debug build uses the application id `dev.jellyboost.app.debug`, so it can be installed
+The debug build uses the application id `dev.jellyboost.debug`, so it can be installed
 alongside a release build.
 
 ## Module layout

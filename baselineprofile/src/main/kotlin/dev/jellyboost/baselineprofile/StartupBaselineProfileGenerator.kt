@@ -50,7 +50,7 @@ class StartupBaselineProfileGenerator {
 
     private companion object {
         /** Debug appends `.debug`; the profile is generated against `nonMinifiedRelease`, which does not. */
-        const val APP_PACKAGE = "dev.jellyboost.app"
+        const val APP_PACKAGE = "dev.jellyboost"
         const val SCROLLABLE_TIMEOUT_MS = 5_000L
         const val GESTURE_MARGIN_FRACTION = 5
         const val SCROLL_PASSES = 3

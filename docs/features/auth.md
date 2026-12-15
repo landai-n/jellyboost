@@ -52,7 +52,7 @@ offline-capable; sign-out returns to ServerSetup.
 A Jellyfin server keys **one access token per (user, device id)**: a sign-in with a device id
 that is already registered revokes the token previously issued for it. The SDK's default device
 id is `Settings.Secure.ANDROID_ID`, which Android scopes per *signing key*, not per package —
-so the `.debug` install and the locally debug-signed `dev.jellyboost.app` release variant
+so the `.debug` install and the locally debug-signed `dev.jellyboost` release variant
 used for profiling presented the *same* device id and silently revoked each other's session on
 every sign-in (every authenticated call then 401s). The app therefore supplies its own device
 id: a random UUID, generated on first run and persisted per installation, stable across

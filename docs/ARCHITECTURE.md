@@ -793,7 +793,7 @@ convention plugin points its source set at `app/src/oss/` and `player/src/play/`
 `jellyboost.android.distribution` convention plugin declares them on `:app`, `:player` (where every
 GMS type lives) and `:baselineprofile` (which must mirror the app it profiles). Every other module is
 unflavored and is resolved per consumer variant. All three flavors share `applicationId`
-`dev.jellyboost.app`.
+`dev.jellyboost` (DECISIONS.md 2026-12-15).
 
 ```
 :player/src/main   CastAvailability (abstract), CastDeviceState, CastSessionMonitor (interface),

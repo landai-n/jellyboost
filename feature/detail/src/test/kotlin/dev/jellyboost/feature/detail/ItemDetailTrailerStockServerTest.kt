@@ -1,5 +1,9 @@
 package dev.jellyboost.feature.detail
 
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.jellyboost.core.common.AppResult
 import dev.jellyboost.core.common.trailers.TrailerLookup
 import dev.jellyboost.feature.detail.trailer.TrailerAt
@@ -44,15 +48,21 @@ internal class ItemDetailTrailerStockServerTest : ItemDetailViewModelFixture() {
         runTest(dispatcher) {
             trailerRepository.answer = TrailerLookup.Available(TrailerAt)
             coEvery { repository.getItem(ITEM_ID) } returns AppResult.Success(movie)
-            val model = viewModel()
+            val store = ViewModelStore()
+            val model =
+                ViewModelProvider(
+                    store,
+                    viewModelFactory { initializer { viewModel() } },
+                )[ItemDetailViewModel::class.java]
             advanceUntilIdle()
             model.trailer.onStarted()
             runCurrent()
 
             model.trailerUi.value.stage shouldBe TrailerStage.PREPARING
             trailerRepository.asked shouldContainExactly listOf(ITEM_ID)
+            trailerPlayers.last.released shouldBe false
 
-            model.trailer.close()
+            store.clear()
             trailerPlayers.last.released shouldBe true
         }
 }

@@ -150,4 +150,13 @@
     </plurals>
     <string name="detail_missing_requested_season">Staffel %1$d ugefrot</string>
     <string name="detail_missing_request_failed">D\'Ufro konnt net geschéckt ginn.</string>
+    <string name="detail_trailer_eyebrow">TRAILER</string>
+    <string name="detail_trailer_play">Trailer</string>
+    <string name="detail_trailer_play_description">Trailer ouni Toun ofspillen</string>
+    <string name="detail_trailer_replay">Trailer nach eng Kéier ofspillen</string>
+    <string name="detail_trailer_replay_description">Trailer ouni Toun nach eng Kéier ofspillen</string>
+    <string name="detail_trailer_muted_description">Trailer ouni Toun, %1$s vun %2$s. Toun uschalten</string>
+    <string name="detail_trailer_sound_on_description">Trailer-Toun un, %1$s vun %2$s. Toun ausschalten</string>
+    <string name="detail_trailer_paused_description">Trailer ënnerbrach bei %1$s. Weidermaachen</string>
+    <string name="detail_trailer_pause">Trailer ënnerbriechen</string>
 </resources>

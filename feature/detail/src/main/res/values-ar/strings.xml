@@ -186,4 +186,13 @@
     </plurals>
     <string name="detail_missing_requested_season">تم طلب الموسم %1$d</string>
     <string name="detail_missing_request_failed">تعذّر إرسال الطلب.</string>
+    <string name="detail_trailer_eyebrow">إعلان تشويقي</string>
+    <string name="detail_trailer_play">الإعلان التشويقي</string>
+    <string name="detail_trailer_play_description">تشغيل الإعلان التشويقي بدون صوت</string>
+    <string name="detail_trailer_replay">إعادة تشغيل الإعلان التشويقي</string>
+    <string name="detail_trailer_replay_description">إعادة تشغيل الإعلان التشويقي بدون صوت</string>
+    <string name="detail_trailer_muted_description">الإعلان التشويقي بدون صوت، %1$s من %2$s. تشغيل الصوت</string>
+    <string name="detail_trailer_sound_on_description">صوت الإعلان التشويقي قيد التشغيل، %1$s من %2$s. إيقاف الصوت</string>
+    <string name="detail_trailer_paused_description">الإعلان التشويقي متوقف مؤقتًا عند %1$s. متابعة</string>
+    <string name="detail_trailer_pause">إيقاف الإعلان التشويقي مؤقتًا</string>
 </resources>

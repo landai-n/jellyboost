@@ -136,4 +136,13 @@
     </plurals>
     <string name="detail_missing_requested_season">Đã yêu cầu mùa %1$d</string>
     <string name="detail_missing_request_failed">Không thể gửi yêu cầu.</string>
+    <string name="detail_trailer_eyebrow">GIỚI THIỆU</string>
+    <string name="detail_trailer_play">Xem trước</string>
+    <string name="detail_trailer_play_description">Phát đoạn giới thiệu, không có tiếng</string>
+    <string name="detail_trailer_replay">Phát lại đoạn giới thiệu</string>
+    <string name="detail_trailer_replay_description">Phát lại đoạn giới thiệu, không có tiếng</string>
+    <string name="detail_trailer_muted_description">Đoạn giới thiệu đang tắt tiếng, %1$s trên %2$s. Bật tiếng</string>
+    <string name="detail_trailer_sound_on_description">Đoạn giới thiệu đang bật tiếng, %1$s trên %2$s. Tắt tiếng</string>
+    <string name="detail_trailer_paused_description">Đoạn giới thiệu tạm dừng ở %1$s. Tiếp tục</string>
+    <string name="detail_trailer_pause">Tạm dừng đoạn giới thiệu</string>
 </resources>

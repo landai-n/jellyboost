@@ -145,4 +145,13 @@
     </plurals>
     <string name="detail_missing_requested_season">Temporada %1$d sol·licitada</string>
     <string name="detail_missing_request_failed">No s\'ha pogut enviar la sol·licitud.</string>
+    <string name="detail_trailer_eyebrow">AVANÇ</string>
+    <string name="detail_trailer_play">Avanç</string>
+    <string name="detail_trailer_play_description">Reprodueix l\'avanç sense so</string>
+    <string name="detail_trailer_replay">Repeteix l\'avanç</string>
+    <string name="detail_trailer_replay_description">Repeteix l\'avanç sense so</string>
+    <string name="detail_trailer_muted_description">Avanç sense so, %1$s de %2$s. Activa el so</string>
+    <string name="detail_trailer_sound_on_description">So de l\'avanç activat, %1$s de %2$s. Desactiva el so</string>
+    <string name="detail_trailer_paused_description">Avanç en pausa a %1$s. Reprèn</string>
+    <string name="detail_trailer_pause">Posa l\'avanç en pausa</string>
 </resources>

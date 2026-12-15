@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">ਤੁਹਾਡੀ ਹਾਲੇ ਕੋਈ ਪਸੰਦੀਦਾ ਉਪਸਿਰਲੇਖ ਭਾਸ਼ਾ ਨਹੀਂ ਹੈ। ਸਿਰਲੇਖ ਵਿੱਚ ਹੋਣ ਉੱਤੇ ਉਪਸਿਰਲੇਖ %1$s ਵਿੱਚ ਸ਼ੁਰੂ ਹੋਣਗੇ।</string>
     <string name="settings_languages_offer_not_now">ਹੁਣ ਨਹੀਂ</string>
     <string name="settings_languages_offer_use">%1$s ਵਰਤੋ</string>
+    <string name="settings_eyebrow_trailers">ਟ੍ਰੇਲਰ ਝਲਕਾਂ</string>
+    <string name="settings_trailers">ਸਿਰਲੇਖ ਪੰਨਿਆਂ \'ਤੇ ਟ੍ਰੇਲਰ ਚਲਾਓ</string>
+    <string name="settings_trailers_supporting">ਬਿਨਾਂ ਆਵਾਜ਼ ਦੇ, ਇੱਕ ਵਾਰ, ਫ਼ਿਲਮ ਜਾਂ ਲੜੀ ਪੰਨੇ ਦੇ ਉੱਪਰਲੇ ਚਿੱਤਰ ਵਿੱਚ।</string>
+    <string name="settings_trailers_mobile_data">ਮੋਬਾਈਲ ਡਾਟਾ \'ਤੇ ਵੀ</string>
+    <string name="settings_trailers_mobile_data_supporting">ਆਮ ਤੌਰ \'ਤੇ ਹਰ ਟ੍ਰੇਲਰ ਲਈ 10 ਤੋਂ 20 MB।</string>
+    <string name="settings_trailers_help">\"ਐਨੀਮੇਸ਼ਨ ਹਟਾਓ\" ਜਾਂ ਬੈਟਰੀ ਸੇਵਰ ਚਾਲੂ ਹੋਣ \'ਤੇ ਟ੍ਰੇਲਰ ਕਦੇ ਆਪਣੇ ਆਪ ਸ਼ੁਰੂ ਨਹੀਂ ਹੁੰਦੇ; ਇਸ ਦੀ ਬਜਾਏ ਟ੍ਰੇਲਰ ਬਟਨ ਉਨ੍ਹਾਂ ਨੂੰ ਚਲਾਉਂਦਾ ਹੈ। ਉਹ ਤੁਹਾਡੇ ਸਰਵਰ ਤੋਂ ਆਉਂਦੇ ਹਨ: ਜੇ ਕਿਸੇ ਸਿਰਲੇਖ ਲਈ ਨਹੀਂ ਹੈ, ਤਾਂ ਚਿੱਤਰ ਜਿਵੇਂ ਹੈ ਉਵੇਂ ਰਹਿੰਦਾ ਹੈ।</string>
 </resources>

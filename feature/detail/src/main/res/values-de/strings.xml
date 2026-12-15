@@ -150,4 +150,13 @@
     </plurals>
     <string name="detail_missing_requested_season">Staffel %1$d angefragt</string>
     <string name="detail_missing_request_failed">Die Anfrage konnte nicht gesendet werden.</string>
+    <string name="detail_trailer_eyebrow">TRAILER</string>
+    <string name="detail_trailer_play">Trailer</string>
+    <string name="detail_trailer_play_description">Trailer stumm abspielen</string>
+    <string name="detail_trailer_replay">Trailer erneut abspielen</string>
+    <string name="detail_trailer_replay_description">Trailer stumm erneut abspielen</string>
+    <string name="detail_trailer_muted_description">Trailer stumm, %1$s von %2$s. Ton einschalten</string>
+    <string name="detail_trailer_sound_on_description">Trailer-Ton an, %1$s von %2$s. Ton ausschalten</string>
+    <string name="detail_trailer_paused_description">Trailer pausiert bei %1$s. Fortsetzen</string>
+    <string name="detail_trailer_pause">Trailer pausieren</string>
 </resources>

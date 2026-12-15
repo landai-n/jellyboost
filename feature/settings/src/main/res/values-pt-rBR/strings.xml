@@ -141,4 +141,10 @@
     <string name="settings_languages_offer_subtitles_body">Você ainda não tem um idioma de legendas preferido. As legendas começarão em %1$s quando um título as tiver.</string>
     <string name="settings_languages_offer_not_now">Agora não</string>
     <string name="settings_languages_offer_use">Usar %1$s</string>
+    <string name="settings_eyebrow_trailers">Prévias de trailers</string>
+    <string name="settings_trailers">Reproduzir trailers nas páginas de títulos</string>
+    <string name="settings_trailers_supporting">Sem som, uma vez, na imagem no topo da página de um filme ou série.</string>
+    <string name="settings_trailers_mobile_data">Também com dados móveis</string>
+    <string name="settings_trailers_mobile_data_supporting">Normalmente 10 a 20 MB por trailer.</string>
+    <string name="settings_trailers_help">Os trailers nunca começam sozinhos enquanto «Remover animações» ou a economia de bateria estiver ativada; um botão Trailer os reproduz em vez disso. Eles vêm do seu servidor: se ele não tiver nenhum para um título, a imagem fica como está.</string>
 </resources>

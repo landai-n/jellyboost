@@ -4,16 +4,21 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -100,6 +105,10 @@ import dev.jellyboost.core.ui.theme.popShadow
 import dev.jellyboost.feature.detail.releases.AudioSubtitlesSection
 import dev.jellyboost.feature.detail.releases.TracksHandlers
 import dev.jellyboost.feature.detail.releases.TracksSectionUi
+import dev.jellyboost.feature.detail.trailer.HeroTrailer
+import dev.jellyboost.feature.detail.trailer.TrailerButton
+import dev.jellyboost.feature.detail.trailer.TrailerEyebrow
+import dev.jellyboost.feature.detail.trailer.TrailerVideo
 import dev.jellyboost.core.ui.R as CoreUiR
 
 /**
@@ -123,6 +132,7 @@ internal fun DetailHero(
     leaving: DetailLeavingUi = DetailLeavingUi(),
     tracks: TracksSectionUi = TracksSectionUi(),
     tracksHandlers: TracksHandlers = TracksHandlers.None,
+    trailer: HeroTrailer = HeroTrailer.None,
 ) {
     if (layout == DetailLayout.WIDE) {
         WideStage(
@@ -136,12 +146,13 @@ internal fun DetailHero(
             leaving = leaving,
             tracks = tracks,
             tracksHandlers = tracksHandlers,
+            trailer = trailer,
             modifier = modifier,
         )
     } else {
         Column(modifier = modifier.fillMaxWidth()) {
             Box(modifier = Modifier.fillMaxWidth().height(backdropHeight)) {
-                DetailBackdrop(item = item, height = backdropHeight, stage = false)
+                DetailBackdrop(item = item, height = backdropHeight, stage = false, trailer = trailer)
                 TitleLockup(
                     item = item,
                     downloadState = downloadState,
@@ -154,6 +165,7 @@ internal fun DetailHero(
                             .align(Alignment.BottomStart)
                             .padding(DetailEdgePadding),
                 )
+                CompactTrailerControls(trailer = trailer)
             }
 
             Column(
@@ -201,10 +213,11 @@ private fun WideStage(
     leaving: DetailLeavingUi = DetailLeavingUi(),
     tracks: TracksSectionUi = TracksSectionUi(),
     tracksHandlers: TracksHandlers = TracksHandlers.None,
+    trailer: HeroTrailer = HeroTrailer.None,
 ) {
     Box(modifier = modifier.fillMaxWidth()) {
         Box(modifier = Modifier.fillMaxWidth().height(backdropHeight)) {
-            DetailBackdrop(item = item, height = backdropHeight, stage = true)
+            DetailBackdrop(item = item, height = backdropHeight, stage = true, trailer = trailer)
         }
 
         Row(
@@ -249,6 +262,51 @@ private fun WideStage(
                 AudioSubtitlesSection(ui = tracks, handlers = tracksHandlers)
             }
         }
+        WideTrailerControls(trailer = trailer, backdropHeight = backdropHeight)
+    }
+}
+
+/** The eyebrow under the top nav; the round button (or a trailer pill) at the stage's right, level with the lockup. */
+@Composable
+private fun BoxScope.WideTrailerControls(
+    trailer: HeroTrailer,
+    backdropHeight: Dp,
+) {
+    TrailerEyebrow(
+        ui = trailer.ui,
+        modifier =
+            Modifier
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(start = Dimens.SpaceExtraLarge, top = TrailerControlsTop),
+    )
+    TrailerButton(
+        ui = trailer.ui,
+        progress = trailer.progress,
+        handlers = trailer.handlers,
+        modifier =
+            Modifier
+                .align(Alignment.TopEnd)
+                .padding(
+                    end = Dimens.SpaceExtraLarge,
+                    top = (backdropHeight - POSTER_OVERLAP + FACTS_TOP_PADDING).coerceAtLeast(0.dp),
+                ),
+    )
+}
+
+/** Below the top nav, above the lockup: the eyebrow at the start, the round button (or a trailer pill) at the end. */
+@Composable
+private fun CompactTrailerControls(trailer: HeroTrailer) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(start = DetailEdgePadding, end = DetailEdgePadding, top = TrailerControlsTop),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TrailerEyebrow(ui = trailer.ui)
+        Spacer(modifier = Modifier.weight(1f))
+        TrailerButton(ui = trailer.ui, progress = trailer.progress, handlers = trailer.handlers)
     }
 }
 
@@ -258,12 +316,14 @@ private fun DetailBackdrop(
     item: JellyfinItem,
     height: Dp,
     stage: Boolean,
+    trailer: HeroTrailer,
 ) {
     BackdropHeader(
         imageUrl = item.backdropImageUrl ?: item.thumbImageUrl ?: item.primaryImageUrl,
         height = height,
         dissolvesIntoPage = stage,
         copyZone = if (stage) 0.dp else detailLockupCopyZone(LocalDensity.current.fontScale),
+        media = { TrailerVideo(ui = trailer.ui, handlers = trailer.handlers) },
     )
     if (stage) {
         Box(modifier = Modifier.fillMaxSize().heroHalo())
@@ -1096,6 +1156,9 @@ private val POSTER_OVERLAP = 190.dp
 
 /** Lands the wide facts column's eyebrow inside the backdrop. */
 private val FACTS_TOP_PADDING = 96.dp
+
+/** Under the top nav: its top padding, its 48 dp buttons, and a small gap. */
+private val TrailerControlsTop = DetailEdgePadding + Dimens.MinTouchTarget + Dimens.SpaceSmall
 
 private val FACTS_MAX_WIDTH = 660.dp
 

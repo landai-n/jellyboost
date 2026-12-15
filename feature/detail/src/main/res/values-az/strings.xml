@@ -145,4 +145,13 @@
     </plurals>
     <string name="detail_missing_requested_season">%1$d-ci sezon üçün sorğu göndərildi</string>
     <string name="detail_missing_request_failed">Sorğu göndərilə bilmədi.</string>
+    <string name="detail_trailer_eyebrow">TREYLER</string>
+    <string name="detail_trailer_play">Treyler</string>
+    <string name="detail_trailer_play_description">Treyleri səssiz oxut</string>
+    <string name="detail_trailer_replay">Treyleri yenidən oxut</string>
+    <string name="detail_trailer_replay_description">Treyleri səssiz yenidən oxut</string>
+    <string name="detail_trailer_muted_description">Treyler səssizdir, %1$s / %2$s. Səsi aç</string>
+    <string name="detail_trailer_sound_on_description">Treyler səsi açıqdır, %1$s / %2$s. Səsi bağla</string>
+    <string name="detail_trailer_paused_description">Treyler %1$s-də dayandırılıb. Davam et</string>
+    <string name="detail_trailer_pause">Treyleri dayandır</string>
 </resources>

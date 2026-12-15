@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">Танд сонгосон хадмал хэл одоогоор алга. Гарчигт байвал хадмал %1$s хэлээр эхэлнэ.</string>
     <string name="settings_languages_offer_not_now">Одоо биш</string>
     <string name="settings_languages_offer_use">%1$s ашиглах</string>
+    <string name="settings_eyebrow_trailers">Трейлерийн урьдчилан харалт</string>
+    <string name="settings_trailers">Гарчгийн хуудсан дээр трейлер тоглуулах</string>
+    <string name="settings_trailers_supporting">Дуугүй, нэг удаа, кино эсвэл цувралын хуудасны дээд талын зураг дээр.</string>
+    <string name="settings_trailers_mobile_data">Мобайл дата дээр бас</string>
+    <string name="settings_trailers_mobile_data_supporting">Нэг трейлер ихэвчлэн 10-20 МБ.</string>
+    <string name="settings_trailers_help">\"Хөдөлгөөнийг арилгах\" эсвэл батарей хэмнэгч асаалттай үед трейлер хэзээ ч өөрөө эхлэхгүй; оронд нь Трейлер товч тоглуулна. Тэд таны серверээс ирдэг: гарчигт байхгүй бол зураг хэвээрээ үлдэнэ.</string>
 </resources>

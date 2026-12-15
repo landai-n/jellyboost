@@ -150,4 +150,13 @@
     </plurals>
     <string name="detail_missing_requested_season">Sezoni %1$d u kërkua</string>
     <string name="detail_missing_request_failed">Kërkesa nuk u dërgua dot.</string>
+    <string name="detail_trailer_eyebrow">TRAJLER</string>
+    <string name="detail_trailer_play">Trajler</string>
+    <string name="detail_trailer_play_description">Luaj trajlerin pa zë</string>
+    <string name="detail_trailer_replay">Luaj përsëri trajlerin</string>
+    <string name="detail_trailer_replay_description">Luaj përsëri trajlerin pa zë</string>
+    <string name="detail_trailer_muted_description">Trajleri pa zë, %1$s nga %2$s. Aktivizo zërin</string>
+    <string name="detail_trailer_sound_on_description">Zëri i trajlerit aktiv, %1$s nga %2$s. Çaktivizo zërin</string>
+    <string name="detail_trailer_paused_description">Trajleri u pezullua te %1$s. Vazhdo</string>
+    <string name="detail_trailer_pause">Pezullo trajlerin</string>
 </resources>

@@ -151,4 +151,10 @@
     <string name="settings_languages_offer_subtitles_body">Nie masz jeszcze preferowanego języka napisów. Napisy będą się włączać w języku %1$s, jeśli tytuł je ma.</string>
     <string name="settings_languages_offer_not_now">Nie teraz</string>
     <string name="settings_languages_offer_use">Użyj języka %1$s</string>
+    <string name="settings_eyebrow_trailers">Podglądy zwiastunów</string>
+    <string name="settings_trailers">Odtwarzaj zwiastuny na stronach tytułów</string>
+    <string name="settings_trailers_supporting">Bez dźwięku, raz, w obrazie u góry strony filmu lub serialu.</string>
+    <string name="settings_trailers_mobile_data">Także w danych komórkowych</string>
+    <string name="settings_trailers_mobile_data_supporting">Zwykle 10–20 MB na zwiastun.</string>
+    <string name="settings_trailers_help">Zwiastuny nigdy nie uruchamiają się same, gdy włączone jest „Usuń animacje” lub oszczędzanie baterii; zamiast tego odtwarza je przycisk Zwiastun. Pochodzą z Twojego serwera: jeśli nie ma ich dla danego tytułu, obraz pozostaje bez zmian.</string>
 </resources>

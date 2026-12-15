@@ -168,4 +168,13 @@
     </plurals>
     <string name="detail_missing_requested_season">Сезон %1$d запрошен</string>
     <string name="detail_missing_request_failed">Не удалось отправить запрос.</string>
+    <string name="detail_trailer_eyebrow">ТРЕЙЛЕР</string>
+    <string name="detail_trailer_play">Трейлер</string>
+    <string name="detail_trailer_play_description">Воспроизвести трейлер без звука</string>
+    <string name="detail_trailer_replay">Повторить трейлер</string>
+    <string name="detail_trailer_replay_description">Повторить трейлер без звука</string>
+    <string name="detail_trailer_muted_description">Трейлер без звука, %1$s из %2$s. Включить звук</string>
+    <string name="detail_trailer_sound_on_description">Звук трейлера включён, %1$s из %2$s. Выключить звук</string>
+    <string name="detail_trailer_paused_description">Трейлер на паузе на %1$s. Продолжить</string>
+    <string name="detail_trailer_pause">Поставить трейлер на паузу</string>
 </resources>

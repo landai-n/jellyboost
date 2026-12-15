@@ -145,4 +145,13 @@
     </plurals>
     <string name="detail_missing_requested_season">Tempada %1$d solicitada</string>
     <string name="detail_missing_request_failed">Non se puido enviar a solicitude.</string>
+    <string name="detail_trailer_eyebrow">AVANCE</string>
+    <string name="detail_trailer_play">Avance</string>
+    <string name="detail_trailer_play_description">Reproducir o avance sen son</string>
+    <string name="detail_trailer_replay">Repetir avance</string>
+    <string name="detail_trailer_replay_description">Repetir o avance sen son</string>
+    <string name="detail_trailer_muted_description">Avance sen son, %1$s de %2$s. Activar o son</string>
+    <string name="detail_trailer_sound_on_description">Son do avance activado, %1$s de %2$s. Desactivar o son</string>
+    <string name="detail_trailer_paused_description">Avance en pausa en %1$s. Continuar</string>
+    <string name="detail_trailer_pause">Poñer o avance en pausa</string>
 </resources>

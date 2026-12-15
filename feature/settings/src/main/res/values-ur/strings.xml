@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">آپ کی ابھی کوئی پسندیدہ سب ٹائٹل زبان نہیں ہے۔ عنوان میں موجود ہونے پر سب ٹائٹلز %1$s میں شروع ہوں گے۔</string>
     <string name="settings_languages_offer_not_now">ابھی نہیں</string>
     <string name="settings_languages_offer_use">%1$s استعمال کریں</string>
+    <string name="settings_eyebrow_trailers">ٹریلر کے پیش منظر</string>
+    <string name="settings_trailers">عنوان کے صفحات پر ٹریلر چلائیں</string>
+    <string name="settings_trailers_supporting">بغیر آواز کے، ایک بار، فلم یا سیریز کے صفحے کے اوپر تصویر میں۔</string>
+    <string name="settings_trailers_mobile_data">موبائل ڈیٹا پر بھی</string>
+    <string name="settings_trailers_mobile_data_supporting">عموماً ہر ٹریلر کے لیے 10 سے 20 MB۔</string>
+    <string name="settings_trailers_help">جب تک \"اینیمیشنز ہٹائیں\" یا بیٹری سیور آن ہو، ٹریلر کبھی خود نہیں چلتے؛ اس کی جگہ ٹریلر بٹن انہیں چلاتا ہے۔ یہ آپ کے سرور سے آتے ہیں: اگر کسی عنوان کے لیے نہ ہو تو تصویر جوں کی توں رہتی ہے۔</string>
 </resources>

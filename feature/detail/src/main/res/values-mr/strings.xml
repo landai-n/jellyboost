@@ -150,4 +150,13 @@
     </plurals>
     <string name="detail_missing_requested_season">सीझन %1$d ची विनंती केली</string>
     <string name="detail_missing_request_failed">विनंती पाठवता आली नाही.</string>
+    <string name="detail_trailer_eyebrow">ट्रेलर</string>
+    <string name="detail_trailer_play">ट्रेलर</string>
+    <string name="detail_trailer_play_description">ट्रेलर आवाजाशिवाय प्ले करा</string>
+    <string name="detail_trailer_replay">ट्रेलर पुन्हा प्ले करा</string>
+    <string name="detail_trailer_replay_description">ट्रेलर आवाजाशिवाय पुन्हा प्ले करा</string>
+    <string name="detail_trailer_muted_description">ट्रेलर म्यूट, %2$s पैकी %1$s. आवाज सुरू करा</string>
+    <string name="detail_trailer_sound_on_description">ट्रेलरचा आवाज सुरू, %2$s पैकी %1$s. आवाज बंद करा</string>
+    <string name="detail_trailer_paused_description">ट्रेलर %1$s वर थांबवला. पुन्हा सुरू करा</string>
+    <string name="detail_trailer_pause">ट्रेलर थांबवा</string>
 </resources>

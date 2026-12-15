@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">ನಿಮಗೆ ಇನ್ನೂ ಆದ್ಯತೆಯ ಉಪಶೀರ್ಷಿಕೆ ಭಾಷೆ ಇಲ್ಲ. ಶೀರ್ಷಿಕೆಯಲ್ಲಿ ಇದ್ದರೆ ಉಪಶೀರ್ಷಿಕೆಗಳು %1$s ಭಾಷೆಯಲ್ಲಿ ಪ್ರಾರಂಭವಾಗುತ್ತವೆ.</string>
     <string name="settings_languages_offer_not_now">ಈಗ ಬೇಡ</string>
     <string name="settings_languages_offer_use">%1$s ಬಳಸಿ</string>
+    <string name="settings_eyebrow_trailers">ಟ್ರೇಲರ್ ಪೂರ್ವವೀಕ್ಷಣೆಗಳು</string>
+    <string name="settings_trailers">ಶೀರ್ಷಿಕೆ ಪುಟಗಳಲ್ಲಿ ಟ್ರೇಲರ್‌ಗಳನ್ನು ಪ್ಲೇ ಮಾಡಿ</string>
+    <string name="settings_trailers_supporting">ಧ್ವನಿ ಇಲ್ಲದೆ, ಒಮ್ಮೆ, ಚಲನಚಿತ್ರ ಅಥವಾ ಸರಣಿ ಪುಟದ ಮೇಲ್ಭಾಗದ ಚಿತ್ರದಲ್ಲಿ.</string>
+    <string name="settings_trailers_mobile_data">ಮೊಬೈಲ್ ಡೇಟಾದಲ್ಲಿಯೂ</string>
+    <string name="settings_trailers_mobile_data_supporting">ಸಾಮಾನ್ಯವಾಗಿ ಪ್ರತಿ ಟ್ರೇಲರ್‌ಗೆ 10 ರಿಂದ 20 MB.</string>
+    <string name="settings_trailers_help">\"ಅನಿಮೇಶನ್‌ಗಳನ್ನು ತೆಗೆದುಹಾಕಿ\" ಅಥವಾ ಬ್ಯಾಟರಿ ಸೇವರ್ ಆನ್ ಇರುವಾಗ ಟ್ರೇಲರ್‌ಗಳು ಎಂದಿಗೂ ತಾನಾಗಿ ಪ್ರಾರಂಭವಾಗುವುದಿಲ್ಲ; ಬದಲಿಗೆ ಟ್ರೇಲರ್ ಬಟನ್ ಅವುಗಳನ್ನು ಪ್ಲೇ ಮಾಡುತ್ತದೆ. ಅವು ನಿಮ್ಮ ಸರ್ವರ್‌ನಿಂದ ಬರುತ್ತವೆ: ಶೀರ್ಷಿಕೆಗೆ ಇಲ್ಲದಿದ್ದರೆ, ಚಿತ್ರ ಹಾಗೆಯೇ ಇರುತ್ತದೆ.</string>
 </resources>

@@ -138,4 +138,10 @@
     <string name="settings_languages_offer_subtitles_body">คุณยังไม่ได้ตั้งภาษาคำบรรยายที่ต้องการ เรื่องที่มีคำบรรยายจะเริ่มเป็นภาษา%1$s</string>
     <string name="settings_languages_offer_not_now">ไว้ทีหลัง</string>
     <string name="settings_languages_offer_use">ใช้%1$s</string>
+    <string name="settings_eyebrow_trailers">ตัวอย่างภาพยนตร์แบบพรีวิว</string>
+    <string name="settings_trailers">เล่นตัวอย่างในหน้าชื่อเรื่อง</string>
+    <string name="settings_trailers_supporting">ไม่มีเสียง เล่นครั้งเดียว ในภาพด้านบนของหน้าภาพยนตร์หรือซีรีส์</string>
+    <string name="settings_trailers_mobile_data">ใช้ข้อมูลมือถือด้วย</string>
+    <string name="settings_trailers_mobile_data_supporting">โดยปกติ 10 ถึง 20 MB ต่อตัวอย่าง</string>
+    <string name="settings_trailers_help">ตัวอย่างจะไม่เริ่มเล่นเองเมื่อเปิด \"ลบภาพเคลื่อนไหว\" หรือตัวประหยัดแบตเตอรี่ แต่ปุ่มตัวอย่างจะเล่นให้แทน ตัวอย่างมาจากเซิร์ฟเวอร์ของคุณ: หากไม่มีสำหรับเรื่องใด ภาพจะคงเดิม</string>
 </resources>

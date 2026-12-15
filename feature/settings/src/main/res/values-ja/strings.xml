@@ -142,4 +142,10 @@
     <string name="settings_languages_offer_subtitles_body">優先する字幕言語がまだ設定されていません。作品に字幕がある場合は%1$sで開始します。</string>
     <string name="settings_languages_offer_not_now">後で</string>
     <string name="settings_languages_offer_use">%1$sを使用</string>
+    <string name="settings_eyebrow_trailers">予告編プレビュー</string>
+    <string name="settings_trailers">作品ページで予告編を再生する</string>
+    <string name="settings_trailers_supporting">音なしで1回、映画やシリーズのページ上部の画像で再生します。</string>
+    <string name="settings_trailers_mobile_data">モバイルデータでも再生</string>
+    <string name="settings_trailers_mobile_data_supporting">通常、予告編1本あたり10～20 MB です。</string>
+    <string name="settings_trailers_help">「アニメーションを削除」またはバッテリーセーバーがオンの間、予告編は自動では始まらず、代わりに予告編ボタンで再生します。予告編はサーバーから取得され、作品に無い場合は画像がそのまま表示されます。</string>
 </resources>

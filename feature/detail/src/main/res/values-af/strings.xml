@@ -150,4 +150,13 @@
     </plurals>
     <string name="detail_missing_requested_season">Seisoen %1$d aangevra</string>
     <string name="detail_missing_request_failed">Die versoek kon nie gestuur word nie.</string>
+    <string name="detail_trailer_eyebrow">VOORBLIK</string>
+    <string name="detail_trailer_play">Voorblik</string>
+    <string name="detail_trailer_play_description">Speel die voorblik sonder klank</string>
+    <string name="detail_trailer_replay">Speel voorblik weer</string>
+    <string name="detail_trailer_replay_description">Speel die voorblik weer sonder klank</string>
+    <string name="detail_trailer_muted_description">Voorblik sonder klank, %1$s van %2$s. Skakel klank aan</string>
+    <string name="detail_trailer_sound_on_description">Voorblik-klank aan, %1$s van %2$s. Skakel klank af</string>
+    <string name="detail_trailer_paused_description">Voorblik onderbreek by %1$s. Hervat</string>
+    <string name="detail_trailer_pause">Onderbreek die voorblik</string>
 </resources>

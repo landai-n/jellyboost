@@ -150,4 +150,13 @@
     </plurals>
     <string name="detail_missing_requested_season">سیزن %1$d کی درخواست کی گئی</string>
     <string name="detail_missing_request_failed">درخواست بھیجی نہیں جا سکی۔</string>
+    <string name="detail_trailer_eyebrow">ٹریلر</string>
+    <string name="detail_trailer_play">ٹریلر</string>
+    <string name="detail_trailer_play_description">ٹریلر بغیر آواز چلائیں</string>
+    <string name="detail_trailer_replay">ٹریلر دوبارہ چلائیں</string>
+    <string name="detail_trailer_replay_description">ٹریلر بغیر آواز دوبارہ چلائیں</string>
+    <string name="detail_trailer_muted_description">ٹریلر خاموش، %1$s از %2$s۔ آواز آن کریں</string>
+    <string name="detail_trailer_sound_on_description">ٹریلر کی آواز آن، %1$s از %2$s۔ آواز بند کریں</string>
+    <string name="detail_trailer_paused_description">ٹریلر %1$s پر روکا گیا۔ جاری رکھیں</string>
+    <string name="detail_trailer_pause">ٹریلر روکیں</string>
 </resources>

@@ -150,4 +150,13 @@
     </plurals>
     <string name="detail_missing_requested_season">Kausi %1$d pyydetty</string>
     <string name="detail_missing_request_failed">Pyyntöä ei voitu lähettää.</string>
+    <string name="detail_trailer_eyebrow">TRAILERI</string>
+    <string name="detail_trailer_play">Traileri</string>
+    <string name="detail_trailer_play_description">Toista traileri äänettömänä</string>
+    <string name="detail_trailer_replay">Toista traileri uudelleen</string>
+    <string name="detail_trailer_replay_description">Toista traileri uudelleen äänettömänä</string>
+    <string name="detail_trailer_muted_description">Traileri äänetön, %1$s / %2$s. Laita ääni päälle</string>
+    <string name="detail_trailer_sound_on_description">Trailerin ääni päällä, %1$s / %2$s. Mykistä</string>
+    <string name="detail_trailer_paused_description">Traileri tauolla kohdassa %1$s. Jatka</string>
+    <string name="detail_trailer_pause">Keskeytä traileri</string>
 </resources>

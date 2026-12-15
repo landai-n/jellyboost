@@ -145,4 +145,13 @@
     </plurals>
     <string name="detail_missing_requested_season">সিজন %1$d-এর অনুরোধ করা হয়েছে</string>
     <string name="detail_missing_request_failed">অনুরোধ পাঠানো যায়নি।</string>
+    <string name="detail_trailer_eyebrow">ট্রেলার</string>
+    <string name="detail_trailer_play">ট্রেলার</string>
+    <string name="detail_trailer_play_description">ট্রেলার শব্দ ছাড়া চালান</string>
+    <string name="detail_trailer_replay">ট্রেলার আবার চালান</string>
+    <string name="detail_trailer_replay_description">ট্রেলার শব্দ ছাড়া আবার চালান</string>
+    <string name="detail_trailer_muted_description">ট্রেলার নিঃশব্দ, %2$s এর মধ্যে %1$s। শব্দ চালু করুন</string>
+    <string name="detail_trailer_sound_on_description">ট্রেলারের শব্দ চালু, %2$s এর মধ্যে %1$s। শব্দ বন্ধ করুন</string>
+    <string name="detail_trailer_paused_description">ট্রেলার %1$s এ বিরতিতে। আবার চালু করুন</string>
+    <string name="detail_trailer_pause">ট্রেলার বিরতি দিন</string>
 </resources>

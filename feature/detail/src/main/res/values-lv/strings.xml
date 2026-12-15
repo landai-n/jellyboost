@@ -159,4 +159,13 @@
     </plurals>
     <string name="detail_missing_requested_season">%1$d. sezona pieprasīta</string>
     <string name="detail_missing_request_failed">Pieprasījumu neizdevās nosūtīt.</string>
+    <string name="detail_trailer_eyebrow">TREILERIS</string>
+    <string name="detail_trailer_play">Treileris</string>
+    <string name="detail_trailer_play_description">Atskaņot treileri bez skaņas</string>
+    <string name="detail_trailer_replay">Atskaņot treileri vēlreiz</string>
+    <string name="detail_trailer_replay_description">Atskaņot treileri vēlreiz bez skaņas</string>
+    <string name="detail_trailer_muted_description">Treileris bez skaņas, %1$s no %2$s. Ieslēgt skaņu</string>
+    <string name="detail_trailer_sound_on_description">Treilera skaņa ieslēgta, %1$s no %2$s. Izslēgt skaņu</string>
+    <string name="detail_trailer_paused_description">Treileris apturēts pie %1$s. Turpināt</string>
+    <string name="detail_trailer_pause">Apturēt treileri</string>
 </resources>

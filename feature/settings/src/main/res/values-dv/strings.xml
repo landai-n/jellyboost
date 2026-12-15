@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">ތިބާއަށް އަދި ލޮބުވެތި ސަބްޓައިޓަލް ބަހެއް ނެތް. ސުރުޚީއެއްގައި ހުރިނަމަ ސަބްޓައިޓަލް %1$s ބަހުން ފެށޭނެއެވެ.</string>
     <string name="settings_languages_offer_not_now">މިހާރު ނޫން</string>
     <string name="settings_languages_offer_use">%1$s ބޭނުންކުރޭ</string>
+    <string name="settings_eyebrow_trailers">ޓްރެއިލަރު ޕްރިވިއު</string>
+    <string name="settings_trailers">ޓައިޓްލް ޕޭޖްތަކުގައި ޓްރެއިލަރު ކުޅުއްވާ</string>
+    <string name="settings_trailers_supporting">އަޑެއް ނެތި، އެއްފަހަރު، ފިލްމު ނުވަތަ ސީރީސް ޕޭޖްގެ މަތީގެ ފޮޓޯގައި.</string>
+    <string name="settings_trailers_mobile_data">މޮބައިލް ޑޭޓާގައިވެސް</string>
+    <string name="settings_trailers_mobile_data_supporting">ޢާންމުކޮށް ޓްރެއިލަރަކަށް 10 އިން 20 MB.</string>
+    <string name="settings_trailers_help">ޓްރެއިލަރު ކުރިއަށް ނުދޭ ތަނެއް ނެތް؛ ޓްރެއިލަރު ބަޓަނުން ކުޅުއްވާ. އެއީ ތިބާގެ ސާވަރުން ލިބޭ ޓްރެއިލަރު: ޓައިޓްލަކަށް ނެތްނަމަ ފޮޓޯ ހުރިގޮތަށް ހުރެއެވެ.</string>
 </resources>

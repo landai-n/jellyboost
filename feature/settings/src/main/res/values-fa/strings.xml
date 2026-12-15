@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">هنوز زبان زیرنویس مورد نظری ندارید. زیرنویس‌ها در صورت موجود بودن در عنوان به زبان %1$s شروع می‌شوند.</string>
     <string name="settings_languages_offer_not_now">حالا نه</string>
     <string name="settings_languages_offer_use">استفاده از %1$s</string>
+    <string name="settings_eyebrow_trailers">پیش‌نمایش تریلرها</string>
+    <string name="settings_trailers">پخش تریلر در صفحه عنوان‌ها</string>
+    <string name="settings_trailers_supporting">بدون صدا، یک بار، در تصویر بالای صفحه فیلم یا سریال.</string>
+    <string name="settings_trailers_mobile_data">با داده تلفن همراه هم</string>
+    <string name="settings_trailers_mobile_data_supporting">معمولاً ۱۰ تا ۲۰ مگابایت برای هر تریلر.</string>
+    <string name="settings_trailers_help">وقتی «حذف پویانمایی‌ها» یا بهینه‌سازی باتری روشن است، تریلرها هرگز خودکار شروع نمی‌شوند؛ به‌جای آن دکمه تریلر آن‌ها را پخش می‌کند. تریلرها از سرور شما می‌آیند: اگر برای عنوانی نداشته باشد، تصویر همان‌طور می‌ماند.</string>
 </resources>

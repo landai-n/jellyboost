@@ -145,4 +145,13 @@
     </plurals>
     <string name="detail_missing_requested_season">%1$d. sezon istendi</string>
     <string name="detail_missing_request_failed">İstek gönderilemedi.</string>
+    <string name="detail_trailer_eyebrow">FRAGMAN</string>
+    <string name="detail_trailer_play">Fragman</string>
+    <string name="detail_trailer_play_description">Fragmanı sessiz oynat</string>
+    <string name="detail_trailer_replay">Fragmanı yeniden oynat</string>
+    <string name="detail_trailer_replay_description">Fragmanı sessiz yeniden oynat</string>
+    <string name="detail_trailer_muted_description">Fragman sessiz, %1$s / %2$s. Sesi aç</string>
+    <string name="detail_trailer_sound_on_description">Fragman sesi açık, %1$s / %2$s. Sesi kapat</string>
+    <string name="detail_trailer_paused_description">Fragman %1$s konumunda duraklatıldı. Devam et</string>
+    <string name="detail_trailer_pause">Fragmanı duraklat</string>
 </resources>

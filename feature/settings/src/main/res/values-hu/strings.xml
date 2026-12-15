@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">Még nincs előnyben részesített feliratnyelved. A feliratok %1$s nyelven indulnak, ha a cím tartalmazza őket.</string>
     <string name="settings_languages_offer_not_now">Most nem</string>
     <string name="settings_languages_offer_use">%1$s használata</string>
+    <string name="settings_eyebrow_trailers">Előzetesek előnézete</string>
+    <string name="settings_trailers">Előzetesek lejátszása a címoldalakon</string>
+    <string name="settings_trailers_supporting">Hang nélkül, egyszer, a film- vagy sorozatoldal tetején lévő képben.</string>
+    <string name="settings_trailers_mobile_data">Mobiladaton is</string>
+    <string name="settings_trailers_mobile_data_supporting">Általában 10–20 MB előzetesenként.</string>
+    <string name="settings_trailers_help">Az előzetesek soha nem indulnak el maguktól, amíg az „Animációk eltávolítása” vagy az akkumulátorkímélő mód be van kapcsolva; helyette az Előzetes gomb játssza le őket. A szerveredről jönnek: ha egy címhez nincs, a kép változatlan marad.</string>
 </resources>

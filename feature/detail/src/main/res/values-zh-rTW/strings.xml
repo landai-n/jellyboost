@@ -141,4 +141,13 @@
     </plurals>
     <string name="detail_missing_requested_season">已請求第%1$d季</string>
     <string name="detail_missing_request_failed">無法傳送請求。</string>
+    <string name="detail_trailer_eyebrow">預告片</string>
+    <string name="detail_trailer_play">預告片</string>
+    <string name="detail_trailer_play_description">靜音播放預告片</string>
+    <string name="detail_trailer_replay">重播預告片</string>
+    <string name="detail_trailer_replay_description">靜音重播預告片</string>
+    <string name="detail_trailer_muted_description">預告片已靜音，%1$s / %2$s。開啟聲音</string>
+    <string name="detail_trailer_sound_on_description">預告片聲音已開啟，%1$s / %2$s。關閉聲音</string>
+    <string name="detail_trailer_paused_description">預告片已在 %1$s 暫停。繼續</string>
+    <string name="detail_trailer_pause">暫停預告片</string>
 </resources>

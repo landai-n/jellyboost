@@ -141,4 +141,10 @@
     <string name="settings_languages_offer_subtitles_body">Todavía no tienes un idioma de subtítulos preferido. Los subtítulos empezarán en %1$s cuando un título los tenga.</string>
     <string name="settings_languages_offer_not_now">Ahora no</string>
     <string name="settings_languages_offer_use">Usar %1$s</string>
+    <string name="settings_eyebrow_trailers">Vistas previas de tráileres</string>
+    <string name="settings_trailers">Reproducir tráileres en las páginas de títulos</string>
+    <string name="settings_trailers_supporting">Sin sonido, una vez, en la imagen de la parte superior de una página de película o serie.</string>
+    <string name="settings_trailers_mobile_data">También con datos móviles</string>
+    <string name="settings_trailers_mobile_data_supporting">Normalmente de 10 a 20 MB por tráiler.</string>
+    <string name="settings_trailers_help">Los tráileres nunca se inician solos mientras «Quitar animaciones» o el ahorro de batería estén activados; un botón Tráiler los reproduce en su lugar. Vienen de tu servidor: si no tiene ninguno para un título, la imagen se queda como está.</string>
 </resources>

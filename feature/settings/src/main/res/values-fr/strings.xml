@@ -147,4 +147,10 @@
     <string name="settings_languages_offer_subtitles_body">Vous n\'avez pas encore de langue de sous-titres préférée. Les sous-titres démarreront en %1$s lorsqu\'un titre les propose.</string>
     <string name="settings_languages_offer_not_now">Pas maintenant</string>
     <string name="settings_languages_offer_use">Utiliser %1$s</string>
+    <string name="settings_eyebrow_trailers">Aperçus de bandes-annonces</string>
+    <string name="settings_trailers">Lire les bandes-annonces sur les pages de titres</string>
+    <string name="settings_trailers_supporting">Sans le son, une seule fois, dans l\'image en haut d\'une page de film ou de série.</string>
+    <string name="settings_trailers_mobile_data">Aussi en données mobiles</string>
+    <string name="settings_trailers_mobile_data_supporting">En général de 10 à 20 Mo par bande-annonce.</string>
+    <string name="settings_trailers_help">Les bandes-annonces ne démarrent jamais seules quand « Supprimer les animations » ou l\'économiseur de batterie est activé ; un bouton Bande-annonce les lance à la place. Elles viennent de votre serveur : s\'il n\'en a pas pour un titre, l\'image reste telle quelle.</string>
 </resources>

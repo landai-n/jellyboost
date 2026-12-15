@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">Du har ikke noe foretrukket undertekstspråk ennå. Undertekster starter på %1$s når en tittel har dem.</string>
     <string name="settings_languages_offer_not_now">Ikke nå</string>
     <string name="settings_languages_offer_use">Bruk %1$s</string>
+    <string name="settings_eyebrow_trailers">Trailerforhåndsvisning</string>
+    <string name="settings_trailers">Spill av trailere på tittelsider</string>
+    <string name="settings_trailers_supporting">Uten lyd, én gang, i bildet øverst på en film- eller serieside.</string>
+    <string name="settings_trailers_mobile_data">Også på mobildata</string>
+    <string name="settings_trailers_mobile_data_supporting">Vanligvis 10 til 20 MB per trailer.</string>
+    <string name="settings_trailers_help">Trailere starter aldri av seg selv mens Fjern animasjoner eller batterisparing er på; en Trailer-knapp spiller dem av i stedet. De kommer fra serveren din: hvis den ikke har noen for en tittel, forblir bildet som det er.</string>
 </resources>

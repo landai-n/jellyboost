@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">Сè уште немате претпочитан јазик за титлови. Титловите ќе започнуваат на %1$s кога насловот ги има.</string>
     <string name="settings_languages_offer_not_now">Не сега</string>
     <string name="settings_languages_offer_use">Користи %1$s</string>
+    <string name="settings_eyebrow_trailers">Прегледи на трејлери</string>
+    <string name="settings_trailers">Пушти трејлери на страниците со наслови</string>
+    <string name="settings_trailers_supporting">Без звук, еднаш, во сликата на врвот од страницата на филм или серија.</string>
+    <string name="settings_trailers_mobile_data">И преку мобилен интернет</string>
+    <string name="settings_trailers_mobile_data_supporting">Обично 10 до 20 MB по трејлер.</string>
+    <string name="settings_trailers_help">Трејлерите никогаш не почнуваат сами додека е вклучено „Отстрани анимации“ или штедењето на батеријата; наместо тоа ги пушта копчето „Трејлер“. Доаѓаат од вашиот сервер: ако нема за некој наслов, сликата останува каква што е.</string>
 </resources>

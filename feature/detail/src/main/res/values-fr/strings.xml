@@ -145,4 +145,13 @@
     </plurals>
     <string name="detail_missing_requested_season">Saison %1$d demandée</string>
     <string name="detail_missing_request_failed">La demande n\'a pas pu être envoyée.</string>
+    <string name="detail_trailer_eyebrow">BANDE-ANNONCE</string>
+    <string name="detail_trailer_play">Bande-annonce</string>
+    <string name="detail_trailer_play_description">Lire la bande-annonce, sans le son</string>
+    <string name="detail_trailer_replay">Revoir la bande-annonce</string>
+    <string name="detail_trailer_replay_description">Revoir la bande-annonce, sans le son</string>
+    <string name="detail_trailer_muted_description">Bande-annonce sans le son, %1$s sur %2$s. Activer le son</string>
+    <string name="detail_trailer_sound_on_description">Son de la bande-annonce activé, %1$s sur %2$s. Couper le son</string>
+    <string name="detail_trailer_paused_description">Bande-annonce en pause à %1$s. Reprendre</string>
+    <string name="detail_trailer_pause">Mettre la bande-annonce en pause</string>
 </resources>

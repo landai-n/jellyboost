@@ -150,4 +150,13 @@
     </plurals>
     <string name="detail_missing_requested_season">ಸೀಸನ್ %1$d ವಿನಂತಿಸಲಾಗಿದೆ</string>
     <string name="detail_missing_request_failed">ವಿನಂತಿಯನ್ನು ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ.</string>
+    <string name="detail_trailer_eyebrow">ಟ್ರೇಲರ್</string>
+    <string name="detail_trailer_play">ಟ್ರೇಲರ್</string>
+    <string name="detail_trailer_play_description">ಟ್ರೇಲರ್ ಅನ್ನು ಧ್ವನಿ ಇಲ್ಲದೆ ಪ್ಲೇ ಮಾಡಿ</string>
+    <string name="detail_trailer_replay">ಟ್ರೇಲರ್ ಮತ್ತೆ ಪ್ಲೇ ಮಾಡಿ</string>
+    <string name="detail_trailer_replay_description">ಟ್ರೇಲರ್ ಅನ್ನು ಧ್ವನಿ ಇಲ್ಲದೆ ಮತ್ತೆ ಪ್ಲೇ ಮಾಡಿ</string>
+    <string name="detail_trailer_muted_description">ಟ್ರೇಲರ್ ಮ್ಯೂಟ್ ಆಗಿದೆ, %2$s ರಲ್ಲಿ %1$s. ಧ್ವನಿ ಆನ್ ಮಾಡಿ</string>
+    <string name="detail_trailer_sound_on_description">ಟ್ರೇಲರ್ ಧ್ವನಿ ಆನ್ ಆಗಿದೆ, %2$s ರಲ್ಲಿ %1$s. ಧ್ವನಿ ಆಫ್ ಮಾಡಿ</string>
+    <string name="detail_trailer_paused_description">ಟ್ರೇಲರ್ %1$s ನಲ್ಲಿ ವಿರಾಮದಲ್ಲಿದೆ. ಮುಂದುವರಿಸಿ</string>
+    <string name="detail_trailer_pause">ಟ್ರೇಲರ್ ವಿರಾಮಗೊಳಿಸಿ</string>
 </resources>

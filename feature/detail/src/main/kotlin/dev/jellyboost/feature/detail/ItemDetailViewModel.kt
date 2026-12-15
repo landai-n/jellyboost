@@ -38,6 +38,10 @@ import dev.jellyboost.feature.detail.releases.DetailTracks
 import dev.jellyboost.feature.detail.releases.Tracks
 import dev.jellyboost.feature.detail.releases.TracksSectionUi
 import dev.jellyboost.feature.detail.releases.TracksSubject
+import dev.jellyboost.feature.detail.trailer.TrailerPreviewDependencies
+import dev.jellyboost.feature.detail.trailer.TrailerProgress
+import dev.jellyboost.feature.detail.trailer.TrailerSubject
+import dev.jellyboost.feature.detail.trailer.TrailerUi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -66,6 +70,7 @@ import javax.inject.Inject
  * the item ([UserDataRepository.writeForDownloadOwner]); removing the download is the other action left.
  */
 @HiltViewModel
+@Suppress("TooManyFunctions") // The page's own actions; its sections' live in their delegates.
 class ItemDetailViewModel
     @Suppress("LongParameterList")
     @Inject
@@ -82,6 +87,7 @@ class ItemDetailViewModel
         releases: ReleasesRepository,
         missingRepository: MissingRepository,
         distribution: DistributionFeatures,
+        trailers: TrailerPreviewDependencies,
     ) : ViewModel() {
         /** Navigation stores a type-safe route's arguments under its property names. */
         private val itemId: String =
@@ -151,6 +157,18 @@ class ItemDetailViewModel
 
         internal val missingUi: StateFlow<MissingUi> = missing.ui
 
+        /** The hero's trailer preview; the screen reports the page's lifecycle and the hero's place to it. */
+        internal val trailer =
+            trailers.trailer(
+                subject = _uiState.map { state -> state.item?.let { TrailerSubject(it.id, it.type, isForeign) } },
+                scope = viewModelScope,
+            )
+
+        /** Its own flows, like [leavingUi]; [trailerProgress] ticks while the trailer plays. */
+        internal val trailerUi: StateFlow<TrailerUi> = trailer.ui
+
+        internal val trailerProgress: StateFlow<TrailerProgress> = trailer.progress
+
         private val _selection = MutableStateFlow(ItemSelection())
 
         /**
@@ -185,7 +203,12 @@ class ItemDetailViewModel
                 leaving.start()
                 tracks.start()
                 missing.start()
+                trailer.start()
             }
+        }
+
+        override fun onCleared() {
+            trailer.close()
         }
 
         /** The page coming back to the screen. */

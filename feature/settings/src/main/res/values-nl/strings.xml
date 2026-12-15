@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">Je hebt nog geen voorkeurstaal voor ondertiteling. Ondertiteling start in het %1$s als een titel die heeft.</string>
     <string name="settings_languages_offer_not_now">Niet nu</string>
     <string name="settings_languages_offer_use">%1$s gebruiken</string>
+    <string name="settings_eyebrow_trailers">Trailervoorbeelden</string>
+    <string name="settings_trailers">Trailers afspelen op titelpagina\'s</string>
+    <string name="settings_trailers_supporting">Zonder geluid, één keer, in de afbeelding bovenaan een film- of seriepagina.</string>
+    <string name="settings_trailers_mobile_data">Ook via mobiele data</string>
+    <string name="settings_trailers_mobile_data_supporting">Meestal 10 tot 20 MB per trailer.</string>
+    <string name="settings_trailers_help">Trailers starten nooit vanzelf zolang \'Animaties verwijderen\' of batterijbesparing aan staat; een Trailer-knop speelt ze dan af. Ze komen van je server: heeft die er geen voor een titel, dan blijft de afbeelding zoals ze is.</string>
 </resources>

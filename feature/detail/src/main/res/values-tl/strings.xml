@@ -145,4 +145,13 @@
     </plurals>
     <string name="detail_missing_requested_season">Hiniling ang season %1$d</string>
     <string name="detail_missing_request_failed">Hindi maipadala ang kahilingan.</string>
+    <string name="detail_trailer_eyebrow">TRAILER</string>
+    <string name="detail_trailer_play">Trailer</string>
+    <string name="detail_trailer_play_description">I-play ang trailer, naka-mute</string>
+    <string name="detail_trailer_replay">I-replay ang trailer</string>
+    <string name="detail_trailer_replay_description">I-replay ang trailer, naka-mute</string>
+    <string name="detail_trailer_muted_description">Naka-mute ang trailer, %1$s sa %2$s. I-on ang tunog</string>
+    <string name="detail_trailer_sound_on_description">Naka-on ang tunog ng trailer, %1$s sa %2$s. I-off ang tunog</string>
+    <string name="detail_trailer_paused_description">Naka-pause ang trailer sa %1$s. Ituloy</string>
+    <string name="detail_trailer_pause">I-pause ang trailer</string>
 </resources>

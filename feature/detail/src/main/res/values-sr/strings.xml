@@ -159,4 +159,13 @@
     </plurals>
     <string name="detail_missing_requested_season">Сезона %1$d затражена</string>
     <string name="detail_missing_request_failed">Захтев није могао да буде послат.</string>
+    <string name="detail_trailer_eyebrow">ТРЕЈЛЕР</string>
+    <string name="detail_trailer_play">Трејлер</string>
+    <string name="detail_trailer_play_description">Пусти трејлер без звука</string>
+    <string name="detail_trailer_replay">Поново пусти трејлер</string>
+    <string name="detail_trailer_replay_description">Поново пусти трејлер без звука</string>
+    <string name="detail_trailer_muted_description">Трејлер без звука, %1$s од %2$s. Укључи звук</string>
+    <string name="detail_trailer_sound_on_description">Звук трејлера је укључен, %1$s од %2$s. Искључи звук</string>
+    <string name="detail_trailer_paused_description">Трејлер је паузиран на %1$s. Настави</string>
+    <string name="detail_trailer_pause">Паузирај трејлер</string>
 </resources>

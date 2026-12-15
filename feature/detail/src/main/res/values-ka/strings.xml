@@ -145,4 +145,13 @@
     </plurals>
     <string name="detail_missing_requested_season">სეზონი %1$d მოთხოვნილია</string>
     <string name="detail_missing_request_failed">მოთხოვნის გაგზავნა ვერ მოხერხდა.</string>
+    <string name="detail_trailer_eyebrow">ტრეილერი</string>
+    <string name="detail_trailer_play">ტრეილერი</string>
+    <string name="detail_trailer_play_description">ტრეილერის დაკვრა ხმის გარეშე</string>
+    <string name="detail_trailer_replay">ტრეილერის გამეორება</string>
+    <string name="detail_trailer_replay_description">ტრეილერის გამეორება ხმის გარეშე</string>
+    <string name="detail_trailer_muted_description">ტრეილერი უხმოა, %1$s %2$s-დან. ხმის ჩართვა</string>
+    <string name="detail_trailer_sound_on_description">ტრეილერის ხმა ჩართულია, %1$s %2$s-დან. ხმის გამორთვა</string>
+    <string name="detail_trailer_paused_description">ტრეილერი შეჩერებულია %1$s-ზე. გაგრძელება</string>
+    <string name="detail_trailer_pause">ტრეილერის შეჩერება</string>
 </resources>

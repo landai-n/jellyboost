@@ -150,4 +150,13 @@
     </plurals>
     <string name="detail_missing_requested_season">%1$d-маусым сұралды</string>
     <string name="detail_missing_request_failed">Сұрауды жіберу мүмкін болмады.</string>
+    <string name="detail_trailer_eyebrow">ТРЕЙЛЕР</string>
+    <string name="detail_trailer_play">Трейлер</string>
+    <string name="detail_trailer_play_description">Трейлерді дыбыссыз ойнату</string>
+    <string name="detail_trailer_replay">Трейлерді қайта ойнату</string>
+    <string name="detail_trailer_replay_description">Трейлерді дыбыссыз қайта ойнату</string>
+    <string name="detail_trailer_muted_description">Трейлер дыбыссыз, %1$s / %2$s. Дыбысты қосу</string>
+    <string name="detail_trailer_sound_on_description">Трейлер дыбысы қосулы, %1$s / %2$s. Дыбысты өшіру</string>
+    <string name="detail_trailer_paused_description">Трейлер %1$s кезінде кідіртілген. Жалғастыру</string>
+    <string name="detail_trailer_pause">Трейлерді кідірту</string>
 </resources>

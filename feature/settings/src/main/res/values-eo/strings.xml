@@ -141,4 +141,10 @@
     <string name="settings_languages_offer_subtitles_body">Vi ankoraŭ ne havas preferatan subtitolan lingvon. Subtitoloj komenciĝos en %1$s, kiam titolo ilin havas.</string>
     <string name="settings_languages_offer_not_now">Ne nun</string>
     <string name="settings_languages_offer_use">Uzi %1$s</string>
+    <string name="settings_eyebrow_trailers">Antaŭrigardoj de antaŭfilmoj</string>
+    <string name="settings_trailers">Ludi antaŭfilmojn en titolaj paĝoj</string>
+    <string name="settings_trailers_supporting">Sen sono, unufoje, en la bildo supre de filma aŭ seria paĝo.</string>
+    <string name="settings_trailers_mobile_data">Ankaŭ per poŝtelefona datumo</string>
+    <string name="settings_trailers_mobile_data_supporting">Kutime 10 ĝis 20 MB por antaŭfilmo.</string>
+    <string name="settings_trailers_help">Antaŭfilmoj neniam komenciĝas memstare dum «Forigi animaciojn» aŭ bateria ŝparilo estas ŝaltita; butono Antaŭfilmo ludas ilin anstataŭe. Ili venas de via servilo: se ĝi havas neniun por titolo, la bildo restas kiel ĝi estas.</string>
 </resources>

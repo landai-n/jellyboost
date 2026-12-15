@@ -150,4 +150,13 @@
     </plurals>
     <string name="detail_missing_requested_season">%1$d-р улирал хүсэгдлээ</string>
     <string name="detail_missing_request_failed">Хүсэлтийг илгээж чадсангүй.</string>
+    <string name="detail_trailer_eyebrow">ТРЕЙЛЕР</string>
+    <string name="detail_trailer_play">Трейлер</string>
+    <string name="detail_trailer_play_description">Трейлерийг дуугүй тоглуулах</string>
+    <string name="detail_trailer_replay">Трейлерийг дахин тоглуулах</string>
+    <string name="detail_trailer_replay_description">Трейлерийг дуугүй дахин тоглуулах</string>
+    <string name="detail_trailer_muted_description">Трейлер дуугүй, %1$s / %2$s. Дууг асаах</string>
+    <string name="detail_trailer_sound_on_description">Трейлерийн дуу асаалттай, %1$s / %2$s. Дууг унтраах</string>
+    <string name="detail_trailer_paused_description">Трейлер %1$s дээр түр зогссон. Үргэлжлүүлэх</string>
+    <string name="detail_trailer_pause">Трейлерийг түр зогсоох</string>
 </resources>

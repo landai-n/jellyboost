@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">Δεν έχετε ακόμη προτιμώμενη γλώσσα υποτίτλων. Οι υπότιτλοι θα ξεκινούν στα %1$s όταν ο τίτλος τους διαθέτει.</string>
     <string name="settings_languages_offer_not_now">Όχι τώρα</string>
     <string name="settings_languages_offer_use">Χρήση %1$s</string>
+    <string name="settings_eyebrow_trailers">Προεπισκοπήσεις τρέιλερ</string>
+    <string name="settings_trailers">Αναπαραγωγή τρέιλερ στις σελίδες τίτλων</string>
+    <string name="settings_trailers_supporting">Χωρίς ήχο, μία φορά, στην εικόνα στο πάνω μέρος της σελίδας ταινίας ή σειράς.</string>
+    <string name="settings_trailers_mobile_data">Και με δεδομένα κινητής</string>
+    <string name="settings_trailers_mobile_data_supporting">Συνήθως 10 έως 20 MB ανά τρέιλερ.</string>
+    <string name="settings_trailers_help">Τα τρέιλερ δεν ξεκινούν ποτέ μόνα τους όταν είναι ενεργή η «Κατάργηση κινούμενων εικόνων» ή η εξοικονόμηση μπαταρίας· αντί γι\' αυτό τα παίζει το κουμπί Τρέιλερ. Προέρχονται από τον διακομιστή σας: αν δεν έχει για κάποιον τίτλο, η εικόνα μένει όπως είναι.</string>
 </resources>

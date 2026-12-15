@@ -147,4 +147,10 @@
     <string name="settings_languages_offer_subtitles_body">Du hast noch keine bevorzugte Untertitelsprache. Untertitel starten auf %1$s, sofern der Titel sie hat.</string>
     <string name="settings_languages_offer_not_now">Nicht jetzt</string>
     <string name="settings_languages_offer_use">%1$s verwenden</string>
+    <string name="settings_eyebrow_trailers">Trailer-Vorschau</string>
+    <string name="settings_trailers">Trailer auf Titelseiten abspielen</string>
+    <string name="settings_trailers_supporting">Stumm, einmal, im Bild oben auf der Film- oder Serienseite.</string>
+    <string name="settings_trailers_mobile_data">Auch bei mobilen Daten</string>
+    <string name="settings_trailers_mobile_data_supporting">Meist 10 bis 20 MB pro Trailer.</string>
+    <string name="settings_trailers_help">Trailer starten nie von selbst, solange „Animationen entfernen“ oder der Energiesparmodus aktiv ist; stattdessen startet ein Trailer-Button sie. Sie kommen von deinem Server: Hat er keinen für einen Titel, bleibt das Bild unverändert.</string>
 </resources>

@@ -168,4 +168,13 @@
     </plurals>
     <string name="detail_missing_requested_season">Zamówiono sezon %1$d</string>
     <string name="detail_missing_request_failed">Nie udało się wysłać zamówienia.</string>
+    <string name="detail_trailer_eyebrow">ZWIASTUN</string>
+    <string name="detail_trailer_play">Zwiastun</string>
+    <string name="detail_trailer_play_description">Odtwórz zwiastun bez dźwięku</string>
+    <string name="detail_trailer_replay">Odtwórz zwiastun ponownie</string>
+    <string name="detail_trailer_replay_description">Odtwórz zwiastun ponownie bez dźwięku</string>
+    <string name="detail_trailer_muted_description">Zwiastun bez dźwięku, %1$s z %2$s. Włącz dźwięk</string>
+    <string name="detail_trailer_sound_on_description">Dźwięk zwiastuna włączony, %1$s z %2$s. Wyłącz dźwięk</string>
+    <string name="detail_trailer_paused_description">Zwiastun wstrzymany na %1$s. Wznów</string>
+    <string name="detail_trailer_pause">Wstrzymaj zwiastun</string>
 </resources>

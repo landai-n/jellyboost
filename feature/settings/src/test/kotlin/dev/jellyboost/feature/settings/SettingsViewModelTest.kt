@@ -55,12 +55,15 @@ import org.junit.jupiter.api.extension.RegisterExtension
 import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("LargeClass") // One screen's projection of every preference, tested against one fixture.
 class SettingsViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
     private val introSkipMode = MutableStateFlow(SegmentSkipMode.SHOW_BUTTON)
     private val outroSkipMode = MutableStateFlow(SegmentSkipMode.SHOW_BUTTON)
     private val pipOnLeave = MutableStateFlow(true)
+    private val trailerPreviews = MutableStateFlow(true)
+    private val trailerPreviewsOnMobileData = MutableStateFlow(false)
     private val downloadOverWifiOnly = MutableStateFlow(true)
     private val downloadQuality = MutableStateFlow(DownloadQuality.ORIGINAL)
     private val forceOffline = MutableStateFlow(false)
@@ -91,6 +94,8 @@ class SettingsViewModelTest {
         every { appPreferences.introSkipMode } returns introSkipMode
         every { appPreferences.outroSkipMode } returns outroSkipMode
         every { appPreferences.pipOnLeave } returns pipOnLeave
+        every { appPreferences.trailerPreviews } returns trailerPreviews
+        every { appPreferences.trailerPreviewsOnMobileData } returns trailerPreviewsOnMobileData
         every { appPreferences.downloadOverWifiOnly } returns downloadOverWifiOnly
         every { appPreferences.downloadQuality } returns downloadQuality
         every { appPreferences.forceOffline } returns forceOffline
@@ -212,6 +217,35 @@ class SettingsViewModelTest {
                 awaitItem().pipOnLeave shouldBe false
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    @Test
+    fun `the trailer switches read the store, on and not on mobile data by default`() =
+        runTest(dispatcher) {
+            viewModel().uiState.test {
+                val first = awaitItem()
+                first.trailerPreviews shouldBe true
+                first.trailerPreviewsOnMobileData shouldBe false
+
+                trailerPreviewsOnMobileData.value = true
+                awaitItem().trailerPreviewsOnMobileData shouldBe true
+                trailerPreviews.value = false
+                awaitItem().trailerPreviews shouldBe false
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `the trailer switches write through to the preference store`() =
+        runTest(dispatcher) {
+            val model = viewModel()
+
+            model.setTrailerPreviews(false)
+            model.setTrailerPreviewsOnMobileData(true)
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { appPreferences.setTrailerPreviews(false) }
+            coVerify(exactly = 1) { appPreferences.setTrailerPreviewsOnMobileData(true) }
         }
 
     @Test

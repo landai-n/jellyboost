@@ -150,4 +150,13 @@
     </plurals>
     <string name="detail_missing_requested_season">Seizoen %1$d aangevraagd</string>
     <string name="detail_missing_request_failed">De aanvraag kon niet worden verzonden.</string>
+    <string name="detail_trailer_eyebrow">TRAILER</string>
+    <string name="detail_trailer_play">Trailer</string>
+    <string name="detail_trailer_play_description">Trailer zonder geluid afspelen</string>
+    <string name="detail_trailer_replay">Trailer opnieuw afspelen</string>
+    <string name="detail_trailer_replay_description">Trailer opnieuw afspelen zonder geluid</string>
+    <string name="detail_trailer_muted_description">Trailer zonder geluid, %1$s van %2$s. Geluid aanzetten</string>
+    <string name="detail_trailer_sound_on_description">Trailergeluid aan, %1$s van %2$s. Geluid uitzetten</string>
+    <string name="detail_trailer_paused_description">Trailer gepauzeerd op %1$s. Hervatten</string>
+    <string name="detail_trailer_pause">Trailer pauzeren</string>
 </resources>

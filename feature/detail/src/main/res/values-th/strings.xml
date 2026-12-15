@@ -136,4 +136,13 @@
     </plurals>
     <string name="detail_missing_requested_season">ขอซีซัน %1$d แล้ว</string>
     <string name="detail_missing_request_failed">ส่งคำขอไม่ได้</string>
+    <string name="detail_trailer_eyebrow">ตัวอย่าง</string>
+    <string name="detail_trailer_play">ตัวอย่าง</string>
+    <string name="detail_trailer_play_description">เล่นตัวอย่างแบบไม่มีเสียง</string>
+    <string name="detail_trailer_replay">เล่นตัวอย่างซ้ำ</string>
+    <string name="detail_trailer_replay_description">เล่นตัวอย่างซ้ำแบบไม่มีเสียง</string>
+    <string name="detail_trailer_muted_description">ตัวอย่างปิดเสียง, %1$s จาก %2$s เปิดเสียง</string>
+    <string name="detail_trailer_sound_on_description">เปิดเสียงตัวอย่าง, %1$s จาก %2$s ปิดเสียง</string>
+    <string name="detail_trailer_paused_description">ตัวอย่างหยุดชั่วคราวที่ %1$s เล่นต่อ</string>
+    <string name="detail_trailer_pause">หยุดตัวอย่างชั่วคราว</string>
 </resources>

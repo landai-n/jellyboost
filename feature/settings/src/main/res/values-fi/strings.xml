@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">Sinulla ei ole vielä ensisijaista tekstityskieltä. Tekstitykset alkavat kielellä %1$s, jos nimikkeessä on sellainen.</string>
     <string name="settings_languages_offer_not_now">Ei nyt</string>
     <string name="settings_languages_offer_use">Käytä kieltä %1$s</string>
+    <string name="settings_eyebrow_trailers">Trailereiden esikatselut</string>
+    <string name="settings_trailers">Toista trailerit nimekesivuilla</string>
+    <string name="settings_trailers_supporting">Äänettömänä, kerran, elokuva- tai sarjasivun yläosan kuvassa.</string>
+    <string name="settings_trailers_mobile_data">Myös mobiilidatalla</string>
+    <string name="settings_trailers_mobile_data_supporting">Yleensä 10–20 Mt per traileri.</string>
+    <string name="settings_trailers_help">Trailerit eivät koskaan käynnisty itsestään, kun Poista animaatiot tai virransäästö on päällä; Traileri-painike toistaa ne sen sijaan. Ne tulevat palvelimeltasi: jos nimekkeelle ei ole sellaista, kuva pysyy ennallaan.</string>
 </resources>

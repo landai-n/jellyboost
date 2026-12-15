@@ -138,4 +138,10 @@
     <string name="settings_languages_offer_subtitles_body">Anda belum memiliki bahasa subtitle pilihan. Subtitle akan dimulai dalam %1$s jika judul memilikinya.</string>
     <string name="settings_languages_offer_not_now">Nanti saja</string>
     <string name="settings_languages_offer_use">Gunakan %1$s</string>
+    <string name="settings_eyebrow_trailers">Pratinjau trailer</string>
+    <string name="settings_trailers">Putar trailer di halaman judul</string>
+    <string name="settings_trailers_supporting">Tanpa suara, sekali, di gambar bagian atas halaman film atau serial.</string>
+    <string name="settings_trailers_mobile_data">Juga di data seluler</string>
+    <string name="settings_trailers_mobile_data_supporting">Biasanya 10 hingga 20 MB per trailer.</string>
+    <string name="settings_trailers_help">Trailer tidak pernah mulai sendiri saat Hapus animasi atau penghemat baterai aktif; tombol Trailer memutarnya sebagai gantinya. Trailer berasal dari server Anda: jika tidak ada untuk suatu judul, gambar tetap seperti semula.</string>
 </resources>

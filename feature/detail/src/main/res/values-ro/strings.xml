@@ -154,4 +154,13 @@
     </plurals>
     <string name="detail_missing_requested_season">Sezonul %1$d solicitat</string>
     <string name="detail_missing_request_failed">Solicitarea nu a putut fi trimisă.</string>
+    <string name="detail_trailer_eyebrow">TRAILER</string>
+    <string name="detail_trailer_play">Trailer</string>
+    <string name="detail_trailer_play_description">Redă trailerul fără sunet</string>
+    <string name="detail_trailer_replay">Redă din nou trailerul</string>
+    <string name="detail_trailer_replay_description">Redă din nou trailerul fără sunet</string>
+    <string name="detail_trailer_muted_description">Trailer fără sunet, %1$s din %2$s. Activează sunetul</string>
+    <string name="detail_trailer_sound_on_description">Sunet trailer activat, %1$s din %2$s. Dezactivează sunetul</string>
+    <string name="detail_trailer_paused_description">Trailer în pauză la %1$s. Reia</string>
+    <string name="detail_trailer_pause">Pune trailerul pe pauză</string>
 </resources>

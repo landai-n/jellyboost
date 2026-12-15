@@ -145,4 +145,13 @@
     </plurals>
     <string name="detail_missing_requested_season">කතාමාලාව %1$d ඉල්ලා ඇත</string>
     <string name="detail_missing_request_failed">ඉල්ලීම යැවීමට නොහැකි විය.</string>
+    <string name="detail_trailer_eyebrow">ට්‍රේලරය</string>
+    <string name="detail_trailer_play">ට්‍රේලරය</string>
+    <string name="detail_trailer_play_description">ට්‍රේලරය හඬ නැතිව වාදනය කරන්න</string>
+    <string name="detail_trailer_replay">ට්‍රේලරය නැවත වාදනය කරන්න</string>
+    <string name="detail_trailer_replay_description">ට්‍රේලරය හඬ නැතිව නැවත වාදනය කරන්න</string>
+    <string name="detail_trailer_muted_description">ට්‍රේලරය නිශ්ශබ්ද, %2$s න් %1$s. හඬ ක්‍රියාත්මක කරන්න</string>
+    <string name="detail_trailer_sound_on_description">ට්‍රේලර හඬ ක්‍රියාත්මකයි, %2$s න් %1$s. හඬ නිහඬ කරන්න</string>
+    <string name="detail_trailer_paused_description">ට්‍රේලරය %1$s හිදී විරාමයි. දිගටම කරන්න</string>
+    <string name="detail_trailer_pause">ට්‍රේලරය විරාම කරන්න</string>
 </resources>

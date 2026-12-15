@@ -151,4 +151,10 @@
     <string name="settings_languages_offer_subtitles_body">Zatiaľ nemáte uprednostňovaný jazyk titulkov. Titulky sa zapnú v jazyku %1$s, ak ich titul má.</string>
     <string name="settings_languages_offer_not_now">Teraz nie</string>
     <string name="settings_languages_offer_use">Použiť %1$s</string>
+    <string name="settings_eyebrow_trailers">Náhľady ukážok</string>
+    <string name="settings_trailers">Prehrávať ukážky na stránkach titulov</string>
+    <string name="settings_trailers_supporting">Bez zvuku, raz, v obrázku hore na stránke filmu alebo seriálu.</string>
+    <string name="settings_trailers_mobile_data">Aj v mobilných dátach</string>
+    <string name="settings_trailers_mobile_data_supporting">Zvyčajne 10 až 20 MB na ukážku.</string>
+    <string name="settings_trailers_help">Ukážky sa nikdy nespustia samy, kým je zapnuté „Odstrániť animácie“ alebo šetrič batérie; namiesto toho ich prehrá tlačidlo Ukážka. Pochádzajú z vášho servera: ak pre titul žiadnu nemá, obrázok zostane bez zmeny.</string>
 </resources>

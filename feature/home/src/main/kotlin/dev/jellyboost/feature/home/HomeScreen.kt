@@ -574,6 +574,7 @@ private fun LazyListScope.resumeRow(
                 width = cardWidth,
                 topStartBadge = item.episodeNumberLabel(),
                 timeChipText = item.remainingMinutes?.let { stringResource(R.string.home_time_left_short, it) },
+                inheritEpisodeArt = true,
             )
         }
     }
@@ -598,6 +599,7 @@ private fun LazyListScope.nextUpRow(
                 onClick = { actions.onItemClick(item) },
                 width = cardWidth,
                 topStartBadge = item.episodeNumberLabel(),
+                inheritEpisodeArt = true,
             )
         }
     }

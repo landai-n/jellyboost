@@ -162,8 +162,12 @@ of whatever the refresh fetches, so a read cannot overtake its own write — see
 - **Primary:** own tag → series primary (episodes) → parent primary
 - **Backdrop:** own first backdrop tag → parent backdrop
 - **Thumb:** own thumb → series thumb → parent thumb
+- **Still:** an episode's own primary, never inherited (`null` for other types)
 
-`ThumbCard` additionally falls back thumb → backdrop → primary at render time.
+`ThumbCard` draws still → thumb → backdrop → primary, so each episode in a season, search result,
+player Up Next card or SyncPlay queue row shows its own still. *Continue watching* and *Next up*
+pass `inheritEpisodeArt` and skip the still: like jellyfin-web's default (`inheritThumb`), they
+draw an episode with its series' art.
 
 ## Offline behaviour
 

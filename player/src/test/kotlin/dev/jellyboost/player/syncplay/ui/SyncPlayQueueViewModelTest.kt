@@ -97,6 +97,28 @@ class SyncPlayQueueViewModelTest {
         }
 
     @Test
+    fun `an episode row draws its own still rather than the series thumb`() =
+        runTest(dispatcher) {
+            coEvery { repository.getItem(firstItemId.toString()) } returns
+                AppResult.Success(
+                    item(firstItemId, "The Original")
+                        .copy(stillImageUrl = "https://server/still", thumbImageUrl = "https://server/series-thumb"),
+                )
+            coEvery { repository.getItem(secondItemId.toString()) } returns
+                AppResult.Success(item(secondItemId, "Chestnut").copy(thumbImageUrl = "https://server/series-thumb"))
+            val viewModel = viewModel()
+
+            viewModel.uiState.test {
+                awaitItem()
+                controllerState.value = inGroup(queue(playingIndex = 0))
+
+                val hydrated = awaitUntil { rows -> rows.rows.all { it.title != null } }
+                hydrated.rows.map { it.imageUrl } shouldBe listOf("https://server/still", "https://server/series-thumb")
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun `a reorder redraws from what was already fetched`() =
         runTest(dispatcher) {
             val viewModel = viewModel()

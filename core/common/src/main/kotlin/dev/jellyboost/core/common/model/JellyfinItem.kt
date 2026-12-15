@@ -32,6 +32,11 @@ data class JellyfinItem(
     val primaryImageUrl: String? = null,
     val backdropImageUrl: String? = null,
     val thumbImageUrl: String? = null,
+    /**
+     * An episode's own still, never the series art [primaryImageUrl] and [thumbImageUrl] fall back to;
+     * null for other types.
+     */
+    val stillImageUrl: String? = null,
     val logoImageUrl: String? = null,
     val primaryImageAspectRatio: Double? = null,
     /**

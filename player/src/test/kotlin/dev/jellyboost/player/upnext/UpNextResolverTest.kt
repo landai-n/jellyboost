@@ -122,6 +122,18 @@ internal class UpNextResolverTest {
         }
 
     @Test
+    fun `prefers the episode's own still over the thumb it inherits from its series`() =
+        runTest {
+            val withStill =
+                episode(1, 2).copy(stillImageUrl = "https://server/still", thumbImageUrl = "https://server/thumb")
+            coEvery { repository.getItem("s1e1") } returns AppResult.Success(episode(1, 1))
+            coEvery { repository.getSeriesEpisodes(SERIES_ID) } returns
+                AppResult.Success(listOf(episode(1, 1), withStill))
+
+            resolver.resolve("s1e1")?.imageUrl shouldBe "https://server/still"
+        }
+
+    @Test
     fun `falls back to the primary image, which for an episode is a still`() =
         runTest {
             val primaryOnly = episode(1, 2).copy(primaryImageUrl = "https://server/still")

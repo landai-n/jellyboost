@@ -21,6 +21,7 @@ const val THUMB_CARD_CONTENT_TYPE = "card-thumb"
  * @param onLongClick ignored when [onClick] is `null` — a card that ignores a tap cannot claim a
  *   long press.
  * @param topStartBadge already formatted by the caller, which owns the string resources.
+ * @param inheritEpisodeArt draws an episode with its series' art instead of its own still.
  */
 @Composable
 fun ThumbCard(
@@ -34,8 +35,9 @@ fun ThumbCard(
     topStartBadge: String? = null,
     timeChipText: String? = null,
     ratingBadge: Float? = null,
+    inheritEpisodeArt: Boolean = false,
 ) = MediaCard(
-    shape = CardShape.Thumb,
+    shape = if (inheritEpisodeArt) CardShape.InheritedThumb else CardShape.Thumb,
     item = item,
     onClick = onClick,
     modifier = modifier,

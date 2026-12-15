@@ -165,7 +165,7 @@ private fun SyncPlayGroupQueue?.toUiState(items: Map<UUID, JellyfinItem>): SyncP
                     itemId = entry.itemId,
                     title = item?.displayTitle,
                     subtitle = item?.displaySubtitle,
-                    imageUrl = item?.thumbImageUrl ?: item?.primaryImageUrl,
+                    imageUrl = item?.stillImageUrl ?: item?.thumbImageUrl ?: item?.primaryImageUrl,
                     isPlaying = index == playingItemIndex,
                 )
             },

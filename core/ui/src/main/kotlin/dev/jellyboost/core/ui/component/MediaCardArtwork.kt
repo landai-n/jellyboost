@@ -224,6 +224,15 @@ internal sealed interface CardShape {
         override val aspectRatio = THUMB_ASPECT_RATIO
         override val placeholderIcon = Icons.Outlined.Tv
 
+        override fun imageUrl(item: JellyfinItem) =
+            item.stillImageUrl ?: item.thumbImageUrl ?: item.backdropImageUrl ?: item.primaryImageUrl
+    }
+
+    /** jellyfin-web's `inheritThumb`: an episode in a resume row is drawn by its series' art, not its still. */
+    data object InheritedThumb : CardShape {
+        override val aspectRatio = THUMB_ASPECT_RATIO
+        override val placeholderIcon = Icons.Outlined.Tv
+
         override fun imageUrl(item: JellyfinItem) = item.thumbImageUrl ?: item.backdropImageUrl ?: item.primaryImageUrl
     }
 }

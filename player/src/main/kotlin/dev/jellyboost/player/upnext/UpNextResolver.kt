@@ -49,6 +49,6 @@ private fun JellyfinItem.asUpNextEpisode(): UpNextEpisode =
         title = name,
         indexNumber = indexNumber,
         parentIndexNumber = parentIndexNumber,
-        // Thumb first, as `PlayerViewModel.loadTitleAndArtwork` orders it: both surfaces are landscape.
-        imageUrl = thumbImageUrl ?: primaryImageUrl,
+        // The thumb is inherited from the series, so only the episode's own still says which episode is next.
+        imageUrl = stillImageUrl ?: thumbImageUrl ?: primaryImageUrl,
     )

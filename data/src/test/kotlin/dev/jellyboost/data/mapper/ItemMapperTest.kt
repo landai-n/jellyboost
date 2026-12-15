@@ -366,6 +366,47 @@ class ItemMapperTest {
     }
 
     @Test
+    fun `an episode's still is its own primary image, never the series art the other fields inherit`() {
+        val own =
+            mapper.toDomain(
+                BaseItemDto(
+                    id = movieId,
+                    type = BaseItemKind.EPISODE,
+                    imageTags = mapOf(ImageType.PRIMARY to "own-still"),
+                    seriesId = seriesId,
+                    seriesPrimaryImageTag = "series-tag",
+                    seriesThumbImageTag = "series-thumb",
+                ),
+            )
+        own.stillImageUrl!! shouldContain movieId.toString()
+        own.stillImageUrl shouldContain "tag=own-still"
+        own.thumbImageUrl!! shouldContain seriesId.toString()
+
+        val inheritedOnly =
+            mapper.toDomain(
+                BaseItemDto(
+                    id = movieId,
+                    type = BaseItemKind.EPISODE,
+                    seriesId = seriesId,
+                    seriesPrimaryImageTag = "series-tag",
+                    seriesThumbImageTag = "series-thumb",
+                ),
+            )
+        inheritedOnly.stillImageUrl.shouldBeNull()
+        inheritedOnly.primaryImageUrl!! shouldContain seriesId.toString()
+    }
+
+    @Test
+    fun `only an episode has a still`() {
+        val movie =
+            mapper.toDomain(
+                BaseItemDto(id = movieId, type = BaseItemKind.MOVIE, imageTags = mapOf(ImageType.PRIMARY to "poster")),
+            )
+
+        movie.stillImageUrl.shouldBeNull()
+    }
+
+    @Test
     fun `maps user data including the UTC last played date`() {
         val lastPlayed = LocalDateTime.of(2026, 7, 1, 12, 30)
         val dto =

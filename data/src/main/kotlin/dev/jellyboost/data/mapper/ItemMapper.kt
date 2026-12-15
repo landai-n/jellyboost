@@ -63,6 +63,7 @@ internal class ItemMapper
                 primaryImageUrl = dto.primaryImageUrl(),
                 backdropImageUrl = dto.backdropImageUrl(),
                 thumbImageUrl = dto.thumbImageUrl(),
+                stillImageUrl = dto.stillImageUrl(),
                 logoImageUrl = dto.logoImageUrl(),
                 primaryImageAspectRatio = dto.primaryImageAspectRatio,
                 // Detail-only fields: a lean list request leaves them null/empty, which is already
@@ -153,6 +154,13 @@ internal class ItemMapper
                 imageUrls.imageUrl(parent, ImageKind.THUMB, parentThumbImageTag, widths.thumb)
             }
         }
+
+        private fun BaseItemDto.stillImageUrl(): String? =
+            if (type == BaseItemKind.EPISODE) {
+                imageUrls.imageUrl(id, ImageKind.PRIMARY, imageTags?.get(ImageType.PRIMARY), widths.thumb)
+            } else {
+                null
+            }
 
         private fun BaseItemDto.logoImageUrl(): String? {
             imageUrls.imageUrl(id, ImageKind.LOGO, imageTags?.get(ImageType.LOGO), widths.thumb)?.let { return it }

@@ -17,9 +17,11 @@ baseline profile still compiles into the release APK (`assets/dexopt/baseline.pr
 New phone (1080×1920) and tablet (2560×1530) sets in `docs/store/assets/`, captured from the
 `play` debug build against a stock Jellyfin 12.4 whose library is openly licensed only (20 films,
 3 series, 23 albums; credits in `docs/store/assets/ATTRIBUTION.md`; tooling in
-`scripts/store-screenshots/`). Known issue seen while capturing: episode cards draw the series'
-thumb/backdrop instead of the episode's own still (`CardShape.Thumb` tries thumb → backdrop →
-primary, and episodes inherit both from the series), so every card in a season shows one image.
+`scripts/store-screenshots/`). Seen while capturing and fixed on 2026-12-15: episode cards drew the series'
+thumb instead of the episode's own still, so every card in a season showed one image. Episode
+cards, the player's Up Next card and SyncPlay queue rows now draw the episode's own still; the Home
+resume rows keep series art, as jellyfin-web does. The two series screenshots predate the fix and
+still need retaking.
 
 ## Distribution flavors `oss` / `play` (2026-12-14 — merged to main, gate green, smoke-tested on the test tablet)
 

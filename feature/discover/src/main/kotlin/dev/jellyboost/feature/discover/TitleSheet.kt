@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -90,9 +90,12 @@ import dev.jellyboost.core.ui.component.rememberOneShotSnackbar
 import dev.jellyboost.core.ui.theme.Dimens
 import dev.jellyboost.core.ui.theme.pageInk
 
-/** Above this width the sheet is a side sheet over the page; below, a full-screen sheet. */
-private val SideSheetMinWidth = 600.dp
-private val SideSheetWidth = 440.dp
+/** Above this width the sheet is a centred dialog over the page; below, a full-screen sheet. */
+private val DialogMinWidth = 600.dp
+private val DialogMaxWidth = 640.dp
+private val DialogMargin = 24.dp
+private const val DIALOG_MAX_HEIGHT_FRACTION = 0.9f
+private val DialogShape = RoundedCornerShape(24.dp)
 private val HeroHeight = 200.dp
 private val SheetPosterWidth = 96.dp
 private val SheetPosterHeight = 144.dp
@@ -138,15 +141,23 @@ internal fun TitleSheetHost(
     ) {
         val snackbar = rememberOneShotSnackbar(message, onShown = controller::messageShown) { sheetMessageText(it) }
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            if (maxWidth >= SideSheetMinWidth) {
+            if (maxWidth >= DialogMinWidth) {
                 SheetScrim(onClose = actions.onClose)
                 TitleSheetContent(
                     ui = sheet,
                     actions = actions,
-                    modifier = Modifier.align(Alignment.CenterEnd).width(SideSheetWidth).fillMaxHeight(),
+                    edgeToEdge = false,
+                    modifier =
+                        Modifier
+                            .align(Alignment.Center)
+                            .widthIn(max = DialogMaxWidth)
+                            .fillMaxWidth()
+                            .padding(horizontal = DialogMargin)
+                            .heightIn(max = maxHeight * DIALOG_MAX_HEIGHT_FRACTION)
+                            .clip(DialogShape),
                 )
             } else {
-                TitleSheetContent(ui = sheet, actions = actions, modifier = Modifier.fillMaxSize())
+                TitleSheetContent(ui = sheet, actions = actions, edgeToEdge = true, modifier = Modifier.fillMaxSize())
             }
             JellyboostSnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
         }
@@ -154,7 +165,7 @@ internal fun TitleSheetHost(
 }
 
 /**
- * The dimmed page beside the side sheet: a tap closes the sheet. Silent to TalkBack — the close button and Back say
+ * The dimmed page around the dialog: a tap closes it. Silent to TalkBack — the close button and Back say
  * and do the same, and a screen-sized unlabelled control would be the first stop in the dialog.
  */
 @Composable
@@ -209,6 +220,7 @@ internal fun sheetErrorText(error: SheetError): String =
 internal fun TitleSheetContent(
     ui: TitleSheetUi,
     actions: SheetActions,
+    edgeToEdge: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val format = rememberDiscoverFormat()
@@ -219,9 +231,9 @@ internal fun TitleSheetContent(
             modifier
                 .background(background)
                 .verticalScroll(rememberScrollState())
-                .navigationBarsPadding(),
+                .then(if (edgeToEdge) Modifier.navigationBarsPadding() else Modifier),
     ) {
-        SheetHero(item = item, background = background, onClose = actions.onClose)
+        SheetHero(item = item, background = background, edgeToEdge = edgeToEdge, onClose = actions.onClose)
         SheetHeading(ui = ui, format = format)
         Column(
             modifier = Modifier.padding(horizontal = 20.dp).offset(y = -PosterOverlap + Dimens.SpaceLarge),
@@ -260,6 +272,7 @@ internal fun TitleSheetContent(
 private fun SheetHero(
     item: DiscoverItem,
     background: Color,
+    edgeToEdge: Boolean,
     onClose: () -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxWidth().height(HeroHeight)) {
@@ -280,7 +293,11 @@ private fun SheetHero(
             contentDescription = stringResource(R.string.discover_close),
             onClick = onClose,
             overMedia = true,
-            modifier = Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.statusBars).padding(12.dp),
+            modifier =
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .then(if (edgeToEdge) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier)
+                    .padding(12.dp),
         )
     }
 }

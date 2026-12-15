@@ -152,7 +152,7 @@ class DiscoverA11yTest {
             )
         rule.setContent {
             JellyfinTheme {
-                TitleSheetContent(ui = ui, actions = SheetActions({}, {}, {}, {}, {}, {}))
+                TitleSheetContent(ui = ui, actions = SheetActions({}, {}, {}, {}, {}, {}), edgeToEdge = true)
             }
         }
 
@@ -167,7 +167,7 @@ class DiscoverA11yTest {
     }
 
     @Test
-    fun theSideSheetScrimIsNotATalkBackStop() {
+    fun theDialogScrimIsNotATalkBackStop() {
         rule.setContent { JellyfinTheme { SheetScrim(onClose = {}) } }
 
         rule.onAllNodes(hasClickAction()).assertCountEquals(0)

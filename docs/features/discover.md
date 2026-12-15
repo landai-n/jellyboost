@@ -15,7 +15,7 @@ decisions: DECISIONS.md 2026-12-15, *M15 wave 5*.
 - **Cards:** poster (the library's own when the title is there), Top 10 rank, one badge (in the library, partly,
   requested, downloading with a ring, stalled), title and one fact. Tap: the title sheet. Long press: Play on
   Jellyfin (titles in the library; opens the detail page) and Details.
-- **The title sheet** (full screen on a phone, a side sheet on a tablet): facts, genres, where it stands and where it
+- **The title sheet** (full screen on a phone, a centred dialog on a tablet): facts, genres, where it stands and where it
   streams, a download to the server with progress, size and time left, a request's state with Search again, the
   season checklist (missing seasons ticked, partial ones opt-in, available and requested ones locked), Request /
   Request N seasons, Play on Jellyfin, and the overview. A request shows "Requested" at once and keeps it for a

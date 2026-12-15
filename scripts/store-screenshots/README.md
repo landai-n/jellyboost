@@ -31,7 +31,8 @@ are never touched:
    server and force-stop the app first (pooled connections bypass a proxy added later).
 4. `source capture.sh`, then `demo_on`, `viewport phone|tablet`, and `shot <set> <name> [crop]`.
    `shot` crops the 70 px status bar (pass `0` for the full-screen player) and fails on a
-   size Play would reject.
+   size Play would reject. Phone `04-series` is scrolled so the floating back/home buttons sit
+   over empty space, which needs a taller crop: `wm size 1080x2045` and `shot phone 04-series 125`.
 5. Restore: `am switch-user 0`, `pm remove-user <id>`, `adb reverse --remove tcp:8096`,
    reset rotation. `docker compose down`; the library stays on disk for the next refresh.
 

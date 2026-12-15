@@ -20,8 +20,7 @@ New phone (1080×1920) and tablet (2560×1530) sets in `docs/store/assets/`, cap
 `scripts/store-screenshots/`). Seen while capturing and fixed on 2026-12-15: episode cards drew the series'
 thumb instead of the episode's own still, so every card in a season showed one image. Episode
 cards, the player's Up Next card and SyncPlay queue rows now draw the episode's own still; the Home
-resume rows keep series art, as jellyfin-web does. The two series screenshots predate the fix and
-still need retaking.
+resume rows keep series art, as jellyfin-web does. Both `04-series` shots were retaken with the fix.
 
 ## Distribution flavors `oss` / `play` (2026-12-14 — merged to main, gate green, smoke-tested on the test tablet)
 

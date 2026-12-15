@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,8 +40,11 @@ import dev.jellyboost.core.ui.theme.backdropScrim
  *   Left `false`, the artwork ends on a hard edge and stays dark-scrimmed in both schemes, which is
  *   why anything this draws on it is [OverMedia]'s ink rather than the scheme's.
  * @param copyZone how far above the artwork's foot the lockup drawn on it reaches — see
- *   [Modifier.backdropScrim]. Ignored when [dissolvesIntoPage], which carries no over-media copy.
+ *   [Modifier.backdropScrim]. When [dissolvesIntoPage], how far above the foot the page's own copy starts, which
+ *   [JellyfinGradients.stageMediaScrim] keeps shaded while [media] shows.
  * @param media drawn over the image and under the scrim, so moving pictures get the same shade as the still.
+ * @param mediaShown how much of [media] is on screen, 0 to 1, read while drawing. When [dissolvesIntoPage], the
+ *   scrim lightens with it to [JellyfinGradients.stageMediaScrim], so a trailer is not lost under the stage's shade.
  */
 @Composable
 fun BackdropHeader(
@@ -52,6 +56,7 @@ fun BackdropHeader(
     dissolvesIntoPage: Boolean = false,
     copyZone: Dp = 0.dp,
     media: @Composable BoxScope.() -> Unit = {},
+    mediaShown: () -> Float = { 0f },
     actions: @Composable BoxScope.() -> Unit = {},
 ) {
     Box(
@@ -71,13 +76,27 @@ fun BackdropHeader(
 
         media()
 
-        val scrim =
-            if (dissolvesIntoPage) {
-                Modifier.background(JellyfinGradients.StageScrim)
-            } else {
-                Modifier.backdropScrim(copyZone = copyZone)
-            }
-        Box(modifier = Modifier.fillMaxSize().then(scrim))
+        if (dissolvesIntoPage) {
+            val copyTop = if (height > 0.dp) 1f - copyZone / height else 1f
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .graphicsLayer { alpha = 1f - mediaShown() }
+                        .background(JellyfinGradients.StageScrim),
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .graphicsLayer { alpha = mediaShown() }
+                        .background(
+                            JellyfinGradients.stageMediaScrim(MaterialTheme.colorScheme.background, copyTop),
+                        ),
+            )
+        } else {
+            Box(modifier = Modifier.fillMaxSize().backdropScrim(copyZone = copyZone))
+        }
 
         if (title != null) {
             BackdropTitle(

@@ -42,10 +42,18 @@ page is exactly as before. Contract: `docs/notes/jellyboost-m15-wave6-spec.md`; 
   whose OkHttp client adds the `Authorization` header to same-origin requests — the URL carries no token
   (`TrailerSource.toString()` redacts it). Muted, it takes no audio focus; sound on asks for a transient grant
   (`TrailerSound`), stays muted when refused, and on muting, any loss (transient and ducking included) or release
-  abandons the request, so the app it interrupted gets focus back.
+  abandons the request, so the app it interrupted gets focus back. Pausing gives the grant back too and keeps the
+  sound-on choice; resuming asks again and resumes muted when refused.
 - **Other playback:** `PlaybackActivity.busy` (`:core:common`, `:player`'s `HandoverPlaybackActivity`).
 - **Drawing:** `BackdropHeader`'s `media` slot puts the video (a `TextureView` via `AndroidEmbeddedExternalSurface`)
-  between the picture and its scrim; `TrailerEyebrow` and `TrailerButton` are placed by `ItemDetailHeader`.
+  between the picture and its scrim; `TrailerEyebrow` and `TrailerButton` are placed by `ItemDetailHeader`. The
+  video stays composed, invisible, once a trailer has loaded on the page: on the test tablet the first tap after its
+  `TextureView` was removed did nothing, so "Replay trailer" needed two taps.
+- **Wide stage shade** (owner request after the device walk): while the trailer shows, the stage's shade and halo
+  fade to `JellyfinGradients.stageMediaScrim`. It leaves the picture clear down to 20% of the backdrop above the
+  facts column, then holds the page colour at 85% from the column's top to the foot, so the title and facts keep
+  4.5:1 over any frame (`ContrastRatioTest`, `StageMediaScrimTest`). The backdrop alone and the compact hero keep
+  today's shade.
 - **Device conditions:** `PreviewEnvironment` (`:core:network` `AndroidPreviewEnvironment`): metered from
   `ConnectivityMonitor`, online from `ConnectionStateProvider`, Remove animations from the animator duration scale,
   battery saver from `PowerManager`.

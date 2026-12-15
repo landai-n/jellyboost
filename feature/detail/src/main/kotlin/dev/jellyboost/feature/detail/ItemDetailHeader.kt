@@ -1,6 +1,8 @@
 package dev.jellyboost.feature.detail
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -107,6 +110,7 @@ import dev.jellyboost.core.ui.theme.popShadow
 import dev.jellyboost.feature.detail.releases.AudioSubtitlesSection
 import dev.jellyboost.feature.detail.releases.TracksHandlers
 import dev.jellyboost.feature.detail.releases.TracksSectionUi
+import dev.jellyboost.feature.detail.trailer.FADE_MS
 import dev.jellyboost.feature.detail.trailer.HeroTrailer
 import dev.jellyboost.feature.detail.trailer.TrailerButton
 import dev.jellyboost.feature.detail.trailer.TrailerEyebrow
@@ -318,7 +322,11 @@ private fun CompactTrailerControls(trailer: HeroTrailer) {
     }
 }
 
-/** @param stage the wide layout's — see [WideStage] for what its two answers change. */
+/**
+ * @param stage the wide layout's — see [WideStage] for what its two answers change. On it, the shade and the
+ *   halo give way while a trailer shows ([STAGE_COPY_ZONE] stays shaded for the lockup); the compact hero's
+ *   stay as they are.
+ */
 @Composable
 private fun DetailBackdrop(
     item: JellyfinItem,
@@ -326,15 +334,22 @@ private fun DetailBackdrop(
     stage: Boolean,
     trailer: HeroTrailer,
 ) {
+    val shown =
+        animateFloatAsState(
+            targetValue = if (stage && trailer.ui.videoShown) 1f else 0f,
+            animationSpec = tween(durationMillis = FADE_MS),
+            label = "stageShade",
+        )
     BackdropHeader(
         imageUrl = item.backdropImageUrl ?: item.thumbImageUrl ?: item.primaryImageUrl,
         height = height,
         dissolvesIntoPage = stage,
-        copyZone = if (stage) 0.dp else detailLockupCopyZone(LocalDensity.current.fontScale),
+        copyZone = if (stage) STAGE_COPY_ZONE else detailLockupCopyZone(LocalDensity.current.fontScale),
         media = { TrailerVideo(ui = trailer.ui, handlers = trailer.handlers) },
+        mediaShown = { shown.value },
     )
     if (stage) {
-        Box(modifier = Modifier.fillMaxSize().heroHalo())
+        Box(modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 1f - shown.value }.heroHalo())
     }
 }
 
@@ -1164,6 +1179,9 @@ private val POSTER_OVERLAP = 190.dp
 
 /** Lands the wide facts column's eyebrow inside the backdrop. */
 private val FACTS_TOP_PADDING = 96.dp
+
+/** How far above the stage backdrop's foot the facts column starts. */
+private val STAGE_COPY_ZONE = POSTER_OVERLAP - FACTS_TOP_PADDING
 
 /** Under the top nav: its top padding, its 48 dp buttons, and a small gap. */
 private val TrailerControlsTop = DetailEdgePadding + Dimens.MinTouchTarget + Dimens.SpaceSmall

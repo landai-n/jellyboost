@@ -258,6 +258,15 @@ private val IndicatorOverArtwork = Color.Black.copy(alpha = 0.60f) over BrightAr
 private val ScrimPlateau =
     JellyfinColors.Background.copy(alpha = JellyfinGradients.BACKDROP_PLATEAU_ALPHA) over BrightArtwork
 
+/**
+ * The wide stage while a trailer plays: [JellyfinGradients.stageMediaScrim] at the lockup's top, over a white frame in
+ * the dark scheme and a black one in the light scheme, each the binding case for its scheme ink.
+ */
+private val StageMediaShade =
+    JellyfinColors.Background.copy(alpha = JellyfinGradients.STAGE_MEDIA_COPY_ALPHA) over BrightArtwork
+private val LightStageMediaShade =
+    JellyfinLightColors.Background.copy(alpha = JellyfinGradients.STAGE_MEDIA_COPY_ALPHA) over Color.Black.flat
+
 /** A pill or chip inside a lockup: its glass is over the plateau, never over raw artwork. */
 private val OverMediaGlass = OverMedia.GlassFill over ScrimPlateau
 
@@ -274,6 +283,34 @@ private val TagFill = JellyfinColors.Primary.copy(alpha = 0.18f) over ControlsSc
  */
 private val CASES =
     listOf(
+        ContrastCase(
+            name = "stage title ink over the trailer's stage shade",
+            foreground = JellyfinColors.OnBackground over StageMediaShade,
+            background = StageMediaShade,
+            demand = Demand.Floor(NORMAL_TEXT, "WCAG 1.4.3"),
+            source = "JellyfinGradients.stageMediaScrim, dark scheme, over a white frame",
+        ),
+        ContrastCase(
+            name = "stage facts ink over the trailer's stage shade",
+            foreground = JellyfinColors.OnSurfaceVariant over StageMediaShade,
+            background = StageMediaShade,
+            demand = Demand.Floor(NORMAL_TEXT, "WCAG 1.4.3"),
+            source = "JellyfinGradients.stageMediaScrim, dark scheme, over a white frame",
+        ),
+        ContrastCase(
+            name = "light stage title ink over the trailer's stage shade",
+            foreground = JellyfinLightColors.OnBackground over LightStageMediaShade,
+            background = LightStageMediaShade,
+            demand = Demand.Floor(NORMAL_TEXT, "WCAG 1.4.3"),
+            source = "JellyfinGradients.stageMediaScrim, light scheme, over a black frame",
+        ),
+        ContrastCase(
+            name = "light stage facts ink over the trailer's stage shade",
+            foreground = JellyfinLightColors.OnSurfaceVariant over LightStageMediaShade,
+            background = LightStageMediaShade,
+            demand = Demand.Floor(NORMAL_TEXT, "WCAG 1.4.3"),
+            source = "JellyfinGradients.stageMediaScrim, light scheme, over a black frame",
+        ),
         ContrastCase(
             name = "onSurface body text on surface",
             foreground = JellyfinColors.OnSurface over Surface,

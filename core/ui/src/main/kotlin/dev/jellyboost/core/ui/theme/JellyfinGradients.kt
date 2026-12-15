@@ -261,6 +261,33 @@ object JellyfinGradients {
             Color.Transparent,
         )
 
+    /**
+     * [StageScrim] while a trailer plays on the stage: the picture is left clear down to [STAGE_MEDIA_LEAD] above the
+     * lockup's top ([copyTop], a fraction of the backdrop's height), then shaded to [STAGE_MEDIA_COPY_ALPHA] of the
+     * page colour where the lockup starts and to the page at the foot, so scheme ink there keeps 4.5:1 over any frame.
+     */
+    fun stageMediaScrim(
+        background: Color,
+        copyTop: Float,
+    ): Brush =
+        Brush.verticalGradient(
+            colorStops =
+                stageMediaScrimStops(copyTop)
+                    .map { (stop, alpha) -> stop to background.copy(alpha = alpha) }
+                    .toTypedArray(),
+        )
+
+    /** Fraction of the height to the page colour's alpha, top to foot. */
+    internal fun stageMediaScrimStops(copyTop: Float): List<Pair<Float, Float>> {
+        val top = copyTop.coerceIn(0f, 1f)
+        val onset = (top - STAGE_MEDIA_LEAD).coerceAtLeast(0f)
+        return listOf(0f to 0f, onset to 0f, top to STAGE_MEDIA_COPY_ALPHA, 1f to 1f)
+    }
+
+    internal const val STAGE_MEDIA_LEAD = 0.2f
+
+    internal const val STAGE_MEDIA_COPY_ALPHA = 0.85f
+
     internal const val HERO_HALO_CENTER_X_FRACTION = 0.78f
 
     internal const val HERO_HALO_CENTER_Y_FRACTION = 0.18f

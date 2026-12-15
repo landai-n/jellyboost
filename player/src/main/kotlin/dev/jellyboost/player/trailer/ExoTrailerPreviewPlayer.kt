@@ -32,7 +32,7 @@ import javax.inject.Singleton
  * session's `Authorization` header on same-origin requests only, so the trailer URL carries no credential.
  *
  * ExoPlayer never handles audio focus here: muted, the preview takes none; with sound it holds a transient grant of
- * its own ([AudioFocus]) and mutes again on any loss.
+ * its own ([TrailerSound]) and mutes again, giving it back, on any loss.
  */
 @UnstableApi
 internal class ExoTrailerPreviewPlayer(
@@ -55,9 +55,9 @@ internal class ExoTrailerPreviewPlayer(
                 addListener(Listener())
             }
 
-    private val sound =
+    private val sound: TrailerSound =
         TrailerSound(
-            focus = AudioFocus(context) { setMuted(true) },
+            port = PlatformAudioFocus(context) { change -> sound.onFocusChange(change) },
             applyVolume = { volume -> player?.volume = volume },
             onMuted = { muted -> mutableState.update { it.copy(muted = muted) } },
         )
@@ -129,12 +129,11 @@ internal class ExoTrailerPreviewPlayer(
 }
 
 /** A transient grant: whatever else was playing pauses or ducks for the trailer, then resumes. */
-private class AudioFocus(
+private class PlatformAudioFocus(
     context: Context,
-    private val onLost: () -> Unit,
-) : TrailerFocus {
+    onChange: (Int) -> Unit,
+) : AudioFocusPort {
     private val audioManager = context.getSystemService(AudioManager::class.java)
-    private var held = false
 
     private val request =
         AudioFocusRequest
@@ -145,22 +144,13 @@ private class AudioFocus(
                     .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MOVIE)
                     .build(),
-            ).setOnAudioFocusChangeListener { change ->
-                if (change < 0) {
-                    held = false
-                    onLost()
-                }
-            }.build()
+            ).setOnAudioFocusChangeListener { change -> onChange(change) }
+            .build()
 
-    override fun request(): Boolean {
-        if (held) return true
-        held = audioManager?.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-        return held
-    }
+    override fun request(): Boolean =
+        audioManager?.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
 
     override fun abandon() {
-        if (!held) return
-        held = false
         audioManager?.abandonAudioFocusRequest(request)
     }
 }

@@ -1,30 +1,49 @@
 package dev.jellyboost.player.trailer
 
-/** The transient audio focus a trailer with sound holds. */
-internal interface TrailerFocus {
-    /** `true` when held, already or now. */
+/** The platform's audio focus for one transient request, made and given back as a whole. */
+internal interface AudioFocusPort {
+    /** `true` when granted. */
     fun request(): Boolean
 
     fun abandon()
 }
 
 /**
- * A trailer's sound: muted asks nothing of the system; sound on asks for [focus] first and stays muted when it is
- * refused; muting, a focus loss (the caller routes it to [setMuted]`(true)`) and [release] give the focus back.
+ * A trailer's sound: muted asks nothing of the system; sound on asks for the [port]'s transient focus first and stays
+ * muted when it is refused. Muting, any focus loss (transient and ducking ones included, [onFocusChange]) and
+ * [release] mute and give the request back, so the app the trailer interrupted gets its focus back.
  */
 internal class TrailerSound(
-    private val focus: TrailerFocus,
+    private val port: AudioFocusPort,
     private val applyVolume: (Float) -> Unit,
     private val onMuted: (Boolean) -> Unit,
 ) {
+    private var held = false
+
     fun setMuted(muted: Boolean) {
-        val nowMuted = muted || !focus.request()
-        if (nowMuted) focus.abandon()
+        val nowMuted = muted || !request()
+        if (nowMuted) abandon()
         applyVolume(if (nowMuted) 0f else 1f)
         onMuted(nowMuted)
     }
 
+    /** What the platform's focus listener reports: every negative change is a loss. */
+    fun onFocusChange(change: Int) {
+        if (change < 0) setMuted(true)
+    }
+
     fun release() {
-        focus.abandon()
+        abandon()
+    }
+
+    private fun request(): Boolean {
+        if (!held) held = port.request()
+        return held
+    }
+
+    private fun abandon() {
+        if (!held) return
+        held = false
+        port.abandon()
     }
 }

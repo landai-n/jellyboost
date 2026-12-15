@@ -141,4 +141,10 @@
     <string name="settings_languages_offer_subtitles_body">আপনার এখনও কোনো পছন্দের সাবটাইটেল ভাষা নেই। শিরোনামে থাকলে সাবটাইটেল %1$s ভাষায় শুরু হবে।</string>
     <string name="settings_languages_offer_not_now">এখন নয়</string>
     <string name="settings_languages_offer_use">%1$s ব্যবহার করুন</string>
+    <string name="settings_eyebrow_trailers">ট্রেলার প্রিভিউ</string>
+    <string name="settings_trailers">শিরোনাম পেজে ট্রেলার চালান</string>
+    <string name="settings_trailers_supporting">শব্দ ছাড়া, একবার, সিনেমা বা সিরিজ পেজের উপরের ছবিতে।</string>
+    <string name="settings_trailers_mobile_data">মোবাইল ডেটাতেও</string>
+    <string name="settings_trailers_mobile_data_supporting">সাধারণত প্রতি ট্রেলারে ১০ থেকে ২০ MB।</string>
+    <string name="settings_trailers_help">\"অ্যানিমেশন সরান\" বা ব্যাটারি সেভার চালু থাকলে ট্রেলার কখনো নিজে থেকে শুরু হয় না; তার বদলে ট্রেলার বোতাম সেগুলো চালায়। এগুলো আপনার সার্ভার থেকে আসে: কোনো শিরোনামের জন্য না থাকলে ছবি যেমন আছে তেমনই থাকে।</string>
 </resources>

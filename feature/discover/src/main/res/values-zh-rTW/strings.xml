@@ -90,4 +90,6 @@
     <string name="discover_request_failed">無法傳送請求。請稍後再試。</string>
     <string name="discover_rank">前 10 名中的第 %1$d 名</string>
     <string name="discover_more_options">更多選項</string>
+    <string name="discover_trailer">預告片</string>
+    <string name="discover_trailer_description">在 YouTube 上觀看預告片，將在應用程式外開啟</string>
 </resources>

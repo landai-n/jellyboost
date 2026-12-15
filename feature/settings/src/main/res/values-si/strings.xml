@@ -141,4 +141,10 @@
     <string name="settings_languages_offer_subtitles_body">ඔබට තවම කැමති උපසිරැසි භාෂාවක් නැත. මාතෘකාවක තිබේ නම් උපසිරැසි %1$s භාෂාවෙන් ආරම්භ වේ.</string>
     <string name="settings_languages_offer_not_now">දැන් නොවේ</string>
     <string name="settings_languages_offer_use">%1$s භාවිතා කරන්න</string>
+    <string name="settings_eyebrow_trailers">ට්‍රේලර පෙරදසුන්</string>
+    <string name="settings_trailers">මාතෘකා පිටුවල ට්‍රේලර් වාදනය කරන්න</string>
+    <string name="settings_trailers_supporting">හඬ නැතිව, එක් වරක්, චිත්‍රපට හෝ කතා මාලා පිටුවේ ඉහළ ඇති රූපයේ.</string>
+    <string name="settings_trailers_mobile_data">ජංගම දත්ත මත ද</string>
+    <string name="settings_trailers_mobile_data_supporting">සාමාන්‍යයෙන් ට්‍රේලරයකට MB 10 සිට 20 දක්වා.</string>
+    <string name="settings_trailers_help">\"සජීවීකරණ ඉවත් කරන්න\" හෝ බැටරි சேமிப்பு ක්‍රියාත්මක විට ට්‍රේලර් කිසිවිටෙක තනිවම ආරම්භ නොවේ; ඒ වෙනුවට ට්‍රේලර බොත්තම ඒවා වාදනය කරයි. ඒවා ඔබේ සේවාදායකයෙන් පැමිණේ: මාතෘකාවකට නොමැති නම්, රූපය පවතින ලෙසම පවතී.</string>
 </resources>

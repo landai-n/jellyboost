@@ -141,4 +141,17 @@
     </plurals>
     <string name="detail_missing_requested_season">シーズン%1$dをリクエストしました</string>
     <string name="detail_missing_request_failed">リクエストを送信できませんでした。</string>
+    <string name="detail_trailer_eyebrow">予告編</string>
+    <string name="detail_trailer_play">予告編</string>
+    <string name="detail_trailer_play_description">予告編を音なしで再生</string>
+    <string name="detail_trailer_replay">予告編をもう一度再生</string>
+    <string name="detail_trailer_replay_description">予告編を音なしでもう一度再生</string>
+    <string name="detail_trailer_muted_description">予告編はミュート中、%1$s / %2$s。音をオンにする</string>
+    <string name="detail_trailer_sound_on_description">予告編の音はオン、%1$s / %2$s。音をオフにする</string>
+    <string name="detail_trailer_paused_description">予告編を%1$sで一時停止中。再開する</string>
+    <string name="detail_trailer_pause">予告編を一時停止</string>
+    <string name="detail_trailer_loading">予告編を読み込み中</string>
+    <string name="detail_trailer_notice_playing">予告編を再生中、ミュート</string>
+    <string name="detail_trailer_notice_finished">予告編の再生が終了しました</string>
+    <string name="detail_trailer_notice_failed">予告編を再生できませんでした</string>
 </resources>

@@ -151,4 +151,10 @@
     <string name="settings_languages_offer_subtitles_body">Dar neturite pageidaujamos subtitrų kalbos. Subtitrai prasidės kalba %1$s, jei pavadinimas juos turi.</string>
     <string name="settings_languages_offer_not_now">Ne dabar</string>
     <string name="settings_languages_offer_use">Naudoti %1$s</string>
+    <string name="settings_eyebrow_trailers">Treilerių peržiūros</string>
+    <string name="settings_trailers">Leisti treilerius pavadinimų puslapiuose</string>
+    <string name="settings_trailers_supporting">Be garso, vieną kartą, paveikslėlyje filmo ar serialo puslapio viršuje.</string>
+    <string name="settings_trailers_mobile_data">Taip pat per mobiliuosius duomenis</string>
+    <string name="settings_trailers_mobile_data_supporting">Paprastai 10–20 MB vienam treileriui.</string>
+    <string name="settings_trailers_help">Treileriai niekada nepasileidžia patys, kol įjungta „Pašalinti animacijas“ ar akumuliatoriaus taupymas; vietoj to juos paleidžia mygtukas Treileris. Jie gaunami iš jūsų serverio: jei pavadinimui jo nėra, paveikslėlis lieka toks, koks yra.</string>
 </resources>

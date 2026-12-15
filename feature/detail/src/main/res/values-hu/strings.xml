@@ -150,4 +150,17 @@
     </plurals>
     <string name="detail_missing_requested_season">%1$d. évad kérve</string>
     <string name="detail_missing_request_failed">A kérést nem sikerült elküldeni.</string>
+    <string name="detail_trailer_eyebrow">ELŐZETES</string>
+    <string name="detail_trailer_play">Előzetes</string>
+    <string name="detail_trailer_play_description">Előzetes lejátszása hang nélkül</string>
+    <string name="detail_trailer_replay">Előzetes újralejátszása</string>
+    <string name="detail_trailer_replay_description">Előzetes újralejátszása hang nélkül</string>
+    <string name="detail_trailer_muted_description">Az előzetes némítva, %1$s / %2$s. Hang bekapcsolása</string>
+    <string name="detail_trailer_sound_on_description">Az előzetes hangja bekapcsolva, %1$s / %2$s. Hang kikapcsolása</string>
+    <string name="detail_trailer_paused_description">Az előzetes szüneteltetve %1$s-nál. Folytatás</string>
+    <string name="detail_trailer_pause">Előzetes szüneteltetése</string>
+    <string name="detail_trailer_loading">Előzetes betöltése</string>
+    <string name="detail_trailer_notice_playing">Az előzetes lejátszás alatt, némítva</string>
+    <string name="detail_trailer_notice_finished">Az előzetes véget ért</string>
+    <string name="detail_trailer_notice_failed">Az előzetest nem sikerült lejátszani</string>
 </resources>

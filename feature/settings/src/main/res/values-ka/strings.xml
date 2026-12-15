@@ -141,4 +141,10 @@
     <string name="settings_languages_offer_subtitles_body">ჯერ არ გაქვთ სასურველი სუბტიტრების ენა. სუბტიტრები დაიწყება %1$s ენაზე, თუ სათაურს აქვს.</string>
     <string name="settings_languages_offer_not_now">ახლა არა</string>
     <string name="settings_languages_offer_use">%1$s-ის გამოყენება</string>
+    <string name="settings_eyebrow_trailers">ტრეილერების გადახედვა</string>
+    <string name="settings_trailers">ტრეილერების დაკვრა სათაურების გვერდებზე</string>
+    <string name="settings_trailers_supporting">ხმის გარეშე, ერთხელ, ფილმის ან სერიალის გვერდის ზედა სურათში.</string>
+    <string name="settings_trailers_mobile_data">მობილურ ინტერნეტზეც</string>
+    <string name="settings_trailers_mobile_data_supporting">ჩვეულებრივ 10–20 მბ ტრეილერზე.</string>
+    <string name="settings_trailers_help">ტრეილერები არასდროს იწყება თავისით, სანამ ჩართულია „ანიმაციების მოცილება“ ან ბატარეის დამზოგველი; სანაცვლოდ მათ უკრავს ღილაკი „ტრეილერი“. ისინი თქვენი სერვერიდან მოდის: თუ სათაურისთვის არ აქვს, სურათი უცვლელი რჩება.</string>
 </resources>

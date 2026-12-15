@@ -150,4 +150,17 @@
     </plurals>
     <string name="detail_missing_requested_season">ސީޒަން %1$d އަށް އެދިފައި</string>
     <string name="detail_missing_request_failed">އެދުން ފޮނުވޭކަށް ނުޖެހުނު.</string>
+    <string name="detail_trailer_eyebrow">ޓްރެއިލަރު</string>
+    <string name="detail_trailer_play">ޓްރެއިލަރު</string>
+    <string name="detail_trailer_play_description">ޓްރެއިލަރު އަޑެއް ނެތި ކުޅުއްވާ</string>
+    <string name="detail_trailer_replay">ޓްރެއިލަރު އަލުން ކުޅުއްވާ</string>
+    <string name="detail_trailer_replay_description">ޓްރެއިލަރު އަޑެއް ނެތި އަލުން ކުޅުއްވާ</string>
+    <string name="detail_trailer_muted_description">ޓްރެއިލަރު މިއުޓް، %2$s އިން %1$s. އަޑު ޖައްސަވާ</string>
+    <string name="detail_trailer_sound_on_description">ޓްރެއިލަރުގެ އަޑު ޖެހިފައި، %2$s އިން %1$s. އަޑު ނިއްވާ</string>
+    <string name="detail_trailer_paused_description">ޓްރެއިލަރު %1$s ގައި ހުއްޓާލައިފި. ކުރިއަށްދާ</string>
+    <string name="detail_trailer_pause">ޓްރެއިލަރު ހުއްޓާލާ</string>
+    <string name="detail_trailer_loading">ޓްރެއިލަރު ލޯޑުކުރަނީ</string>
+    <string name="detail_trailer_notice_playing">ޓްރެއިލަރު ޕްލޭވަނީ، މިއުޓް</string>
+    <string name="detail_trailer_notice_finished">ޓްރެއިލަރު ނިމިއްޖެ</string>
+    <string name="detail_trailer_notice_failed">ޓްރެއިލަރު ޕްލޭކުރެވޭކަށް ނެތް</string>
 </resources>

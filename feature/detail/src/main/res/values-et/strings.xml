@@ -150,4 +150,17 @@
     </plurals>
     <string name="detail_missing_requested_season">%1$d. hooaeg taotletud</string>
     <string name="detail_missing_request_failed">Taotlust ei saanud saata.</string>
+    <string name="detail_trailer_eyebrow">TREILER</string>
+    <string name="detail_trailer_play">Treiler</string>
+    <string name="detail_trailer_play_description">Esita treiler ilma heliita</string>
+    <string name="detail_trailer_replay">Esita treiler uuesti</string>
+    <string name="detail_trailer_replay_description">Esita treiler uuesti ilma heliita</string>
+    <string name="detail_trailer_muted_description">Treiler on vaigistatud, %1$s / %2$s. Lülita heli sisse</string>
+    <string name="detail_trailer_sound_on_description">Treileri heli on sees, %1$s / %2$s. Lülita heli välja</string>
+    <string name="detail_trailer_paused_description">Treiler peatatud kohas %1$s. Jätka</string>
+    <string name="detail_trailer_pause">Peata treiler</string>
+    <string name="detail_trailer_loading">Treilerit laaditakse</string>
+    <string name="detail_trailer_notice_playing">Treiler mängib vaigistatult</string>
+    <string name="detail_trailer_notice_finished">Treiler lõppes</string>
+    <string name="detail_trailer_notice_failed">Treilerit ei õnnestunud esitada</string>
 </resources>

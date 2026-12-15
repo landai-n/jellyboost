@@ -138,4 +138,10 @@
     <string name="settings_languages_offer_subtitles_body">Bạn chưa có ngôn ngữ phụ đề ưu tiên. Phụ đề sẽ bắt đầu bằng %1$s nếu tiêu đề có.</string>
     <string name="settings_languages_offer_not_now">Để sau</string>
     <string name="settings_languages_offer_use">Dùng %1$s</string>
+    <string name="settings_eyebrow_trailers">Xem trước đoạn giới thiệu</string>
+    <string name="settings_trailers">Phát đoạn giới thiệu trên trang tiêu đề</string>
+    <string name="settings_trailers_supporting">Không có tiếng, một lần, trong hình ở đầu trang phim hoặc loạt phim.</string>
+    <string name="settings_trailers_mobile_data">Cả khi dùng dữ liệu di động</string>
+    <string name="settings_trailers_mobile_data_supporting">Thường 10 đến 20 MB mỗi đoạn giới thiệu.</string>
+    <string name="settings_trailers_help">Đoạn giới thiệu không bao giờ tự phát khi \"Xóa hoạt ảnh\" hoặc trình tiết kiệm pin đang bật; thay vào đó nút Xem trước sẽ phát chúng. Chúng đến từ máy chủ của bạn: nếu máy chủ không có cho một tiêu đề, hình vẫn giữ nguyên.</string>
 </resources>

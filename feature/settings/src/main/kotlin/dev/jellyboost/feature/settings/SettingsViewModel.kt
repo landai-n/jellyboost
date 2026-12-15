@@ -92,6 +92,8 @@ class SettingsViewModel
                     introSkipMode = prefs.introSkipMode,
                     outroSkipMode = prefs.outroSkipMode,
                     pipOnLeave = prefs.pipOnLeave,
+                    trailerPreviews = prefs.trailerPreviews,
+                    trailerPreviewsOnMobileData = prefs.trailerPreviewsOnMobileData,
                     styledAssSubtitles = prefs.styledAssSubtitles,
                     subtitleTextSize = prefs.subtitleTextSize,
                     subtitleBackground = prefs.subtitleBackground,
@@ -129,6 +131,14 @@ class SettingsViewModel
 
         fun setPipOnLeave(enabled: Boolean) {
             viewModelScope.launch { appPreferences.setPipOnLeave(enabled) }
+        }
+
+        fun setTrailerPreviews(enabled: Boolean) {
+            viewModelScope.launch { appPreferences.setTrailerPreviews(enabled) }
+        }
+
+        fun setTrailerPreviewsOnMobileData(enabled: Boolean) {
+            viewModelScope.launch { appPreferences.setTrailerPreviewsOnMobileData(enabled) }
         }
 
         fun setDownloadOverWifiOnly(enabled: Boolean) {
@@ -283,12 +293,14 @@ class SettingsViewModel
                 appPreferences.downloadQuality,
                 appPreferences.themeMode,
                 appPreferences.dynamicColorEnabled,
-                // The three subtitle preferences fold into one arm for the same reason the block
+                // The subtitle and trailer preferences fold into one arm for the same reason the block
                 // above exists: the outer `combine` is at its five-flow limit.
                 combine(
                     appPreferences.styledAssSubtitles,
                     appPreferences.subtitleTextSize,
                     appPreferences.subtitleBackground,
+                    appPreferences.trailerPreviews,
+                    appPreferences.trailerPreviewsOnMobileData,
                     ::SubtitlePreferences,
                 ),
             ) { rest, quality, themeMode, dynamicColor, subtitles ->
@@ -299,6 +311,8 @@ class SettingsViewModel
                     styledAssSubtitles = subtitles.styledAss,
                     subtitleTextSize = subtitles.textSize,
                     subtitleBackground = subtitles.background,
+                    trailerPreviews = subtitles.trailerPreviews,
+                    trailerPreviewsOnMobileData = subtitles.trailerPreviewsOnMobileData,
                 )
             }
 
@@ -314,6 +328,8 @@ class SettingsViewModel
             val styledAssSubtitles: Boolean = false,
             val subtitleTextSize: SubtitleTextSize = SubtitleTextSize.DEFAULT,
             val subtitleBackground: SubtitleBackground = SubtitleBackground.DEFAULT,
+            val trailerPreviews: Boolean = true,
+            val trailerPreviewsOnMobileData: Boolean = false,
         )
 
         private data class OfferProgress(
@@ -321,11 +337,13 @@ class SettingsViewModel
             val failure: SaveFailure? = null,
         )
 
-        /** The three that share the outer `combine`'s last slot. */
+        /** The five that share the outer `combine`'s last slot. */
         private data class SubtitlePreferences(
             val styledAss: Boolean,
             val textSize: SubtitleTextSize,
             val background: SubtitleBackground,
+            val trailerPreviews: Boolean,
+            val trailerPreviewsOnMobileData: Boolean,
         )
 
         private companion object {

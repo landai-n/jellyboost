@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -197,12 +198,15 @@ private fun PlaybackBody(
         introSkipMode = state.introSkipMode,
         outroSkipMode = state.outroSkipMode,
         pipOnLeave = state.pipOnLeave,
+        trailers = TrailerSwitches(state.trailerPreviews, state.trailerPreviewsOnMobileData),
         styledAssSubtitles = state.styledAssSubtitles,
         subtitleTextSize = state.subtitleTextSize,
         subtitleBackground = state.subtitleBackground,
         onIntroSkipMode = actions.onIntroSkipMode,
         onOutroSkipMode = actions.onOutroSkipMode,
         onPipOnLeave = actions.onPipOnLeave,
+        onTrailerPreviews = actions.onTrailerPreviews,
+        onTrailerPreviewsOnMobileData = actions.onTrailerPreviewsOnMobileData,
         onStyledAssSubtitles = actions.onStyledAssSubtitles,
         onSubtitleTextSize = actions.onSubtitleTextSize,
         onSubtitleBackground = actions.onSubtitleBackground,
@@ -319,12 +323,15 @@ private fun PlaybackPage(
     introSkipMode: SegmentSkipMode,
     outroSkipMode: SegmentSkipMode,
     pipOnLeave: Boolean,
+    trailers: TrailerSwitches,
     styledAssSubtitles: Boolean,
     subtitleTextSize: SubtitleTextSize,
     subtitleBackground: SubtitleBackground,
     onIntroSkipMode: (SegmentSkipMode) -> Unit,
     onOutroSkipMode: (SegmentSkipMode) -> Unit,
     onPipOnLeave: (Boolean) -> Unit,
+    onTrailerPreviews: (Boolean) -> Unit,
+    onTrailerPreviewsOnMobileData: (Boolean) -> Unit,
     onStyledAssSubtitles: (Boolean) -> Unit,
     onSubtitleTextSize: (SubtitleTextSize) -> Unit,
     onSubtitleBackground: (SubtitleBackground) -> Unit,
@@ -349,6 +356,11 @@ private fun PlaybackPage(
             onCheckedChange = onPipOnLeave,
         )
     }
+    TrailerSection(
+        trailers = trailers,
+        onTrailerPreviews = onTrailerPreviews,
+        onTrailerPreviewsOnMobileData = onTrailerPreviewsOnMobileData,
+    )
     SettingsSection(title = stringResource(R.string.settings_eyebrow_subtitles)) {
         SubtitleTextSizeGroup(selected = subtitleTextSize, onSelect = onSubtitleTextSize)
         SettingsRowSeparator()
@@ -361,6 +373,44 @@ private fun PlaybackPage(
             onCheckedChange = onStyledAssSubtitles,
         )
     }
+}
+
+/** The two trailer switches, read together: the second means nothing while the first is off. */
+@Immutable
+internal data class TrailerSwitches(
+    val enabled: Boolean,
+    val onMobileData: Boolean,
+)
+
+/** "Also on mobile data" stays drawn but disabled while trailers are off, so the page does not jump. */
+@Composable
+internal fun TrailerSection(
+    trailers: TrailerSwitches,
+    onTrailerPreviews: (Boolean) -> Unit,
+    onTrailerPreviewsOnMobileData: (Boolean) -> Unit,
+) {
+    SettingsSection(title = stringResource(R.string.settings_eyebrow_trailers)) {
+        SettingsSwitchRow(
+            label = stringResource(R.string.settings_trailers),
+            supportingText = stringResource(R.string.settings_trailers_supporting),
+            checked = trailers.enabled,
+            onCheckedChange = onTrailerPreviews,
+        )
+        SettingsRowSeparator()
+        SettingsSwitchRow(
+            label = stringResource(R.string.settings_trailers_mobile_data),
+            supportingText = stringResource(R.string.settings_trailers_mobile_data_supporting),
+            checked = trailers.onMobileData,
+            onCheckedChange = onTrailerPreviewsOnMobileData,
+            enabled = trailers.enabled,
+        )
+    }
+    Text(
+        text = stringResource(R.string.settings_trailers_help),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = Dimens.SpaceExtraSmall),
+    )
 }
 
 /**

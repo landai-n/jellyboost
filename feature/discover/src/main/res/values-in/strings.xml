@@ -90,4 +90,6 @@
     <string name="discover_request_failed">Permintaan tidak dapat dikirim. Coba lagi nanti.</string>
     <string name="discover_rank">Nomor %1$d di Top 10</string>
     <string name="discover_more_options">Opsi lainnya</string>
+    <string name="discover_trailer">Trailer</string>
+    <string name="discover_trailer_description">Tonton trailer di YouTube, terbuka di luar aplikasi</string>
 </resources>

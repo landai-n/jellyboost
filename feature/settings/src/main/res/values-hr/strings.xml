@@ -148,4 +148,10 @@
     <string name="settings_languages_offer_subtitles_body">Još nemate željeni jezik titlova. Titlovi će se uključivati na jeziku %1$s kada ih naslov ima.</string>
     <string name="settings_languages_offer_not_now">Ne sada</string>
     <string name="settings_languages_offer_use">Koristi %1$s</string>
+    <string name="settings_eyebrow_trailers">Pregledi trailera</string>
+    <string name="settings_trailers">Reproduciraj trailere na stranicama naslova</string>
+    <string name="settings_trailers_supporting">Bez zvuka, jednom, u slici na vrhu stranice filma ili serije.</string>
+    <string name="settings_trailers_mobile_data">I na mobilnim podacima</string>
+    <string name="settings_trailers_mobile_data_supporting">Obično 10 do 20 MB po traileru.</string>
+    <string name="settings_trailers_help">Traileri se nikad ne pokreću sami dok je uključeno „Ukloni animacije” ili štednja baterije; umjesto toga ih reproducira gumb Trailer. Dolaze s vašeg poslužitelja: ako ga za neki naslov nema, slika ostaje kakva jest.</string>
 </resources>

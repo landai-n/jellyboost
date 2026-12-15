@@ -96,4 +96,6 @@
     <string name="discover_request_failed">கோரிக்கையை அனுப்ப முடியவில்லை. பிறகு முயலவும்.</string>
     <string name="discover_rank">முதல் 10 இல் எண் %1$d</string>
     <string name="discover_more_options">மேலும் விருப்பங்கள்</string>
+    <string name="discover_trailer">டிரெய்லர்</string>
+    <string name="discover_trailer_description">YouTube இல் டிரெய்லரைப் பாருங்கள், ஆப்ஸுக்கு வெளியே திறக்கும்</string>
 </resources>

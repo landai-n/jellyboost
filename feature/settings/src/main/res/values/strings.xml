@@ -167,4 +167,10 @@
     <string name="settings_languages_offer_subtitles_body">You have no preferred subtitle language yet. Subtitles will start in %1$s when a title has them.</string>
     <string name="settings_languages_offer_not_now">Not now</string>
     <string name="settings_languages_offer_use">Use %1$s</string>
+    <string name="settings_eyebrow_trailers">Trailer previews</string>
+    <string name="settings_trailers">Play trailers on title pages</string>
+    <string name="settings_trailers_supporting">Muted, once, in the picture at the top of a movie or series page.</string>
+    <string name="settings_trailers_mobile_data">Also on mobile data</string>
+    <string name="settings_trailers_mobile_data_supporting">Usually 10 to 20 MB per trailer.</string>
+    <string name="settings_trailers_help">Trailers never start on their own while Remove animations or battery saver is on; a Trailer button plays them instead. They come from your server: if it has none for a title, the picture stays as it is.</string>
 </resources>

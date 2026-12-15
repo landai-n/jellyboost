@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.jellyboost.core.common.discover.DiscoverDetails
 import dev.jellyboost.core.common.discover.DiscoverItem
@@ -163,6 +165,47 @@ class DiscoverA11yTest {
             ).assertIsOff()
             .assertIsNotEnabled()
         rule.onNodeWithText(rule.activity.getString(R.string.discover_season, 2), substring = true).assertIsOn()
+        checks.assertClean()
+    }
+
+    @Test
+    fun theTrailerButtonIsALabelledButtonThatOpensYouTube() {
+        val opened = mutableListOf<String>()
+        val ui =
+            TitleSheetUi(
+                item = movie(12),
+                loading = false,
+                genres = listOf("Drama"),
+                runtime = null,
+                providers = emptyList(),
+                seasons = emptyList(),
+                canRequest = true,
+                picked = emptySet(),
+                requestPending = false,
+                requested = false,
+                requestError = null,
+                searchPicked = emptySet(),
+                searchPending = false,
+                searchError = null,
+                trailerYouTubeId = "dQw4w9WgXcQ",
+            )
+        rule.setContent {
+            JellyfinTheme {
+                TitleSheetContent(
+                    ui = ui,
+                    actions = SheetActions({}, {}, {}, {}, {}, {}, onTrailer = { opened += it }),
+                    edgeToEdge = true,
+                )
+            }
+        }
+
+        rule
+            .onNodeWithContentDescription(rule.activity.getString(R.string.discover_trailer_description))
+            .assertHasClickAction()
+            .performClick()
+        rule.waitForIdle()
+
+        assertEquals(listOf("dQw4w9WgXcQ"), opened)
         checks.assertClean()
     }
 

@@ -150,4 +150,17 @@
     </plurals>
     <string name="detail_missing_requested_season">فصل %1$d درخواست شد</string>
     <string name="detail_missing_request_failed">ارسال درخواست ممکن نبود.</string>
+    <string name="detail_trailer_eyebrow">تریلر</string>
+    <string name="detail_trailer_play">تریلر</string>
+    <string name="detail_trailer_play_description">پخش تریلر بدون صدا</string>
+    <string name="detail_trailer_replay">پخش دوباره تریلر</string>
+    <string name="detail_trailer_replay_description">پخش دوباره تریلر بدون صدا</string>
+    <string name="detail_trailer_muted_description">تریلر بی‌صدا، %1$s از %2$s. روشن کردن صدا</string>
+    <string name="detail_trailer_sound_on_description">صدای تریلر روشن است، %1$s از %2$s. خاموش کردن صدا</string>
+    <string name="detail_trailer_paused_description">تریلر در %1$s متوقف شد. ادامه</string>
+    <string name="detail_trailer_pause">توقف تریلر</string>
+    <string name="detail_trailer_loading">در حال بارگذاری تریلر</string>
+    <string name="detail_trailer_notice_playing">تریلر در حال پخش است، بی‌صدا</string>
+    <string name="detail_trailer_notice_finished">تریلر تمام شد</string>
+    <string name="detail_trailer_notice_failed">پخش تریلر ممکن نبود</string>
 </resources>

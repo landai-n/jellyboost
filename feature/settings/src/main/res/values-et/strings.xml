@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">Sul pole veel eelistatud subtiitrikeelt. Subtiitrid algavad keeles %1$s, kui pealkirjal need on.</string>
     <string name="settings_languages_offer_not_now">Mitte praegu</string>
     <string name="settings_languages_offer_use">Kasuta keelt %1$s</string>
+    <string name="settings_eyebrow_trailers">Treileri eelvaated</string>
+    <string name="settings_trailers">Esita treilereid pealkirjade lehtedel</string>
+    <string name="settings_trailers_supporting">Ilma heliita, üks kord, filmi- või sarjalehe ülaosa pildis.</string>
+    <string name="settings_trailers_mobile_data">Ka mobiilsidevõrgus</string>
+    <string name="settings_trailers_mobile_data_supporting">Tavaliselt 10 kuni 20 MB treileri kohta.</string>
+    <string name="settings_trailers_help">Treilerid ei käivitu kunagi ise, kui „Eemalda animatsioonid” või akusäästja on sees; selle asemel esitab need nupp Treiler. Need tulevad sinu serverist: kui pealkirjal pole, jääb pilt endiseks.</string>
 </resources>

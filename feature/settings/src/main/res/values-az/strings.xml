@@ -141,4 +141,10 @@
     <string name="settings_languages_offer_subtitles_body">Hələ üstünlük verdiyiniz altyazı dili yoxdur. Başlıqda olduqda altyazılar %1$s dilində başlayacaq.</string>
     <string name="settings_languages_offer_not_now">İndi yox</string>
     <string name="settings_languages_offer_use">%1$s istifadə et</string>
+    <string name="settings_eyebrow_trailers">Treyler önizləmələri</string>
+    <string name="settings_trailers">Başlıq səhifələrində treylerləri oxut</string>
+    <string name="settings_trailers_supporting">Səssiz, bir dəfə, film və ya serial səhifəsinin yuxarısındakı şəkildə.</string>
+    <string name="settings_trailers_mobile_data">Mobil datada da</string>
+    <string name="settings_trailers_mobile_data_supporting">Adətən treyler başına 10-20 MB.</string>
+    <string name="settings_trailers_help">«Animasiyaları sil» və ya batareya qənaəti aktiv olduqda treylerlər heç vaxt özü başlamır; əvəzində Treyler düyməsi onları oxudur. Onlar serverinizdən gəlir: başlıq üçün yoxdursa, şəkil olduğu kimi qalır.</string>
 </resources>

@@ -168,4 +168,17 @@
     </plurals>
     <string name="detail_missing_requested_season">עונה %1$d התבקשה</string>
     <string name="detail_missing_request_failed">לא ניתן היה לשלוח את הבקשה.</string>
+    <string name="detail_trailer_eyebrow">טריילר</string>
+    <string name="detail_trailer_play">טריילר</string>
+    <string name="detail_trailer_play_description">הפעלת הטריילר ללא קול</string>
+    <string name="detail_trailer_replay">הפעלת הטריילר מחדש</string>
+    <string name="detail_trailer_replay_description">הפעלת הטריילר מחדש ללא קול</string>
+    <string name="detail_trailer_muted_description">הטריילר מושתק, %1$s מתוך %2$s. הפעלת צליל</string>
+    <string name="detail_trailer_sound_on_description">צליל הטריילר פועל, %1$s מתוך %2$s. כיבוי הצליל</string>
+    <string name="detail_trailer_paused_description">הטריילר מושהה ב-%1$s. המשך</string>
+    <string name="detail_trailer_pause">השהיית הטריילר</string>
+    <string name="detail_trailer_loading">הטריילר נטען</string>
+    <string name="detail_trailer_notice_playing">הטריילר מתנגן, מושתק</string>
+    <string name="detail_trailer_notice_finished">הטריילר הסתיים</string>
+    <string name="detail_trailer_notice_failed">לא ניתן היה להפעיל את הטריילר</string>
 </resources>

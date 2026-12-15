@@ -90,4 +90,6 @@
     <string name="discover_request_failed">ส่งคำขอไม่ได้ โปรดลองใหม่ภายหลัง</string>
     <string name="discover_rank">อันดับ %1$d ใน 10 อันดับแรก</string>
     <string name="discover_more_options">ตัวเลือกเพิ่มเติม</string>
+    <string name="discover_trailer">ตัวอย่าง</string>
+    <string name="discover_trailer_description">ดูตัวอย่างบน YouTube เปิดนอกแอป</string>
 </resources>

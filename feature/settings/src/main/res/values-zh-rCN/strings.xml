@@ -142,4 +142,10 @@
     <string name="settings_languages_offer_subtitles_body">你还没有设置首选的字幕语言。作品有该语言字幕时将以%1$s开始。</string>
     <string name="settings_languages_offer_not_now">以后再说</string>
     <string name="settings_languages_offer_use">使用%1$s</string>
+    <string name="settings_eyebrow_trailers">预告片预览</string>
+    <string name="settings_trailers">在作品页面播放预告片</string>
+    <string name="settings_trailers_supporting">静音播放一次，位于电影或剧集页面顶部的图片中。</string>
+    <string name="settings_trailers_mobile_data">使用移动数据时也播放</string>
+    <string name="settings_trailers_mobile_data_supporting">每部预告片通常为 10 至 20 MB。</string>
+    <string name="settings_trailers_help">开启“移除动画”或省电模式时，预告片不会自动播放，而是通过“预告片”按钮播放。预告片来自你的服务器：若某作品没有预告片，图片保持原样。</string>
 </resources>

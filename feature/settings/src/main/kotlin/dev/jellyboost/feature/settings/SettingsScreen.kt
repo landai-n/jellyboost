@@ -112,6 +112,8 @@ data class SettingsActions(
     val onSignOut: (Boolean) -> Unit,
     val onAcceptTrackOffer: () -> Unit = {},
     val onDeclineTrackOffer: () -> Unit = {},
+    val onTrailerPreviews: (Boolean) -> Unit = {},
+    val onTrailerPreviewsOnMobileData: (Boolean) -> Unit = {},
 )
 
 /**
@@ -126,6 +128,8 @@ internal fun rememberSettingsActions(viewModel: SettingsViewModel): SettingsActi
             onIntroSkipMode = viewModel::setIntroSkipMode,
             onOutroSkipMode = viewModel::setOutroSkipMode,
             onPipOnLeave = viewModel::setPipOnLeave,
+            onTrailerPreviews = viewModel::setTrailerPreviews,
+            onTrailerPreviewsOnMobileData = viewModel::setTrailerPreviewsOnMobileData,
             onStyledAssSubtitles = viewModel::setStyledAssSubtitles,
             onSubtitleTextSize = viewModel::setSubtitleTextSize,
             onSubtitleBackground = viewModel::setSubtitleBackground,

@@ -150,4 +150,17 @@
     </plurals>
     <string name="detail_missing_requested_season">Сезона %1$d е побарана</string>
     <string name="detail_missing_request_failed">Барањето не можеше да се испрати.</string>
+    <string name="detail_trailer_eyebrow">ТРЕЈЛЕР</string>
+    <string name="detail_trailer_play">Трејлер</string>
+    <string name="detail_trailer_play_description">Пушти го трејлерот без звук</string>
+    <string name="detail_trailer_replay">Повтори го трејлерот</string>
+    <string name="detail_trailer_replay_description">Повтори го трејлерот без звук</string>
+    <string name="detail_trailer_muted_description">Трејлер без звук, %1$s од %2$s. Вклучи звук</string>
+    <string name="detail_trailer_sound_on_description">Звукот на трејлерот е вклучен, %1$s од %2$s. Исклучи звук</string>
+    <string name="detail_trailer_paused_description">Трејлерот е паузиран на %1$s. Продолжи</string>
+    <string name="detail_trailer_pause">Паузирај го трејлерот</string>
+    <string name="detail_trailer_loading">Се вчитува трејлерот</string>
+    <string name="detail_trailer_notice_playing">Трејлерот се пушта без звук</string>
+    <string name="detail_trailer_notice_finished">Трејлерот заврши</string>
+    <string name="detail_trailer_notice_failed">Трејлерот не можеше да се пушти</string>
 </resources>

@@ -96,4 +96,6 @@
     <string name="discover_request_failed">އެދުން ފޮނުވޭގޮތެއް ނުވި. ފަހުން އަލުން މަސައްކަތްކުރޭ.</string>
     <string name="discover_rank">ޓޮޕް 10 ގައި %1$d ވަނަ</string>
     <string name="discover_more_options">އިތުރު އޮޕްޝަންތައް</string>
+    <string name="discover_trailer">ޓްރެއިލަރު</string>
+    <string name="discover_trailer_description">YouTube ގައި ޓްރެއިލަރު ބަލާ، އެޕުން ބޭރުގައި ހުޅުވޭ</string>
 </resources>

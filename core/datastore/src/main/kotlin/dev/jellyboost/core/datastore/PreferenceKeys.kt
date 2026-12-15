@@ -26,6 +26,8 @@ object PreferenceKeys {
     const val SEGMENT_SKIP_INTRO = "segment_skip_intro"
     const val SEGMENT_SKIP_OUTRO = "segment_skip_outro"
     const val PIP_ON_LEAVE = "pip_on_leave"
+    const val TRAILER_PREVIEWS = "trailer_previews"
+    const val TRAILER_PREVIEWS_MOBILE_DATA = "trailer_previews_mobile_data"
 
     const val THEME_MODE = "theme_mode"
     const val DYNAMIC_COLOR_ENABLED = "dynamic_color_enabled"

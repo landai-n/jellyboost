@@ -141,4 +141,10 @@
     <string name="settings_languages_offer_subtitles_body">Oraindik ez duzu lehentasunezko azpitituluen hizkuntzarik. Azpitituluak %1$s hizkuntzan hasiko dira, izenburuak baditu.</string>
     <string name="settings_languages_offer_not_now">Orain ez</string>
     <string name="settings_languages_offer_use">Erabili %1$s</string>
+    <string name="settings_eyebrow_trailers">Trailerren aurrebistak</string>
+    <string name="settings_trailers">Erreproduzitu trailerrak izenburuen orrietan</string>
+    <string name="settings_trailers_supporting">Soinurik gabe, behin, pelikula edo serie orriaren goiko irudian.</string>
+    <string name="settings_trailers_mobile_data">Datu mugikorrekin ere</string>
+    <string name="settings_trailers_mobile_data_supporting">Normalean 10-20 MB trailer bakoitzeko.</string>
+    <string name="settings_trailers_help">Trailerrak ez dira inoiz berez hasten \"Kendu animazioak\" edo bateria-aurrezlea aktibo dagoen bitartean; Trailerra botoiak erreproduzitzen ditu horren ordez. Zure zerbitzaritik datoz: izenburu batentzat ez badu, irudia dagoen bezala geratzen da.</string>
 </resources>

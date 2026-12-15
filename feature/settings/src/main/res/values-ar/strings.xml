@@ -157,4 +157,10 @@
     <string name="settings_languages_offer_subtitles_body">ليس لديك لغة ترجمة مفضلة بعد. ستبدأ الترجمة بلغة %1$s عندما تتوفر للعنوان.</string>
     <string name="settings_languages_offer_not_now">ليس الآن</string>
     <string name="settings_languages_offer_use">استخدام %1$s</string>
+    <string name="settings_eyebrow_trailers">معاينات الإعلانات التشويقية</string>
+    <string name="settings_trailers">تشغيل الإعلانات التشويقية في صفحات العناوين</string>
+    <string name="settings_trailers_supporting">بدون صوت، مرة واحدة، في الصورة أعلى صفحة الفيلم أو المسلسل.</string>
+    <string name="settings_trailers_mobile_data">وعلى بيانات الجوال أيضًا</string>
+    <string name="settings_trailers_mobile_data_supporting">عادةً من 10 إلى 20 ميغابايت لكل إعلان.</string>
+    <string name="settings_trailers_help">لا تبدأ الإعلانات التشويقية من تلقاء نفسها أثناء تفعيل «إزالة الحركات» أو توفير شحن البطارية؛ بل يشغّلها زر الإعلان التشويقي. تأتي من خادمك: إذا لم يكن لديه واحد لعنوان ما، تبقى الصورة كما هي.</string>
 </resources>

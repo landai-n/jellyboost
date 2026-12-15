@@ -108,4 +108,6 @@
     <string name="discover_request_failed">Žiadosť sa nepodarilo odoslať. Skúste to neskôr.</string>
     <string name="discover_rank">Číslo %1$d v Top 10</string>
     <string name="discover_more_options">Ďalšie možnosti</string>
+    <string name="discover_trailer">Ukážka</string>
+    <string name="discover_trailer_description">Pozrieť ukážku na YouTube, otvorí sa mimo aplikácie</string>
 </resources>

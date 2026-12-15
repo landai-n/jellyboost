@@ -96,4 +96,6 @@
     <string name="discover_request_failed">Хүсэлтийг илгээж чадсангүй. Дараа дахин оролдоно уу.</string>
     <string name="discover_rank">Топ 10-ын %1$d дугаар</string>
     <string name="discover_more_options">Бусад сонголтууд</string>
+    <string name="discover_trailer">Трейлер</string>
+    <string name="discover_trailer_description">YouTube дээр трейлер үзэх, аппаас гадуур нээгдэнэ</string>
 </resources>

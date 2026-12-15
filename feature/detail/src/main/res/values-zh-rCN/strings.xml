@@ -141,4 +141,17 @@
     </plurals>
     <string name="detail_missing_requested_season">已请求第%1$d季</string>
     <string name="detail_missing_request_failed">无法发送请求。</string>
+    <string name="detail_trailer_eyebrow">预告片</string>
+    <string name="detail_trailer_play">预告片</string>
+    <string name="detail_trailer_play_description">静音播放预告片</string>
+    <string name="detail_trailer_replay">重播预告片</string>
+    <string name="detail_trailer_replay_description">静音重播预告片</string>
+    <string name="detail_trailer_muted_description">预告片已静音，%1$s / %2$s。开启声音</string>
+    <string name="detail_trailer_sound_on_description">预告片声音已开启，%1$s / %2$s。关闭声音</string>
+    <string name="detail_trailer_paused_description">预告片已在 %1$s 暂停。继续</string>
+    <string name="detail_trailer_pause">暂停预告片</string>
+    <string name="detail_trailer_loading">正在加载预告片</string>
+    <string name="detail_trailer_notice_playing">正在播放预告片，已静音</string>
+    <string name="detail_trailer_notice_finished">预告片播放完毕</string>
+    <string name="detail_trailer_notice_failed">无法播放预告片</string>
 </resources>

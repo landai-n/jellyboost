@@ -90,4 +90,6 @@
     <string name="discover_request_failed">リクエストを送信できませんでした。後でもう一度お試しください。</string>
     <string name="discover_rank">トップ10の%1$d位</string>
     <string name="discover_more_options">その他のオプション</string>
+    <string name="discover_trailer">予告編</string>
+    <string name="discover_trailer_description">YouTubeで予告編を見る（アプリの外で開きます）</string>
 </resources>

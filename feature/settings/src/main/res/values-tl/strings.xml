@@ -141,4 +141,10 @@
     <string name="settings_languages_offer_subtitles_body">Wala ka pang gustong wika ng subtitle. Magsisimula ang mga subtitle sa %1$s kapag mayroon ang pamagat.</string>
     <string name="settings_languages_offer_not_now">Huwag muna</string>
     <string name="settings_languages_offer_use">Gamitin ang %1$s</string>
+    <string name="settings_eyebrow_trailers">Mga preview ng trailer</string>
+    <string name="settings_trailers">I-play ang mga trailer sa mga pahina ng pamagat</string>
+    <string name="settings_trailers_supporting">Naka-mute, isang beses, sa larawan sa itaas ng pahina ng pelikula o serye.</string>
+    <string name="settings_trailers_mobile_data">Pati sa mobile data</string>
+    <string name="settings_trailers_mobile_data_supporting">Karaniwang 10 hanggang 20 MB bawat trailer.</string>
+    <string name="settings_trailers_help">Hindi kailanman kusang magsisimula ang mga trailer kapag naka-on ang Alisin ang mga animation o battery saver; ang button na Trailer ang magpa-play sa kanila. Galing sila sa iyong server: kung wala ito para sa isang pamagat, mananatili ang larawan.</string>
 </resources>

@@ -148,4 +148,10 @@
     <string name="settings_languages_offer_subtitles_body">Jums vēl nav izvēlēta subtitru valoda. Subtitri sāksies valodā %1$s, ja nosaukumam tie ir.</string>
     <string name="settings_languages_offer_not_now">Ne tagad</string>
     <string name="settings_languages_offer_use">Izmantot %1$s</string>
+    <string name="settings_eyebrow_trailers">Treileru priekšskatījumi</string>
+    <string name="settings_trailers">Atskaņot treilerus nosaukumu lapās</string>
+    <string name="settings_trailers_supporting">Bez skaņas, vienreiz, attēlā filmas vai seriāla lapas augšdaļā.</string>
+    <string name="settings_trailers_mobile_data">Arī mobilajos datos</string>
+    <string name="settings_trailers_mobile_data_supporting">Parasti 10 līdz 20 MB uz treileri.</string>
+    <string name="settings_trailers_help">Treileri nekad nesākas paši, kamēr ieslēgta opcija “Noņemt animācijas” vai akumulatora taupīšana; tā vietā tos atskaņo poga Treileris. Tie nāk no jūsu servera: ja nosaukumam tāda nav, attēls paliek nemainīts.</string>
 </resources>

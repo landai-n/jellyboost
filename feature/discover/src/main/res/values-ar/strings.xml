@@ -120,4 +120,6 @@
     <string name="discover_request_failed">تعذّر إرسال الطلب. حاول لاحقًا.</string>
     <string name="discover_rank">المرتبة %1$d في قائمة أفضل 10</string>
     <string name="discover_more_options">مزيد من الخيارات</string>
+    <string name="discover_trailer">الإعلان التشويقي</string>
+    <string name="discover_trailer_description">مشاهدة الإعلان التشويقي على YouTube، يفتح خارج التطبيق</string>
 </resources>

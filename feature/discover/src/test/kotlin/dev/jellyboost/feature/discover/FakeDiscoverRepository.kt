@@ -89,6 +89,18 @@ internal class FakeDiscoverRepository : DiscoverRepository {
         return detailsAnswer(type, tmdbId)
     }
 
+    /** `{}` by default: no trailer. */
+    var trailerAnswer: suspend (DiscoverMediaType, Int) -> AppResult<String?> =
+        { _, _ -> AppResult.Success(null) }
+
+    override suspend fun trailer(
+        type: DiscoverMediaType,
+        tmdbId: Int,
+    ): AppResult<String?> {
+        calls += "trailer(${type.wire},$tmdbId)"
+        return trailerAnswer(type, tmdbId)
+    }
+
     override suspend fun recommendations(
         type: DiscoverMediaType?,
         owned: Boolean,

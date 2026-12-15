@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">మీకు ఇంకా ప్రాధాన్య ఉపశీర్షిక భాష లేదు. శీర్షికలో ఉంటే ఉపశీర్షికలు %1$s భాషలో ప్రారంభమవుతాయి.</string>
     <string name="settings_languages_offer_not_now">ఇప్పుడు కాదు</string>
     <string name="settings_languages_offer_use">%1$s ని ఉపయోగించండి</string>
+    <string name="settings_eyebrow_trailers">ట్రైలర్ ప్రివ్యూలు</string>
+    <string name="settings_trailers">శీర్షిక పేజీలలో ట్రైలర్‌లను ప్లే చేయండి</string>
+    <string name="settings_trailers_supporting">శబ్దం లేకుండా, ఒక్కసారి, సినిమా లేదా సిరీస్ పేజీ పైభాగంలోని చిత్రంలో.</string>
+    <string name="settings_trailers_mobile_data">మొబైల్ డేటాలో కూడా</string>
+    <string name="settings_trailers_mobile_data_supporting">సాధారణంగా ఒక్కో ట్రైలర్‌కు 10 నుండి 20 MB.</string>
+    <string name="settings_trailers_help">\"యానిమేషన్లను తీసివేయండి\" లేదా బ్యాటరీ సేవర్ ఆన్‌లో ఉన్నప్పుడు ట్రైలర్‌లు ఎప్పుడూ వాటంతట అవే ప్రారంభం కావు; బదులుగా ట్రైలర్ బటన్ వాటిని ప్లే చేస్తుంది. అవి మీ సర్వర్ నుండి వస్తాయి: ఒక శీర్షికకు లేకపోతే, చిత్రం అలాగే ఉంటుంది.</string>
 </resources>

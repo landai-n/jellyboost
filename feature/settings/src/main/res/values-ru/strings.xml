@@ -151,4 +151,10 @@
     <string name="settings_languages_offer_subtitles_body">У вас пока нет предпочитаемого языка субтитров. Субтитры будут включаться на языке %1$s, если они есть у названия.</string>
     <string name="settings_languages_offer_not_now">Не сейчас</string>
     <string name="settings_languages_offer_use">Использовать %1$s</string>
+    <string name="settings_eyebrow_trailers">Превью трейлеров</string>
+    <string name="settings_trailers">Воспроизводить трейлеры на страницах фильмов и сериалов</string>
+    <string name="settings_trailers_supporting">Без звука, один раз, в картинке вверху страницы фильма или сериала.</string>
+    <string name="settings_trailers_mobile_data">Также по мобильной сети</string>
+    <string name="settings_trailers_mobile_data_supporting">Обычно 10–20 МБ на трейлер.</string>
+    <string name="settings_trailers_help">Трейлеры никогда не запускаются сами, пока включено «Удаление анимации» или режим экономии заряда; вместо этого их запускает кнопка «Трейлер». Они берутся с вашего сервера: если для названия их нет, картинка остаётся как есть.</string>
 </resources>

@@ -136,4 +136,17 @@
     </plurals>
     <string name="detail_missing_requested_season">Musim %1$d diminta</string>
     <string name="detail_missing_request_failed">Permintaan tidak dapat dikirim.</string>
+    <string name="detail_trailer_eyebrow">TRAILER</string>
+    <string name="detail_trailer_play">Trailer</string>
+    <string name="detail_trailer_play_description">Putar trailer tanpa suara</string>
+    <string name="detail_trailer_replay">Putar ulang trailer</string>
+    <string name="detail_trailer_replay_description">Putar ulang trailer tanpa suara</string>
+    <string name="detail_trailer_muted_description">Trailer dibisukan, %1$s dari %2$s. Nyalakan suara</string>
+    <string name="detail_trailer_sound_on_description">Suara trailer menyala, %1$s dari %2$s. Matikan suara</string>
+    <string name="detail_trailer_paused_description">Trailer dijeda di %1$s. Lanjutkan</string>
+    <string name="detail_trailer_pause">Jeda trailer</string>
+    <string name="detail_trailer_loading">Memuat trailer</string>
+    <string name="detail_trailer_notice_playing">Trailer diputar, dibisukan</string>
+    <string name="detail_trailer_notice_finished">Trailer selesai</string>
+    <string name="detail_trailer_notice_failed">Trailer tidak dapat diputar</string>
 </resources>

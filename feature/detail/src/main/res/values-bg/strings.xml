@@ -150,4 +150,17 @@
     </plurals>
     <string name="detail_missing_requested_season">Сезон %1$d е заявен</string>
     <string name="detail_missing_request_failed">Заявката не можа да бъде изпратена.</string>
+    <string name="detail_trailer_eyebrow">ТРЕЙЛЪР</string>
+    <string name="detail_trailer_play">Трейлър</string>
+    <string name="detail_trailer_play_description">Пусни трейлъра без звук</string>
+    <string name="detail_trailer_replay">Пусни трейлъра отново</string>
+    <string name="detail_trailer_replay_description">Пусни трейлъра отново без звук</string>
+    <string name="detail_trailer_muted_description">Трейлър без звук, %1$s от %2$s. Включи звука</string>
+    <string name="detail_trailer_sound_on_description">Звукът на трейлъра е включен, %1$s от %2$s. Изключи звука</string>
+    <string name="detail_trailer_paused_description">Трейлърът е на пауза при %1$s. Продължи</string>
+    <string name="detail_trailer_pause">Паузирай трейлъра</string>
+    <string name="detail_trailer_loading">Трейлърът се зарежда</string>
+    <string name="detail_trailer_notice_playing">Трейлърът се възпроизвежда без звук</string>
+    <string name="detail_trailer_notice_finished">Трейлърът приключи</string>
+    <string name="detail_trailer_notice_failed">Трейлърът не можа да се възпроизведе</string>
 </resources>

@@ -1,5 +1,8 @@
 package dev.jellyboost.player.session
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
@@ -26,10 +29,19 @@ class PlaybackHandover
     constructor() {
         private val mutex = Mutex()
 
-        private var owner: PlaybackKind? = null
+        private val ownerState = MutableStateFlow<PlaybackKind?>(null)
+
+        private var owner: PlaybackKind?
+            get() = ownerState.value
+            set(value) {
+                ownerState.value = value
+            }
         private var relinquish: (suspend () -> Unit)? = null
 
         val currentOwner: PlaybackKind? get() = owner
+
+        /** [currentOwner], observed. */
+        val owners: StateFlow<PlaybackKind?> = ownerState.asStateFlow()
 
         /**
          * Returns only after the previous owner has finished letting go.

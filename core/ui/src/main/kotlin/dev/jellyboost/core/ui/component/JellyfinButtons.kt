@@ -209,6 +209,7 @@ fun GhostPillButton(
     leadingIconTint: Color? = null,
     stateDescription: String? = null,
     contentDescription: String? = null,
+    trailingIcon: ImageVector? = null,
 ) {
     PillFrame(
         onClick = onClick,
@@ -229,6 +230,7 @@ fun GhostPillButton(
             loading = loading,
             progress = progress,
             leadingIconTint = leadingIconTint,
+            trailingIcon = trailingIcon,
         )
     }
 }
@@ -344,6 +346,7 @@ private fun PillContent(
     loading: Boolean = false,
     progress: Float? = null,
     leadingIconTint: Color? = null,
+    trailingIcon: ImageVector? = null,
 ) {
     val iconSize = if (small) PillIconSizeSmall else PillIconSize
     when {
@@ -376,6 +379,9 @@ private fun PillContent(
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
+    trailingIcon?.let {
+        Icon(imageVector = it, contentDescription = null, modifier = Modifier.size(iconSize))
+    }
 }
 
 @Preview(name = "Pill buttons", showBackground = true, backgroundColor = 0xFF101010, widthDp = 420)

@@ -150,4 +150,17 @@
     </plurals>
     <string name="detail_missing_requested_season">సీజన్ %1$d అభ్యర్థించబడింది</string>
     <string name="detail_missing_request_failed">అభ్యర్థనను పంపలేకపోయాము.</string>
+    <string name="detail_trailer_eyebrow">ట్రైలర్</string>
+    <string name="detail_trailer_play">ట్రైలర్</string>
+    <string name="detail_trailer_play_description">ట్రైలర్‌ను శబ్దం లేకుండా ప్లే చేయండి</string>
+    <string name="detail_trailer_replay">ట్రైలర్‌ను మళ్లీ ప్లే చేయండి</string>
+    <string name="detail_trailer_replay_description">ట్రైలర్‌ను శబ్దం లేకుండా మళ్లీ ప్లే చేయండి</string>
+    <string name="detail_trailer_muted_description">ట్రైలర్ మ్యూట్‌లో ఉంది, %2$s లో %1$s. శబ్దం ఆన్ చేయండి</string>
+    <string name="detail_trailer_sound_on_description">ట్రైలర్ శబ్దం ఆన్‌లో ఉంది, %2$s లో %1$s. శబ్దం ఆఫ్ చేయండి</string>
+    <string name="detail_trailer_paused_description">ట్రైలర్ %1$s వద్ద పాజ్ అయింది. కొనసాగించండి</string>
+    <string name="detail_trailer_pause">ట్రైలర్‌ను పాజ్ చేయండి</string>
+    <string name="detail_trailer_loading">ట్రైలర్ లోడ్ అవుతోంది</string>
+    <string name="detail_trailer_notice_playing">ట్రైలర్ ప్లే అవుతోంది, మ్యూట్‌లో ఉంది</string>
+    <string name="detail_trailer_notice_finished">ట్రైలర్ ముగిసింది</string>
+    <string name="detail_trailer_notice_failed">ట్రైలర్ ప్లే కాలేదు</string>
 </resources>

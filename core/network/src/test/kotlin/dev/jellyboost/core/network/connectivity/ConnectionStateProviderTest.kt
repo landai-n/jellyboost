@@ -81,6 +81,14 @@ class ConnectionStateProviderTest {
 
             override suspend fun setPipOnLeave(enabled: Boolean) = Unit
 
+            override val trailerPreviews: Flow<Boolean> = MutableStateFlow(true)
+
+            override suspend fun setTrailerPreviews(enabled: Boolean) = Unit
+
+            override val trailerPreviewsOnMobileData: Flow<Boolean> = MutableStateFlow(false)
+
+            override suspend fun setTrailerPreviewsOnMobileData(enabled: Boolean) = Unit
+
             override val themeMode: Flow<ThemeMode> = MutableStateFlow(ThemeMode.SYSTEM)
 
             override suspend fun setThemeMode(mode: ThemeMode) = Unit

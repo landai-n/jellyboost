@@ -287,6 +287,37 @@ internal class JellyboostApi
                 JellyboostDiscoverDetailsDto.serializer(),
             )
 
+        /** A title TMDB knows no trailer for answers `{}`, not 404. */
+        suspend fun discoverTrailer(
+            identity: SessionIdentity,
+            type: String,
+            tmdbId: Int,
+        ): AppResult<JellyboostDiscoverTrailerDto> =
+            send(
+                identity,
+                { "$DISCOVER/Trailer/${mediaTypeSegment(type)}/$tmdbId" },
+                body = null,
+                JellyboostDiscoverTrailerDto.serializer(),
+            )
+
+        /**
+         * One `HEAD` for a movie's or a series' stored trailer: 200 or 206 answers the URL it plays from, which
+         * carries no credential (the player's client sends the session's header). 404 is no trailer stored for the
+         * person's language, or an item they cannot see.
+         */
+        suspend fun trailer(
+            identity: SessionIdentity,
+            itemId: String,
+        ): AppResult<String> =
+            runCatchingApi {
+                val request =
+                    request(identity, { "$TRAILERS/${idSegment(itemId)}" }, body = null, Method.HEAD, emptyMap())
+                val answer = client.newCall(request).await()
+                if (apiClientProvider.sessionIdentity != identity) throw SessionChangedException()
+                if (answer.code !in HTTP_SUCCESS) throw parseJellyboostError(answer.code, answer.body)
+                request.url.toString()
+            }
+
         /** [type] `movie`, `tv` or `all`; [owned] titles of the library rather than titles not in it. One page. */
         suspend fun discoverRecommendations(
             identity: SessionIdentity,
@@ -375,11 +406,12 @@ internal class JellyboostApi
                 Method.GET -> Unit
                 Method.POST -> builder.post((body ?: EMPTY_BODY).toRequestBody(JSON))
                 Method.DELETE -> builder.delete()
+                Method.HEAD -> builder.head()
             }
             return builder.build()
         }
 
-        private enum class Method { GET, POST, DELETE }
+        private enum class Method { GET, POST, DELETE, HEAD }
 
         private companion object {
             /** What jellyfin-web sends: the server's `CamelCaseJsonProfileFormatter` keys on the profile. */
@@ -388,6 +420,7 @@ internal class JellyboostApi
             const val RELEASES = "/Jellyboost/Releases"
             const val MISSING = "/Jellyboost/Discover/Missing"
             const val DISCOVER = "/Jellyboost/Discover"
+            const val TRAILERS = "/Jellyboost/Trailers"
             const val EMPTY_BODY = ""
             val JSON = "application/json".toMediaType()
             val HTTP_SUCCESS = 200..299

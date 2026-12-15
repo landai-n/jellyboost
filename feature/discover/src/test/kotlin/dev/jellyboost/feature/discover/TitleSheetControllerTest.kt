@@ -101,6 +101,68 @@ class TitleSheetControllerTest {
         }
 
     @Test
+    fun `a trailer the server knows shows the Trailer button, asked with the details`() =
+        runTest {
+            repository.trailerAnswer = { _, _ -> AppResult.Success("zrHUXEctQTc") }
+            val rig = rig()
+
+            rig.sheet.open(Fixtures.movie(1))
+            runCurrent()
+
+            rig.sheet.ui.value
+                .shouldNotBeNull()
+                .trailerYouTubeId shouldBe "zrHUXEctQTc"
+            repository.calls shouldContain "trailer(movie,1)"
+            repository.calls shouldContain "details(movie,1)"
+        }
+
+    @Test
+    fun `no trailer ({}) or a failure leaves the sheet without the button`() =
+        runTest {
+            val rig = rig()
+            rig.sheet.open(Fixtures.movie(1))
+            runCurrent()
+            rig.sheet.ui.value
+                .shouldNotBeNull()
+                .trailerYouTubeId
+                .shouldBeNull()
+
+            repository.trailerAnswer = { _, _ -> AppResult.Failure(AppError.Network()) }
+            rig.sheet.open(Fixtures.series(2))
+            runCurrent()
+            rig.sheet.ui.value
+                .shouldNotBeNull()
+                .trailerYouTubeId
+                .shouldBeNull()
+        }
+
+    @Test
+    fun `a trailer answer for a title no longer open is dropped`() =
+        runTest {
+            val answer = CompletableDeferred<Unit>()
+            repository.trailerAnswer = { _, tmdbId ->
+                if (tmdbId == 1) answer.await()
+                AppResult.Success("id-of-$tmdbId")
+            }
+            val rig = rig()
+            rig.sheet.open(Fixtures.movie(1))
+            runCurrent()
+            rig.sheet.open(Fixtures.series(2))
+            runCurrent()
+            answer.complete(Unit)
+            runCurrent()
+
+            rig.sheet.ui.value
+                .shouldNotBeNull()
+                .trailerYouTubeId shouldBe "id-of-2"
+        }
+
+    @Test
+    fun `the watch URL is YouTube's, carrying the video id only`() {
+        youTubeWatchUrl("zrHUXEctQTc") shouldBe "https://www.youtube.com/watch?v=zrHUXEctQTc"
+    }
+
+    @Test
     fun `details that fail leave the card's data, not an error`() =
         runTest {
             repository.detailsAnswer = { _, _ -> AppResult.Failure(AppError.Server(502)) }

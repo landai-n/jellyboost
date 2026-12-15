@@ -151,4 +151,10 @@
     <string name="settings_languages_offer_subtitles_body">Še nimate želenega jezika podnapisov. Podnapisi se bodo vklopili v jeziku %1$s, če jih naslov ima.</string>
     <string name="settings_languages_offer_not_now">Ne zdaj</string>
     <string name="settings_languages_offer_use">Uporabi %1$s</string>
+    <string name="settings_eyebrow_trailers">Predogledi napovednikov</string>
+    <string name="settings_trailers">Predvajaj napovednike na straneh naslovov</string>
+    <string name="settings_trailers_supporting">Brez zvoka, enkrat, v sliki na vrhu strani filma ali serije.</string>
+    <string name="settings_trailers_mobile_data">Tudi prek mobilnih podatkov</string>
+    <string name="settings_trailers_mobile_data_supporting">Običajno 10 do 20 MB na napovednik.</string>
+    <string name="settings_trailers_help">Napovedniki se nikoli ne zaženejo sami, dokler je vklopljeno »Odstrani animacije« ali varčevanje z baterijo; namesto tega jih predvaja gumb Napovednik. Prihajajo z vašega strežnika: če ga za naslov nima, slika ostane takšna, kot je.</string>
 </resources>

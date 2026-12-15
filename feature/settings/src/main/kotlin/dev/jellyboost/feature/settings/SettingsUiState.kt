@@ -17,6 +17,9 @@ data class SettingsUiState(
     val introSkipMode: SegmentSkipMode = SegmentSkipMode.SHOW_BUTTON,
     val outroSkipMode: SegmentSkipMode = SegmentSkipMode.SHOW_BUTTON,
     val pipOnLeave: Boolean = true,
+    val trailerPreviews: Boolean = true,
+    /** Means nothing while [trailerPreviews] is off, when its switch is drawn disabled. */
+    val trailerPreviewsOnMobileData: Boolean = false,
     /** Read when the player is built, so the switch describes the *next* video, not the one playing. */
     val styledAssSubtitles: Boolean = false,
     val subtitleTextSize: SubtitleTextSize = SubtitleTextSize.DEFAULT,

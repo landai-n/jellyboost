@@ -151,4 +151,10 @@
     <string name="settings_languages_offer_subtitles_body">עדיין אין לך שפת כתוביות מועדפת. כתוביות יתחילו ב%1$s כשהן זמינות בכותר.</string>
     <string name="settings_languages_offer_not_now">לא עכשיו</string>
     <string name="settings_languages_offer_use">שימוש ב%1$s</string>
+    <string name="settings_eyebrow_trailers">תצוגות מקדימות של טריילרים</string>
+    <string name="settings_trailers">הפעלת טריילרים בדפי כותרים</string>
+    <string name="settings_trailers_supporting">ללא קול, פעם אחת, בתמונה בראש דף סרט או סדרה.</string>
+    <string name="settings_trailers_mobile_data">גם בנתונים סלולריים</string>
+    <string name="settings_trailers_mobile_data_supporting">בדרך כלל 10 עד 20 מ\"ב לטריילר.</string>
+    <string name="settings_trailers_help">טריילרים אף פעם לא מתחילים מעצמם כשהאפשרות \"הסרת אנימציות\" או חיסכון בסוללה פעילים; במקומם כפתור טריילר מפעיל אותם. הם מגיעים מהשרת שלך: אם אין לו טריילר לכותר, התמונה נשארת כפי שהיא.</string>
 </resources>

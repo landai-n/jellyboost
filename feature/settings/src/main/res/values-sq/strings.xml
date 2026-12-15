@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">Nuk keni ende gjuhë të preferuar titrash. Titrat do të fillojnë në %1$s kur një titull i ka.</string>
     <string name="settings_languages_offer_not_now">Jo tani</string>
     <string name="settings_languages_offer_use">Përdor %1$s</string>
+    <string name="settings_eyebrow_trailers">Pamje paraprake të trajlerëve</string>
+    <string name="settings_trailers">Luaj trajlerët në faqet e titujve</string>
+    <string name="settings_trailers_supporting">Pa zë, një herë, në figurën në krye të faqes së filmit ose serialit.</string>
+    <string name="settings_trailers_mobile_data">Edhe me të dhëna celulare</string>
+    <string name="settings_trailers_mobile_data_supporting">Zakonisht 10 deri në 20 MB për trajler.</string>
+    <string name="settings_trailers_help">Trajlerët nuk nisin kurrë vetë ndërsa «Hiq animacionet» ose kursyesi i baterisë është i aktivizuar; në vend të kësaj i luan butoni Trajler. Vijnë nga serveri yt: nëse nuk ka për një titull, figura mbetet siç është.</string>
 </resources>

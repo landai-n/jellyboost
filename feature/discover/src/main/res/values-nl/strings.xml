@@ -96,4 +96,6 @@
     <string name="discover_request_failed">De aanvraag kon niet worden verzonden. Probeer het later opnieuw.</string>
     <string name="discover_rank">Nummer %1$d in de Top 10</string>
     <string name="discover_more_options">Meer opties</string>
+    <string name="discover_trailer">Trailer</string>
+    <string name="discover_trailer_description">Bekijk de trailer op YouTube, opent buiten de app</string>
 </resources>

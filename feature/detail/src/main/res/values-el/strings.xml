@@ -150,4 +150,17 @@
     </plurals>
     <string name="detail_missing_requested_season">Ζητήθηκε η σεζόν %1$d</string>
     <string name="detail_missing_request_failed">Δεν ήταν δυνατή η αποστολή του αιτήματος.</string>
+    <string name="detail_trailer_eyebrow">ΤΡΕΪΛΕΡ</string>
+    <string name="detail_trailer_play">Τρέιλερ</string>
+    <string name="detail_trailer_play_description">Αναπαραγωγή του τρέιλερ χωρίς ήχο</string>
+    <string name="detail_trailer_replay">Επανάληψη τρέιλερ</string>
+    <string name="detail_trailer_replay_description">Επανάληψη του τρέιλερ χωρίς ήχο</string>
+    <string name="detail_trailer_muted_description">Τρέιλερ χωρίς ήχο, %1$s από %2$s. Ενεργοποίηση ήχου</string>
+    <string name="detail_trailer_sound_on_description">Ήχος τρέιλερ ενεργός, %1$s από %2$s. Απενεργοποίηση ήχου</string>
+    <string name="detail_trailer_paused_description">Τρέιλερ σε παύση στο %1$s. Συνέχεια</string>
+    <string name="detail_trailer_pause">Παύση του τρέιλερ</string>
+    <string name="detail_trailer_loading">Φόρτωση τρέιλερ</string>
+    <string name="detail_trailer_notice_playing">Το τρέιλερ παίζει χωρίς ήχο</string>
+    <string name="detail_trailer_notice_finished">Το τρέιλερ τελείωσε</string>
+    <string name="detail_trailer_notice_failed">Δεν ήταν δυνατή η αναπαραγωγή του τρέιλερ</string>
 </resources>

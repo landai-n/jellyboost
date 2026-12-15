@@ -108,4 +108,6 @@
     <string name="discover_request_failed">Не ўдалося адправіць запыт. Паспрабуйце пазней.</string>
     <string name="discover_rank">Месца %1$d ў Топ-10</string>
     <string name="discover_more_options">Дадатковыя параметры</string>
+    <string name="discover_trailer">Трэйлер</string>
+    <string name="discover_trailer_description">Глядзець трэйлер на YouTube, адкрыецца па-за праграмай</string>
 </resources>

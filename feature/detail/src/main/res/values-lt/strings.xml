@@ -168,4 +168,17 @@
     </plurals>
     <string name="detail_missing_requested_season">%1$d sezonas užsakytas</string>
     <string name="detail_missing_request_failed">Užsakymo nepavyko išsiųsti.</string>
+    <string name="detail_trailer_eyebrow">TREILERIS</string>
+    <string name="detail_trailer_play">Treileris</string>
+    <string name="detail_trailer_play_description">Leisti treilerį be garso</string>
+    <string name="detail_trailer_replay">Leisti treilerį iš naujo</string>
+    <string name="detail_trailer_replay_description">Leisti treilerį iš naujo be garso</string>
+    <string name="detail_trailer_muted_description">Treileris be garso, %1$s iš %2$s. Įjungti garsą</string>
+    <string name="detail_trailer_sound_on_description">Treilerio garsas įjungtas, %1$s iš %2$s. Išjungti garsą</string>
+    <string name="detail_trailer_paused_description">Treileris pristabdytas ties %1$s. Tęsti</string>
+    <string name="detail_trailer_pause">Pristabdyti treilerį</string>
+    <string name="detail_trailer_loading">Įkeliamas treileris</string>
+    <string name="detail_trailer_notice_playing">Treileris leidžiamas be garso</string>
+    <string name="detail_trailer_notice_finished">Treileris baigėsi</string>
+    <string name="detail_trailer_notice_failed">Treilerio nepavyko paleisti</string>
 </resources>

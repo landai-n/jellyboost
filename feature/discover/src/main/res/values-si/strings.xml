@@ -96,4 +96,6 @@
     <string name="discover_request_failed">ඉල්ලීම යැවීමට නොහැකි විය. පසුව නැවත උත්සාහ කරන්න.</string>
     <string name="discover_rank">ටොප් 10 හි අංක %1$d</string>
     <string name="discover_more_options">තවත් විකල්ප</string>
+    <string name="discover_trailer">ට්‍රේලරය</string>
+    <string name="discover_trailer_description">YouTube හි ට්‍රේලරය නරඹන්න, යෙදුමෙන් පිටත විවෘත වේ</string>
 </resources>

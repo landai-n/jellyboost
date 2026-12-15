@@ -145,4 +145,17 @@
     </plurals>
     <string name="detail_missing_requested_season">Temporada %1$d solicitada</string>
     <string name="detail_missing_request_failed">Não foi possível enviar a solicitação.</string>
+    <string name="detail_trailer_eyebrow">TRAILER</string>
+    <string name="detail_trailer_play">Trailer</string>
+    <string name="detail_trailer_play_description">Reproduzir o trailer sem som</string>
+    <string name="detail_trailer_replay">Repetir trailer</string>
+    <string name="detail_trailer_replay_description">Repetir o trailer sem som</string>
+    <string name="detail_trailer_muted_description">Trailer sem som, %1$s de %2$s. Ativar o som</string>
+    <string name="detail_trailer_sound_on_description">Som do trailer ativado, %1$s de %2$s. Desativar o som</string>
+    <string name="detail_trailer_paused_description">Trailer pausado em %1$s. Retomar</string>
+    <string name="detail_trailer_pause">Pausar o trailer</string>
+    <string name="detail_trailer_loading">Carregando o trailer</string>
+    <string name="detail_trailer_notice_playing">Trailer em reprodução, sem som</string>
+    <string name="detail_trailer_notice_finished">Trailer finalizado</string>
+    <string name="detail_trailer_notice_failed">Não foi possível reproduzir o trailer</string>
 </resources>

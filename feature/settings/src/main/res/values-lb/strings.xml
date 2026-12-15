@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">Du hues nach keng léiwer Ënnertitelsprooch. Ënnertitele starte op %1$s, wann en Titel se huet.</string>
     <string name="settings_languages_offer_not_now">Net elo</string>
     <string name="settings_languages_offer_use">%1$s benotzen</string>
+    <string name="settings_eyebrow_trailers">Trailer-Virschau</string>
+    <string name="settings_trailers">Trailer op Titelsäite spillen</string>
+    <string name="settings_trailers_supporting">Ouni Toun, eemol, am Bild uewen op enger Film- oder Serie-Säit.</string>
+    <string name="settings_trailers_mobile_data">Och mat mobilen Daten</string>
+    <string name="settings_trailers_mobile_data_supporting">Normalerweis 10 bis 20 MB pro Trailer.</string>
+    <string name="settings_trailers_help">Trailere startenni vun alleguer, solle „Animatioune ewechhuelen“ oder den Energiespuermodus un ass; stattdeem spillt en Trailer-Knäppche se of. Si kommen vun denger Server: huet en keen fir en Titel, bleift d\'Bild wéi et ass.</string>
 </resources>

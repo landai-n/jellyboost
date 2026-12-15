@@ -142,4 +142,10 @@
     <string name="settings_languages_offer_subtitles_body">선호하는 자막 언어가 아직 없습니다. 작품에 해당 자막이 있으면 %1$s(으)로 시작합니다.</string>
     <string name="settings_languages_offer_not_now">나중에</string>
     <string name="settings_languages_offer_use">%1$s 사용</string>
+    <string name="settings_eyebrow_trailers">예고편 미리보기</string>
+    <string name="settings_trailers">작품 페이지에서 예고편 재생</string>
+    <string name="settings_trailers_supporting">음소거 상태로 한 번, 영화나 시리즈 페이지 상단의 이미지에서 재생됩니다.</string>
+    <string name="settings_trailers_mobile_data">모바일 데이터에서도</string>
+    <string name="settings_trailers_mobile_data_supporting">보통 예고편 하나에 10~20MB입니다.</string>
+    <string name="settings_trailers_help">\'애니메이션 제거\' 또는 절전 모드가 켜져 있으면 예고편이 저절로 시작되지 않고, 대신 예고편 버튼으로 재생합니다. 예고편은 서버에서 가져오며, 작품에 없으면 이미지는 그대로 유지됩니다.</string>
 </resources>

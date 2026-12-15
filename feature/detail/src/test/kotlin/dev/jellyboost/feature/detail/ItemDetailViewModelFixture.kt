@@ -13,6 +13,7 @@ import dev.jellyboost.core.common.prune.PruneRepository
 import dev.jellyboost.core.common.releases.ReleasesRepository
 import dev.jellyboost.core.common.syncplay.SyncPlayGroupHandle
 import dev.jellyboost.core.common.syncplay.SyncPlaySession
+import dev.jellyboost.core.common.trailers.TrailerLookup
 import dev.jellyboost.data.ConnectivityRefresher
 import dev.jellyboost.data.JellyfinRepository
 import dev.jellyboost.data.downloads.DownloadProvenanceRepository
@@ -20,6 +21,12 @@ import dev.jellyboost.data.downloads.DownloadRepository
 import dev.jellyboost.data.downloads.DownloadServers
 import dev.jellyboost.data.userdata.UserDataChange
 import dev.jellyboost.data.userdata.UserDataRepository
+import dev.jellyboost.feature.detail.trailer.FakePlaybackActivity
+import dev.jellyboost.feature.detail.trailer.FakePreviewEnvironment
+import dev.jellyboost.feature.detail.trailer.FakeTrailerPlayerFactory
+import dev.jellyboost.feature.detail.trailer.FakeTrailerPreferences
+import dev.jellyboost.feature.detail.trailer.FakeTrailerRepository
+import dev.jellyboost.feature.detail.trailer.TrailerPreviewDependencies
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -115,6 +122,10 @@ internal abstract class ItemDetailViewModelFixture {
             coEvery { missing(any()) } returns AppResult.Success(null)
         }
 
+    /** A stock server unless a test says otherwise: no trailer, nothing played. */
+    protected val trailerRepository = FakeTrailerRepository(answer = TrailerLookup.None)
+    protected val trailerPlayers = FakeTrailerPlayerFactory()
+
     /** The open-source build unless a test says otherwise. */
     protected var acquisition = true
     private val distribution =
@@ -169,6 +180,14 @@ internal abstract class ItemDetailViewModelFixture {
             releases = releases,
             missingRepository = missingRepository,
             distribution = distribution,
+            trailers =
+                TrailerPreviewDependencies(
+                    trailers = trailerRepository,
+                    preferences = FakeTrailerPreferences(),
+                    environment = FakePreviewEnvironment(),
+                    playback = FakePlaybackActivity(),
+                    playerFactory = trailerPlayers,
+                ),
         )
 
     protected fun givenSeasonWithEpisodes() {

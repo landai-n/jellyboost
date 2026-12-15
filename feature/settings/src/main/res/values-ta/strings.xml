@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">உங்களுக்கு இன்னும் விருப்பமான வசனமொழி இல்லை. தலைப்பில் இருந்தால் வசனங்கள் %1$s மொழியில் தொடங்கும்.</string>
     <string name="settings_languages_offer_not_now">இப்போது வேண்டாம்</string>
     <string name="settings_languages_offer_use">%1$s ஐப் பயன்படுத்து</string>
+    <string name="settings_eyebrow_trailers">டிரெய்லர் முன்னோட்டங்கள்</string>
+    <string name="settings_trailers">தலைப்புப் பக்கங்களில் டிரெய்லர்களை இயக்கு</string>
+    <string name="settings_trailers_supporting">ஒலி இல்லாமல், ஒருமுறை, திரைப்படம் அல்லது தொடர் பக்கத்தின் மேலே உள்ள படத்தில்.</string>
+    <string name="settings_trailers_mobile_data">மொபைல் தரவிலும்</string>
+    <string name="settings_trailers_mobile_data_supporting">பொதுவாக ஒரு டிரெய்லருக்கு 10 முதல் 20 MB.</string>
+    <string name="settings_trailers_help">\"அனிமேஷன்களை அகற்று\" அல்லது பேட்டரி சேமிப்பு இயக்கத்தில் இருக்கும்போது டிரெய்லர்கள் தானாகத் தொடங்காது; அதற்குப் பதிலாக டிரெய்லர் பொத்தான் அவற்றை இயக்கும். அவை உங்கள் சேவையகத்திலிருந்து வருகின்றன: ஒரு தலைப்புக்கு இல்லையெனில், படம் அப்படியே இருக்கும்.</string>
 </resources>

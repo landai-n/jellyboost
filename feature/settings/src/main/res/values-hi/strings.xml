@@ -149,4 +149,10 @@
     <string name="settings_languages_offer_subtitles_body">आपकी अभी कोई पसंदीदा उपशीर्षक भाषा नहीं है। शीर्षक में उपलब्ध होने पर उपशीर्षक %1$s में शुरू होंगे।</string>
     <string name="settings_languages_offer_not_now">अभी नहीं</string>
     <string name="settings_languages_offer_use">%1$s इस्तेमाल करें</string>
+    <string name="settings_eyebrow_trailers">ट्रेलर पूर्वावलोकन</string>
+    <string name="settings_trailers">शीर्षक पेजों पर ट्रेलर चलाएँ</string>
+    <string name="settings_trailers_supporting">बिना आवाज़ के, एक बार, फ़िल्म या सीरीज़ पेज के ऊपर की तस्वीर में।</string>
+    <string name="settings_trailers_mobile_data">मोबाइल डेटा पर भी</string>
+    <string name="settings_trailers_mobile_data_supporting">आमतौर पर प्रति ट्रेलर 10 से 20 MB।</string>
+    <string name="settings_trailers_help">\"एनिमेशन हटाएँ\" या बैटरी सेवर चालू होने पर ट्रेलर कभी अपने आप नहीं चलते; इसके बजाय ट्रेलर बटन उन्हें चलाता है। वे आपके सर्वर से आते हैं: अगर किसी शीर्षक के लिए नहीं है, तो तस्वीर जैसी है वैसी रहती है।</string>
 </resources>

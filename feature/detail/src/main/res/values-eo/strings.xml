@@ -145,4 +145,17 @@
     </plurals>
     <string name="detail_missing_requested_season">Sezono %1$d petita</string>
     <string name="detail_missing_request_failed">La peto ne povis esti sendita.</string>
+    <string name="detail_trailer_eyebrow">ANTAŬFILMO</string>
+    <string name="detail_trailer_play">Antaŭfilmo</string>
+    <string name="detail_trailer_play_description">Ludi la antaŭfilmon sen sono</string>
+    <string name="detail_trailer_replay">Reludi la antaŭfilmon</string>
+    <string name="detail_trailer_replay_description">Reludi la antaŭfilmon sen sono</string>
+    <string name="detail_trailer_muted_description">Antaŭfilmo sen sono, %1$s el %2$s. Ŝalti sonon</string>
+    <string name="detail_trailer_sound_on_description">Sono de antaŭfilmo ŝaltita, %1$s el %2$s. Malŝalti sonon</string>
+    <string name="detail_trailer_paused_description">Antaŭfilmo paŭzigita ĉe %1$s. Daŭrigi</string>
+    <string name="detail_trailer_pause">Paŭzigi la antaŭfilmon</string>
+    <string name="detail_trailer_loading">Ŝargas antaŭfilmon</string>
+    <string name="detail_trailer_notice_playing">Antaŭfilmo ludiĝas, sen sono</string>
+    <string name="detail_trailer_notice_finished">Antaŭfilmo finiĝis</string>
+    <string name="detail_trailer_notice_failed">La antaŭfilmo ne povis ludiĝi</string>
 </resources>

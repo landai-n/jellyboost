@@ -52,6 +52,12 @@ interface DiscoverRepository {
         tmdbId: Int,
     ): AppResult<DiscoverDetails>
 
+    /** The title's trailer as a YouTube video id; `null` when the server knows none (it answers `{}`). */
+    suspend fun trailer(
+        type: DiscoverMediaType,
+        tmdbId: Int,
+    ): AppResult<String?>
+
     /**
      * "Recommended for you" from the account's own watch history. [owned] titles of the library (the home row),
      * else titles not in it (Discover); [type] `null` for both media types. One page.

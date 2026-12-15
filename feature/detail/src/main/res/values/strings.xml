@@ -181,4 +181,17 @@
     </plurals>
     <string name="detail_missing_requested_season">Season %1$d requested</string>
     <string name="detail_missing_request_failed">The request could not be sent.</string>
+    <string name="detail_trailer_eyebrow">TRAILER</string>
+    <string name="detail_trailer_play">Trailer</string>
+    <string name="detail_trailer_play_description">Play the trailer, muted</string>
+    <string name="detail_trailer_replay">Replay trailer</string>
+    <string name="detail_trailer_replay_description">Replay the trailer, muted</string>
+    <string name="detail_trailer_muted_description">Trailer muted, %1$s of %2$s. Turn sound on</string>
+    <string name="detail_trailer_sound_on_description">Trailer sound on, %1$s of %2$s. Turn sound off</string>
+    <string name="detail_trailer_paused_description">Trailer paused at %1$s. Resume</string>
+    <string name="detail_trailer_pause">Pause the trailer</string>
+    <string name="detail_trailer_loading">Loading trailer</string>
+    <string name="detail_trailer_notice_playing">Trailer playing, muted</string>
+    <string name="detail_trailer_notice_finished">Trailer finished</string>
+    <string name="detail_trailer_notice_failed">The trailer could not play</string>
 </resources>

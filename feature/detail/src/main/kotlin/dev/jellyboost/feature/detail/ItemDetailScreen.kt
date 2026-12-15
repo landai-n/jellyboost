@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
@@ -35,8 +37,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -88,6 +92,9 @@ import dev.jellyboost.feature.detail.missing.episodeList
 import dev.jellyboost.feature.detail.missing.seasonCards
 import dev.jellyboost.feature.detail.releases.TracksHandlers
 import dev.jellyboost.feature.detail.releases.TracksSectionUi
+import dev.jellyboost.feature.detail.trailer.HeroTrailer
+import dev.jellyboost.feature.detail.trailer.TrailerHandlers
+import kotlinx.coroutines.flow.distinctUntilChanged
 import dev.jellyboost.core.ui.R as CoreUiR
 
 /**
@@ -477,6 +484,9 @@ internal data class DetailExtras(
     val tracksHandlers: TracksHandlers = TracksHandlers.None,
     val missing: MissingUi = MissingUi(),
     val missingHandlers: MissingHandlers = MissingHandlers.None,
+    val trailer: HeroTrailer = HeroTrailer.None,
+    /** Whether at least half the hero's picture is on screen, as the list scrolls. */
+    val onHeroVisible: (Boolean) -> Unit = {},
 )
 
 @Composable
@@ -491,12 +501,37 @@ private fun DetailLifecycleEffects(viewModel: ItemDetailViewModel) {
         viewModel.onScreenResumed(true)
         onPauseOrDispose { viewModel.onScreenResumed(false) }
     }
+    // The trailer's player lives only while the page is started.
+    LifecycleStartEffect(viewModel.trailer) {
+        viewModel.trailer.onStarted()
+        onStopOrDispose { viewModel.trailer.onStopped() }
+    }
+    LifecycleResumeEffect(viewModel.trailer) {
+        viewModel.trailer.onResumed(true)
+        onPauseOrDispose { viewModel.trailer.onResumed(false) }
+    }
 }
 
 @Composable
 private fun rememberDetailExtras(viewModel: ItemDetailViewModel): DetailExtras {
     val tracks by viewModel.tracksUi.collectAsStateWithLifecycle()
     val missing by viewModel.missingUi.collectAsStateWithLifecycle()
+    val trailerUi by viewModel.trailerUi.collectAsStateWithLifecycle()
+    val trailerProgress = viewModel.trailerProgress.collectAsStateWithLifecycle()
+    val trailerHandlers =
+        remember(viewModel) {
+            TrailerHandlers(
+                onSoundButton = viewModel.trailer::onSoundButton,
+                onPause = viewModel.trailer::pause,
+                onPlayPill = viewModel.trailer::onPlayPill,
+                onSurface = viewModel.trailer::onSurface,
+                onSurfaceGone = viewModel.trailer::onSurfaceGone,
+            )
+        }
+    val trailer =
+        remember(trailerUi, trailerProgress, trailerHandlers) {
+            HeroTrailer(trailerUi, trailerProgress, trailerHandlers)
+        }
     val tracksHandlers = remember(viewModel) { TracksHandlers(viewModel.tracks::find, viewModel.tracks::stop) }
     val missingHandlers =
         remember(viewModel) {
@@ -506,7 +541,7 @@ private fun rememberDetailExtras(viewModel: ItemDetailViewModel): DetailExtras {
                 onRequestAll = viewModel.missing::requestAll,
             )
         }
-    return DetailExtras(tracks, tracksHandlers, missing, missingHandlers)
+    return DetailExtras(tracks, tracksHandlers, missing, missingHandlers, trailer, viewModel.trailer::onHeroVisible)
 }
 
 /** The taps of the missing cards and rows; inert where nothing can be asked for. */
@@ -521,6 +556,7 @@ internal data class MissingHandlers(
 }
 
 @Composable
+@Suppress("LongMethod") // The page's one list, section by section; each section is already its own function.
 private fun DetailSections(
     state: ItemDetailUiState,
     detail: JellyfinItem,
@@ -545,6 +581,7 @@ private fun DetailSections(
         )
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        state = rememberHeroWatchingListState(backdropHeight, extras.onHeroVisible),
         contentPadding = PaddingValues(bottom = Dimens.SpaceExtraLarge),
         verticalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraLarge),
     ) {
@@ -563,6 +600,7 @@ private fun DetailSections(
                 leaving = leaving,
                 tracks = extras.tracks,
                 tracksHandlers = extras.tracksHandlers,
+                trailer = extras.trailer,
             )
         }
 
@@ -598,6 +636,28 @@ private fun DetailSections(
 
         relatedSections(people = detail.people, similar = state.similar, onItemClick = onItemClick)
     }
+}
+
+/** The page's list state; reports whether half of the hero's picture (its top [backdropHeight]) is on screen. */
+@Composable
+private fun rememberHeroWatchingListState(
+    backdropHeight: Dp,
+    onHeroVisible: (Boolean) -> Unit,
+): LazyListState {
+    val listState = rememberLazyListState()
+    val backdropPx = with(LocalDensity.current) { backdropHeight.roundToPx() }
+    val currentOnHeroVisible by rememberUpdatedState(onHeroVisible)
+    LaunchedEffect(listState, backdropPx) {
+        snapshotFlow {
+            val info = listState.layoutInfo
+            val hero = info.visibleItemsInfo.firstOrNull { it.key == SECTION_HERO } ?: return@snapshotFlow false
+            val top = maxOf(hero.offset, info.viewportStartOffset)
+            val bottom = minOf(hero.offset + backdropPx, info.viewportEndOffset)
+            (bottom - top) * 2 >= backdropPx
+        }.distinctUntilChanged()
+            .collect { currentOnHeroVisible(it) }
+    }
+    return listState
 }
 
 /**

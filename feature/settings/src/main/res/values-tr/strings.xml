@@ -141,4 +141,10 @@
     <string name="settings_languages_offer_subtitles_body">Henüz tercih ettiğiniz bir altyazı diliniz yok. Başlıkta varsa altyazılar %1$s dilinde başlayacak.</string>
     <string name="settings_languages_offer_not_now">Şimdi değil</string>
     <string name="settings_languages_offer_use">%1$s kullan</string>
+    <string name="settings_eyebrow_trailers">Fragman önizlemeleri</string>
+    <string name="settings_trailers">Başlık sayfalarında fragmanları oynat</string>
+    <string name="settings_trailers_supporting">Sessiz, bir kez, film veya dizi sayfasının üstündeki görselde.</string>
+    <string name="settings_trailers_mobile_data">Mobil veride de</string>
+    <string name="settings_trailers_mobile_data_supporting">Genellikle fragman başına 10 ila 20 MB.</string>
+    <string name="settings_trailers_help">«Animasyonları kaldır» veya pil tasarrufu açıkken fragmanlar kendiliğinden başlamaz; bunun yerine Fragman düğmesi onları oynatır. Sunucunuzdan gelirler: bir başlık için yoksa görsel olduğu gibi kalır.</string>
 </resources>

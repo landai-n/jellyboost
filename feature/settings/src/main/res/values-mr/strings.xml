@@ -145,4 +145,10 @@
     <string name="settings_languages_offer_subtitles_body">तुमची अजून पसंतीची उपशीर्षक भाषा नाही. शीर्षकात उपलब्ध असल्यास उपशीर्षके %1$s मध्ये सुरू होतील.</string>
     <string name="settings_languages_offer_not_now">आता नको</string>
     <string name="settings_languages_offer_use">%1$s वापरा</string>
+    <string name="settings_eyebrow_trailers">ट्रेलर पूर्वावलोकने</string>
+    <string name="settings_trailers">शीर्षक पृष्ठांवर ट्रेलर प्ले करा</string>
+    <string name="settings_trailers_supporting">आवाजाशिवाय, एकदा, चित्रपट किंवा मालिका पृष्ठाच्या वरच्या चित्रात.</string>
+    <string name="settings_trailers_mobile_data">मोबाइल डेटावरही</string>
+    <string name="settings_trailers_mobile_data_supporting">साधारणपणे प्रति ट्रेलर 10 ते 20 MB.</string>
+    <string name="settings_trailers_help">\"अ‍ॅनिमेशन काढा\" किंवा बॅटरी सेव्हर सुरू असताना ट्रेलर कधीही आपोआप सुरू होत नाहीत; त्याऐवजी ट्रेलर बटण ते प्ले करते. ते तुमच्या सर्व्हरवरून येतात: एखाद्या शीर्षकासाठी नसल्यास, चित्र जसे आहे तसेच राहते.</string>
 </resources>

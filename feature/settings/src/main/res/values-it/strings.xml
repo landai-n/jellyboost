@@ -147,4 +147,10 @@
     <string name="settings_languages_offer_subtitles_body">Non hai ancora una lingua preferita per i sottotitoli. I sottotitoli partiranno in %1$s quando un titolo li ha.</string>
     <string name="settings_languages_offer_not_now">Non ora</string>
     <string name="settings_languages_offer_use">Usa %1$s</string>
+    <string name="settings_eyebrow_trailers">Anteprime dei trailer</string>
+    <string name="settings_trailers">Riproduci i trailer nelle pagine dei titoli</string>
+    <string name="settings_trailers_supporting">Senza audio, una volta, nell\'immagine in cima alla pagina di un film o di una serie.</string>
+    <string name="settings_trailers_mobile_data">Anche con i dati mobili</string>
+    <string name="settings_trailers_mobile_data_supporting">Di solito da 10 a 20 MB per trailer.</string>
+    <string name="settings_trailers_help">I trailer non partono mai da soli finché «Rimuovi animazioni» o il risparmio energetico è attivo; un pulsante Trailer li avvia al suo posto. Arrivano dal tuo server: se non ne ha uno per un titolo, l\'immagine resta com\'è.</string>
 </resources>

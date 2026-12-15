@@ -96,4 +96,6 @@
     <string name="discover_request_failed">अनुरोध नहीं भेजा जा सका। बाद में फिर कोशिश करें।</string>
     <string name="discover_rank">टॉप 10 में नंबर %1$d</string>
     <string name="discover_more_options">अधिक विकल्प</string>
+    <string name="discover_trailer">ट्रेलर</string>
+    <string name="discover_trailer_description">YouTube पर ट्रेलर देखें, ऐप के बाहर खुलता है</string>
 </resources>

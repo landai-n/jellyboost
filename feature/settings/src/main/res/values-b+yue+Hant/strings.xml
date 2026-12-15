@@ -142,4 +142,10 @@
     <string name="settings_languages_offer_subtitles_body">你仲未設定偏好嘅字幕語言。作品如果有呢個語言嘅字幕，就會以%1$s開始。</string>
     <string name="settings_languages_offer_not_now">暫時唔使</string>
     <string name="settings_languages_offer_use">用%1$s</string>
+    <string name="settings_eyebrow_trailers">預告片預覽</string>
+    <string name="settings_trailers">喺作品頁面播放預告片</string>
+    <string name="settings_trailers_supporting">靜音播放一次，喺電影或劇集頁面頂部嘅圖片入面。</string>
+    <string name="settings_trailers_mobile_data">用流動數據嗰陣都播</string>
+    <string name="settings_trailers_mobile_data_supporting">每部預告片通常係 10 至 20 MB。</string>
+    <string name="settings_trailers_help">開咗「移除動畫」或者省電模式嗰陣，預告片唔會自動播放，會用「預告片」掣播放。預告片係嚟自你部伺服器：如果某個作品冇，圖片就保持原狀。</string>
 </resources>

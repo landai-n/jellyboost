@@ -96,4 +96,6 @@
     <string name="discover_request_failed">Taotlust ei õnnestunud saata. Proovi hiljem uuesti.</string>
     <string name="discover_rank">Number %1$d Top 10-s</string>
     <string name="discover_more_options">Veel valikuid</string>
+    <string name="discover_trailer">Treiler</string>
+    <string name="discover_trailer_description">Vaata treilerit YouTube\'is, avaneb rakendusest väljas</string>
 </resources>

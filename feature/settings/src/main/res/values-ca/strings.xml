@@ -141,4 +141,10 @@
     <string name="settings_languages_offer_subtitles_body">Encara no tens cap idioma de subtítols preferit. Els subtítols començaran en %1$s quan un títol els tingui.</string>
     <string name="settings_languages_offer_not_now">Ara no</string>
     <string name="settings_languages_offer_use">Utilitza %1$s</string>
+    <string name="settings_eyebrow_trailers">Previsualitzacions d\'avanços</string>
+    <string name="settings_trailers">Reprodueix avanços a les pàgines de títols</string>
+    <string name="settings_trailers_supporting">Sense so, una vegada, a la imatge de la part superior d\'una pàgina de pel·lícula o sèrie.</string>
+    <string name="settings_trailers_mobile_data">També amb dades mòbils</string>
+    <string name="settings_trailers_mobile_data_supporting">Normalment de 10 a 20 MB per avanç.</string>
+    <string name="settings_trailers_help">Els avanços mai no s\'inicien sols mentre «Elimina les animacions» o l\'estalvi de bateria estigui activat; un botó Avanç els reprodueix en lloc seu. Vénen del teu servidor: si no en té cap per a un títol, la imatge es queda tal com és.</string>
 </resources>

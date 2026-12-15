@@ -278,20 +278,25 @@ internal fun SettingsSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     supportingText: String? = null,
+    enabled: Boolean = true,
 ) {
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .heightIn(min = SettingsRowMinHeight)
-                .toggleable(value = checked, onValueChange = onCheckedChange, role = Role.Switch)
+                .toggleable(value = checked, enabled = enabled, onValueChange = onCheckedChange, role = Role.Switch)
                 .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.SpaceSmall),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RowLabel(label = label, supportingText = supportingText, modifier = Modifier.weight(1f))
+        RowLabel(
+            label = label,
+            supportingText = supportingText,
+            modifier = Modifier.weight(1f).alpha(if (enabled) 1f else DISABLED_ALPHA),
+        )
         // Inert: the row above owns the click, so a tap anywhere lands exactly once.
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 

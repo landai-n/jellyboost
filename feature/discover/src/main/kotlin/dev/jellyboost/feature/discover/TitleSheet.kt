@@ -1,5 +1,9 @@
 package dev.jellyboost.feature.discover
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,6 +36,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -61,6 +66,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -90,6 +96,7 @@ import dev.jellyboost.core.ui.component.PrimaryPillButton
 import dev.jellyboost.core.ui.component.rememberOneShotSnackbar
 import dev.jellyboost.core.ui.theme.Dimens
 import dev.jellyboost.core.ui.theme.pageInk
+import timber.log.Timber
 
 /** Above this width the sheet is a centred dialog over the page; below, a full-screen sheet. */
 private val DialogMinWidth = 600.dp
@@ -103,6 +110,7 @@ private val PosterOverlap = 72.dp
 
 /** What the sheet's buttons do. */
 @Immutable
+@Suppress("LongParameterList") // One lambda per button of the sheet; a bundle exists to be remembered once.
 internal class SheetActions(
     val onClose: () -> Unit,
     val onToggleSeason: (Int) -> Unit,
@@ -110,6 +118,7 @@ internal class SheetActions(
     val onToggleSearchSeason: (Int) -> Unit,
     val onSearchAgain: () -> Unit,
     val onPlay: (jellyfinId: String) -> Unit,
+    val onTrailer: (youTubeId: String) -> Unit = {},
 )
 
 /** The controller's sheet, drawn while a title is open, with its own snackbar. */
@@ -120,8 +129,9 @@ internal fun TitleSheetHost(
 ) {
     val ui by controller.ui.collectAsStateWithLifecycle()
     val sheet = ui ?: return
+    val context = LocalContext.current
     val actions =
-        remember(controller, onPlay) {
+        remember(controller, onPlay, context) {
             SheetActions(
                 onClose = controller::close,
                 onToggleSeason = controller::toggleSeason,
@@ -132,6 +142,7 @@ internal fun TitleSheetHost(
                     controller.close()
                     onPlay(id)
                 },
+                onTrailer = { id -> openYouTube(context, id) },
             )
         }
     val message by controller.message.collectAsStateWithLifecycle()
@@ -251,6 +262,7 @@ internal fun TitleSheetContent(
             if (ui.showChecklist) SeasonChecklist(ui = ui, format = format, onToggle = actions.onToggleSeason)
             ui.requestError?.let { ErrorBanner(message = sheetErrorText(it)) }
             if (ui.showRequest || ui.showPlay) SheetButtons(ui = ui, actions = actions)
+            ui.trailerYouTubeId?.let { id -> TrailerButton(onClick = { actions.onTrailer(id) }) }
             if (ui.showNotAllowed) {
                 Text(
                     text = stringResource(R.string.discover_not_allowed),
@@ -431,6 +443,34 @@ private fun SheetButtons(
                 )
             }
         }
+    }
+}
+
+/** Opens the title's trailer outside the app: YouTube's app when installed, else the browser. */
+@Composable
+private fun TrailerButton(onClick: () -> Unit) {
+    GhostPillButton(
+        text = stringResource(R.string.discover_trailer),
+        onClick = onClick,
+        leadingIcon = Icons.Filled.PlayArrow,
+        trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
+        contentDescription = stringResource(R.string.discover_trailer_description),
+    )
+}
+
+/** The watch page for [youTubeId], which the id was already checked to fit; no query but the video's. */
+internal fun youTubeWatchUrl(youTubeId: String): String = "https://www.youtube.com/watch?v=$youTubeId"
+
+private fun openYouTube(
+    context: Context,
+    youTubeId: String,
+) {
+    val intent =
+        Intent(Intent.ACTION_VIEW, Uri.parse(youTubeWatchUrl(youTubeId))).addCategory(Intent.CATEGORY_BROWSABLE)
+    try {
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        Timber.w("Nothing on this device opens a web page; the trailer stays unopened")
     }
 }
 

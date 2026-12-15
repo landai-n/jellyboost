@@ -96,4 +96,6 @@
     <string name="discover_request_failed">ਬੇਨਤੀ ਭੇਜੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="discover_rank">ਟੌਪ 10 ਵਿੱਚ ਨੰਬਰ %1$d</string>
     <string name="discover_more_options">ਹੋਰ ਵਿਕਲਪ</string>
+    <string name="discover_trailer">ਟ੍ਰੇਲਰ</string>
+    <string name="discover_trailer_description">YouTube \'ਤੇ ਟ੍ਰੇਲਰ ਦੇਖੋ, ਐਪ ਤੋਂ ਬਾਹਰ ਖੁੱਲ੍ਹਦਾ ਹੈ</string>
 </resources>

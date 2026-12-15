@@ -155,4 +155,17 @@
     </plurals>
     <string name="detail_missing_requested_season">सीज़न %1$d का अनुरोध किया गया</string>
     <string name="detail_missing_request_failed">अनुरोध भेजा नहीं जा सका।</string>
+    <string name="detail_trailer_eyebrow">ट्रेलर</string>
+    <string name="detail_trailer_play">ट्रेलर</string>
+    <string name="detail_trailer_play_description">ट्रेलर बिना आवाज़ के चलाएँ</string>
+    <string name="detail_trailer_replay">ट्रेलर फिर से चलाएँ</string>
+    <string name="detail_trailer_replay_description">ट्रेलर बिना आवाज़ के फिर से चलाएँ</string>
+    <string name="detail_trailer_muted_description">ट्रेलर म्यूट है, %2$s में से %1$s। आवाज़ चालू करें</string>
+    <string name="detail_trailer_sound_on_description">ट्रेलर की आवाज़ चालू है, %2$s में से %1$s। आवाज़ बंद करें</string>
+    <string name="detail_trailer_paused_description">ट्रेलर %1$s पर रुका है। फिर शुरू करें</string>
+    <string name="detail_trailer_pause">ट्रेलर रोकें</string>
+    <string name="detail_trailer_loading">ट्रेलर लोड हो रहा है</string>
+    <string name="detail_trailer_notice_playing">ट्रेलर चल रहा है, म्यूट है</string>
+    <string name="detail_trailer_notice_finished">ट्रेलर समाप्त हुआ</string>
+    <string name="detail_trailer_notice_failed">ट्रेलर नहीं चल सका</string>
 </resources>

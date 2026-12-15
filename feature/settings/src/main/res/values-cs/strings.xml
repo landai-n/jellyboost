@@ -151,4 +151,10 @@
     <string name="settings_languages_offer_subtitles_body">Zatím nemáte žádný preferovaný jazyk titulků. Titulky se budou zapínat v jazyce %1$s, pokud je titul má.</string>
     <string name="settings_languages_offer_not_now">Teď ne</string>
     <string name="settings_languages_offer_use">Použít %1$s</string>
+    <string name="settings_eyebrow_trailers">Náhledy upoutávek</string>
+    <string name="settings_trailers">Přehrávat upoutávky na stránkách titulů</string>
+    <string name="settings_trailers_supporting">Bez zvuku, jednou, v obrázku nahoře na stránce filmu nebo seriálu.</string>
+    <string name="settings_trailers_mobile_data">I v mobilních datech</string>
+    <string name="settings_trailers_mobile_data_supporting">Obvykle 10 až 20 MB na upoutávku.</string>
+    <string name="settings_trailers_help">Upoutávky se nikdy nespustí samy, dokud je zapnuto „Odebrat animace“ nebo spořič baterie; místo toho je přehraje tlačítko Upoutávka. Pocházejí z vašeho serveru: pokud pro titul žádnou nemá, obrázek zůstane beze změny.</string>
 </resources>

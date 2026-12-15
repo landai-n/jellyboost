@@ -141,4 +141,10 @@
     <string name="settings_languages_offer_subtitles_body">Aínda non tes un idioma de subtítulos preferido. Os subtítulos comezarán en %1$s cando un título os teña.</string>
     <string name="settings_languages_offer_not_now">Agora non</string>
     <string name="settings_languages_offer_use">Usar %1$s</string>
+    <string name="settings_eyebrow_trailers">Vistas previas de avances</string>
+    <string name="settings_trailers">Reproducir avances nas páxinas de títulos</string>
+    <string name="settings_trailers_supporting">Sen son, unha vez, na imaxe da parte superior dunha páxina de película ou serie.</string>
+    <string name="settings_trailers_mobile_data">Tamén con datos móbiles</string>
+    <string name="settings_trailers_mobile_data_supporting">Normalmente de 10 a 20 MB por avance.</string>
+    <string name="settings_trailers_help">Os avances nunca se inician sós mentres «Quitar animacións» ou o aforro de batería estean activados; un botón Avance reprodúceos no seu lugar. Veñen do teu servidor: se non ten ningún para un título, a imaxe queda como está.</string>
 </resources>

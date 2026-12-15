@@ -150,4 +150,17 @@
     </plurals>
     <string name="detail_missing_requested_season">Säsong %1$d begärd</string>
     <string name="detail_missing_request_failed">Begäran kunde inte skickas.</string>
+    <string name="detail_trailer_eyebrow">TRAILER</string>
+    <string name="detail_trailer_play">Trailer</string>
+    <string name="detail_trailer_play_description">Spela trailern utan ljud</string>
+    <string name="detail_trailer_replay">Spela trailern igen</string>
+    <string name="detail_trailer_replay_description">Spela trailern igen utan ljud</string>
+    <string name="detail_trailer_muted_description">Trailern utan ljud, %1$s av %2$s. Slå på ljudet</string>
+    <string name="detail_trailer_sound_on_description">Trailerljud på, %1$s av %2$s. Stäng av ljudet</string>
+    <string name="detail_trailer_paused_description">Trailern pausad vid %1$s. Fortsätt</string>
+    <string name="detail_trailer_pause">Pausa trailern</string>
+    <string name="detail_trailer_loading">Laddar traileren</string>
+    <string name="detail_trailer_notice_playing">Traileren spelas utan ljud</string>
+    <string name="detail_trailer_notice_finished">Traileren är slut</string>
+    <string name="detail_trailer_notice_failed">Traileren kunde inte spelas upp</string>
 </resources>

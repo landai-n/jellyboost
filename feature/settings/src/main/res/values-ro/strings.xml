@@ -144,4 +144,10 @@
     <string name="settings_languages_offer_subtitles_body">Nu ai încă o limbă preferată pentru subtitrări. Subtitrările vor începe în %1$s când un titlu le are.</string>
     <string name="settings_languages_offer_not_now">Nu acum</string>
     <string name="settings_languages_offer_use">Folosește %1$s</string>
+    <string name="settings_eyebrow_trailers">Previzualizări trailere</string>
+    <string name="settings_trailers">Redă trailere pe paginile titlurilor</string>
+    <string name="settings_trailers_supporting">Fără sunet, o singură dată, în imaginea din partea de sus a paginii unui film sau serial.</string>
+    <string name="settings_trailers_mobile_data">Și pe date mobile</string>
+    <string name="settings_trailers_mobile_data_supporting">De obicei 10 până la 20 MB pe trailer.</string>
+    <string name="settings_trailers_help">Trailerele nu pornesc niciodată singure cât timp „Elimină animațiile” sau economisirea bateriei este activă; un buton Trailer le redă în schimb. Vin de la serverul tău: dacă nu are unul pentru un titlu, imaginea rămâne cum este.</string>
 </resources>

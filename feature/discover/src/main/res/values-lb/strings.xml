@@ -96,4 +96,6 @@
     <string name="discover_request_failed">D\'Ufro konnt net geschéckt ginn. Probéier et méi spéit nach eng Kéier.</string>
     <string name="discover_rank">Plaz %1$d an den Top 10</string>
     <string name="discover_more_options">Méi Optiounen</string>
+    <string name="discover_trailer">Trailer</string>
+    <string name="discover_trailer_description">Trailer op YouTube kucken, mécht sech ausserhalb vun der App op</string>
 </resources>

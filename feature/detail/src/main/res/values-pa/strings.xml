@@ -150,4 +150,17 @@
     </plurals>
     <string name="detail_missing_requested_season">ਸੀਜ਼ਨ %1$d ਦੀ ਬੇਨਤੀ ਕੀਤੀ ਗਈ</string>
     <string name="detail_missing_request_failed">ਬੇਨਤੀ ਭੇਜੀ ਨਹੀਂ ਜਾ ਸਕੀ।</string>
+    <string name="detail_trailer_eyebrow">ਟ੍ਰੇਲਰ</string>
+    <string name="detail_trailer_play">ਟ੍ਰੇਲਰ</string>
+    <string name="detail_trailer_play_description">ਟ੍ਰੇਲਰ ਬਿਨਾਂ ਆਵਾਜ਼ ਦੇ ਚਲਾਓ</string>
+    <string name="detail_trailer_replay">ਟ੍ਰੇਲਰ ਦੁਬਾਰਾ ਚਲਾਓ</string>
+    <string name="detail_trailer_replay_description">ਟ੍ਰੇਲਰ ਬਿਨਾਂ ਆਵਾਜ਼ ਦੇ ਦੁਬਾਰਾ ਚਲਾਓ</string>
+    <string name="detail_trailer_muted_description">ਟ੍ਰੇਲਰ ਮਿਊਟ, %2$s ਵਿੱਚੋਂ %1$s। ਆਵਾਜ਼ ਚਾਲੂ ਕਰੋ</string>
+    <string name="detail_trailer_sound_on_description">ਟ੍ਰੇਲਰ ਦੀ ਆਵਾਜ਼ ਚਾਲੂ, %2$s ਵਿੱਚੋਂ %1$s। ਆਵਾਜ਼ ਬੰਦ ਕਰੋ</string>
+    <string name="detail_trailer_paused_description">ਟ੍ਰੇਲਰ %1$s \'ਤੇ ਰੁਕਿਆ ਹੈ। ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ</string>
+    <string name="detail_trailer_pause">ਟ੍ਰੇਲਰ ਰੋਕੋ</string>
+    <string name="detail_trailer_loading">ਟ੍ਰੇਲਰ ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ</string>
+    <string name="detail_trailer_notice_playing">ਟ੍ਰੇਲਰ ਚੱਲ ਰਿਹਾ ਹੈ, ਮਿਊਟ ਹੈ</string>
+    <string name="detail_trailer_notice_finished">ਟ੍ਰੇਲਰ ਖਤਮ ਹੋ ਗਿਆ</string>
+    <string name="detail_trailer_notice_failed">ਟ੍ਰੇਲਰ ਨਹੀਂ ਚੱਲ ਸਕਿਆ</string>
 </resources>

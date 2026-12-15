@@ -25,6 +25,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -54,40 +57,34 @@ import dev.jellyboost.core.ui.theme.OverMedia
 import dev.jellyboost.feature.detail.R
 
 /**
- * The video, between the backdrop's image and its scrim, centre-cropped to fill the hero like the image. Composed from
- * the first load on for as long as the hero is: invisible while loading and after the trailer, fading in and out
- * over [FADE_MS]. Kept rather than removed when a trailer ends: on the test tablet the first tap after its
- * `TextureView` went away did nothing, so "Replay trailer" needed two. A tap on it pauses while it is shown.
- * Silent to TalkBack and never focusable: the round button says and does everything.
+ * The video, between the backdrop's image and its scrim, centre-cropped to fill the hero like the image. Present
+ * while the trailer loads (invisible) or plays; fades in and out over [FADE_MS]. A tap on it pauses. Silent to
+ * TalkBack and never focusable: the round button says and does everything.
  */
 @Composable
 internal fun TrailerVideo(
     ui: TrailerUi,
     handlers: TrailerHandlers,
 ) {
-    val hosted = remember { Hosted() }
-    if (ui.surfaceAttached) hosted.once = true
-    if (!hosted.once) return
     val alpha =
         animateFloatAsState(
             targetValue = if (ui.videoShown) 1f else 0f,
             animationSpec = tween(durationMillis = FADE_MS),
             label = "trailerFade",
         )
-    val taps =
-        if (ui.videoShown) {
-            Modifier.pointerInput(handlers) { detectTapGestures { handlers.onPause() } }
-        } else {
-            Modifier
-        }
+    val attached = ui.surfaceAttached
+    // Read through a derived state so the fade's frames redraw the layer without recomposing this.
+    val gone by remember(attached) { derivedStateOf { !attached && alpha.value == 0f } }
+    if (gone) return
     BoxWithConstraints(
         modifier =
             Modifier
                 .fillMaxSize()
                 .clipToBounds()
                 .graphicsLayer { this.alpha = alpha.value }
+                .then(if (ui.keepsScreenOn) Modifier.keepScreenOn() else Modifier)
                 .clearAndSetSemantics {}
-                .then(taps),
+                .pointerInput(handlers) { detectTapGestures { handlers.onPause() } },
     ) {
         val frame = maxWidth / maxHeight
         val aspect = ui.videoAspect ?: frame
@@ -100,11 +97,6 @@ internal fun TrailerVideo(
             }
         }
     }
-}
-
-/** Set on the first load and never cleared: see [TrailerVideo]. */
-private class Hosted {
-    var once = false
 }
 
 /** The "TRAILER" chip, top-left of the hero while the video is on screen. Decorative: TalkBack skips it. */

@@ -209,6 +209,29 @@ class DetailTrailerTest {
             }
 
         @Test
+        fun `2 - the screen stays on only while it plays - not loading, paused or after its end`() =
+            runTest {
+                val trailer = trailer()
+                open(trailer)
+                uiOf(trailer).keepsScreenOn shouldBe false
+
+                factory.last.firstFrame()
+                advanceTimeBy(DetailTrailer.AUTOPLAY_DELAY_MS)
+                runCurrent()
+                uiOf(trailer).keepsScreenOn shouldBe true
+
+                trailer.pause()
+                uiOf(trailer).keepsScreenOn shouldBe false
+                trailer.onSoundButton()
+                uiOf(trailer).keepsScreenOn shouldBe true
+
+                factory.last.end()
+                advanceTimeBy(DetailTrailer.PROGRESS_TICK_MS)
+                runCurrent()
+                uiOf(trailer).keepsScreenOn shouldBe false
+            }
+
+        @Test
         fun `4 - a tap on the picture pauses, and the button resumes`() =
             runTest {
                 val trailer = playing()

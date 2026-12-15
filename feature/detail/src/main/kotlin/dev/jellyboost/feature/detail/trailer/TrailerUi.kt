@@ -46,6 +46,9 @@ internal data class TrailerUi(
 
     /** The video is drawn over the backdrop, faded in. */
     val videoShown: Boolean get() = stage == TrailerStage.PLAYING || stage == TrailerStage.PAUSED
+
+    /** Playing, like any video, so a trailer longer than the screen timeout is not dimmed or put to sleep. */
+    val keepsScreenOn: Boolean get() = stage == TrailerStage.PLAYING
 }
 
 internal enum class TrailerNotice {

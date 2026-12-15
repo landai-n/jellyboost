@@ -5346,5 +5346,5 @@ Seeded from the approved plan; listed for traceability, no divergence:
 ## 2026-12-15 — Discover title sheet: centred dialog on tablets
 - **Scope:** `feature/discover/.../TitleSheet.kt`, `docs/features/discover.md`, wave 5 spec note.
 - **Plan said:** (M15 wave 5 entry above, Android departures) "the title page is a sheet (full-screen below 600 dp, a 440 dp side sheet above)".
-- **Done instead:** at 600 dp and wider the title opens as a centred dialog (up to 640 dp wide, 24 dp side margins, at most 90% of the height, rounded 24 dp) over the same silent scrim; below 600 dp it stays full-screen. The dialog drops the edge-to-edge inset padding the full-screen sheet needs.
+- **Done instead:** at 600 dp and wider the title opens as a centred dialog (up to 640 dp wide, kept 24 dp inside the system bars on every side, rounded 24 dp) over the same silent scrim; below 600 dp it stays full-screen. The dialog drops the edge-to-edge inset padding the full-screen sheet needs.
 - **Reason:** owner feedback on the device walk: the right-edge panel read as stuck to one side over a page that cannot be used while it is open; a centred dialog reads as the title's own page and matches the web fork's modal.

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -94,7 +95,6 @@ import dev.jellyboost.core.ui.theme.pageInk
 private val DialogMinWidth = 600.dp
 private val DialogMaxWidth = 640.dp
 private val DialogMargin = 24.dp
-private const val DIALOG_MAX_HEIGHT_FRACTION = 0.9f
 private val DialogShape = RoundedCornerShape(24.dp)
 private val HeroHeight = 200.dp
 private val SheetPosterWidth = 96.dp
@@ -143,19 +143,22 @@ internal fun TitleSheetHost(
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             if (maxWidth >= DialogMinWidth) {
                 SheetScrim(onClose = actions.onClose)
-                TitleSheetContent(
-                    ui = sheet,
-                    actions = actions,
-                    edgeToEdge = false,
+                Box(
                     modifier =
                         Modifier
-                            .align(Alignment.Center)
-                            .widthIn(max = DialogMaxWidth)
-                            .fillMaxWidth()
-                            .padding(horizontal = DialogMargin)
-                            .heightIn(max = maxHeight * DIALOG_MAX_HEIGHT_FRACTION)
-                            .clip(DialogShape),
-                )
+                            .fillMaxSize()
+                            .windowInsetsPadding(
+                                WindowInsets.systemBars,
+                            ).padding(DialogMargin),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    TitleSheetContent(
+                        ui = sheet,
+                        actions = actions,
+                        edgeToEdge = false,
+                        modifier = Modifier.widthIn(max = DialogMaxWidth).fillMaxWidth().clip(DialogShape),
+                    )
+                }
             } else {
                 TitleSheetContent(ui = sheet, actions = actions, edgeToEdge = true, modifier = Modifier.fillMaxSize())
             }

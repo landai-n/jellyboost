@@ -8,7 +8,7 @@ Canvas (owner approved 2026-12-14): artifact slug `6fd459cd-d784-429e-81df-04962
 
 ## Android decisions on the canvas
 - Discover = top-nav destination (compass icon after Search), only when `GET Jellyboost/Discover/Rows` = 200; 404 or 503 ⇒ absent. Offline ⇒ hidden.
-- Title opens as a full-screen sheet on phone, centred dialog (up to 640dp wide, 90% of the height) on tablet — was a 440dp side sheet, changed after the device walk (DECISIONS 2026-12-15).
+- Title opens as a full-screen sheet on phone, centred dialog (up to 640dp wide, kept 24dp inside the system bars) on tablet — was a 440dp side sheet, changed after the device walk (DECISIONS 2026-12-15).
 - No hover previews/trailers, no "Open on TMDB"; long-press a card ⇒ Play on Jellyfin / Details.
 - Live status: poll `GET Live` every 30 s while the tab is resumed (no websocket — deferred).
 - oss flavor only, as a separate module `:feature:discover` reached via `ossImplementation` (the classpath gate already lists it). Play: no destination, no Recommended for you, no Home tiles, no Search rows.

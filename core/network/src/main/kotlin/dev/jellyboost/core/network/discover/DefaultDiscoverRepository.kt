@@ -187,6 +187,16 @@ internal class DefaultDiscoverRepository
                 }
             }
 
+        override suspend fun trailer(
+            type: DiscoverMediaType,
+            tmdbId: Int,
+        ): AppResult<String?> =
+            read { identity ->
+                api.discoverTrailer(identity, type.wire, tmdbId).map { dto ->
+                    dto.youTubeId?.takeIf { YOUTUBE_ID.matches(it) }
+                }
+            }
+
         override suspend fun recommendations(
             type: DiscoverMediaType?,
             owned: Boolean,
@@ -279,6 +289,9 @@ internal class DefaultDiscoverRepository
             const val DISCOVER = "discover"
             const val LIBRARY_POSTER_WIDTH = 400
             const val LIBRARY_POSTER_QUALITY = 90
+
+            /** A YouTube video id; anything else is dropped before it can reshape the watch URL. */
+            val YOUTUBE_ID = Regex("^[A-Za-z0-9_-]{6,20}$")
         }
     }
 

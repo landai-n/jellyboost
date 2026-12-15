@@ -270,6 +270,28 @@ class DiscoverRepositoryTest {
         }
 
     @Test
+    fun `a trailer is the YouTube id the server knows, and none when it answers an empty object`() =
+        runTest {
+            server.routes["GET" to "/Jellyboost/Discover/Trailer/movie/1"] =
+                { 200 to """{"youTubeId":"zrHUXEctQTc"}""" }
+            server.routes["GET" to "/Jellyboost/Discover/Trailer/tv/2"] = { 200 to "{}" }
+            val repository = ready()
+
+            repository.trailer(DiscoverMediaType.MOVIE, 1) shouldBe AppResult.Success("zrHUXEctQTc")
+            repository.trailer(DiscoverMediaType.TV, 2) shouldBe AppResult.Success(null)
+        }
+
+    @Test
+    fun `a trailer id that is not shaped like a YouTube id is dropped`() =
+        runTest {
+            server.routes["GET" to "/Jellyboost/Discover/Trailer/movie/1"] = {
+                200 to """{"youTubeId":"abc&list=evil"}"""
+            }
+
+            ready().trailer(DiscoverMediaType.MOVIE, 1) shouldBe AppResult.Success(null)
+        }
+
+    @Test
     fun `a request sends the seasons of a series only, and empty means all`() =
         runTest {
             server.routes["POST" to "/Jellyboost/Discover/Request"] = { 200 to """{"message":"ok"}""" }

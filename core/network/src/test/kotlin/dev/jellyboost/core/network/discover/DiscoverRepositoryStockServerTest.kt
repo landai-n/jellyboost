@@ -19,8 +19,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 
 /**
- * Route area `Jellyboost/Discover` (rows, live, catalogue, search, genres, details, recommendations, request and
- * search again) against an unmodified Jellyfin server: [DefaultDiscoverRepository.meta] stays `null` (no Discover
+ * Route area `Jellyboost/Discover` (rows, live, catalogue, search, genres, details, trailer, recommendations, request
+ * and search again) against an unmodified Jellyfin server: [DefaultDiscoverRepository.meta] stays `null` (no Discover
  * destination, no home rows, no search rows), every read fails as absent without being sent, a request is refused
  * before it is sent, and the only request on the wire is the gate's single probe. A Jellyboost server whose
  * Discover answers 404 or 503 ("not configured") reads as absent too, for the rest of the session.
@@ -35,6 +35,7 @@ class DiscoverRepositoryStockServerTest {
         repository.search("harbour", DiscoverMediaType.TV, 1) shouldBe absent
         repository.genres(DiscoverMediaType.MOVIE) shouldBe absent
         repository.details(DiscoverMediaType.MOVIE, 1) shouldBe absent
+        repository.trailer(DiscoverMediaType.MOVIE, 1) shouldBe absent
         repository.recommendations(null, owned = true) shouldBe absent
         repository.request(DiscoverMediaType.MOVIE, 1, null).shouldBeInstanceOf<DiscoverRequestOutcome.Refused>()
         repository.searchAgain(DiscoverMediaType.TV, 2, listOf(1)).shouldBeInstanceOf<DiscoverRequestOutcome.Refused>()

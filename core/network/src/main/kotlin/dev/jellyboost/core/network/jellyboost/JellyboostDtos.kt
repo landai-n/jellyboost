@@ -378,3 +378,9 @@ internal data class JellyboostDiscoverRequestDto(
     val tmdbId: Int,
     val seasons: List<Int>?,
 )
+
+/** `GET /Jellyboost/Discover/Trailer/{type}/{tmdbId}`: `{}` when TMDB knows no trailer for the title. */
+@Serializable
+internal data class JellyboostDiscoverTrailerDto(
+    val youTubeId: String? = null,
+)

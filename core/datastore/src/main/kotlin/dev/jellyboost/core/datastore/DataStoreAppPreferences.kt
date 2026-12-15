@@ -105,6 +105,20 @@ class DataStoreAppPreferences
             dataStore.edit { it[PIP_ON_LEAVE] = enabled }
         }
 
+        override val trailerPreviews: Flow<Boolean> =
+            preference { it[TRAILER_PREVIEWS] ?: DEFAULT_TRAILER_PREVIEWS }
+
+        override suspend fun setTrailerPreviews(enabled: Boolean) {
+            dataStore.edit { it[TRAILER_PREVIEWS] = enabled }
+        }
+
+        override val trailerPreviewsOnMobileData: Flow<Boolean> =
+            preference { it[TRAILER_PREVIEWS_MOBILE_DATA] ?: DEFAULT_TRAILER_PREVIEWS_MOBILE_DATA }
+
+        override suspend fun setTrailerPreviewsOnMobileData(enabled: Boolean) {
+            dataStore.edit { it[TRAILER_PREVIEWS_MOBILE_DATA] = enabled }
+        }
+
         // A stored name this build does not know decodes to SYSTEM, which is what a fresh install gets.
         override val themeMode: Flow<ThemeMode> = preference { ThemeMode.fromNameOrDefault(it[THEME_MODE]) }
 
@@ -174,6 +188,8 @@ class DataStoreAppPreferences
             val SEGMENT_SKIP_INTRO = stringPreferencesKey(PreferenceKeys.SEGMENT_SKIP_INTRO)
             val SEGMENT_SKIP_OUTRO = stringPreferencesKey(PreferenceKeys.SEGMENT_SKIP_OUTRO)
             val PIP_ON_LEAVE = booleanPreferencesKey(PreferenceKeys.PIP_ON_LEAVE)
+            val TRAILER_PREVIEWS = booleanPreferencesKey(PreferenceKeys.TRAILER_PREVIEWS)
+            val TRAILER_PREVIEWS_MOBILE_DATA = booleanPreferencesKey(PreferenceKeys.TRAILER_PREVIEWS_MOBILE_DATA)
             val MAX_STREAMING_BITRATE = intPreferencesKey(PreferenceKeys.MAX_STREAMING_BITRATE)
             val THEME_MODE = stringPreferencesKey(PreferenceKeys.THEME_MODE)
             val DYNAMIC_COLOR_ENABLED = booleanPreferencesKey(PreferenceKeys.DYNAMIC_COLOR_ENABLED)
@@ -188,6 +204,10 @@ class DataStoreAppPreferences
             val DEFAULT_SKIP_MODE = SegmentSkipMode.SHOW_BUTTON
 
             const val DEFAULT_PIP_ON_LEAVE = true
+
+            const val DEFAULT_TRAILER_PREVIEWS = true
+
+            const val DEFAULT_TRAILER_PREVIEWS_MOBILE_DATA = false
 
             const val DEFAULT_DYNAMIC_COLOR = false
 

@@ -40,6 +40,7 @@ import dev.jellyboost.core.ui.theme.backdropScrim
  *   why anything this draws on it is [OverMedia]'s ink rather than the scheme's.
  * @param copyZone how far above the artwork's foot the lockup drawn on it reaches — see
  *   [Modifier.backdropScrim]. Ignored when [dissolvesIntoPage], which carries no over-media copy.
+ * @param media drawn over the image and under the scrim, so moving pictures get the same shade as the still.
  */
 @Composable
 fun BackdropHeader(
@@ -50,6 +51,7 @@ fun BackdropHeader(
     height: Dp = Dimens.BackdropHeight,
     dissolvesIntoPage: Boolean = false,
     copyZone: Dp = 0.dp,
+    media: @Composable BoxScope.() -> Unit = {},
     actions: @Composable BoxScope.() -> Unit = {},
 ) {
     Box(
@@ -66,6 +68,8 @@ fun BackdropHeader(
             alignment = Alignment.Center,
             placeholderIcon = Icons.Outlined.Movie,
         )
+
+        media()
 
         val scrim =
             if (dissolvesIntoPage) {

@@ -12,6 +12,7 @@ import dev.jellyboost.core.common.model.SegmentSkipMode
 import dev.jellyboost.core.common.model.SubtitleBackground
 import dev.jellyboost.core.common.model.SubtitleTextSize
 import dev.jellyboost.core.common.model.ThemeMode
+import dev.jellyboost.core.common.trailers.TrailerSettings
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -185,6 +186,32 @@ class DataStoreAppPreferencesTest {
             DataStoreAppPreferences(store).setPipOnLeave(false)
 
             DataStoreAppPreferences(store).pipOnLeave.first() shouldBe false
+        }
+
+    @Test
+    fun `trailer previews default to on, and not on mobile data`() =
+        runTest {
+            val preferences = DataStoreAppPreferences(dataStore(this))
+
+            preferences.trailerPreviews.first() shouldBe true
+            preferences.trailerPreviewsOnMobileData.first() shouldBe false
+            AppTrailerPreferences(preferences).settings.first() shouldBe
+                TrailerSettings(enabled = true, onMobileData = false)
+        }
+
+    @Test
+    fun `both trailer switches survive a round trip through storage, and are read together`() =
+        runTest {
+            val store = dataStore(this)
+
+            DataStoreAppPreferences(store).setTrailerPreviews(false)
+            DataStoreAppPreferences(store).setTrailerPreviewsOnMobileData(true)
+
+            val reread = DataStoreAppPreferences(store)
+            reread.trailerPreviews.first() shouldBe false
+            reread.trailerPreviewsOnMobileData.first() shouldBe true
+            AppTrailerPreferences(reread).settings.first() shouldBe
+                TrailerSettings(enabled = false, onMobileData = true)
         }
 
     @Test

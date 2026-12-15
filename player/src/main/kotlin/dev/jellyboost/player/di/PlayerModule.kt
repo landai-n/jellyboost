@@ -13,7 +13,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import dev.jellyboost.core.common.playback.ActivePlayback
+import dev.jellyboost.core.common.playback.PlaybackActivity
 import dev.jellyboost.core.network.SignOutHook
+import dev.jellyboost.core.ui.trailer.TrailerPreviewPlayerFactory
 import dev.jellyboost.player.api.PlayerApi
 import dev.jellyboost.player.api.SdkPlayerApi
 import dev.jellyboost.player.api.SdkStreamUrlFactory
@@ -28,10 +30,12 @@ import dev.jellyboost.player.intro.IntroSource
 import dev.jellyboost.player.intro.ServerIntroSource
 import dev.jellyboost.player.session.ExoPlayerHandle
 import dev.jellyboost.player.session.HandoverActivePlayback
+import dev.jellyboost.player.session.HandoverPlaybackActivity
 import dev.jellyboost.player.session.JellyfinAuthInterceptor
 import dev.jellyboost.player.session.PlaybackStopSignOutHook
 import dev.jellyboost.player.session.PlayerHandle
 import dev.jellyboost.player.session.RoutingPlayerHandle
+import dev.jellyboost.player.trailer.ExoTrailerPreviewPlayerFactory
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,6 +60,14 @@ internal interface PlayerBindingsModule {
     @Binds
     @Singleton
     fun bindActivePlayback(impl: HandoverActivePlayback): ActivePlayback
+
+    @Binds
+    @Singleton
+    fun bindPlaybackActivity(impl: HandoverPlaybackActivity): PlaybackActivity
+
+    @Binds
+    @Singleton
+    fun bindTrailerPreviewPlayerFactory(impl: ExoTrailerPreviewPlayerFactory): TrailerPreviewPlayerFactory
 
     @Binds
     @Singleton

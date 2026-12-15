@@ -66,6 +66,19 @@ interface AppPreferences {
     suspend fun setPipOnLeave(enabled: Boolean)
 
     /**
+     * "Play trailers on title pages": a movie's or series' trailer plays muted, once, in the page's picture.
+     * Defaults to **on**.
+     */
+    val trailerPreviews: Flow<Boolean>
+
+    suspend fun setTrailerPreviews(enabled: Boolean)
+
+    /** "Also on mobile data": without it a metered network offers the trailer behind a tap. Defaults to **off**. */
+    val trailerPreviewsOnMobileData: Flow<Boolean>
+
+    suspend fun setTrailerPreviewsOnMobileData(enabled: Boolean)
+
+    /**
      * Defaults to [ThemeMode.SYSTEM]: the device's own light/dark setting is an answer the user already gave
      * once for every app, and an app that overrides it by default is the one that looks wrong.
      */

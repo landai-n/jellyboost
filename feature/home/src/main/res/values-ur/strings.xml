@@ -19,4 +19,5 @@
     <string name="home_quick_access_offline">آف لائن</string>
 
     <string name="home_error_unknown">ہوم اسکرین لوڈ کرتے وقت کچھ غلط ہو گیا۔</string>
+    <string name="home_section_recommended">آپ کے لیے تجویز کردہ</string>
 </resources>

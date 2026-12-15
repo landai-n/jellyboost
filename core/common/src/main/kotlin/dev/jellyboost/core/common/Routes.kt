@@ -19,6 +19,10 @@ object Routes {
     @Serializable
     data object Downloads
 
+    /** Registered only by the `oss` distribution (`:feature:discover`); `play` has no such destination. */
+    @Serializable
+    data object Discover
+
     /**
      * The category **hub**, and — at ≥840dp — the two-pane shell that draws a category beside it.
      * The routes below are the compact push path only; a wide window never navigates to them,

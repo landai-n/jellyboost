@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Descobreix</string>
+    <string name="discover_movies">Pel·lícules</string>
+    <string name="discover_series">Sèries</string>
+    <string name="discover_featured">Destacats</string>
+    <string name="discover_services_label">Serveis</string>
+    <string name="discover_type_label">Pel·lícules o sèries</string>
+    <string name="discover_downloading_now">Baixant ara</string>
+    <string name="discover_requested_row">Sol·licitats</string>
+    <string name="discover_for_you">Recomanat per a tu</string>
+    <string name="discover_row_top10">Top 10 a %1$s</string>
+    <string name="discover_row_new">Novetats a %1$s</string>
+    <string name="discover_row_recent">Afegit fa poc a %1$s</string>
+    <string name="discover_row_popular">Popular a %1$s</string>
+    <string name="discover_week_of">Setmana del %1$s</string>
+    <string name="discover_catalogue">Catàleg complet</string>
+    <string name="discover_all_genres">Tots els gèneres</string>
+    <string name="discover_genres_label">Gèneres</string>
+    <string name="discover_sort_popular">Popular</string>
+    <string name="discover_sort_recent">Més recents</string>
+    <string name="discover_sort_rated">Més ben valorades</string>
+    <string name="discover_sort_label">Ordre: %1$s</string>
+    <string name="discover_empty">Encara no hi ha res aquí.</string>
+    <string name="discover_row_error">No s\'ha pogut carregar aquesta fila. El servidor no ha respost.</string>
+    <string name="discover_back">Enrere</string>
+    <string name="discover_not_in_library">No és a la teva biblioteca</string>
+    <string name="discover_other_seasons">Sol·licita altres temporades</string>
+    <string name="discover_movie">Pel·lícula</string>
+    <string name="discover_tv">Sèrie</string>
+    <string name="discover_because">Com %1$s</string>
+    <string name="discover_because_favorite">T\'ha agradat: %1$s</string>
+    <string name="discover_play">Reprodueix a Jellyfin</string>
+    <string name="discover_details">Detalls</string>
+    <string name="discover_status_available">A la teva biblioteca</string>
+    <string name="discover_status_partial">En part a la teva biblioteca</string>
+    <string name="discover_status_requested">Sol·licitat</string>
+    <string name="discover_status_missing">No és a Jellyfin</string>
+    <string name="discover_dl_downloading">Baixant</string>
+    <string name="discover_dl_paused">En pausa</string>
+    <string name="discover_dl_queued">En cua</string>
+    <string name="discover_dl_importing">Important</string>
+    <string name="discover_dl_stalled">Encallada</string>
+    <string name="discover_dl_failed">Fallida</string>
+    <string name="discover_dl_of">%1$s de %2$s</string>
+    <string name="discover_dl_minutes">Queden %1$d min</string>
+    <string name="discover_dl_hours">Queden %1$d h %2$s</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">Queda %1$d dia</item>
+        <item quantity="many">Queden %1$d de dies</item>
+        <item quantity="other">Queden %1$d dies</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, cap a les %2$s</string>
+    <string name="discover_dl_soon">gairebé a punt</string>
+    <string name="discover_season">Temporada %1$d</string>
+    <string name="discover_season_pair">Temporada %1$d i temporada %2$d</string>
+    <string name="discover_season_range">Temporades %1$d a %2$d</string>
+    <string name="discover_season_list">Temporades %1$s i %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d temporada</item>
+        <item quantity="many">%1$d de temporades</item>
+        <item quantity="other">%1$d temporades</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d episodi</item>
+        <item quantity="many">%1$d d\'episodis</item>
+        <item quantity="other">%1$d episodis</item>
+    </plurals>
+    <string name="discover_runtime">%1$d min</string>
+    <string name="discover_rq_unreleased">Encara no s\'ha estrenat</string>
+    <string name="discover_rq_searching">Cercant</string>
+    <string name="discover_rq_not_found">Encara no trobat</string>
+    <string name="discover_rq_by">Sol·licitat per %1$s el %2$s</string>
+    <string name="discover_rq_on">Sol·licitat el %1$s</string>
+    <string name="discover_rq_not_found_hint">De moment no s\'ha trobat cap versió: la cerca continua i la baixada començarà tan bon punt en aparegui una.</string>
+    <string name="discover_rq_unreleased_hint">La baixada començarà soleta quan s\'estreni.</string>
+    <string name="discover_search_again">Torna a cercar</string>
+    <string name="discover_searching_again">Tornant a cercar</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Tornant a cercar %1$d temporada</item>
+        <item quantity="many">Tornant a cercar %1$d de temporades</item>
+        <item quantity="other">Tornant a cercar %1$d temporades</item>
+    </plurals>
+    <string name="discover_close">Tanca</string>
+    <string name="discover_seasons_to_request">Temporades per sol·licitar</string>
+    <string name="discover_request">Sol·licita</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Sol·licita %1$d temporada</item>
+        <item quantity="many">Sol·licita %1$d de temporades</item>
+        <item quantity="other">Sol·licita %1$d temporades</item>
+    </plurals>
+    <string name="discover_requesting">Enviant…</string>
+    <string name="discover_not_allowed">Demana a un administrador que permeti les sol·licituds.</string>
+    <string name="discover_request_sent">Sol·licitud enviada</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d temporada sol·licitada</item>
+        <item quantity="many">%1$d de temporades sol·licitades</item>
+        <item quantity="other">%1$d temporades sol·licitades</item>
+    </plurals>
+    <string name="discover_request_forbidden">No tens permís per sol·licitar títols: consulta un administrador.</string>
+    <string name="discover_request_unavailable">Les sol·licituds no estan disponibles ara mateix. Torna-ho a provar més tard.</string>
+    <string name="discover_request_failed">No s\'ha pogut enviar la sol·licitud. Torna-ho a provar més tard.</string>
+    <string name="discover_rank">Número %1$d al Top 10</string>
+    <string name="discover_more_options">Més opcions</string>
+</resources>

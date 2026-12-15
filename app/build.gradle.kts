@@ -157,6 +157,9 @@ dependencies {
     implementation(projects.feature.search)
     implementation(projects.feature.downloads)
     implementation(projects.feature.settings)
+    // Acquisition (DECISIONS 2026-12-14): the `oss` flavor only; `checkDistributionClasspaths` fails a `play` that
+    // reaches it.
+    "ossImplementation"(projects.feature.discover)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.bundles.compose)

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Zbulo</string>
+    <string name="discover_movies">Filma</string>
+    <string name="discover_series">Seriale</string>
+    <string name="discover_featured">Të veçuara</string>
+    <string name="discover_services_label">Shërbimet</string>
+    <string name="discover_type_label">Filma apo seriale</string>
+    <string name="discover_downloading_now">Po shkarkohet tani</string>
+    <string name="discover_requested_row">Të kërkuara</string>
+    <string name="discover_for_you">Të rekomanduara për ju</string>
+    <string name="discover_row_top10">Top 10 në %1$s</string>
+    <string name="discover_row_new">Të reja në %1$s</string>
+    <string name="discover_row_recent">Shtuar së fundmi në %1$s</string>
+    <string name="discover_row_popular">Popullore në %1$s</string>
+    <string name="discover_week_of">Java e %1$s</string>
+    <string name="discover_catalogue">Katalogu i plotë</string>
+    <string name="discover_all_genres">Të gjitha zhanret</string>
+    <string name="discover_genres_label">Zhanret</string>
+    <string name="discover_sort_popular">Popullore</string>
+    <string name="discover_sort_recent">Më të rejat</string>
+    <string name="discover_sort_rated">Më të vlerësuarat</string>
+    <string name="discover_sort_label">Rendit: %1$s</string>
+    <string name="discover_empty">Ende s’ka asgjë këtu.</string>
+    <string name="discover_row_error">Ky rresht nuk u ngarkua. Serveri nuk u përgjigj.</string>
+    <string name="discover_back">Mbrapa</string>
+    <string name="discover_not_in_library">Nuk është në bibliotekën tuaj</string>
+    <string name="discover_other_seasons">Kërko sezone të tjera</string>
+    <string name="discover_movie">Film</string>
+    <string name="discover_tv">Serial</string>
+    <string name="discover_because">Si %1$s</string>
+    <string name="discover_because_favorite">U pëlqye: %1$s</string>
+    <string name="discover_play">Luaj në Jellyfin</string>
+    <string name="discover_details">Detaje</string>
+    <string name="discover_status_available">Në bibliotekën tuaj</string>
+    <string name="discover_status_partial">Pjesërisht në bibliotekën tuaj</string>
+    <string name="discover_status_requested">I kërkuar</string>
+    <string name="discover_status_missing">Nuk është në Jellyfin</string>
+    <string name="discover_dl_downloading">Po shkarkohet</string>
+    <string name="discover_dl_paused">Në pauzë</string>
+    <string name="discover_dl_queued">Në radhë</string>
+    <string name="discover_dl_importing">Po importohet</string>
+    <string name="discover_dl_stalled">I bllokuar</string>
+    <string name="discover_dl_failed">Dështoi</string>
+    <string name="discover_dl_of">%1$s nga %2$s</string>
+    <string name="discover_dl_minutes">Edhe %1$d min</string>
+    <string name="discover_dl_hours">Edhe %1$d orë %2$s</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">Edhe %1$d ditë</item>
+        <item quantity="other">Edhe %1$d ditë</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, rreth orës %2$s</string>
+    <string name="discover_dl_soon">gati përfundoi</string>
+    <string name="discover_season">Sezoni %1$d</string>
+    <string name="discover_season_pair">Sezoni %1$d dhe sezoni %2$d</string>
+    <string name="discover_season_range">Sezonet %1$d deri në %2$d</string>
+    <string name="discover_season_list">Sezonet %1$s dhe %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d sezon</item>
+        <item quantity="other">%1$d sezone</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d episod</item>
+        <item quantity="other">%1$d episode</item>
+    </plurals>
+    <string name="discover_runtime">%1$d min</string>
+    <string name="discover_rq_unreleased">Ende pa dalë</string>
+    <string name="discover_rq_searching">Po kërkohet</string>
+    <string name="discover_rq_not_found">Ende pa u gjetur</string>
+    <string name="discover_rq_by">Kërkuar nga %1$s më %2$s</string>
+    <string name="discover_rq_on">Kërkuar më %1$s</string>
+    <string name="discover_rq_not_found_hint">Deri tani nuk u gjet asnjë botim: kërkimi vazhdon dhe shkarkimi do të nisë sapo të shfaqet një.</string>
+    <string name="discover_rq_unreleased_hint">Shkarkimi do të nisë vetë sapo të dalë.</string>
+    <string name="discover_search_again">Kërko përsëri</string>
+    <string name="discover_searching_again">Po kërkohet përsëri</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Po kërkohet përsëri për %1$d sezon</item>
+        <item quantity="other">Po kërkohet përsëri për %1$d sezone</item>
+    </plurals>
+    <string name="discover_close">Mbyll</string>
+    <string name="discover_seasons_to_request">Sezonet për t’u kërkuar</string>
+    <string name="discover_request">Kërko</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Kërko %1$d sezon</item>
+        <item quantity="other">Kërko %1$d sezone</item>
+    </plurals>
+    <string name="discover_requesting">Po dërgohet…</string>
+    <string name="discover_not_allowed">Kërkojini një administratori të lejojë kërkesat.</string>
+    <string name="discover_request_sent">Kërkesa u dërgua</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">U kërkua %1$d sezon</item>
+        <item quantity="other">U kërkuan %1$d sezone</item>
+    </plurals>
+    <string name="discover_request_forbidden">Nuk keni lejen të kërkoni tituj: pyesni një administrator.</string>
+    <string name="discover_request_unavailable">Kërkesat nuk janë të disponueshme tani. Provoni përsëri më vonë.</string>
+    <string name="discover_request_failed">Kërkesa nuk u dërgua. Provoni përsëri më vonë.</string>
+    <string name="discover_rank">Numri %1$d në Top 10</string>
+    <string name="discover_more_options">Më shumë opsione</string>
+</resources>

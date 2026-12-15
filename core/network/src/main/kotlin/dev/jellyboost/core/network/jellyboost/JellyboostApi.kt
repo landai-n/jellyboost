@@ -7,6 +7,7 @@ import dev.jellyboost.core.network.model.SessionIdentity
 import dev.jellyboost.core.network.runCatchingApi
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.builtins.ListSerializer
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -32,6 +33,10 @@ import kotlin.coroutines.resumeWithException
  * response never lands on the account that replaced it. Failures come back through [runCatchingApi], with
  * the fork's `{reason, message}` body in [dev.jellyboost.core.common.AppError]'s `reason`.
  */
+@Suppress(
+    // One method per fork route, so the seam's whole surface is read in one place (rule 7).
+    "TooManyFunctions",
+)
 @Singleton
 internal class JellyboostApi
     @Inject
@@ -197,18 +202,146 @@ internal class JellyboostApi
                 JellyboostMessageDto.serializer(),
             )
 
+        /** 404 is a server without Discover, 503 one where it is not set up: both read as no Discover. */
+        suspend fun discoverRows(identity: SessionIdentity): AppResult<JellyboostDiscoverRowsDto> =
+            send(identity, { "$DISCOVER/Rows" }, body = null, JellyboostDiscoverRowsDto.serializer())
+
+        /** 404 is a row the server no longer has. [type] `movie` or `tv` keeps one media type. */
+        suspend fun discoverRow(
+            identity: SessionIdentity,
+            rowId: String,
+            page: Int,
+            type: String?,
+        ): AppResult<JellyboostDiscoverPageDto> =
+            send(
+                identity,
+                { "$DISCOVER/Rows/${rowSegment(rowId)}" },
+                body = null,
+                JellyboostDiscoverPageDto.serializer(),
+                query = mapOf("page" to page.toString(), "type" to type),
+            )
+
+        suspend fun discoverLive(identity: SessionIdentity): AppResult<JellyboostLiveDiscoverDto> =
+            send(identity, { "$DISCOVER/Live" }, body = null, JellyboostLiveDiscoverDto.serializer())
+
+        /** [page] 1 to 500; [genre] `null` for every genre. */
+        @Suppress("LongParameterList")
+        suspend fun discoverCatalog(
+            identity: SessionIdentity,
+            providerId: Int,
+            type: String,
+            sort: String,
+            genre: Int?,
+            page: Int,
+        ): AppResult<JellyboostDiscoverPageDto> =
+            send(
+                identity,
+                { "$DISCOVER/Catalog/$providerId" },
+                body = null,
+                JellyboostDiscoverPageDto.serializer(),
+                query =
+                    mapOf(
+                        "type" to type,
+                        "sort" to sort,
+                        "genre" to genre?.toString(),
+                        "page" to page.toString(),
+                    ),
+            )
+
+        /** 400 for a [query] over 200 characters. The text goes in the query string, encoded, never in the path. */
+        suspend fun discoverSearch(
+            identity: SessionIdentity,
+            query: String,
+            type: String,
+            page: Int,
+        ): AppResult<JellyboostDiscoverPageDto> =
+            send(
+                identity,
+                { "$DISCOVER/Search" },
+                body = null,
+                JellyboostDiscoverPageDto.serializer(),
+                query = mapOf("query" to query, "type" to type, "page" to page.toString()),
+            )
+
+        suspend fun discoverGenres(
+            identity: SessionIdentity,
+            type: String,
+        ): AppResult<List<JellyboostDiscoverGenreDto>> =
+            send(
+                identity,
+                { "$DISCOVER/Genres/${mediaTypeSegment(type)}" },
+                body = null,
+                ListSerializer(JellyboostDiscoverGenreDto.serializer()),
+            )
+
+        /** 404 a title TMDB does not know. */
+        suspend fun discoverDetails(
+            identity: SessionIdentity,
+            type: String,
+            tmdbId: Int,
+        ): AppResult<JellyboostDiscoverDetailsDto> =
+            send(
+                identity,
+                { "$DISCOVER/Details/${mediaTypeSegment(type)}/$tmdbId" },
+                body = null,
+                JellyboostDiscoverDetailsDto.serializer(),
+            )
+
+        /** [type] `movie`, `tv` or `all`; [owned] titles of the library rather than titles not in it. One page. */
+        suspend fun discoverRecommendations(
+            identity: SessionIdentity,
+            type: String,
+            owned: Boolean,
+        ): AppResult<JellyboostDiscoverPageDto> =
+            send(
+                identity,
+                { "$DISCOVER/Recommendations" },
+                body = null,
+                JellyboostDiscoverPageDto.serializer(),
+                query = mapOf("type" to type, "owned" to owned.toString()),
+            )
+
+        /** 403 may not request (a sentence in the message); 409 already there or asked for. */
+        suspend fun discoverRequest(
+            identity: SessionIdentity,
+            request: JellyboostDiscoverRequestDto,
+        ): AppResult<JellyboostMessageDto> =
+            send(
+                identity,
+                { "$DISCOVER/Request" },
+                body = JellyboostRequestJson.encodeToString(JellyboostDiscoverRequestDto.serializer(), request),
+                JellyboostMessageDto.serializer(),
+            )
+
+        /** 409 a title or a season that is not waiting for a download. */
+        suspend fun discoverSearchAgain(
+            identity: SessionIdentity,
+            request: JellyboostDiscoverRequestDto,
+        ): AppResult<JellyboostMessageDto> =
+            send(
+                identity,
+                { "$DISCOVER/Search" },
+                body = JellyboostRequestJson.encodeToString(JellyboostDiscoverRequestDto.serializer(), request),
+                JellyboostMessageDto.serializer(),
+            )
+
         /**
          * The method defaults to `GET` when [body] is `null`, else `POST` of that JSON; a `DELETE` carries no body.
          */
+        @Suppress(
+            // The parts of one HTTP call; the two defaulted ones are absent from nearly every caller.
+            "LongParameterList",
+        )
         private suspend fun <T> send(
             identity: SessionIdentity,
             path: () -> String,
             body: String?,
             deserializer: DeserializationStrategy<T>,
             method: Method = if (body == null) Method.GET else Method.POST,
+            query: Map<String, String?> = emptyMap(),
         ): AppResult<T> =
             runCatchingApi {
-                val answer = client.newCall(request(identity, path, body, method)).await()
+                val answer = client.newCall(request(identity, path, body, method, query)).await()
                 if (apiClientProvider.sessionIdentity != identity) throw SessionChangedException()
                 if (answer.code !in HTTP_SUCCESS) throw parseJellyboostError(answer.code, answer.body)
                 JellyboostJson.decodeFromString(deserializer, answer.body)
@@ -220,10 +353,17 @@ internal class JellyboostApi
             path: () -> String,
             body: String?,
             method: Method,
+            query: Map<String, String?>,
         ): Request {
             val relative = path()
             if (apiClientProvider.sessionIdentity != identity) throw SessionChangedException()
-            val url = apiClientProvider.apiClient.createUrl(relative).toHttpUrl()
+            val url =
+                apiClientProvider.apiClient
+                    .createUrl(relative)
+                    .toHttpUrl()
+                    .newBuilder()
+                    .apply { query.forEach { (name, value) -> if (value != null) addQueryParameter(name, value) } }
+                    .build()
             if (apiClientProvider.sessionIdentity != identity) throw SessionChangedException()
             val builder =
                 Request
@@ -247,6 +387,7 @@ internal class JellyboostApi
             const val PRUNE = "/Jellyboost/Prune"
             const val RELEASES = "/Jellyboost/Releases"
             const val MISSING = "/Jellyboost/Discover/Missing"
+            const val DISCOVER = "/Jellyboost/Discover"
             const val EMPTY_BODY = ""
             val JSON = "application/json".toMediaType()
             val HTTP_SUCCESS = 200..299
@@ -256,6 +397,14 @@ internal class JellyboostApi
             fun idSegment(id: String): String = requireNotNull(idOrNull(id)) { "Not an item or notice id" }
 
             fun idOrNull(id: String): String? = id.replace("-", "").takeIf(GUID::matches)?.lowercase()
+
+            val ROW_ID = Regex("^[A-Za-z0-9_-]{1,64}$")
+
+            /** A row id is the server's own (`top10-8-all`); anything else is refused before it can reshape a URL. */
+            fun rowSegment(id: String): String = id.also { require(ROW_ID.matches(it)) { "Not a row id" } }
+
+            fun mediaTypeSegment(type: String): String =
+                type.also { require(it == "movie" || it == "tv") { "Not a media type" } }
         }
     }
 

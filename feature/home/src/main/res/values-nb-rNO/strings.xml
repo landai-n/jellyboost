@@ -19,4 +19,5 @@
     <string name="home_quick_access_offline">Offline</string>
 
     <string name="home_error_unknown">Noe gikk galt under lasting av startskjermen.</string>
+    <string name="home_section_recommended">Anbefalt for deg</string>
 </resources>

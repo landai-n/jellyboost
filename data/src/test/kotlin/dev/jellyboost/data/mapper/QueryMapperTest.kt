@@ -44,6 +44,17 @@ class QueryMapperTest {
     }
 
     @Test
+    fun `asks for the listed items only, in either id spelling, and skips what is not an id`() {
+        val request =
+            ItemQuery(
+                ids = listOf("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", "not-an-id"),
+            ).request()
+
+        request.ids shouldContainExactly listOf(libraryId, UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"))
+        ItemQuery().request().ids.shouldBeNull()
+    }
+
+    @Test
     fun `asks only for what a card draws`() {
         val request = ItemQuery().request()
 

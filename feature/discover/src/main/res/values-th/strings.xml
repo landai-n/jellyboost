@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">สำรวจ</string>
+    <string name="discover_movies">ภาพยนตร์</string>
+    <string name="discover_series">ซีรีส์</string>
+    <string name="discover_featured">แนะนำ</string>
+    <string name="discover_services_label">บริการ</string>
+    <string name="discover_type_label">ภาพยนตร์หรือซีรีส์</string>
+    <string name="discover_downloading_now">กำลังดาวน์โหลดอยู่</string>
+    <string name="discover_requested_row">ที่ขอไว้</string>
+    <string name="discover_for_you">แนะนำสำหรับคุณ</string>
+    <string name="discover_row_top10">10 อันดับแรกบน %1$s</string>
+    <string name="discover_row_new">ใหม่บน %1$s</string>
+    <string name="discover_row_recent">เพิ่มล่าสุดบน %1$s</string>
+    <string name="discover_row_popular">ยอดนิยมบน %1$s</string>
+    <string name="discover_week_of">สัปดาห์ของ %1$s</string>
+    <string name="discover_catalogue">แค็ตตาล็อกทั้งหมด</string>
+    <string name="discover_all_genres">ทุกประเภท</string>
+    <string name="discover_genres_label">ประเภท</string>
+    <string name="discover_sort_popular">ยอดนิยม</string>
+    <string name="discover_sort_recent">ล่าสุด</string>
+    <string name="discover_sort_rated">คะแนนสูงสุด</string>
+    <string name="discover_sort_label">เรียงลำดับ: %1$s</string>
+    <string name="discover_empty">ยังไม่มีอะไรที่นี่</string>
+    <string name="discover_row_error">โหลดแถวนี้ไม่ได้ เซิร์ฟเวอร์ไม่ตอบสนอง</string>
+    <string name="discover_back">ย้อนกลับ</string>
+    <string name="discover_not_in_library">ไม่อยู่ในคลังของคุณ</string>
+    <string name="discover_other_seasons">ขอซีซันอื่น</string>
+    <string name="discover_movie">ภาพยนตร์</string>
+    <string name="discover_tv">ซีรีส์</string>
+    <string name="discover_because">คล้าย %1$s</string>
+    <string name="discover_because_favorite">ชอบ: %1$s</string>
+    <string name="discover_play">เล่นบน Jellyfin</string>
+    <string name="discover_details">รายละเอียด</string>
+    <string name="discover_status_available">อยู่ในคลังของคุณ</string>
+    <string name="discover_status_partial">อยู่ในคลังของคุณบางส่วน</string>
+    <string name="discover_status_requested">ขอแล้ว</string>
+    <string name="discover_status_missing">ไม่อยู่บน Jellyfin</string>
+    <string name="discover_dl_downloading">กำลังดาวน์โหลด</string>
+    <string name="discover_dl_paused">หยุดชั่วคราว</string>
+    <string name="discover_dl_queued">อยู่ในคิว</string>
+    <string name="discover_dl_importing">กำลังนำเข้า</string>
+    <string name="discover_dl_stalled">ค้าง</string>
+    <string name="discover_dl_failed">ล้มเหลว</string>
+    <string name="discover_dl_of">%1$s จาก %2$s</string>
+    <string name="discover_dl_minutes">เหลืออีก %1$d นาที</string>
+    <string name="discover_dl_hours">เหลืออีก %1$d ชม. %2$s</string>
+    <plurals name="discover_dl_days">
+        <item quantity="other">เหลืออีก %1$d วัน</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s ราว %2$s</string>
+    <string name="discover_dl_soon">เกือบเสร็จแล้ว</string>
+    <string name="discover_season">ซีซัน %1$d</string>
+    <string name="discover_season_pair">ซีซัน %1$d และซีซัน %2$d</string>
+    <string name="discover_season_range">ซีซัน %1$d ถึง %2$d</string>
+    <string name="discover_season_list">ซีซัน %1$s และ %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="other">%1$d ซีซัน</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="other">%1$d ตอน</item>
+    </plurals>
+    <string name="discover_runtime">%1$d นาที</string>
+    <string name="discover_rq_unreleased">ยังไม่เผยแพร่</string>
+    <string name="discover_rq_searching">กำลังค้นหา</string>
+    <string name="discover_rq_not_found">ยังไม่พบ</string>
+    <string name="discover_rq_by">ขอโดย %1$s เมื่อ %2$s</string>
+    <string name="discover_rq_on">ขอเมื่อ %1$s</string>
+    <string name="discover_rq_not_found_hint">ยังไม่พบรุ่นที่เผยแพร่: การค้นหายังดำเนินต่อไป และจะเริ่มดาวน์โหลดทันทีที่พบ</string>
+    <string name="discover_rq_unreleased_hint">จะเริ่มดาวน์โหลดเองเมื่อเผยแพร่แล้ว</string>
+    <string name="discover_search_again">ค้นหาอีกครั้ง</string>
+    <string name="discover_searching_again">กำลังค้นหาอีกครั้ง</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="other">กำลังค้นหา %1$d ซีซันอีกครั้ง</item>
+    </plurals>
+    <string name="discover_close">ปิด</string>
+    <string name="discover_seasons_to_request">ซีซันที่จะขอ</string>
+    <string name="discover_request">ขอ</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="other">ขอ %1$d ซีซัน</item>
+    </plurals>
+    <string name="discover_requesting">กำลังส่ง…</string>
+    <string name="discover_not_allowed">ขอให้ผู้ดูแลระบบอนุญาตการขอ</string>
+    <string name="discover_request_sent">ส่งคำขอแล้ว</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="other">ขอแล้ว %1$d ซีซัน</item>
+    </plurals>
+    <string name="discover_request_forbidden">คุณไม่ได้รับอนุญาตให้ขอเรื่อง: โปรดสอบถามผู้ดูแลระบบ</string>
+    <string name="discover_request_unavailable">ขณะนี้ยังขอไม่ได้ โปรดลองใหม่ภายหลัง</string>
+    <string name="discover_request_failed">ส่งคำขอไม่ได้ โปรดลองใหม่ภายหลัง</string>
+    <string name="discover_rank">อันดับ %1$d ใน 10 อันดับแรก</string>
+    <string name="discover_more_options">ตัวเลือกเพิ่มเติม</string>
+</resources>

@@ -19,4 +19,5 @@
     <string name="home_quick_access_offline">ਆਫ਼ਲਾਈਨ</string>
 
     <string name="home_error_unknown">ਹੋਮ ਸਕ੍ਰੀਨ ਲੋਡ ਕਰਦੇ ਸਮੇਂ ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ।</string>
+    <string name="home_section_recommended">ਤੁਹਾਡੇ ਲਈ ਸਿਫ਼ਾਰਸ਼ੀ</string>
 </resources>

@@ -19,4 +19,5 @@
     <string name="home_quick_access_offline">Offline</string>
 
     <string name="home_error_unknown">Hiba történt a kezdőlap betöltése közben.</string>
+    <string name="home_section_recommended">Neked ajánlott</string>
 </resources>

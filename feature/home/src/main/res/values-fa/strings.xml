@@ -19,4 +19,5 @@
     <string name="home_quick_access_offline">آفلاین</string>
 
     <string name="home_error_unknown">هنگام بارگذاری صفحهٔ خانه مشکلی پیش آمد.</string>
+    <string name="home_section_recommended">پیشنهاد برای شما</string>
 </resources>

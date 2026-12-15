@@ -46,3 +46,5 @@ include(":feature:music")
 include(":feature:search")
 include(":feature:downloads")
 include(":feature:settings")
+// Acquisition (DECISIONS 2026-12-14): reached from `:app` through `ossImplementation` only.
+include(":feature:discover")

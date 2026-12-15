@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">ਡਿਸਕਵਰ</string>
+    <string name="discover_movies">ਫ਼ਿਲਮਾਂ</string>
+    <string name="discover_series">ਸੀਰੀਜ਼</string>
+    <string name="discover_featured">ਖ਼ਾਸ</string>
+    <string name="discover_services_label">ਸੇਵਾਵਾਂ</string>
+    <string name="discover_type_label">ਫ਼ਿਲਮਾਂ ਜਾਂ ਸੀਰੀਜ਼</string>
+    <string name="discover_downloading_now">ਹੁਣ ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ</string>
+    <string name="discover_requested_row">ਬੇਨਤੀ ਕੀਤੀਆਂ</string>
+    <string name="discover_for_you">ਤੁਹਾਡੇ ਲਈ ਸਿਫ਼ਾਰਸ਼ੀ</string>
+    <string name="discover_row_top10">%1$s \'ਤੇ ਟਾਪ 10</string>
+    <string name="discover_row_new">%1$s \'ਤੇ ਨਵਾਂ</string>
+    <string name="discover_row_recent">%1$s \'ਤੇ ਹੁਣੇ ਜੋੜਿਆ ਗਿਆ</string>
+    <string name="discover_row_popular">%1$s \'ਤੇ ਮਸ਼ਹੂਰ</string>
+    <string name="discover_week_of">%1$s ਦਾ ਹਫ਼ਤਾ</string>
+    <string name="discover_catalogue">ਪੂਰਾ ਕੈਟਾਲੌਗ</string>
+    <string name="discover_all_genres">ਸਾਰੀਆਂ ਸ਼ੈਲੀਆਂ</string>
+    <string name="discover_genres_label">ਸ਼ੈਲੀਆਂ</string>
+    <string name="discover_sort_popular">ਮਸ਼ਹੂਰ</string>
+    <string name="discover_sort_recent">ਤਾਜ਼ਾ</string>
+    <string name="discover_sort_rated">ਸਭ ਤੋਂ ਵੱਧ ਰੇਟਿੰਗ</string>
+    <string name="discover_sort_label">ਕ੍ਰਮ: %1$s</string>
+    <string name="discover_empty">ਇੱਥੇ ਹਾਲੇ ਕੁਝ ਨਹੀਂ।</string>
+    <string name="discover_row_error">ਇਹ ਕਤਾਰ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਸਰਵਰ ਨੇ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ।</string>
+    <string name="discover_back">ਪਿੱਛੇ</string>
+    <string name="discover_not_in_library">ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਨਹੀਂ</string>
+    <string name="discover_other_seasons">ਹੋਰ ਸੀਜ਼ਨਾਂ ਦੀ ਬੇਨਤੀ ਕਰੋ</string>
+    <string name="discover_movie">ਫ਼ਿਲਮ</string>
+    <string name="discover_tv">ਸੀਰੀਜ਼</string>
+    <string name="discover_because">%1$s ਵਰਗਾ</string>
+    <string name="discover_because_favorite">ਪਸੰਦ ਆਇਆ: %1$s</string>
+    <string name="discover_play">Jellyfin \'ਤੇ ਚਲਾਓ</string>
+    <string name="discover_details">ਵੇਰਵੇ</string>
+    <string name="discover_status_available">ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਹੈ</string>
+    <string name="discover_status_partial">ਅੰਸ਼ਕ ਤੌਰ \'ਤੇ ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ</string>
+    <string name="discover_status_requested">ਬੇਨਤੀ ਕੀਤੀ ਗਈ</string>
+    <string name="discover_status_missing">Jellyfin \'ਤੇ ਨਹੀਂ</string>
+    <string name="discover_dl_downloading">ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ</string>
+    <string name="discover_dl_paused">ਰੋਕਿਆ ਗਿਆ</string>
+    <string name="discover_dl_queued">ਕਤਾਰ ਵਿੱਚ</string>
+    <string name="discover_dl_importing">ਇੰਪੋਰਟ ਹੋ ਰਿਹਾ ਹੈ</string>
+    <string name="discover_dl_stalled">ਅਟਕਿਆ</string>
+    <string name="discover_dl_failed">ਅਸਫਲ</string>
+    <string name="discover_dl_of">%2$s ਵਿੱਚੋਂ %1$s</string>
+    <string name="discover_dl_minutes">%1$d ਮਿੰਟ ਬਾਕੀ</string>
+    <string name="discover_dl_hours">%1$d ਘੰਟੇ %2$s ਮਿੰਟ ਬਾਕੀ</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d ਦਿਨ ਬਾਕੀ</item>
+        <item quantity="other">%1$d ਦਿਨ ਬਾਕੀ</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, ਲਗਭਗ %2$s ਵਜੇ</string>
+    <string name="discover_dl_soon">ਲਗਭਗ ਪੂਰਾ</string>
+    <string name="discover_season">ਸੀਜ਼ਨ %1$d</string>
+    <string name="discover_season_pair">ਸੀਜ਼ਨ %1$d ਅਤੇ ਸੀਜ਼ਨ %2$d</string>
+    <string name="discover_season_range">ਸੀਜ਼ਨ %1$d ਤੋਂ %2$d</string>
+    <string name="discover_season_list">ਸੀਜ਼ਨ %1$s ਅਤੇ %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d ਸੀਜ਼ਨ</item>
+        <item quantity="other">%1$d ਸੀਜ਼ਨ</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d ਐਪੀਸੋਡ</item>
+        <item quantity="other">%1$d ਐਪੀਸੋਡ</item>
+    </plurals>
+    <string name="discover_runtime">%1$d ਮਿੰਟ</string>
+    <string name="discover_rq_unreleased">ਹਾਲੇ ਰਿਲੀਜ਼ ਨਹੀਂ ਹੋਈ</string>
+    <string name="discover_rq_searching">ਖੋਜ ਹੋ ਰਹੀ ਹੈ</string>
+    <string name="discover_rq_not_found">ਹਾਲੇ ਨਹੀਂ ਮਿਲੀ</string>
+    <string name="discover_rq_by">%1$s ਨੇ %2$s ਨੂੰ ਬੇਨਤੀ ਕੀਤੀ</string>
+    <string name="discover_rq_on">%1$s ਨੂੰ ਬੇਨਤੀ ਕੀਤੀ ਗਈ</string>
+    <string name="discover_rq_not_found_hint">ਹੁਣ ਤੱਕ ਕੋਈ ਰਿਲੀਜ਼ ਨਹੀਂ ਮਿਲੀ: ਖੋਜ ਜਾਰੀ ਹੈ ਅਤੇ ਮਿਲਦਿਆਂ ਹੀ ਡਾਊਨਲੋਡ ਸ਼ੁਰੂ ਹੋ ਜਾਵੇਗਾ।</string>
+    <string name="discover_rq_unreleased_hint">ਰਿਲੀਜ਼ ਹੁੰਦਿਆਂ ਹੀ ਡਾਊਨਲੋਡ ਆਪਣੇ-ਆਪ ਸ਼ੁਰੂ ਹੋ ਜਾਵੇਗਾ।</string>
+    <string name="discover_search_again">ਦੁਬਾਰਾ ਖੋਜੋ</string>
+    <string name="discover_searching_again">ਦੁਬਾਰਾ ਖੋਜ ਹੋ ਰਹੀ ਹੈ</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">%1$d ਸੀਜ਼ਨ ਲਈ ਦੁਬਾਰਾ ਖੋਜ ਹੋ ਰਹੀ ਹੈ</item>
+        <item quantity="other">%1$d ਸੀਜ਼ਨਾਂ ਲਈ ਦੁਬਾਰਾ ਖੋਜ ਹੋ ਰਹੀ ਹੈ</item>
+    </plurals>
+    <string name="discover_close">ਬੰਦ ਕਰੋ</string>
+    <string name="discover_seasons_to_request">ਬੇਨਤੀ ਲਈ ਸੀਜ਼ਨ</string>
+    <string name="discover_request">ਬੇਨਤੀ ਕਰੋ</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">%1$d ਸੀਜ਼ਨ ਦੀ ਬੇਨਤੀ ਕਰੋ</item>
+        <item quantity="other">%1$d ਸੀਜ਼ਨਾਂ ਦੀ ਬੇਨਤੀ ਕਰੋ</item>
+    </plurals>
+    <string name="discover_requesting">ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ…</string>
+    <string name="discover_not_allowed">ਬੇਨਤੀਆਂ ਦੀ ਇਜਾਜ਼ਤ ਦੇਣ ਲਈ ਪ੍ਰਸ਼ਾਸਕ ਨੂੰ ਕਹੋ।</string>
+    <string name="discover_request_sent">ਬੇਨਤੀ ਭੇਜ ਦਿੱਤੀ ਗਈ</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d ਸੀਜ਼ਨ ਦੀ ਬੇਨਤੀ ਕੀਤੀ</item>
+        <item quantity="other">%1$d ਸੀਜ਼ਨਾਂ ਦੀ ਬੇਨਤੀ ਕੀਤੀ</item>
+    </plurals>
+    <string name="discover_request_forbidden">ਤੁਹਾਨੂੰ ਸਿਰਲੇਖਾਂ ਦੀ ਬੇਨਤੀ ਕਰਨ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ: ਪ੍ਰਸ਼ਾਸਕ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।</string>
+    <string name="discover_request_unavailable">ਬੇਨਤੀਆਂ ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ ਹਨ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="discover_request_failed">ਬੇਨਤੀ ਭੇਜੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="discover_rank">ਟੌਪ 10 ਵਿੱਚ ਨੰਬਰ %1$d</string>
+    <string name="discover_more_options">ਹੋਰ ਵਿਕਲਪ</string>
+</resources>

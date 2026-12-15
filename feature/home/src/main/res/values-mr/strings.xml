@@ -19,4 +19,5 @@
     <string name="home_quick_access_offline">ऑफलाइन</string>
 
     <string name="home_error_unknown">मुख्यपृष्ठ लोड करताना काहीतरी चुकले.</string>
+    <string name="home_section_recommended">तुमच्यासाठी शिफारस केलेले</string>
 </resources>

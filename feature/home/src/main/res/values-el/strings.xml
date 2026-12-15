@@ -19,4 +19,5 @@
     <string name="home_quick_access_offline">Εκτός σύνδεσης</string>
 
     <string name="home_error_unknown">Κάτι πήγε στραβά κατά τη φόρτωση της αρχικής οθόνης.</string>
+    <string name="home_section_recommended">Προτάσεις για εσάς</string>
 </resources>

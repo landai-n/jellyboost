@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">کشف</string>
+    <string name="discover_movies">فیلم‌ها</string>
+    <string name="discover_series">سریال‌ها</string>
+    <string name="discover_featured">ویژه</string>
+    <string name="discover_services_label">سرویس‌ها</string>
+    <string name="discover_type_label">فیلم یا سریال</string>
+    <string name="discover_downloading_now">در حال دانلود</string>
+    <string name="discover_requested_row">درخواست شد</string>
+    <string name="discover_for_you">پیشنهاد برای شما</string>
+    <string name="discover_row_top10">۱۰ برتر در %1$s</string>
+    <string name="discover_row_new">تازه‌ها در %1$s</string>
+    <string name="discover_row_recent">به‌تازگی به %1$s اضافه شد</string>
+    <string name="discover_row_popular">محبوب در %1$s</string>
+    <string name="discover_week_of">هفته %1$s</string>
+    <string name="discover_catalogue">فهرست کامل</string>
+    <string name="discover_all_genres">همه ژانرها</string>
+    <string name="discover_genres_label">ژانرها</string>
+    <string name="discover_sort_popular">محبوب‌ترین</string>
+    <string name="discover_sort_recent">تازه‌ترین</string>
+    <string name="discover_sort_rated">بالاترین امتیاز</string>
+    <string name="discover_sort_label">مرتب‌سازی: %1$s</string>
+    <string name="discover_empty">هنوز چیزی اینجا نیست.</string>
+    <string name="discover_row_error">این ردیف بارگیری نشد. سرور پاسخ نداد.</string>
+    <string name="discover_back">بازگشت</string>
+    <string name="discover_not_in_library">در کتابخانه شما نیست</string>
+    <string name="discover_other_seasons">درخواست فصل‌های دیگر</string>
+    <string name="discover_movie">فیلم</string>
+    <string name="discover_tv">سریال</string>
+    <string name="discover_because">مثل %1$s</string>
+    <string name="discover_because_favorite">پسندیدید: %1$s</string>
+    <string name="discover_play">پخش در Jellyfin</string>
+    <string name="discover_details">جزئیات</string>
+    <string name="discover_status_available">در کتابخانه شما</string>
+    <string name="discover_status_partial">بخشی در کتابخانه شما</string>
+    <string name="discover_status_requested">درخواست شد</string>
+    <string name="discover_status_missing">در Jellyfin نیست</string>
+    <string name="discover_dl_downloading">در حال دانلود</string>
+    <string name="discover_dl_paused">متوقف‌شده</string>
+    <string name="discover_dl_queued">در صف</string>
+    <string name="discover_dl_importing">در حال درون‌ریزی</string>
+    <string name="discover_dl_stalled">گیرکرده</string>
+    <string name="discover_dl_failed">ناموفق</string>
+    <string name="discover_dl_of">%1$s از %2$s</string>
+    <string name="discover_dl_minutes">%1$d دقیقه مانده</string>
+    <string name="discover_dl_hours">%1$d ساعت و %2$s مانده</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d روز مانده</item>
+        <item quantity="other">%1$d روز مانده</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s، حدود %2$s</string>
+    <string name="discover_dl_soon">تقریباً تمام شد</string>
+    <string name="discover_season">فصل %1$d</string>
+    <string name="discover_season_pair">فصل %1$d و فصل %2$d</string>
+    <string name="discover_season_range">فصل %1$d تا %2$d</string>
+    <string name="discover_season_list">فصل‌های %1$s و %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d فصل</item>
+        <item quantity="other">%1$d فصل</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d قسمت</item>
+        <item quantity="other">%1$d قسمت</item>
+    </plurals>
+    <string name="discover_runtime">%1$d دقیقه</string>
+    <string name="discover_rq_unreleased">هنوز منتشر نشده</string>
+    <string name="discover_rq_searching">در حال جستجو</string>
+    <string name="discover_rq_not_found">هنوز پیدا نشده</string>
+    <string name="discover_rq_by">درخواست %1$s در %2$s</string>
+    <string name="discover_rq_on">درخواست در %1$s</string>
+    <string name="discover_rq_not_found_hint">تاکنون نسخه‌ای پیدا نشده: جستجو ادامه دارد و به محض پیدا شدن، دانلود شروع می‌شود.</string>
+    <string name="discover_rq_unreleased_hint">دانلود پس از انتشار خودکار شروع می‌شود.</string>
+    <string name="discover_search_again">جستجوی دوباره</string>
+    <string name="discover_searching_again">در حال جستجوی دوباره</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">جستجوی دوباره برای %1$d فصل</item>
+        <item quantity="other">جستجوی دوباره برای %1$d فصل</item>
+    </plurals>
+    <string name="discover_close">بستن</string>
+    <string name="discover_seasons_to_request">فصل‌های مورد درخواست</string>
+    <string name="discover_request">درخواست</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">درخواست %1$d فصل</item>
+        <item quantity="other">درخواست %1$d فصل</item>
+    </plurals>
+    <string name="discover_requesting">در حال ارسال…</string>
+    <string name="discover_not_allowed">از یک مدیر بخواهید درخواست‌ها را مجاز کند.</string>
+    <string name="discover_request_sent">درخواست ارسال شد</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d فصل درخواست شد</item>
+        <item quantity="other">%1$d فصل درخواست شد</item>
+    </plurals>
+    <string name="discover_request_forbidden">اجازه درخواست عنوان را ندارید: از یک مدیر بپرسید.</string>
+    <string name="discover_request_unavailable">درخواست‌ها اکنون در دسترس نیستند. بعداً دوباره امتحان کنید.</string>
+    <string name="discover_request_failed">درخواست ارسال نشد. بعداً دوباره امتحان کنید.</string>
+    <string name="discover_rank">شماره %1$d در ۱۰ برتر</string>
+    <string name="discover_more_options">گزینه‌های بیشتر</string>
+</resources>

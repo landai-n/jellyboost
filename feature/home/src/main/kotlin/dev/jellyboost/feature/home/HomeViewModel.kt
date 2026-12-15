@@ -5,9 +5,11 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.jellyboost.core.common.AppError
 import dev.jellyboost.core.common.AppResult
+import dev.jellyboost.core.common.discover.DiscoverRepository
 import dev.jellyboost.core.common.getOrNull
 import dev.jellyboost.core.common.model.DownloadState
 import dev.jellyboost.core.common.model.HomeSectionType
+import dev.jellyboost.core.common.model.ItemQuery
 import dev.jellyboost.core.common.model.JellyfinItem
 import dev.jellyboost.core.common.model.LibraryView
 import dev.jellyboost.core.common.model.UserData
@@ -23,6 +25,7 @@ import dev.jellyboost.data.downloads.observeBadgeStates
 import dev.jellyboost.data.homelayout.HomeLayoutRepository
 import dev.jellyboost.data.reloadOnChange
 import dev.jellyboost.data.userdata.UserDataEventBus
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -32,6 +35,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -44,6 +49,8 @@ import dev.jellyboost.core.ui.R as CoreUiR
  */
 @HiltViewModel
 class HomeViewModel
+    // Each is a separate source the page draws from; bundling them would only rename the list.
+    @Suppress("LongParameterList")
     @Inject
     constructor(
         private val repository: JellyfinRepository,
@@ -52,6 +59,7 @@ class HomeViewModel
         private val downloads: DownloadRepository,
         private val connectivityRefresher: ConnectivityRefresher,
         prune: PruneRepository,
+        private val discover: DiscoverRepository,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(HomeUiState())
 
@@ -84,6 +92,9 @@ class HomeViewModel
         private val membershipRefreshRequests =
             MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
+        /** Bumped by [refresh]: "Recommended for you" is asked again with the rest of the page. */
+        private val discoverReloads = MutableStateFlow(0)
+
         init {
             load(isRefresh = false)
             observeUserDataChanges()
@@ -91,8 +102,70 @@ class HomeViewModel
             observeMembershipRefreshRequests()
             observeDownloadStates()
             observeConnectivityChanges()
+            observeDiscover()
             leaving.start()
         }
+
+        /**
+         * Discover's home rows. `play` and a stock server have no Discover ([DiscoverRepository.meta] stays `null`), so
+         * nothing is drawn and nothing asked. A failed "Recommended for you" keeps what it showed.
+         */
+        @OptIn(ExperimentalCoroutinesApi::class)
+        private fun observeDiscover() {
+            viewModelScope.launch {
+                combine(discover.meta, discoverReloads) { meta, _ -> meta }.collectLatest { meta ->
+                    if (meta == null) {
+                        _uiState.update { it.copy(discover = null) }
+                        return@collectLatest
+                    }
+                    val home = meta.home
+                    val tiles = home.show && meta.services.isNotEmpty()
+                    if (!tiles && !home.recommendations) {
+                        _uiState.update { it.copy(discover = null) }
+                        return@collectLatest
+                    }
+                    _uiState.update { state ->
+                        state.copy(
+                            discover =
+                                HomeDiscover(
+                                    position = home.position,
+                                    recommended =
+                                        state.discover
+                                            ?.recommended
+                                            .orEmpty()
+                                            .takeIf { home.recommendations }
+                                            .orEmpty(),
+                                    tiles = tiles,
+                                ),
+                        )
+                    }
+                    if (home.recommendations) {
+                        val items = fetchRecommended() ?: return@collectLatest
+                        _uiState.update { state -> state.copy(discover = state.discover?.copy(recommended = items)) }
+                    }
+                }
+            }
+        }
+
+        /** `null` when either call failed. */
+        private suspend fun fetchRecommended(): List<JellyfinItem>? {
+            val page = discover.recommendations(type = null, owned = true).getOrNull() ?: return null
+            val ids =
+                page.items
+                    .mapNotNull { it.jellyfinId }
+                    .distinct()
+                    .take(ItemQuery.DEFAULT_PAGE_SIZE)
+            return if (ids.isEmpty()) emptyList() else libraryItemsInOrder(ids)
+        }
+
+        private suspend fun libraryItemsInOrder(ids: List<String>): List<JellyfinItem>? {
+            val items = repository.getItems(ItemQuery(ids = ids, limit = ids.size)).getOrNull() ?: return null
+            val order = ids.withIndex().associate { (index, id) -> id.normalizedId() to index }
+            return items.sortedBy { order[it.id.normalizedId()] ?: Int.MAX_VALUE }
+        }
+
+        /** Jellyfin ids compare without dashes and case: the two spellings the server writes. */
+        private fun String.normalizedId(): String = filter { it != '-' }.map(Char::lowercaseChar).joinToString("")
 
         private fun observeConnectivityChanges() {
             connectivityRefresher.reloadOnChange(viewModelScope) { refresh() }
@@ -188,6 +261,7 @@ class HomeViewModel
 
         fun refresh() {
             load(isRefresh = true)
+            discoverReloads.update { it + 1 }
             leaving.refresh()
         }
 
@@ -202,7 +276,9 @@ class HomeViewModel
                 }
 
                 // Cannot fail. Never resolved on a timer: a full load is the whole freshness story.
-                val sections = homeLayout.getHomeSections()
+                val layout = homeLayout.getHomeLayout()
+                val sections = layout.sections
+                _uiState.update { it.copy(slots = layout.slots) }
 
                 if (LIBRARY_BACKED_SECTIONS.none { it in sections }) {
                     // Skipping `getUserViews` also skips the only call that can produce an error screen.

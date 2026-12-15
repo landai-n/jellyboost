@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Jelajahi</string>
+    <string name="discover_movies">Film</string>
+    <string name="discover_series">Serial</string>
+    <string name="discover_featured">Unggulan</string>
+    <string name="discover_services_label">Layanan</string>
+    <string name="discover_type_label">Film atau serial</string>
+    <string name="discover_downloading_now">Sedang diunduh</string>
+    <string name="discover_requested_row">Diminta</string>
+    <string name="discover_for_you">Direkomendasikan untukmu</string>
+    <string name="discover_row_top10">Top 10 di %1$s</string>
+    <string name="discover_row_new">Baru di %1$s</string>
+    <string name="discover_row_recent">Baru ditambahkan ke %1$s</string>
+    <string name="discover_row_popular">Populer di %1$s</string>
+    <string name="discover_week_of">Pekan %1$s</string>
+    <string name="discover_catalogue">Katalog lengkap</string>
+    <string name="discover_all_genres">Semua genre</string>
+    <string name="discover_genres_label">Genre</string>
+    <string name="discover_sort_popular">Populer</string>
+    <string name="discover_sort_recent">Terbaru</string>
+    <string name="discover_sort_rated">Rating tertinggi</string>
+    <string name="discover_sort_label">Urutan: %1$s</string>
+    <string name="discover_empty">Belum ada apa-apa di sini.</string>
+    <string name="discover_row_error">Baris ini tidak dapat dimuat. Server tidak menjawab.</string>
+    <string name="discover_back">Kembali</string>
+    <string name="discover_not_in_library">Tidak ada di pustaka Anda</string>
+    <string name="discover_other_seasons">Minta musim lainnya</string>
+    <string name="discover_movie">Film</string>
+    <string name="discover_tv">Serial</string>
+    <string name="discover_because">Seperti %1$s</string>
+    <string name="discover_because_favorite">Disukai: %1$s</string>
+    <string name="discover_play">Putar di Jellyfin</string>
+    <string name="discover_details">Detail</string>
+    <string name="discover_status_available">Ada di pustaka Anda</string>
+    <string name="discover_status_partial">Sebagian ada di pustaka Anda</string>
+    <string name="discover_status_requested">Diminta</string>
+    <string name="discover_status_missing">Tidak ada di Jellyfin</string>
+    <string name="discover_dl_downloading">Mengunduh</string>
+    <string name="discover_dl_paused">Dijeda</string>
+    <string name="discover_dl_queued">Antre</string>
+    <string name="discover_dl_importing">Mengimpor</string>
+    <string name="discover_dl_stalled">Macet</string>
+    <string name="discover_dl_failed">Gagal</string>
+    <string name="discover_dl_of">%1$s dari %2$s</string>
+    <string name="discover_dl_minutes">Sisa %1$d mnt</string>
+    <string name="discover_dl_hours">Sisa %1$d j %2$s</string>
+    <plurals name="discover_dl_days">
+        <item quantity="other">Sisa %1$d hari</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, sekitar %2$s</string>
+    <string name="discover_dl_soon">hampir selesai</string>
+    <string name="discover_season">Musim %1$d</string>
+    <string name="discover_season_pair">Musim %1$d dan musim %2$d</string>
+    <string name="discover_season_range">Musim %1$d sampai %2$d</string>
+    <string name="discover_season_list">Musim %1$s dan %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="other">%1$d musim</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="other">%1$d episode</item>
+    </plurals>
+    <string name="discover_runtime">%1$d mnt</string>
+    <string name="discover_rq_unreleased">Belum dirilis</string>
+    <string name="discover_rq_searching">Mencari</string>
+    <string name="discover_rq_not_found">Belum ditemukan</string>
+    <string name="discover_rq_by">Diminta oleh %1$s pada %2$s</string>
+    <string name="discover_rq_on">Diminta pada %1$s</string>
+    <string name="discover_rq_not_found_hint">Belum ada rilis yang ditemukan: pencarian terus berjalan dan unduhan akan dimulai begitu ada yang muncul.</string>
+    <string name="discover_rq_unreleased_hint">Unduhan akan dimulai sendiri setelah dirilis.</string>
+    <string name="discover_search_again">Cari lagi</string>
+    <string name="discover_searching_again">Mencari lagi</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="other">Mencari lagi %1$d musim</item>
+    </plurals>
+    <string name="discover_close">Tutup</string>
+    <string name="discover_seasons_to_request">Musim yang diminta</string>
+    <string name="discover_request">Minta</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="other">Minta %1$d musim</item>
+    </plurals>
+    <string name="discover_requesting">Mengirim…</string>
+    <string name="discover_not_allowed">Minta admin untuk mengizinkan permintaan.</string>
+    <string name="discover_request_sent">Permintaan terkirim</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="other">%1$d musim diminta</item>
+    </plurals>
+    <string name="discover_request_forbidden">Anda tidak diizinkan meminta judul: tanyakan ke administrator.</string>
+    <string name="discover_request_unavailable">Permintaan sedang tidak tersedia. Coba lagi nanti.</string>
+    <string name="discover_request_failed">Permintaan tidak dapat dikirim. Coba lagi nanti.</string>
+    <string name="discover_rank">Nomor %1$d di Top 10</string>
+    <string name="discover_more_options">Opsi lainnya</string>
+</resources>

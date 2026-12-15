@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">دریافت کریں</string>
+    <string name="discover_movies">فلمیں</string>
+    <string name="discover_series">سیریز</string>
+    <string name="discover_featured">نمایاں</string>
+    <string name="discover_services_label">سروسز</string>
+    <string name="discover_type_label">فلمیں یا سیریز</string>
+    <string name="discover_downloading_now">ابھی ڈاؤن لوڈ ہو رہا ہے</string>
+    <string name="discover_requested_row">درخواست کردہ</string>
+    <string name="discover_for_you">آپ کے لیے تجویز کردہ</string>
+    <string name="discover_row_top10">%1$s پر ٹاپ 10</string>
+    <string name="discover_row_new">%1$s پر نیا</string>
+    <string name="discover_row_recent">%1$s پر حال ہی میں شامل</string>
+    <string name="discover_row_popular">%1$s پر مقبول</string>
+    <string name="discover_week_of">%1$s کا ہفتہ</string>
+    <string name="discover_catalogue">مکمل کیٹلاگ</string>
+    <string name="discover_all_genres">تمام انواع</string>
+    <string name="discover_genres_label">انواع</string>
+    <string name="discover_sort_popular">مقبول</string>
+    <string name="discover_sort_recent">تازہ ترین</string>
+    <string name="discover_sort_rated">اعلیٰ ترین درجہ بندی</string>
+    <string name="discover_sort_label">ترتیب: %1$s</string>
+    <string name="discover_empty">یہاں ابھی کچھ نہیں ہے۔</string>
+    <string name="discover_row_error">یہ قطار لوڈ نہیں ہو سکی۔ سرور نے جواب نہیں دیا۔</string>
+    <string name="discover_back">واپس</string>
+    <string name="discover_not_in_library">آپ کی لائبریری میں نہیں ہے</string>
+    <string name="discover_other_seasons">دیگر سیزنز کی درخواست کریں</string>
+    <string name="discover_movie">فلم</string>
+    <string name="discover_tv">سیریز</string>
+    <string name="discover_because">%1$s جیسا</string>
+    <string name="discover_because_favorite">پسند آیا: %1$s</string>
+    <string name="discover_play">Jellyfin پر چلائیں</string>
+    <string name="discover_details">تفصیلات</string>
+    <string name="discover_status_available">آپ کی لائبریری میں</string>
+    <string name="discover_status_partial">جزوی طور پر آپ کی لائبریری میں</string>
+    <string name="discover_status_requested">درخواست کی گئی</string>
+    <string name="discover_status_missing">Jellyfin پر نہیں ہے</string>
+    <string name="discover_dl_downloading">ڈاؤن لوڈ ہو رہا ہے</string>
+    <string name="discover_dl_paused">موقوف</string>
+    <string name="discover_dl_queued">قطار میں</string>
+    <string name="discover_dl_importing">درآمد ہو رہا ہے</string>
+    <string name="discover_dl_stalled">رکا ہوا</string>
+    <string name="discover_dl_failed">ناکام</string>
+    <string name="discover_dl_of">%1$s از %2$s</string>
+    <string name="discover_dl_minutes">%1$d منٹ باقی</string>
+    <string name="discover_dl_hours">%1$d گھنٹے %2$s باقی</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d دن باقی</item>
+        <item quantity="other">%1$d دن باقی</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s، تقریباً %2$s پر</string>
+    <string name="discover_dl_soon">تقریباً مکمل</string>
+    <string name="discover_season">سیزن %1$d</string>
+    <string name="discover_season_pair">سیزن %1$d اور سیزن %2$d</string>
+    <string name="discover_season_range">سیزن %1$d سے %2$d</string>
+    <string name="discover_season_list">سیزن %1$s اور %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d سیزن</item>
+        <item quantity="other">%1$d سیزنز</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d قسط</item>
+        <item quantity="other">%1$d اقساط</item>
+    </plurals>
+    <string name="discover_runtime">%1$d منٹ</string>
+    <string name="discover_rq_unreleased">ابھی ریلیز نہیں ہوئی</string>
+    <string name="discover_rq_searching">تلاش جاری ہے</string>
+    <string name="discover_rq_not_found">ابھی نہیں ملی</string>
+    <string name="discover_rq_by">%1$s نے %2$s کو درخواست کی</string>
+    <string name="discover_rq_on">%1$s کو درخواست کی گئی</string>
+    <string name="discover_rq_not_found_hint">اب تک کوئی ریلیز نہیں ملی: تلاش جاری ہے اور ملتے ہی ڈاؤن لوڈ شروع ہو جائے گا۔</string>
+    <string name="discover_rq_unreleased_hint">ریلیز ہوتے ہی ڈاؤن لوڈ خود شروع ہو جائے گا۔</string>
+    <string name="discover_search_again">دوبارہ تلاش کریں</string>
+    <string name="discover_searching_again">دوبارہ تلاش جاری ہے</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">%1$d سیزن کے لیے دوبارہ تلاش جاری ہے</item>
+        <item quantity="other">%1$d سیزنز کے لیے دوبارہ تلاش جاری ہے</item>
+    </plurals>
+    <string name="discover_close">بند کریں</string>
+    <string name="discover_seasons_to_request">درخواست کے لیے سیزنز</string>
+    <string name="discover_request">درخواست کریں</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">%1$d سیزن کی درخواست کریں</item>
+        <item quantity="other">%1$d سیزنز کی درخواست کریں</item>
+    </plurals>
+    <string name="discover_requesting">بھیجا جا رہا ہے…</string>
+    <string name="discover_not_allowed">کسی ایڈمن سے درخواستوں کی اجازت دینے کو کہیں۔</string>
+    <string name="discover_request_sent">درخواست بھیج دی گئی</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d سیزن کی درخواست کی گئی</item>
+        <item quantity="other">%1$d سیزنز کی درخواست کی گئی</item>
+    </plurals>
+    <string name="discover_request_forbidden">آپ کو ٹائٹلز کی درخواست کی اجازت نہیں ہے: کسی ایڈمنسٹریٹر سے رابطہ کریں۔</string>
+    <string name="discover_request_unavailable">درخواستیں فی الحال دستیاب نہیں ہیں۔ بعد میں دوبارہ کوشش کریں۔</string>
+    <string name="discover_request_failed">درخواست بھیجی نہیں جا سکی۔ بعد میں دوبارہ کوشش کریں۔</string>
+    <string name="discover_rank">ٹاپ 10 میں نمبر %1$d</string>
+    <string name="discover_more_options">مزید اختیارات</string>
+</resources>

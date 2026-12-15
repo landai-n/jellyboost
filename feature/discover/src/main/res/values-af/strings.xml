@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Ontdek</string>
+    <string name="discover_movies">Flieks</string>
+    <string name="discover_series">Reekse</string>
+    <string name="discover_featured">Uitgelig</string>
+    <string name="discover_services_label">Dienste</string>
+    <string name="discover_type_label">Flieks of reekse</string>
+    <string name="discover_downloading_now">Laai nou af</string>
+    <string name="discover_requested_row">Aangevra</string>
+    <string name="discover_for_you">Aanbeveel vir jou</string>
+    <string name="discover_row_top10">Top 10 op %1$s</string>
+    <string name="discover_row_new">Nuut op %1$s</string>
+    <string name="discover_row_recent">Pas bygevoeg op %1$s</string>
+    <string name="discover_row_popular">Gewild op %1$s</string>
+    <string name="discover_week_of">Week van %1$s</string>
+    <string name="discover_catalogue">Volledige katalogus</string>
+    <string name="discover_all_genres">Alle genres</string>
+    <string name="discover_genres_label">Genres</string>
+    <string name="discover_sort_popular">Gewild</string>
+    <string name="discover_sort_recent">Nuutste</string>
+    <string name="discover_sort_rated">Hoogste gradering</string>
+    <string name="discover_sort_label">Sorteer: %1$s</string>
+    <string name="discover_empty">Nog niks hier nie.</string>
+    <string name="discover_row_error">Kon nie hierdie ry laai nie. Die bediener het nie geantwoord nie.</string>
+    <string name="discover_back">Terug</string>
+    <string name="discover_not_in_library">Nie in jou biblioteek nie</string>
+    <string name="discover_other_seasons">Vra ander seisoene aan</string>
+    <string name="discover_movie">Fliek</string>
+    <string name="discover_tv">Reeks</string>
+    <string name="discover_because">Soos %1$s</string>
+    <string name="discover_because_favorite">Het gehou van: %1$s</string>
+    <string name="discover_play">Speel op Jellyfin</string>
+    <string name="discover_details">Besonderhede</string>
+    <string name="discover_status_available">In jou biblioteek</string>
+    <string name="discover_status_partial">Gedeeltelik in jou biblioteek</string>
+    <string name="discover_status_requested">Aangevra</string>
+    <string name="discover_status_missing">Nie op Jellyfin nie</string>
+    <string name="discover_dl_downloading">Laai af</string>
+    <string name="discover_dl_paused">Gepouseer</string>
+    <string name="discover_dl_queued">In tou</string>
+    <string name="discover_dl_importing">Voer in</string>
+    <string name="discover_dl_stalled">Vasgehaak</string>
+    <string name="discover_dl_failed">Misluk</string>
+    <string name="discover_dl_of">%1$s van %2$s</string>
+    <string name="discover_dl_minutes">%1$d min oor</string>
+    <string name="discover_dl_hours">%1$d u %2$s oor</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d dag oor</item>
+        <item quantity="other">%1$d dae oor</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, omtrent %2$s</string>
+    <string name="discover_dl_soon">amper klaar</string>
+    <string name="discover_season">Seisoen %1$d</string>
+    <string name="discover_season_pair">Seisoen %1$d en seisoen %2$d</string>
+    <string name="discover_season_range">Seisoene %1$d tot %2$d</string>
+    <string name="discover_season_list">Seisoene %1$s en %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d seisoen</item>
+        <item quantity="other">%1$d seisoene</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episodes</item>
+    </plurals>
+    <string name="discover_runtime">%1$d min</string>
+    <string name="discover_rq_unreleased">Nog nie vrygestel nie</string>
+    <string name="discover_rq_searching">Soek tans</string>
+    <string name="discover_rq_not_found">Nog nie gevind nie</string>
+    <string name="discover_rq_by">Aangevra deur %1$s op %2$s</string>
+    <string name="discover_rq_on">Aangevra op %1$s</string>
+    <string name="discover_rq_not_found_hint">Nog geen weergawe gevind nie: die soektog gaan voort en die aflaai begin sodra een opduik.</string>
+    <string name="discover_rq_unreleased_hint">Die aflaai begin vanself sodra dit uit is.</string>
+    <string name="discover_search_again">Soek weer</string>
+    <string name="discover_searching_again">Soek weer</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Soek weer vir %1$d seisoen</item>
+        <item quantity="other">Soek weer vir %1$d seisoene</item>
+    </plurals>
+    <string name="discover_close">Maak toe</string>
+    <string name="discover_seasons_to_request">Seisoene om aan te vra</string>
+    <string name="discover_request">Vra aan</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Vra %1$d seisoen aan</item>
+        <item quantity="other">Vra %1$d seisoene aan</item>
+    </plurals>
+    <string name="discover_requesting">Stuur tans…</string>
+    <string name="discover_not_allowed">Vra ’n admin om versoeke toe te laat.</string>
+    <string name="discover_request_sent">Versoek gestuur</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d seisoen aangevra</item>
+        <item quantity="other">%1$d seisoene aangevra</item>
+    </plurals>
+    <string name="discover_request_forbidden">Jy mag nie titels aanvra nie: vra ’n administrateur.</string>
+    <string name="discover_request_unavailable">Versoeke is nou nie beskikbaar nie. Probeer later weer.</string>
+    <string name="discover_request_failed">Die versoek kon nie gestuur word nie. Probeer later weer.</string>
+    <string name="discover_rank">Nommer %1$d in die Top 10</string>
+    <string name="discover_more_options">Meer opsies</string>
+</resources>

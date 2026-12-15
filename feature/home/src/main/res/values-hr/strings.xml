@@ -20,4 +20,5 @@
     <string name="home_quick_access_offline">Izvanmrežno</string>
 
     <string name="home_error_unknown">Došlo je do pogreške prilikom učitavanja početnog zaslona.</string>
+    <string name="home_section_recommended">Preporučeno za vas</string>
 </resources>

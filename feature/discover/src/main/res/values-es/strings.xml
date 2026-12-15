@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Descubrir</string>
+    <string name="discover_movies">Películas</string>
+    <string name="discover_series">Series</string>
+    <string name="discover_featured">Destacados</string>
+    <string name="discover_services_label">Servicios</string>
+    <string name="discover_type_label">Películas o series</string>
+    <string name="discover_downloading_now">Descargando ahora</string>
+    <string name="discover_requested_row">Solicitado</string>
+    <string name="discover_for_you">Recomendado para ti</string>
+    <string name="discover_row_top10">Top 10 en %1$s</string>
+    <string name="discover_row_new">Novedades en %1$s</string>
+    <string name="discover_row_recent">Añadido hace poco a %1$s</string>
+    <string name="discover_row_popular">Popular en %1$s</string>
+    <string name="discover_week_of">Semana del %1$s</string>
+    <string name="discover_catalogue">Catálogo completo</string>
+    <string name="discover_all_genres">Todos los géneros</string>
+    <string name="discover_genres_label">Géneros</string>
+    <string name="discover_sort_popular">Popular</string>
+    <string name="discover_sort_recent">Más recientes</string>
+    <string name="discover_sort_rated">Mejor valoradas</string>
+    <string name="discover_sort_label">Orden: %1$s</string>
+    <string name="discover_empty">Aún no hay nada aquí.</string>
+    <string name="discover_row_error">No se pudo cargar esta fila. El servidor no respondió.</string>
+    <string name="discover_back">Atrás</string>
+    <string name="discover_not_in_library">No está en tu biblioteca</string>
+    <string name="discover_other_seasons">Solicitar otras temporadas</string>
+    <string name="discover_movie">Película</string>
+    <string name="discover_tv">Serie</string>
+    <string name="discover_because">Como %1$s</string>
+    <string name="discover_because_favorite">Te gustó: %1$s</string>
+    <string name="discover_play">Reproducir en Jellyfin</string>
+    <string name="discover_details">Detalles</string>
+    <string name="discover_status_available">En tu biblioteca</string>
+    <string name="discover_status_partial">En parte en tu biblioteca</string>
+    <string name="discover_status_requested">Solicitado</string>
+    <string name="discover_status_missing">No está en Jellyfin</string>
+    <string name="discover_dl_downloading">Descargando</string>
+    <string name="discover_dl_paused">En pausa</string>
+    <string name="discover_dl_queued">En cola</string>
+    <string name="discover_dl_importing">Importando</string>
+    <string name="discover_dl_stalled">Detenida</string>
+    <string name="discover_dl_failed">Error</string>
+    <string name="discover_dl_of">%1$s de %2$s</string>
+    <string name="discover_dl_minutes">Faltan %1$d min</string>
+    <string name="discover_dl_hours">Faltan %1$d h %2$s</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">Queda %1$d día</item>
+        <item quantity="many">Quedan %1$d de días</item>
+        <item quantity="other">Quedan %1$d días</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, hacia las %2$s</string>
+    <string name="discover_dl_soon">casi listo</string>
+    <string name="discover_season">Temporada %1$d</string>
+    <string name="discover_season_pair">Temporadas %1$d y %2$d</string>
+    <string name="discover_season_range">Temporadas %1$d a %2$d</string>
+    <string name="discover_season_list">Temporadas %1$s y %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d temporada</item>
+        <item quantity="many">%1$d de temporadas</item>
+        <item quantity="other">%1$d temporadas</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d episodio</item>
+        <item quantity="many">%1$d de episodios</item>
+        <item quantity="other">%1$d episodios</item>
+    </plurals>
+    <string name="discover_runtime">%1$d min</string>
+    <string name="discover_rq_unreleased">Aún no estrenada</string>
+    <string name="discover_rq_searching">Buscando</string>
+    <string name="discover_rq_not_found">Aún no encontrada</string>
+    <string name="discover_rq_by">Solicitado por %1$s el %2$s</string>
+    <string name="discover_rq_on">Solicitado el %1$s</string>
+    <string name="discover_rq_not_found_hint">Aún no se ha encontrado ninguna versión: la búsqueda continúa y la descarga empezará en cuanto aparezca una.</string>
+    <string name="discover_rq_unreleased_hint">La descarga empezará sola cuando se estrene.</string>
+    <string name="discover_search_again">Buscar de nuevo</string>
+    <string name="discover_searching_again">Buscando de nuevo</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Buscando de nuevo %1$d temporada</item>
+        <item quantity="many">Buscando de nuevo %1$d de temporadas</item>
+        <item quantity="other">Buscando de nuevo %1$d temporadas</item>
+    </plurals>
+    <string name="discover_close">Cerrar</string>
+    <string name="discover_seasons_to_request">Temporadas que solicitar</string>
+    <string name="discover_request">Solicitar</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Solicitar %1$d temporada</item>
+        <item quantity="many">Solicitar %1$d de temporadas</item>
+        <item quantity="other">Solicitar %1$d temporadas</item>
+    </plurals>
+    <string name="discover_requesting">Enviando…</string>
+    <string name="discover_not_allowed">Pide a un administrador que permita las solicitudes.</string>
+    <string name="discover_request_sent">Solicitud enviada</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">Solicitada %1$d temporada</item>
+        <item quantity="many">Solicitadas %1$d de temporadas</item>
+        <item quantity="other">Solicitadas %1$d temporadas</item>
+    </plurals>
+    <string name="discover_request_forbidden">No tienes permiso para solicitar títulos: consulta con un administrador.</string>
+    <string name="discover_request_unavailable">Las solicitudes no están disponibles ahora. Inténtalo más tarde.</string>
+    <string name="discover_request_failed">No se pudo enviar la solicitud. Inténtalo más tarde.</string>
+    <string name="discover_rank">Número %1$d en el Top 10</string>
+    <string name="discover_more_options">Más opciones</string>
+</resources>

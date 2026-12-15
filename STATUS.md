@@ -373,6 +373,15 @@ server-side roots: unfiltered `replacements`, "already kept" answered like "kept
 - **Next:** walk the row, panel and Keep/Undo once the server announces a notice. The server-side roots
   are being fixed in the server fork (separate change).
 
+**Wave 5 — Discover (2026-12-15; worktree branch, reviewed (10 confirmed findings fixed), not walked).** `oss` only: a Discover tab
+(Movies | Series, Featured and per-service rows, See all, a paged catalogue with sort and genre), the title sheet
+(status, server download progress, request state with Search again, season checklist, Request, Play on Jellyfin),
+"Recommended for you" and the service tiles on Home at the admin's position, and Discover rows after Search's own
+results. Live status polled every 30 s while visible. `play` and stock servers: nothing drawn, nothing asked.
+Feature page [`docs/features/discover.md`](docs/features/discover.md); DECISIONS.md 2026-12-15, *M15 wave 5*.
+- **Known gaps:** `DiscoverA11yTest` compiled, not run; no device walk; translations
+  of the ~80 new strings generated for every locale without native review; service chips show names, not logos.
+
 **Wave 4 — Better version, missing seasons/episodes, Out of sync (2026-12-14/15; merged to `main`
 `b3a58980` + walk fixes `6b3bc71a`; reviewed, walked).** Built from the approved Claude Design canvas. Movie, episode, season and series
 pages gain an "Audio and subtitles" section under the overview: the file's own languages on any server, both

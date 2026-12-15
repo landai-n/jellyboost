@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Atklāt</string>
+    <string name="discover_movies">Filmas</string>
+    <string name="discover_series">Seriāli</string>
+    <string name="discover_featured">Izceltie</string>
+    <string name="discover_services_label">Pakalpojumi</string>
+    <string name="discover_type_label">Filmas vai seriāli</string>
+    <string name="discover_downloading_now">Lejupielādē tagad</string>
+    <string name="discover_requested_row">Pieprasītie</string>
+    <string name="discover_for_you">Ieteikts jums</string>
+    <string name="discover_row_top10">Top 10 pakalpojumā %1$s</string>
+    <string name="discover_row_new">Jaunumi pakalpojumā %1$s</string>
+    <string name="discover_row_recent">Tikko pievienots pakalpojumam %1$s</string>
+    <string name="discover_row_popular">Populāri pakalpojumā %1$s</string>
+    <string name="discover_week_of">Nedēļa: %1$s</string>
+    <string name="discover_catalogue">Pilns katalogs</string>
+    <string name="discover_all_genres">Visi žanri</string>
+    <string name="discover_genres_label">Žanri</string>
+    <string name="discover_sort_popular">Populārākie</string>
+    <string name="discover_sort_recent">Jaunākie</string>
+    <string name="discover_sort_rated">Augstāk vērtētie</string>
+    <string name="discover_sort_label">Kārtot: %1$s</string>
+    <string name="discover_empty">Šeit pagaidām nekā nav.</string>
+    <string name="discover_row_error">Neizdevās ielādēt šo rindu. Serveris neatbildēja.</string>
+    <string name="discover_back">Atpakaļ</string>
+    <string name="discover_not_in_library">Nav jūsu bibliotēkā</string>
+    <string name="discover_other_seasons">Pieprasīt citas sezonas</string>
+    <string name="discover_movie">Filma</string>
+    <string name="discover_tv">Seriāls</string>
+    <string name="discover_because">Līdzīgi kā %1$s</string>
+    <string name="discover_because_favorite">Patika: %1$s</string>
+    <string name="discover_play">Atskaņot Jellyfin</string>
+    <string name="discover_details">Detaļas</string>
+    <string name="discover_status_available">Jūsu bibliotēkā</string>
+    <string name="discover_status_partial">Daļēji jūsu bibliotēkā</string>
+    <string name="discover_status_requested">Pieprasīts</string>
+    <string name="discover_status_missing">Nav Jellyfin</string>
+    <string name="discover_dl_downloading">Lejupielādē</string>
+    <string name="discover_dl_paused">Apturēts</string>
+    <string name="discover_dl_queued">Rindā</string>
+    <string name="discover_dl_importing">Importē</string>
+    <string name="discover_dl_stalled">Iestrēdzis</string>
+    <string name="discover_dl_failed">Neizdevās</string>
+    <string name="discover_dl_of">%1$s no %2$s</string>
+    <string name="discover_dl_minutes">Atlikušas %1$d min</string>
+    <string name="discover_dl_hours">Atlikušas %1$d h %2$s min</string>
+    <plurals name="discover_dl_days">
+        <item quantity="zero">Atlikušas %1$d dienas</item>
+        <item quantity="one">Atlikusi %1$d diena</item>
+        <item quantity="other">Atlikušas %1$d dienas</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, ap %2$s</string>
+    <string name="discover_dl_soon">gandrīz gatavs</string>
+    <string name="discover_season">%1$d. sezona</string>
+    <string name="discover_season_pair">%1$d. un %2$d. sezona</string>
+    <string name="discover_season_range">Sezonas no %1$d. līdz %2$d.</string>
+    <string name="discover_season_list">%1$s. un %2$d. sezona</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="zero">%1$d sezonu</item>
+        <item quantity="one">%1$d sezona</item>
+        <item quantity="other">%1$d sezonas</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="zero">%1$d sēriju</item>
+        <item quantity="one">%1$d sērija</item>
+        <item quantity="other">%1$d sērijas</item>
+    </plurals>
+    <string name="discover_runtime">%1$d min</string>
+    <string name="discover_rq_unreleased">Vēl nav iznācis</string>
+    <string name="discover_rq_searching">Meklē</string>
+    <string name="discover_rq_not_found">Vēl nav atrasts</string>
+    <string name="discover_rq_by">Pieprasīja %1$s, %2$s</string>
+    <string name="discover_rq_on">Pieprasīts %1$s</string>
+    <string name="discover_rq_not_found_hint">Pagaidām izlaidums nav atrasts: meklēšana turpinās, un lejupielāde sāksies, tiklīdz tāds parādīsies.</string>
+    <string name="discover_rq_unreleased_hint">Lejupielāde sāksies pati, tiklīdz tas iznāks.</string>
+    <string name="discover_search_again">Meklēt vēlreiz</string>
+    <string name="discover_searching_again">Meklē vēlreiz</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="zero">Meklē vēlreiz %1$d sezonu</item>
+        <item quantity="one">Meklē vēlreiz %1$d sezonu</item>
+        <item quantity="other">Meklē vēlreiz %1$d sezonas</item>
+    </plurals>
+    <string name="discover_close">Aizvērt</string>
+    <string name="discover_seasons_to_request">Pieprasāmās sezonas</string>
+    <string name="discover_request">Pieprasīt</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="zero">Pieprasīt %1$d sezonu</item>
+        <item quantity="one">Pieprasīt %1$d sezonu</item>
+        <item quantity="other">Pieprasīt %1$d sezonas</item>
+    </plurals>
+    <string name="discover_requesting">Sūta…</string>
+    <string name="discover_not_allowed">Lūdziet administratoram atļaut pieprasījumus.</string>
+    <string name="discover_request_sent">Pieprasījums nosūtīts</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="zero">Pieprasīts %1$d sezonu</item>
+        <item quantity="one">Pieprasīta %1$d sezona</item>
+        <item quantity="other">Pieprasītas %1$d sezonas</item>
+    </plurals>
+    <string name="discover_request_forbidden">Jums nav atļaujas pieprasīt nosaukumus: vērsieties pie administratora.</string>
+    <string name="discover_request_unavailable">Pieprasījumi pašlaik nav pieejami. Vēlāk mēģiniet vēlreiz.</string>
+    <string name="discover_request_failed">Pieprasījumu nevarēja nosūtīt. Vēlāk mēģiniet vēlreiz.</string>
+    <string name="discover_rank">Nr. %1$d Top 10 sarakstā</string>
+    <string name="discover_more_options">Citas opcijas</string>
+</resources>

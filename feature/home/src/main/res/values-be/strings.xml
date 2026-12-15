@@ -21,4 +21,5 @@
     <string name="home_quick_access_offline">Аўтаномна</string>
 
     <string name="home_error_unknown">Пры загрузцы галоўнага экрана нешта пайшло не так.</string>
+    <string name="home_section_recommended">Рэкамендавана вам</string>
 </resources>

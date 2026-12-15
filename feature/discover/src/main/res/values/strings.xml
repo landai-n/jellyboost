@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The destination: the nav tab, the screen title, the home row of service tiles. -->
+    <string name="discover_title">Discover</string>
+    <string name="discover_movies">Movies</string>
+    <string name="discover_series">Series</string>
+    <!-- The first chip of the band, before one chip per streaming service. -->
+    <string name="discover_featured">Featured</string>
+    <!-- Spoken for the chip band and the Movies / Series switch. -->
+    <string name="discover_services_label">Services</string>
+    <string name="discover_type_label">Movies or series</string>
+
+    <!-- Rows -->
+    <string name="discover_downloading_now">Downloading now</string>
+    <string name="discover_requested_row">Requested</string>
+    <string name="discover_for_you">Recommended for you</string>
+    <!-- %1$s is a streaming service ("Top 10 on Netflix"). -->
+    <string name="discover_row_top10">Top 10 on %1$s</string>
+    <string name="discover_row_new">New on %1$s</string>
+    <string name="discover_row_recent">Just added to %1$s</string>
+    <string name="discover_row_popular">Popular on %1$s</string>
+    <!-- Under a Top 10's title; %1$s is a day and a month ("December 8"). -->
+    <string name="discover_week_of">Week of %1$s</string>
+    <string name="discover_catalogue">Full catalogue</string>
+    <string name="discover_all_genres">All genres</string>
+    <string name="discover_genres_label">Genres</string>
+    <string name="discover_sort_popular">Popular</string>
+    <string name="discover_sort_recent">Latest</string>
+    <string name="discover_sort_rated">Top rated</string>
+    <!-- Spoken for the sort button; %1$s is the current sort ("Sort: Popular"). -->
+    <string name="discover_sort_label">Sort: %1$s</string>
+    <string name="discover_empty">Nothing here yet.</string>
+    <string name="discover_row_error">Could not load this row. The server did not answer.</string>
+    <string name="discover_back">Back</string>
+    <!-- Search rows -->
+    <string name="discover_not_in_library">Not in your library</string>
+    <string name="discover_other_seasons">Request other seasons</string>
+
+    <!-- Card lines: "2024 · Movie", "Like Aftersun" (a recommendation for something the person watched). -->
+    <string name="discover_movie">Movie</string>
+    <string name="discover_tv">Series</string>
+    <string name="discover_because">Like %1$s</string>
+    <string name="discover_because_favorite">Liked: %1$s</string>
+    <string name="discover_play">Play on Jellyfin</string>
+    <string name="discover_details">Details</string>
+
+    <!-- Where a title stands next to the library. -->
+    <string name="discover_status_available">In your library</string>
+    <string name="discover_status_partial">Partly in your library</string>
+    <string name="discover_status_requested">Requested</string>
+    <string name="discover_status_missing">Not on Jellyfin</string>
+
+    <!-- A download to the Jellyfin server, not to this device. -->
+    <string name="discover_dl_downloading">Downloading</string>
+    <string name="discover_dl_paused">Paused</string>
+    <string name="discover_dl_queued">Queued</string>
+    <string name="discover_dl_importing">Importing</string>
+    <string name="discover_dl_stalled">Stalled</string>
+    <string name="discover_dl_failed">Failed</string>
+    <!-- "1.2 GB of 2.8 GB" -->
+    <string name="discover_dl_of">%1$s of %2$s</string>
+    <string name="discover_dl_minutes">%1$d min left</string>
+    <!-- %1$d hours, %2$s minutes on two digits: "1 h 05 left". -->
+    <string name="discover_dl_hours">%1$d h %2$s left</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <!-- %1$s is the time left, %2$s the time it should end at ("12 min left, around 14:04"). -->
+    <string name="discover_dl_eta">%1$s, around %2$s</string>
+    <string name="discover_dl_soon">almost done</string>
+
+    <!-- Seasons said as a set. -->
+    <string name="discover_season">Season %1$d</string>
+    <string name="discover_season_pair">Season %1$d and season %2$d</string>
+    <string name="discover_season_range">Seasons %1$d to %2$d</string>
+    <!-- %1$s is a list of season numbers ("1, 3"), %2$d the last one: "Seasons 1, 3 and 5". -->
+    <string name="discover_season_list">Seasons %1$s and %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d season</item>
+        <item quantity="other">%1$d seasons</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episodes</item>
+    </plurals>
+    <!-- A movie's length in minutes. -->
+    <string name="discover_runtime">%1$d min</string>
+
+    <!-- A request not downloading yet. -->
+    <string name="discover_rq_unreleased">Not released yet</string>
+    <string name="discover_rq_searching">Searching</string>
+    <string name="discover_rq_not_found">Not found yet</string>
+    <!-- %1$s a person's name, %2$s a day and a month. -->
+    <string name="discover_rq_by">Requested by %1$s on %2$s</string>
+    <string name="discover_rq_on">Requested on %1$s</string>
+    <string name="discover_rq_not_found_hint">No release found so far: the search goes on and the download will start as soon as one shows up.</string>
+    <string name="discover_rq_unreleased_hint">The download will start on its own once it is out.</string>
+    <string name="discover_search_again">Search again</string>
+    <string name="discover_searching_again">Searching again</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Searching again for %1$d season</item>
+        <item quantity="other">Searching again for %1$d seasons</item>
+    </plurals>
+
+    <!-- The title sheet -->
+    <string name="discover_close">Close</string>
+    <string name="discover_seasons_to_request">Seasons to request</string>
+    <string name="discover_request">Request</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Request %1$d season</item>
+        <item quantity="other">Request %1$d seasons</item>
+    </plurals>
+    <string name="discover_requesting">Sending…</string>
+    <string name="discover_not_allowed">Ask an admin to allow requests.</string>
+    <string name="discover_request_sent">Request sent</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">Requested %1$d season</item>
+        <item quantity="other">Requested %1$d seasons</item>
+    </plurals>
+    <!-- When the server refused without saying why. -->
+    <string name="discover_request_forbidden">You are not allowed to request titles: ask an administrator.</string>
+    <string name="discover_request_unavailable">Requests are not available right now. Try again later.</string>
+    <string name="discover_request_failed">The request could not be sent. Try again later.</string>
+    <string name="discover_rank">Number %1$d in the Top 10</string>
+    <string name="discover_more_options">More options</string>
+</resources>

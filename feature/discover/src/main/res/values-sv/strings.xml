@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Upptäck</string>
+    <string name="discover_movies">Filmer</string>
+    <string name="discover_series">Serier</string>
+    <string name="discover_featured">Utvalt</string>
+    <string name="discover_services_label">Tjänster</string>
+    <string name="discover_type_label">Filmer eller serier</string>
+    <string name="discover_downloading_now">Laddas ned nu</string>
+    <string name="discover_requested_row">Önskade</string>
+    <string name="discover_for_you">Rekommenderat för dig</string>
+    <string name="discover_row_top10">Topp 10 på %1$s</string>
+    <string name="discover_row_new">Nytt på %1$s</string>
+    <string name="discover_row_recent">Nyss tillagt på %1$s</string>
+    <string name="discover_row_popular">Populärt på %1$s</string>
+    <string name="discover_week_of">Vecka från %1$s</string>
+    <string name="discover_catalogue">Hela katalogen</string>
+    <string name="discover_all_genres">Alla genrer</string>
+    <string name="discover_genres_label">Genrer</string>
+    <string name="discover_sort_popular">Populärt</string>
+    <string name="discover_sort_recent">Senaste</string>
+    <string name="discover_sort_rated">Högst betyg</string>
+    <string name="discover_sort_label">Sortera: %1$s</string>
+    <string name="discover_empty">Inget här ännu.</string>
+    <string name="discover_row_error">Raden kunde inte laddas. Servern svarade inte.</string>
+    <string name="discover_back">Tillbaka</string>
+    <string name="discover_not_in_library">Finns inte i ditt bibliotek</string>
+    <string name="discover_other_seasons">Önska fler säsonger</string>
+    <string name="discover_movie">Film</string>
+    <string name="discover_tv">Serie</string>
+    <string name="discover_because">Som %1$s</string>
+    <string name="discover_because_favorite">Gillade: %1$s</string>
+    <string name="discover_play">Spela i Jellyfin</string>
+    <string name="discover_details">Detaljer</string>
+    <string name="discover_status_available">I ditt bibliotek</string>
+    <string name="discover_status_partial">Delvis i ditt bibliotek</string>
+    <string name="discover_status_requested">Önskad</string>
+    <string name="discover_status_missing">Finns inte på Jellyfin</string>
+    <string name="discover_dl_downloading">Laddas ned</string>
+    <string name="discover_dl_paused">Pausad</string>
+    <string name="discover_dl_queued">Köad</string>
+    <string name="discover_dl_importing">Importeras</string>
+    <string name="discover_dl_stalled">Har fastnat</string>
+    <string name="discover_dl_failed">Misslyckades</string>
+    <string name="discover_dl_of">%1$s av %2$s</string>
+    <string name="discover_dl_minutes">%1$d min kvar</string>
+    <string name="discover_dl_hours">%1$d h %2$s kvar</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d dag kvar</item>
+        <item quantity="other">%1$d dagar kvar</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, runt %2$s</string>
+    <string name="discover_dl_soon">nästan klart</string>
+    <string name="discover_season">Säsong %1$d</string>
+    <string name="discover_season_pair">Säsong %1$d och säsong %2$d</string>
+    <string name="discover_season_range">Säsong %1$d till %2$d</string>
+    <string name="discover_season_list">Säsong %1$s och %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d säsong</item>
+        <item quantity="other">%1$d säsonger</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d avsnitt</item>
+        <item quantity="other">%1$d avsnitt</item>
+    </plurals>
+    <string name="discover_runtime">%1$d min</string>
+    <string name="discover_rq_unreleased">Inte släppt än</string>
+    <string name="discover_rq_searching">Söker</string>
+    <string name="discover_rq_not_found">Hittades inte än</string>
+    <string name="discover_rq_by">Önskad av %1$s den %2$s</string>
+    <string name="discover_rq_on">Önskad den %1$s</string>
+    <string name="discover_rq_not_found_hint">Ingen release har hittats än: sökningen fortsätter och nedladdningen startar så fort en dyker upp.</string>
+    <string name="discover_rq_unreleased_hint">Nedladdningen startar av sig själv när den är släppt.</string>
+    <string name="discover_search_again">Sök igen</string>
+    <string name="discover_searching_again">Söker igen</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Söker igen efter %1$d säsong</item>
+        <item quantity="other">Söker igen efter %1$d säsonger</item>
+    </plurals>
+    <string name="discover_close">Stäng</string>
+    <string name="discover_seasons_to_request">Säsonger att önska</string>
+    <string name="discover_request">Önska</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Önska %1$d säsong</item>
+        <item quantity="other">Önska %1$d säsonger</item>
+    </plurals>
+    <string name="discover_requesting">Skickar…</string>
+    <string name="discover_not_allowed">Be en administratör att tillåta önskemål.</string>
+    <string name="discover_request_sent">Önskemål skickat</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d säsong önskad</item>
+        <item quantity="other">%1$d säsonger önskade</item>
+    </plurals>
+    <string name="discover_request_forbidden">Du får inte önska titlar: fråga en administratör.</string>
+    <string name="discover_request_unavailable">Önskemål är inte tillgängliga just nu. Försök igen senare.</string>
+    <string name="discover_request_failed">Önskemålet kunde inte skickas. Försök igen senare.</string>
+    <string name="discover_rank">Nummer %1$d på Topp 10</string>
+    <string name="discover_more_options">Fler alternativ</string>
+</resources>

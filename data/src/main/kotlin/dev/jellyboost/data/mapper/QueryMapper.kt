@@ -9,6 +9,7 @@ import org.jellyfin.sdk.model.api.ImageType
 import org.jellyfin.sdk.model.api.ItemFields
 import org.jellyfin.sdk.model.api.ItemSortBy
 import org.jellyfin.sdk.model.api.request.GetItemsRequest
+import org.jellyfin.sdk.model.serializer.toUUIDOrNull
 import java.util.UUID
 import org.jellyfin.sdk.model.api.SortOrder as SdkSortOrder
 
@@ -24,6 +25,7 @@ internal fun ItemQuery.toGetItemsRequest(
         parentId = parentId?.let(UUID::fromString),
         includeItemTypes = itemTypes.mapNotNull { it.toBaseItemKind() },
         searchTerm = searchTerm?.takeIf { it.isNotBlank() },
+        ids = ids.takeIf { it.isNotEmpty() }?.mapNotNull { it.toUUIDOrNull() },
         recursive = recursive,
         sortBy = listOf(sortBy.toSdk()),
         sortOrder = listOf(sortOrder.toSdk()),

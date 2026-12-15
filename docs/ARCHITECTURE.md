@@ -825,3 +825,22 @@ and CI. Flavored modules carry a `testDebugUnitTest` alias over both flavors, so
 unqualified task name cannot skip them. The guardrail scripts treat `src/oss/` and `src/play/` as
 production code and `src/testOss/` / `src/testPlay/` as tests, and detekt analyses them.
 <!-- END: Distribution flavors (2026-12-14) -->
+
+<!-- BEGIN: Discover (2026-12-15) -->
+## Discover (M15 wave 5, `oss` only)
+
+**`:feature:discover` joins the graph** as the first acquisition module: `:app` reaches it through
+`ossImplementation` only, and `:app:checkDistributionClasspaths` fails if a `play` classpath does. It depends on
+`:core:common` and `:core:ui` like every feature; its repository, `DiscoverRepository`, is a `:core:common`
+contract bound in `:core:network` (`discover/DefaultDiscoverRepository`, over the `jellyboost/` seam).
+
+| Seam | Where | `oss` | `play` |
+|---|---|---|---|
+| `Routes.Discover` | `:core:common` | registered by `discoverDestination` | never registered |
+| `DiscoverFlavor` / `FlavorDiscover` | `:app` main / flavor source sets | the tab, the route, the slots | nothing |
+| `DiscoverSlots` / `LocalDiscoverSlots` | `:core:ui` | Home tiles, Search rows | `NoDiscoverSlots` |
+| `DiscoverRepository.meta` | `:core:common` | the Rows answer | always `null` |
+
+Home's "Recommended for you" stays in `:feature:home` (library items fetched by `ItemQuery.ids`), placed by
+`HomeLayout.insertionIndex` (`:data`) over the raw `homesectionN` slots.
+<!-- END: Discover (2026-12-15) -->

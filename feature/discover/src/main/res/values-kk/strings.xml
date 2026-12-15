@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Шолу</string>
+    <string name="discover_movies">Фильмдер</string>
+    <string name="discover_series">Сериалдар</string>
+    <string name="discover_featured">Таңдаулы</string>
+    <string name="discover_services_label">Қызметтер</string>
+    <string name="discover_type_label">Фильмдер немесе сериалдар</string>
+    <string name="discover_downloading_now">Қазір жүктелуде</string>
+    <string name="discover_requested_row">Сұралғандар</string>
+    <string name="discover_for_you">Сізге ұсынылатындар</string>
+    <string name="discover_row_top10">%1$s: Топ 10</string>
+    <string name="discover_row_new">Жаңа: %1$s</string>
+    <string name="discover_row_recent">%1$s: жаңадан қосылды</string>
+    <string name="discover_row_popular">%1$s: танымал</string>
+    <string name="discover_week_of">Апта: %1$s</string>
+    <string name="discover_catalogue">Толық каталог</string>
+    <string name="discover_all_genres">Барлық жанрлар</string>
+    <string name="discover_genres_label">Жанрлар</string>
+    <string name="discover_sort_popular">Танымал</string>
+    <string name="discover_sort_recent">Соңғылар</string>
+    <string name="discover_sort_rated">Жоғары бағаланған</string>
+    <string name="discover_sort_label">Сұрыптау: %1$s</string>
+    <string name="discover_empty">Әзірге ештеңе жоқ.</string>
+    <string name="discover_row_error">Бұл қатарды жүктеу мүмкін болмады. Сервер жауап бермеді.</string>
+    <string name="discover_back">Артқа</string>
+    <string name="discover_not_in_library">Кітапханаңызда жоқ</string>
+    <string name="discover_other_seasons">Басқа маусымдарды сұрау</string>
+    <string name="discover_movie">Фильм</string>
+    <string name="discover_tv">Сериал</string>
+    <string name="discover_because">%1$s сияқты</string>
+    <string name="discover_because_favorite">Ұнаған: %1$s</string>
+    <string name="discover_play">Jellyfin-де ойнату</string>
+    <string name="discover_details">Мәліметтер</string>
+    <string name="discover_status_available">Кітапханаңызда бар</string>
+    <string name="discover_status_partial">Кітапханаңызда ішінара бар</string>
+    <string name="discover_status_requested">Сұралған</string>
+    <string name="discover_status_missing">Jellyfin-де жоқ</string>
+    <string name="discover_dl_downloading">Жүктелуде</string>
+    <string name="discover_dl_paused">Кідіртілген</string>
+    <string name="discover_dl_queued">Кезекте</string>
+    <string name="discover_dl_importing">Импортталуда</string>
+    <string name="discover_dl_stalled">Тоқтап қалды</string>
+    <string name="discover_dl_failed">Сәтсіз</string>
+    <string name="discover_dl_of">%1$s / %2$s</string>
+    <string name="discover_dl_minutes">%1$d мин қалды</string>
+    <string name="discover_dl_hours">%1$d сағ %2$s мин қалды</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d күн қалды</item>
+        <item quantity="other">%1$d күн қалды</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, шамамен %2$s</string>
+    <string name="discover_dl_soon">жақында аяқталады</string>
+    <string name="discover_season">Маусым %1$d</string>
+    <string name="discover_season_pair">Маусым %1$d және маусым %2$d</string>
+    <string name="discover_season_range">Маусымдар: %1$d–%2$d</string>
+    <string name="discover_season_list">Маусымдар: %1$s және %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d маусым</item>
+        <item quantity="other">%1$d маусым</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d бөлім</item>
+        <item quantity="other">%1$d бөлім</item>
+    </plurals>
+    <string name="discover_runtime">%1$d мин</string>
+    <string name="discover_rq_unreleased">Әлі шыққан жоқ</string>
+    <string name="discover_rq_searching">Ізделуде</string>
+    <string name="discover_rq_not_found">Әзірге табылмады</string>
+    <string name="discover_rq_by">%1$s сұрады, %2$s</string>
+    <string name="discover_rq_on">Сұралған күні: %1$s</string>
+    <string name="discover_rq_not_found_hint">Әзірге релиз табылған жоқ: іздеу жалғасады, табылған бойда жүктеу өздігінен басталады.</string>
+    <string name="discover_rq_unreleased_hint">Шыққан бойда жүктеу өздігінен басталады.</string>
+    <string name="discover_search_again">Қайта іздеу</string>
+    <string name="discover_searching_again">Қайта ізделуде</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">%1$d маусым қайта ізделуде</item>
+        <item quantity="other">%1$d маусым қайта ізделуде</item>
+    </plurals>
+    <string name="discover_close">Жабу</string>
+    <string name="discover_seasons_to_request">Сұралатын маусымдар</string>
+    <string name="discover_request">Сұрау</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">%1$d маусымды сұрау</item>
+        <item quantity="other">%1$d маусымды сұрау</item>
+    </plurals>
+    <string name="discover_requesting">Жіберілуде…</string>
+    <string name="discover_not_allowed">Сұрауларға рұқсат беруді әкімшіден сұраңыз.</string>
+    <string name="discover_request_sent">Сұрау жіберілді</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d маусым сұралды</item>
+        <item quantity="other">%1$d маусым сұралды</item>
+    </plurals>
+    <string name="discover_request_forbidden">Тақырыптарды сұрауға рұқсатыңыз жоқ: әкімшіге хабарласыңыз.</string>
+    <string name="discover_request_unavailable">Сұраулар қазір қолжетімді емес. Кейінірек қайталап көріңіз.</string>
+    <string name="discover_request_failed">Сұрауды жіберу мүмкін болмады. Кейінірек қайталап көріңіз.</string>
+    <string name="discover_rank">Топ 10 ішіндегі %1$d-орын</string>
+    <string name="discover_more_options">Қосымша опциялар</string>
+</resources>

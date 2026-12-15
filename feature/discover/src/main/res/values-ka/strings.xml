@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">აღმოჩენა</string>
+    <string name="discover_movies">ფილმები</string>
+    <string name="discover_series">სერიალები</string>
+    <string name="discover_featured">რჩეული</string>
+    <string name="discover_services_label">სერვისები</string>
+    <string name="discover_type_label">ფილმები ან სერიალები</string>
+    <string name="discover_downloading_now">ახლა იტვირთება</string>
+    <string name="discover_requested_row">მოთხოვნილი</string>
+    <string name="discover_for_you">თქვენთვის რეკომენდებული</string>
+    <string name="discover_row_top10">ტოპ 10 %1$s-ზე</string>
+    <string name="discover_row_new">ახალი %1$s-ზე</string>
+    <string name="discover_row_recent">%1$s-ს ახლახან დაემატა</string>
+    <string name="discover_row_popular">პოპულარული %1$s-ზე</string>
+    <string name="discover_week_of">კვირა: %1$s</string>
+    <string name="discover_catalogue">სრული კატალოგი</string>
+    <string name="discover_all_genres">ყველა ჟანრი</string>
+    <string name="discover_genres_label">ჟანრები</string>
+    <string name="discover_sort_popular">პოპულარული</string>
+    <string name="discover_sort_recent">უახლესი</string>
+    <string name="discover_sort_rated">საუკეთესოდ შეფასებული</string>
+    <string name="discover_sort_label">დახარისხება: %1$s</string>
+    <string name="discover_empty">აქ ჯერ არაფერია.</string>
+    <string name="discover_row_error">ამ რიგის ჩატვირთვა ვერ მოხერხდა. სერვერმა არ უპასუხა.</string>
+    <string name="discover_back">უკან</string>
+    <string name="discover_not_in_library">თქვენს ბიბლიოთეკაში არ არის</string>
+    <string name="discover_other_seasons">სხვა სეზონების მოთხოვნა</string>
+    <string name="discover_movie">ფილმი</string>
+    <string name="discover_tv">სერიალი</string>
+    <string name="discover_because">მსგავსი: %1$s</string>
+    <string name="discover_because_favorite">მოგეწონათ: %1$s</string>
+    <string name="discover_play">Jellyfin-ზე დაკვრა</string>
+    <string name="discover_details">დეტალები</string>
+    <string name="discover_status_available">თქვენს ბიბლიოთეკაშია</string>
+    <string name="discover_status_partial">ნაწილობრივ თქვენს ბიბლიოთეკაშია</string>
+    <string name="discover_status_requested">მოთხოვნილია</string>
+    <string name="discover_status_missing">Jellyfin-ზე არ არის</string>
+    <string name="discover_dl_downloading">იტვირთება</string>
+    <string name="discover_dl_paused">შეჩერებულია</string>
+    <string name="discover_dl_queued">რიგშია</string>
+    <string name="discover_dl_importing">იმპორტდება</string>
+    <string name="discover_dl_stalled">გაჩერდა</string>
+    <string name="discover_dl_failed">ვერ შესრულდა</string>
+    <string name="discover_dl_of">%1$s %2$s-დან</string>
+    <string name="discover_dl_minutes">დარჩა %1$d წთ</string>
+    <string name="discover_dl_hours">დარჩა %1$d სთ %2$s წთ</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">დარჩა %1$d დღე</item>
+        <item quantity="other">დარჩა %1$d დღე</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, დაახლოებით %2$s</string>
+    <string name="discover_dl_soon">თითქმის დასრულდა</string>
+    <string name="discover_season">სეზონი %1$d</string>
+    <string name="discover_season_pair">სეზონი %1$d და სეზონი %2$d</string>
+    <string name="discover_season_range">სეზონები %1$d-დან %2$d-მდე</string>
+    <string name="discover_season_list">სეზონები %1$s და %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d სეზონი</item>
+        <item quantity="other">%1$d სეზონი</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d ეპიზოდი</item>
+        <item quantity="other">%1$d ეპიზოდი</item>
+    </plurals>
+    <string name="discover_runtime">%1$d წთ</string>
+    <string name="discover_rq_unreleased">ჯერ არ გამოსულა</string>
+    <string name="discover_rq_searching">იძებნება</string>
+    <string name="discover_rq_not_found">ჯერ ვერ მოიძებნა</string>
+    <string name="discover_rq_by">მოითხოვა %1$s, %2$s</string>
+    <string name="discover_rq_on">მოთხოვნილია %1$s</string>
+    <string name="discover_rq_not_found_hint">რელიზი ჯერჯერობით ვერ მოიძებნა: ძებნა გრძელდება და ჩამოტვირთვა დაიწყება, როგორც კი რომელიმე გამოჩნდება.</string>
+    <string name="discover_rq_unreleased_hint">ჩამოტვირთვა თავისით დაიწყება, როგორც კი გამოვა.</string>
+    <string name="discover_search_again">ხელახლა ძებნა</string>
+    <string name="discover_searching_again">ხელახლა იძებნება</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">ხელახლა იძებნება %1$d სეზონი</item>
+        <item quantity="other">ხელახლა იძებნება %1$d სეზონი</item>
+    </plurals>
+    <string name="discover_close">დახურვა</string>
+    <string name="discover_seasons_to_request">მოსათხოვნი სეზონები</string>
+    <string name="discover_request">მოთხოვნა</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">%1$d სეზონის მოთხოვნა</item>
+        <item quantity="other">%1$d სეზონის მოთხოვნა</item>
+    </plurals>
+    <string name="discover_requesting">იგზავნება…</string>
+    <string name="discover_not_allowed">სთხოვეთ ადმინისტრატორს მოთხოვნების დაშვება.</string>
+    <string name="discover_request_sent">მოთხოვნა გაიგზავნა</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">მოთხოვნილია %1$d სეზონი</item>
+        <item quantity="other">მოთხოვნილია %1$d სეზონი</item>
+    </plurals>
+    <string name="discover_request_forbidden">თქვენ არ გაქვთ ფილმების და სერიალების მოთხოვნის უფლება: მიმართეთ ადმინისტრატორს.</string>
+    <string name="discover_request_unavailable">მოთხოვნები ახლა მიუწვდომელია. სცადეთ მოგვიანებით.</string>
+    <string name="discover_request_failed">მოთხოვნის გაგზავნა ვერ მოხერხდა. სცადეთ მოგვიანებით.</string>
+    <string name="discover_rank">ტოპ 10-ში ნომერი %1$d</string>
+    <string name="discover_more_options">მეტი პარამეტრი</string>
+</resources>

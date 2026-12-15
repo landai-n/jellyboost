@@ -21,4 +21,5 @@
     <string name="home_quick_access_offline">Neprisijungus</string>
 
     <string name="home_error_unknown">Įkeliant pradžios ekraną kažkas nutiko ne taip.</string>
+    <string name="home_section_recommended">Rekomenduojama jums</string>
 </resources>

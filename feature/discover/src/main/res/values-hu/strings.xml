@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Felfedezés</string>
+    <string name="discover_movies">Filmek</string>
+    <string name="discover_series">Sorozatok</string>
+    <string name="discover_featured">Kiemelt</string>
+    <string name="discover_services_label">Szolgáltatások</string>
+    <string name="discover_type_label">Filmek vagy sorozatok</string>
+    <string name="discover_downloading_now">Letöltés most</string>
+    <string name="discover_requested_row">Kérve</string>
+    <string name="discover_for_you">Neked ajánlott</string>
+    <string name="discover_row_top10">Top 10 – %1$s</string>
+    <string name="discover_row_new">Újdonságok – %1$s</string>
+    <string name="discover_row_recent">Nemrég hozzáadva: %1$s</string>
+    <string name="discover_row_popular">Népszerű itt: %1$s</string>
+    <string name="discover_week_of">%1$s hete</string>
+    <string name="discover_catalogue">Teljes katalógus</string>
+    <string name="discover_all_genres">Minden műfaj</string>
+    <string name="discover_genres_label">Műfajok</string>
+    <string name="discover_sort_popular">Népszerű</string>
+    <string name="discover_sort_recent">Legújabb</string>
+    <string name="discover_sort_rated">Legjobbra értékelt</string>
+    <string name="discover_sort_label">Rendezés: %1$s</string>
+    <string name="discover_empty">Itt még nincs semmi.</string>
+    <string name="discover_row_error">Ezt a sort nem sikerült betölteni. A szerver nem válaszolt.</string>
+    <string name="discover_back">Vissza</string>
+    <string name="discover_not_in_library">Nincs a könyvtáradban</string>
+    <string name="discover_other_seasons">Más évadok kérése</string>
+    <string name="discover_movie">Film</string>
+    <string name="discover_tv">Sorozat</string>
+    <string name="discover_because">Hasonló: %1$s</string>
+    <string name="discover_because_favorite">Kedvelted: %1$s</string>
+    <string name="discover_play">Lejátszás Jellyfinen</string>
+    <string name="discover_details">Részletek</string>
+    <string name="discover_status_available">A könyvtáradban</string>
+    <string name="discover_status_partial">Részben a könyvtáradban</string>
+    <string name="discover_status_requested">Kérve</string>
+    <string name="discover_status_missing">Nincs a Jellyfinen</string>
+    <string name="discover_dl_downloading">Letöltés</string>
+    <string name="discover_dl_paused">Szüneteltetve</string>
+    <string name="discover_dl_queued">Sorban</string>
+    <string name="discover_dl_importing">Importálás</string>
+    <string name="discover_dl_stalled">Elakadt</string>
+    <string name="discover_dl_failed">Sikertelen</string>
+    <string name="discover_dl_of">%1$s / %2$s</string>
+    <string name="discover_dl_minutes">Még %1$d perc</string>
+    <string name="discover_dl_hours">Még %1$d óra %2$s</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">Még %1$d nap</item>
+        <item quantity="other">Még %1$d nap</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, kb. %2$s</string>
+    <string name="discover_dl_soon">mindjárt kész</string>
+    <string name="discover_season">%1$d. évad</string>
+    <string name="discover_season_pair">%1$d. és %2$d. évad</string>
+    <string name="discover_season_range">%1$d–%2$d. évad</string>
+    <string name="discover_season_list">%1$s. és %2$d. évad</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d évad</item>
+        <item quantity="other">%1$d évad</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d epizód</item>
+        <item quantity="other">%1$d epizód</item>
+    </plurals>
+    <string name="discover_runtime">%1$d perc</string>
+    <string name="discover_rq_unreleased">Még nem jelent meg</string>
+    <string name="discover_rq_searching">Keresés</string>
+    <string name="discover_rq_not_found">Még nem található</string>
+    <string name="discover_rq_by">%1$s kérte, %2$s</string>
+    <string name="discover_rq_on">Kérve: %1$s</string>
+    <string name="discover_rq_not_found_hint">Eddig nem találtunk kiadást: a keresés folytatódik, és a letöltés elindul, amint megjelenik egy.</string>
+    <string name="discover_rq_unreleased_hint">A letöltés magától elindul, amint megjelenik.</string>
+    <string name="discover_search_again">Keresés újra</string>
+    <string name="discover_searching_again">Újrakeresés</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Újrakeresés %1$d évadhoz</item>
+        <item quantity="other">Újrakeresés %1$d évadhoz</item>
+    </plurals>
+    <string name="discover_close">Bezárás</string>
+    <string name="discover_seasons_to_request">Kérendő évadok</string>
+    <string name="discover_request">Kérés</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">%1$d évad kérése</item>
+        <item quantity="other">%1$d évad kérése</item>
+    </plurals>
+    <string name="discover_requesting">Küldés…</string>
+    <string name="discover_not_allowed">Kérd meg egy adminisztrátort, hogy engedélyezze a kéréseket.</string>
+    <string name="discover_request_sent">Kérés elküldve</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d évad kérve</item>
+        <item quantity="other">%1$d évad kérve</item>
+    </plurals>
+    <string name="discover_request_forbidden">Nincs jogosultságod címeket kérni: fordulj egy adminisztrátorhoz.</string>
+    <string name="discover_request_unavailable">A kérések jelenleg nem érhetők el. Próbáld újra később.</string>
+    <string name="discover_request_failed">A kérést nem sikerült elküldeni. Próbáld újra később.</string>
+    <string name="discover_rank">A Top 10 %1$d. helyezettje</string>
+    <string name="discover_more_options">További lehetőségek</string>
+</resources>

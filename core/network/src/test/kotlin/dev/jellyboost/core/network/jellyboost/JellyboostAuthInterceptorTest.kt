@@ -1,5 +1,6 @@
 package dev.jellyboost.core.network.jellyboost
 
+import dev.jellyboost.core.network.discover.DiscoverMapper
 import dev.jellyboost.core.network.jellyboost.TestSession.Companion.TOKEN
 import dev.jellyboost.core.network.jellyboost.TestSession.Companion.USER_SAM
 import dev.jellyboost.core.network.model.SessionIdentity
@@ -66,6 +67,19 @@ class JellyboostAuthInterceptorTest {
 
         sent.header("Authorization").shouldBeNull()
         sent.headers.toString().contains(TOKEN) shouldBe false
+    }
+
+    @Test
+    fun `every Discover TMDB image (poster, backdrop, service logo) leaves without the token`() {
+        listOf(DiscoverMapper.POSTER_SIZE, DiscoverMapper.BACKDROP_SIZE, DiscoverMapper.LOGO_SIZE).forEach { size ->
+            val url = DiscoverMapper.tmdbImage("/poster.jpg", size).shouldNotBeNull().url
+            val sent = send(url, presetAuthorization = "MediaBrowser Token=\"$TOKEN\"")
+
+            sent.url.host shouldBe "image.tmdb.org"
+            sent.header("Authorization").shouldBeNull()
+            sent.headers.toString().contains(TOKEN) shouldBe false
+            sent.url.toString().contains(TOKEN) shouldBe false
+        }
     }
 
     @Test

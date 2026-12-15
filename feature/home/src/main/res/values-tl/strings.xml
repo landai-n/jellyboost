@@ -18,4 +18,5 @@
     <string name="home_quick_access_offline">Offline</string>
 
     <string name="home_error_unknown">May nangyaring mali sa pag-load ng home screen.</string>
+    <string name="home_section_recommended">Inirerekomenda para sa iyo</string>
 </resources>

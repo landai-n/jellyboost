@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Otkrij</string>
+    <string name="discover_movies">Filmovi</string>
+    <string name="discover_series">Serije</string>
+    <string name="discover_featured">Izdvojeno</string>
+    <string name="discover_services_label">Usluge</string>
+    <string name="discover_type_label">Filmovi ili serije</string>
+    <string name="discover_downloading_now">Preuzima se sada</string>
+    <string name="discover_requested_row">Zatraženo</string>
+    <string name="discover_for_you">Preporučeno za vas</string>
+    <string name="discover_row_top10">Top 10 na %1$s</string>
+    <string name="discover_row_new">Novo na %1$s</string>
+    <string name="discover_row_recent">Nedavno dodano na %1$s</string>
+    <string name="discover_row_popular">Popularno na %1$s</string>
+    <string name="discover_week_of">Tjedan od %1$s</string>
+    <string name="discover_catalogue">Cijeli katalog</string>
+    <string name="discover_all_genres">Svi žanrovi</string>
+    <string name="discover_genres_label">Žanrovi</string>
+    <string name="discover_sort_popular">Popularno</string>
+    <string name="discover_sort_recent">Najnovije</string>
+    <string name="discover_sort_rated">Najbolje ocijenjeno</string>
+    <string name="discover_sort_label">Poredak: %1$s</string>
+    <string name="discover_empty">Ovdje još nema ničega.</string>
+    <string name="discover_row_error">Ovaj redak nije moguće učitati. Poslužitelj nije odgovorio.</string>
+    <string name="discover_back">Natrag</string>
+    <string name="discover_not_in_library">Nije u vašoj biblioteci</string>
+    <string name="discover_other_seasons">Zatraži ostale sezone</string>
+    <string name="discover_movie">Film</string>
+    <string name="discover_tv">Serija</string>
+    <string name="discover_because">Poput: %1$s</string>
+    <string name="discover_because_favorite">Svidjelo vam se: %1$s</string>
+    <string name="discover_play">Reproduciraj na Jellyfinu</string>
+    <string name="discover_details">Detalji</string>
+    <string name="discover_status_available">U vašoj biblioteci</string>
+    <string name="discover_status_partial">Djelomično u vašoj biblioteci</string>
+    <string name="discover_status_requested">Zatraženo</string>
+    <string name="discover_status_missing">Nije na Jellyfinu</string>
+    <string name="discover_dl_downloading">Preuzima se</string>
+    <string name="discover_dl_paused">Pauzirano</string>
+    <string name="discover_dl_queued">U redu čekanja</string>
+    <string name="discover_dl_importing">Uvozi se</string>
+    <string name="discover_dl_stalled">Zapelo</string>
+    <string name="discover_dl_failed">Neuspjelo</string>
+    <string name="discover_dl_of">%1$s od %2$s</string>
+    <string name="discover_dl_minutes">Preostalo %1$d min</string>
+    <string name="discover_dl_hours">Preostalo %1$d h %2$s</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">Preostao %1$d dan</item>
+        <item quantity="few">Preostala %1$d dana</item>
+        <item quantity="other">Preostalo %1$d dana</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, oko %2$s</string>
+    <string name="discover_dl_soon">skoro gotovo</string>
+    <string name="discover_season">Sezona %1$d</string>
+    <string name="discover_season_pair">Sezone %1$d i %2$d</string>
+    <string name="discover_season_range">Sezone od %1$d do %2$d</string>
+    <string name="discover_season_list">Sezone %1$s i %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d sezona</item>
+        <item quantity="few">%1$d sezone</item>
+        <item quantity="other">%1$d sezona</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d epizoda</item>
+        <item quantity="few">%1$d epizode</item>
+        <item quantity="other">%1$d epizoda</item>
+    </plurals>
+    <string name="discover_runtime">%1$d min</string>
+    <string name="discover_rq_unreleased">Još nije izašlo</string>
+    <string name="discover_rq_searching">Traži se</string>
+    <string name="discover_rq_not_found">Još nije pronađeno</string>
+    <string name="discover_rq_by">Zatražio/la %1$s, %2$s</string>
+    <string name="discover_rq_on">Zatraženo %1$s</string>
+    <string name="discover_rq_not_found_hint">Do sada nije pronađeno izdanje: pretraga se nastavlja, a preuzimanje će početi čim se pojavi.</string>
+    <string name="discover_rq_unreleased_hint">Preuzimanje će početi samo čim izađe.</string>
+    <string name="discover_search_again">Traži ponovno</string>
+    <string name="discover_searching_again">Ponovno se traži</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Ponovno se traži %1$d sezona</item>
+        <item quantity="few">Ponovno se traže %1$d sezone</item>
+        <item quantity="other">Ponovno se traži %1$d sezona</item>
+    </plurals>
+    <string name="discover_close">Zatvori</string>
+    <string name="discover_seasons_to_request">Sezone za zahtjev</string>
+    <string name="discover_request">Zatraži</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Zatraži %1$d sezonu</item>
+        <item quantity="few">Zatraži %1$d sezone</item>
+        <item quantity="other">Zatraži %1$d sezona</item>
+    </plurals>
+    <string name="discover_requesting">Slanje…</string>
+    <string name="discover_not_allowed">Zamolite administratora da omogući zahtjeve.</string>
+    <string name="discover_request_sent">Zahtjev poslan</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">Zatražena %1$d sezona</item>
+        <item quantity="few">Zatražene %1$d sezone</item>
+        <item quantity="other">Zatraženo %1$d sezona</item>
+    </plurals>
+    <string name="discover_request_forbidden">Nemate dopuštenje za traženje naslova: obratite se administratoru.</string>
+    <string name="discover_request_unavailable">Zahtjevi trenutačno nisu dostupni. Pokušajte ponovno kasnije.</string>
+    <string name="discover_request_failed">Zahtjev nije bilo moguće poslati. Pokušajte ponovno kasnije.</string>
+    <string name="discover_rank">Broj %1$d u Top 10</string>
+    <string name="discover_more_options">Više opcija</string>
+</resources>

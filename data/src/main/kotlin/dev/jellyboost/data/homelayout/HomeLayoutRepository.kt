@@ -32,15 +32,18 @@ class HomeLayoutRepository
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) {
         /** [HomeSectionType.NONE] dropped, duplicates removed; the result is persisted for offline. */
-        suspend fun getHomeSections(): List<HomeSectionType> =
+        suspend fun getHomeSections(): List<HomeSectionType> = getHomeLayout().sections
+
+        /** [getHomeSections] with the slots they came from; only the sections are persisted. */
+        suspend fun getHomeLayout(): HomeLayout =
             withContext(ioDispatcher) {
-                if (!connectivity.isOnline) return@withContext persistedOrDefaults()
+                if (!connectivity.isOnline) return@withContext HomeLayout(persistedOrDefaults())
 
                 when (val prefs = fetchCustomPrefs()) {
-                    is AppResult.Success -> resolveHomeSections(prefs.value).also(store::write)
+                    is AppResult.Success -> resolveHomeLayout(prefs.value).also { store.write(it.sections) }
                     is AppResult.Failure -> {
                         Timber.w("Home layout unavailable (%s); using the last known one", prefs.error)
-                        persistedOrDefaults()
+                        HomeLayout(persistedOrDefaults())
                     }
                 }
             }

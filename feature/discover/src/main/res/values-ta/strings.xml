@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">கண்டறி</string>
+    <string name="discover_movies">திரைப்படங்கள்</string>
+    <string name="discover_series">தொடர்கள்</string>
+    <string name="discover_featured">சிறப்பு</string>
+    <string name="discover_services_label">சேவைகள்</string>
+    <string name="discover_type_label">திரைப்படங்கள் அல்லது தொடர்கள்</string>
+    <string name="discover_downloading_now">இப்போது பதிவிறக்கப்படுபவை</string>
+    <string name="discover_requested_row">கோரப்பட்டவை</string>
+    <string name="discover_for_you">உங்களுக்காக பரிந்துரைகள்</string>
+    <string name="discover_row_top10">%1$s இல் முதல் 10</string>
+    <string name="discover_row_new">%1$s இல் புதியவை</string>
+    <string name="discover_row_recent">%1$s இல் சமீபத்தில் சேர்க்கப்பட்டவை</string>
+    <string name="discover_row_popular">%1$s இல் பிரபலமானவை</string>
+    <string name="discover_week_of">%1$s வாரம்</string>
+    <string name="discover_catalogue">முழு பட்டியல்</string>
+    <string name="discover_all_genres">அனைத்து வகைகள்</string>
+    <string name="discover_genres_label">வகைகள்</string>
+    <string name="discover_sort_popular">பிரபலமானவை</string>
+    <string name="discover_sort_recent">சமீபத்தியவை</string>
+    <string name="discover_sort_rated">அதிக மதிப்பீடு பெற்றவை</string>
+    <string name="discover_sort_label">வரிசை: %1$s</string>
+    <string name="discover_empty">இங்கே இன்னும் எதுவும் இல்லை.</string>
+    <string name="discover_row_error">இந்த வரிசையை ஏற்ற முடியவில்லை. சேவையகம் பதிலளிக்கவில்லை.</string>
+    <string name="discover_back">பின்</string>
+    <string name="discover_not_in_library">உங்கள் நூலகத்தில் இல்லை</string>
+    <string name="discover_other_seasons">பிற சீசன்களைக் கோரவும்</string>
+    <string name="discover_movie">திரைப்படம்</string>
+    <string name="discover_tv">தொடர்</string>
+    <string name="discover_because">%1$s போன்றது</string>
+    <string name="discover_because_favorite">பிடித்தது: %1$s</string>
+    <string name="discover_play">Jellyfin இல் இயக்கு</string>
+    <string name="discover_details">விவரங்கள்</string>
+    <string name="discover_status_available">உங்கள் நூலகத்தில் உள்ளது</string>
+    <string name="discover_status_partial">பகுதியளவு உங்கள் நூலகத்தில் உள்ளது</string>
+    <string name="discover_status_requested">கோரப்பட்டது</string>
+    <string name="discover_status_missing">Jellyfin இல் இல்லை</string>
+    <string name="discover_dl_downloading">பதிவிறக்கப்படுகிறது</string>
+    <string name="discover_dl_paused">இடைநிறுத்தப்பட்டது</string>
+    <string name="discover_dl_queued">வரிசையில்</string>
+    <string name="discover_dl_importing">இறக்குமதியாகிறது</string>
+    <string name="discover_dl_stalled">தேங்கியது</string>
+    <string name="discover_dl_failed">தோல்வி</string>
+    <string name="discover_dl_of">%1$s / %2$s</string>
+    <string name="discover_dl_minutes">%1$d நிமிடம் மீதம்</string>
+    <string name="discover_dl_hours">%1$d மணி %2$s மீதம்</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d நாள் மீதம்</item>
+        <item quantity="other">%1$d நாட்கள் மீதம்</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, சுமார் %2$s</string>
+    <string name="discover_dl_soon">கிட்டத்தட்ட முடிந்தது</string>
+    <string name="discover_season">சீசன் %1$d</string>
+    <string name="discover_season_pair">சீசன் %1$d மற்றும் சீசன் %2$d</string>
+    <string name="discover_season_range">சீசன் %1$d முதல் %2$d வரை</string>
+    <string name="discover_season_list">சீசன்கள் %1$s மற்றும் %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d சீசன்</item>
+        <item quantity="other">%1$d சீசன்கள்</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d எபிசோட்</item>
+        <item quantity="other">%1$d எபிசோட்கள்</item>
+    </plurals>
+    <string name="discover_runtime">%1$d நிமிடம்</string>
+    <string name="discover_rq_unreleased">இன்னும் வெளியாகவில்லை</string>
+    <string name="discover_rq_searching">தேடப்படுகிறது</string>
+    <string name="discover_rq_not_found">இன்னும் கிடைக்கவில்லை</string>
+    <string name="discover_rq_by">%1$s அவர்களால் %2$s அன்று கோரப்பட்டது</string>
+    <string name="discover_rq_on">%1$s அன்று கோரப்பட்டது</string>
+    <string name="discover_rq_not_found_hint">இதுவரை வெளியீடு எதுவும் கிடைக்கவில்லை: தேடல் தொடர்கிறது, ஒன்று கிடைத்ததும் பதிவிறக்கம் தொடங்கும்.</string>
+    <string name="discover_rq_unreleased_hint">வெளியானதும் பதிவிறக்கம் தானாகத் தொடங்கும்.</string>
+    <string name="discover_search_again">மீண்டும் தேடு</string>
+    <string name="discover_searching_again">மீண்டும் தேடப்படுகிறது</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">%1$d சீசனுக்காக மீண்டும் தேடப்படுகிறது</item>
+        <item quantity="other">%1$d சீசன்களுக்காக மீண்டும் தேடப்படுகிறது</item>
+    </plurals>
+    <string name="discover_close">மூடு</string>
+    <string name="discover_seasons_to_request">கோர வேண்டிய சீசன்கள்</string>
+    <string name="discover_request">கோரு</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">%1$d சீசனைக் கோரு</item>
+        <item quantity="other">%1$d சீசன்களைக் கோரு</item>
+    </plurals>
+    <string name="discover_requesting">அனுப்பப்படுகிறது…</string>
+    <string name="discover_not_allowed">கோரிக்கைகளை அனுமதிக்குமாறு நிர்வாகியிடம் கேளுங்கள்.</string>
+    <string name="discover_request_sent">கோரிக்கை அனுப்பப்பட்டது</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d சீசன் கோரப்பட்டது</item>
+        <item quantity="other">%1$d சீசன்கள் கோரப்பட்டன</item>
+    </plurals>
+    <string name="discover_request_forbidden">தலைப்புகளைக் கோர உங்களுக்கு அனுமதி இல்லை: நிர்வாகியிடம் கேளுங்கள்.</string>
+    <string name="discover_request_unavailable">கோரிக்கைகள் தற்போது கிடைக்கவில்லை. பிறகு முயலவும்.</string>
+    <string name="discover_request_failed">கோரிக்கையை அனுப்ப முடியவில்லை. பிறகு முயலவும்.</string>
+    <string name="discover_rank">முதல் 10 இல் எண் %1$d</string>
+    <string name="discover_more_options">மேலும் விருப்பங்கள்</string>
+</resources>

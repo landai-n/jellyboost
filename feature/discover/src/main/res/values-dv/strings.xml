@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">ހޯދާ</string>
+    <string name="discover_movies">ފިލްމުތައް</string>
+    <string name="discover_series">ސީރީޒް</string>
+    <string name="discover_featured">ޚާއްސަ</string>
+    <string name="discover_services_label">ސަރވިސްތައް</string>
+    <string name="discover_type_label">ފިލްމު ނުވަތަ ސީރީޒް</string>
+    <string name="discover_downloading_now">މިހާރު ޑައުންލޯޑުވަނީ</string>
+    <string name="discover_requested_row">އެދިފައިވާ</string>
+    <string name="discover_for_you">ތިބާއަށް ލަފާކުރެވިފައި</string>
+    <string name="discover_row_top10">%1$s ގައި ޓޮޕް 10</string>
+    <string name="discover_row_new">%1$s ގައި އައު</string>
+    <string name="discover_row_recent">%1$s އަށް އައު އިތުރުކުރެވިފައި</string>
+    <string name="discover_row_popular">%1$s ގައި މަޝްހޫރު</string>
+    <string name="discover_week_of">%1$s ގެ ހަފްތާ</string>
+    <string name="discover_catalogue">ފުރިހަމަ ކެޓަލޮގް</string>
+    <string name="discover_all_genres">ހުރިހާ ޖޭނަރުތައް</string>
+    <string name="discover_genres_label">ޖޭނަރުތައް</string>
+    <string name="discover_sort_popular">މަޝްހޫރު</string>
+    <string name="discover_sort_recent">އެންމެ ފަހުގެ</string>
+    <string name="discover_sort_rated">އެންމެ މަތިން ރޭޓްކުރެވިފައި</string>
+    <string name="discover_sort_label">ތަރުތީބު: %1$s</string>
+    <string name="discover_empty">މިތަނުގައި އަދި ކޮެއްވެސް ނެތް.</string>
+    <string name="discover_row_error">މި ކޮލަމް ލޯޑުކުރެވޭގޮތެއް ނުވި. ސަރވަރުން ޖަވާބެއް ނުދެއްވިއެވެ.</string>
+    <string name="discover_back">ފަހަތަށް</string>
+    <string name="discover_not_in_library">ތިބާގެ ލައިބްރަރީގައި ނެތް</string>
+    <string name="discover_other_seasons">އެހެން ސީޒަންތަކަށް އެދެ</string>
+    <string name="discover_movie">ފިލްމު</string>
+    <string name="discover_tv">ސީރީޒް</string>
+    <string name="discover_because">%1$s ފަދަ</string>
+    <string name="discover_because_favorite">ރުހުނު: %1$s</string>
+    <string name="discover_play">Jellyfin ގައި ޕްލޭކުރޭ</string>
+    <string name="discover_details">ތަފްޞީލް</string>
+    <string name="discover_status_available">ތިބާގެ ލައިބްރަރީގައި ހުރި</string>
+    <string name="discover_status_partial">ތިބާގެ ލައިބްރަރީގައި ބައެއް ހުރި</string>
+    <string name="discover_status_requested">އެދިފައިވާ</string>
+    <string name="discover_status_missing">Jellyfin ގައި ނެތް</string>
+    <string name="discover_dl_downloading">ޑައުންލޯޑުވަނީ</string>
+    <string name="discover_dl_paused">ހުއްޓާލެވިފައި</string>
+    <string name="discover_dl_queued">ކިއުގައި</string>
+    <string name="discover_dl_importing">އިމްޕޯޓުކުރަނީ</string>
+    <string name="discover_dl_stalled">ތަންމަތީ ހުއްޓިފައި</string>
+    <string name="discover_dl_failed">ފެއިލްވެއްޖެ</string>
+    <string name="discover_dl_of">%2$s ގެ %1$s</string>
+    <string name="discover_dl_minutes">%1$d މިނިޓް ބާކީ</string>
+    <string name="discover_dl_hours">%1$d ގަޑި %2$s ބާކީ</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d ދުވަސް ބާކީ</item>
+        <item quantity="other">%1$d ދުވަސް ބާކީ</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s، ގާތްގަނޑަކަށް %2$s</string>
+    <string name="discover_dl_soon">ގާތްގަނޑަކަށް ނިމިފައި</string>
+    <string name="discover_season">ސީޒަން %1$d</string>
+    <string name="discover_season_pair">ސީޒަން %1$d އާއި ސީޒަން %2$d</string>
+    <string name="discover_season_range">ސީޒަން %1$d އިން %2$d އަށް</string>
+    <string name="discover_season_list">ސީޒަންތައް %1$s އާއި %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d ސީޒަން</item>
+        <item quantity="other">%1$d ސީޒަން</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d އެޕިސޯޑް</item>
+        <item quantity="other">%1$d އެޕިސޯޑް</item>
+    </plurals>
+    <string name="discover_runtime">%1$d މިނިޓް</string>
+    <string name="discover_rq_unreleased">އަދި ނުނިކުތް</string>
+    <string name="discover_rq_searching">ހޯދަނީ</string>
+    <string name="discover_rq_not_found">އަދި ނުފެނުނު</string>
+    <string name="discover_rq_by">%1$s އެދިފައިވަނީ %2$s ގައި</string>
+    <string name="discover_rq_on">%1$s ގައި އެދިފައިވަނީ</string>
+    <string name="discover_rq_not_found_hint">މިހާތަނަށް ރިލީޒެއް ނުފެނުނު: ހޯދުން ކުރިއަށްދެއެވެ، އަދި އެއްޗެއް ފެނުނުހާ ވަގުތެއްގައި ޑައުންލޯޑް ފެށޭނެއެވެ.</string>
+    <string name="discover_rq_unreleased_hint">ނިކުތުމުން ޑައުންލޯޑް އަމިއްލައަށް ފެށޭނެއެވެ.</string>
+    <string name="discover_search_again">އަލުން ހޯދާ</string>
+    <string name="discover_searching_again">އަލުން ހޯދަނީ</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">%1$d ސީޒަން އަލުން ހޯދަނީ</item>
+        <item quantity="other">%1$d ސީޒަން އަލުން ހޯދަނީ</item>
+    </plurals>
+    <string name="discover_close">ބަންދުކުރޭ</string>
+    <string name="discover_seasons_to_request">އެދެންޖެހޭ ސީޒަންތައް</string>
+    <string name="discover_request">އެދެ</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">%1$d ސީޒަނަށް އެދެ</item>
+        <item quantity="other">%1$d ސީޒަނަށް އެދެ</item>
+    </plurals>
+    <string name="discover_requesting">ފޮނުވަނީ…</string>
+    <string name="discover_not_allowed">އެދުންތަކަށް ހުއްދަދިނުމަށް އެޑްމިނަކާ ބުނޭ.</string>
+    <string name="discover_request_sent">އެދުން ފޮނުވިއްޖެ</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">%1$d ސީޒަނަށް އެދިފައި</item>
+        <item quantity="other">%1$d ސީޒަނަށް އެދިފައި</item>
+    </plurals>
+    <string name="discover_request_forbidden">ޓައިޓަލްތަކަށް އެދުމުގެ ހުއްދަ ނެތް: އެޑްމިނިސްޓްރޭޓަރަކާ ސުވާލުކުރޭ.</string>
+    <string name="discover_request_unavailable">އެދުންތައް މިހާރު ލިބެންނެތް. ފަހުން އަލުން މަސައްކަތްކުރޭ.</string>
+    <string name="discover_request_failed">އެދުން ފޮނުވޭގޮތެއް ނުވި. ފަހުން އަލުން މަސައްކަތްކުރޭ.</string>
+    <string name="discover_rank">ޓޮޕް 10 ގައި %1$d ވަނަ</string>
+    <string name="discover_more_options">އިތުރު އޮޕްޝަންތައް</string>
+</resources>

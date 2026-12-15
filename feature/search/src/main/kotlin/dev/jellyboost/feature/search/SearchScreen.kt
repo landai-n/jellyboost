@@ -7,10 +7,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -37,6 +40,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.jellyboost.core.common.model.ItemType
@@ -53,6 +57,8 @@ import dev.jellyboost.core.ui.component.POSTER_CARD_CONTENT_TYPE
 import dev.jellyboost.core.ui.component.PosterCard
 import dev.jellyboost.core.ui.component.THUMB_CARD_CONTENT_TYPE
 import dev.jellyboost.core.ui.component.ThumbCard
+import dev.jellyboost.core.ui.discover.LocalDiscoverSlots
+import dev.jellyboost.core.ui.discover.NoDiscoverSlots
 import dev.jellyboost.core.ui.theme.ChromeAwarePadding
 import dev.jellyboost.core.ui.theme.Dimens
 import dev.jellyboost.core.ui.theme.JellyfinTheme
@@ -92,6 +98,7 @@ fun SearchContent(
     // The chrome's TOP padding goes here rather than on the results list: the field never scrolls,
     // so it is the one thing that would sit permanently under the top nav. The BOTTOM half stays
     // with the list. Handed to `Modifier.padding` as an object — see [ChromeAwarePadding].
+    val discoverSlots = LocalDiscoverSlots.current
     Column(modifier = modifier.fillMaxSize().padding(chromeTopPadding())) {
         SearchField(
             query = state.query,
@@ -113,6 +120,26 @@ fun SearchContent(
                     icon = Icons.Filled.Search,
                 )
 
+            state.hasSearched && state.hasNoResults && discoverSlots !== NoDiscoverSlots ->
+                // Nothing in the library, but Discover may have it: the rows follow the message.
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(
+                                rememberScrollState(),
+                            ).padding(listContentPadding()),
+                ) {
+                    Announced(message = stringResource(R.string.search_no_results, state.submittedQuery)) {
+                        EmptyState(
+                            message = stringResource(R.string.search_no_results, state.submittedQuery),
+                            icon = Icons.Outlined.SearchOff,
+                            modifier = Modifier.fillMaxWidth().height(NoResultsHeight),
+                        )
+                    }
+                    discoverSlots.SearchRows(state.submittedQuery, Modifier)
+                }
+
             state.hasSearched && state.hasNoResults ->
                 Announced(message = stringResource(R.string.search_no_results, state.submittedQuery)) {
                     EmptyState(
@@ -127,6 +154,8 @@ fun SearchContent(
             }
         }
     }
+    // Outside the column's lazy list, so an open sheet outlives the rows scrolling away.
+    discoverSlots.SearchSheet()
 }
 
 /**
@@ -226,6 +255,7 @@ private fun SearchResults(
     state: SearchUiState,
     onItemClick: (JellyfinItem) -> Unit,
 ) {
+    val discoverSlots = LocalDiscoverSlots.current
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         // Only the bottom half of the chrome padding: the top half is on the outer column, and taking
@@ -237,8 +267,15 @@ private fun SearchResults(
         // column's `spacedBy` gap, so empty sections are skipped here.
         videoSections(state = state, onItemClick = onItemClick)
         musicSections(state = state, onItemClick = onItemClick)
+        // After the library's own results; `play` has no slots, and no empty item to take a gap.
+        if (discoverSlots !== NoDiscoverSlots) {
+            item(key = SECTION_DISCOVER) { discoverSlots.SearchRows(state.submittedQuery, Modifier) }
+        }
     }
 }
+
+private val NoResultsHeight = 240.dp
+private const val SECTION_DISCOVER = "section-discover"
 
 private fun LazyListScope.videoSections(
     state: SearchUiState,

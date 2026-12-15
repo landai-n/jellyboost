@@ -164,6 +164,8 @@ internal fun JellyfinNavHost(
             )
         }
 
+        with(FlavorDiscover) { register(onOpenItem = { id -> navController.navigate(Routes.ItemDetail(id)) }) }
+
         composable<Routes.Downloads> {
             DownloadsScreen(
                 viewModel = hiltViewModel(),
@@ -231,7 +233,10 @@ internal fun JellyfinNavHost(
         }
 
         composable<Routes.SettingsUnderstoodLanguages> {
-            SettingsUnderstoodLanguagesScreen(viewModel = hiltViewModel(), onBack = { navController.popBackStack() })
+            SettingsUnderstoodLanguagesScreen(
+                viewModel = hiltViewModel(),
+                onBack = { navController.popBackStack() },
+            )
         }
 
         composable<Routes.Licence> {
@@ -479,7 +484,11 @@ private fun SettingsCategory.route(): Any =
  * too.
  */
 internal fun NavController.navigateClearingBackStack(route: Any) {
-    TopLevelTab.entries.forEach { clearBackStack(it.route) }
+    // `play` never registers Discover, and a route the graph does not hold cannot be cleared.
+    TopLevelTab.entries
+        .filter {
+            it != TopLevelTab.DISCOVER || FlavorDiscover.available
+        }.forEach { clearBackStack(it.route) }
     navigate(route) {
         popUpTo(graph.id) { inclusive = true }
         launchSingleTop = true

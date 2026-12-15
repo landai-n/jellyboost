@@ -235,3 +235,146 @@ internal data class JellyboostMissingEpisodeRefDto(
 internal data class JellyboostMessageDto(
     val message: String? = null,
 )
+
+/** `GET /Jellyboost/Discover/Rows`: the configured rows, the services, the home options and the caller's rights. */
+@Serializable
+internal data class JellyboostDiscoverRowsDto(
+    val rows: List<JellyboostDiscoverRowDto> = emptyList(),
+    val services: List<JellyboostDiscoverServiceDto> = emptyList(),
+    val home: JellyboostDiscoverHomeDto = JellyboostDiscoverHomeDto(),
+    val canRequest: Boolean = false,
+    val recommendations: Boolean = false,
+)
+
+/** [kind] `top10`, `new`, `recent` or `popular`; [mediaType] `all`, `movie` or `tv`. */
+@Serializable
+internal data class JellyboostDiscoverRowDto(
+    val id: String,
+    val kind: String = "",
+    val providerId: Int = 0,
+    val providerName: String = "",
+    val mediaType: String = "all",
+)
+
+/** [logoPath] is a TMDB image path (`/abc.png`). */
+@Serializable
+internal data class JellyboostDiscoverServiceDto(
+    val providerId: Int,
+    val name: String = "",
+    val logoPath: String? = null,
+)
+
+/** [position] `-1` is after every home section, `N` after section N. */
+@Serializable
+internal data class JellyboostDiscoverHomeDto(
+    val show: Boolean = false,
+    val position: Int = -1,
+    val recommendations: Boolean = false,
+)
+
+/** A page of titles: a row, the catalogue, a search, the recommendations. [week] is an ISO date on a Top 10. */
+@Serializable
+internal data class JellyboostDiscoverPageDto(
+    val items: List<JellyboostDiscoverItemDto> = emptyList(),
+    val page: Int = 1,
+    val totalPages: Int = 1,
+    val week: String? = null,
+)
+
+/** One TMDB title. [jellyfinId] and [posterImageTag] only when the library has it; [status] absent reads missing. */
+@Serializable
+internal data class JellyboostDiscoverItemDto(
+    val tmdbId: Int,
+    val mediaType: String,
+    val title: String = "",
+    val year: Int? = null,
+    val posterPath: String? = null,
+    val backdropPath: String? = null,
+    val overview: String? = null,
+    val voteAverage: Double? = null,
+    val popularity: Double = 0.0,
+    val rank: Int? = null,
+    val status: String = "missing",
+    val jellyfinId: String? = null,
+    val posterImageTag: String? = null,
+    val download: JellyboostDiscoverDownloadDto? = null,
+    val request: JellyboostDiscoverRequestInfoDto? = null,
+    val because: String? = null,
+    val becauseFavorite: Boolean = false,
+)
+
+/** Every download of a title summed up, with the downloads themselves in [entries]. [eta] is a UTC timestamp. */
+@Serializable
+internal data class JellyboostDiscoverDownloadDto(
+    val title: String? = null,
+    val status: String = "queued",
+    val progress: Double = 0.0,
+    val size: Long = 0,
+    val sizeLeft: Long = 0,
+    val eta: String? = null,
+    val seasons: List<Int> = emptyList(),
+    val episodes: Int = 0,
+    val entries: List<JellyboostDiscoverDownloadEntryDto> = emptyList(),
+)
+
+@Serializable
+internal data class JellyboostDiscoverDownloadEntryDto(
+    val title: String? = null,
+    val status: String = "queued",
+    val progress: Double = 0.0,
+    val size: Long = 0,
+    val sizeLeft: Long = 0,
+    val eta: String? = null,
+    val seasons: List<Int> = emptyList(),
+    val episodes: Int = 0,
+)
+
+/** [state] `unreleased`, `searching` or `notFound`; [requestedAt] a UTC timestamp. */
+@Serializable
+internal data class JellyboostDiscoverRequestInfoDto(
+    val state: String = "searching",
+    val requestedAt: String? = null,
+    val requestedBy: String? = null,
+    val seasons: List<Int> = emptyList(),
+)
+
+/** `GET /Jellyboost/Discover/Live`: [statuses] maps `available`/`partial`/`requested` to `movie:123` keys. */
+@Serializable
+internal data class JellyboostLiveDiscoverDto(
+    val downloads: List<JellyboostDiscoverItemDto> = emptyList(),
+    val requests: List<JellyboostDiscoverItemDto> = emptyList(),
+    val statuses: Map<String, List<String>> = emptyMap(),
+)
+
+@Serializable
+internal data class JellyboostDiscoverGenreDto(
+    val id: Int,
+    val name: String = "",
+)
+
+/** `GET /Jellyboost/Discover/Details/{type}/{tmdbId}`. [runtime] in minutes; [seasons] never holds season 0. */
+@Serializable
+internal data class JellyboostDiscoverDetailsDto(
+    val item: JellyboostDiscoverItemDto,
+    val tagline: String? = null,
+    val genres: List<String> = emptyList(),
+    val runtime: Int? = null,
+    val providers: List<String> = emptyList(),
+    val seasons: List<JellyboostDiscoverSeasonDto> = emptyList(),
+)
+
+@Serializable
+internal data class JellyboostDiscoverSeasonDto(
+    val seasonNumber: Int,
+    val name: String? = null,
+    val episodeCount: Int = 0,
+    val status: String = "missing",
+)
+
+/** `POST …/Discover/Request` and `POST …/Discover/Search`; [seasons] `null` asks for every season. */
+@Serializable
+internal data class JellyboostDiscoverRequestDto(
+    val mediaType: String,
+    val tmdbId: Int,
+    val seasons: List<Int>?,
+)

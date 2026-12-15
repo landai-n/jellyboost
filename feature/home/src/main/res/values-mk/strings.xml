@@ -19,4 +19,5 @@
     <string name="home_quick_access_offline">Офлајн</string>
 
     <string name="home_error_unknown">Нешто тргна наопаку при вчитувањето на почетниот екран.</string>
+    <string name="home_section_recommended">Препорачано за вас</string>
 </resources>

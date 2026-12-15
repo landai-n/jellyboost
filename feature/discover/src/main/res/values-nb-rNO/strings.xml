@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Utforsk</string>
+    <string name="discover_movies">Filmer</string>
+    <string name="discover_series">Serier</string>
+    <string name="discover_featured">Utvalgt</string>
+    <string name="discover_services_label">Tjenester</string>
+    <string name="discover_type_label">Filmer eller serier</string>
+    <string name="discover_downloading_now">Lastes ned nå</string>
+    <string name="discover_requested_row">Forespurt</string>
+    <string name="discover_for_you">Anbefalt for deg</string>
+    <string name="discover_row_top10">Topp 10 på %1$s</string>
+    <string name="discover_row_new">Nytt på %1$s</string>
+    <string name="discover_row_recent">Nylig lagt til på %1$s</string>
+    <string name="discover_row_popular">Populært på %1$s</string>
+    <string name="discover_week_of">Uke fra %1$s</string>
+    <string name="discover_catalogue">Hele katalogen</string>
+    <string name="discover_all_genres">Alle sjangere</string>
+    <string name="discover_genres_label">Sjangere</string>
+    <string name="discover_sort_popular">Populære</string>
+    <string name="discover_sort_recent">Nyeste</string>
+    <string name="discover_sort_rated">Høyest vurdert</string>
+    <string name="discover_sort_label">Sorter: %1$s</string>
+    <string name="discover_empty">Ingenting her ennå.</string>
+    <string name="discover_row_error">Kunne ikke laste denne raden. Serveren svarte ikke.</string>
+    <string name="discover_back">Tilbake</string>
+    <string name="discover_not_in_library">Ikke i biblioteket ditt</string>
+    <string name="discover_other_seasons">Be om andre sesonger</string>
+    <string name="discover_movie">Film</string>
+    <string name="discover_tv">Serie</string>
+    <string name="discover_because">Som %1$s</string>
+    <string name="discover_because_favorite">Likte: %1$s</string>
+    <string name="discover_play">Spill av på Jellyfin</string>
+    <string name="discover_details">Detaljer</string>
+    <string name="discover_status_available">I biblioteket ditt</string>
+    <string name="discover_status_partial">Delvis i biblioteket ditt</string>
+    <string name="discover_status_requested">Forespurt</string>
+    <string name="discover_status_missing">Ikke på Jellyfin</string>
+    <string name="discover_dl_downloading">Laster ned</string>
+    <string name="discover_dl_paused">Satt på pause</string>
+    <string name="discover_dl_queued">I kø</string>
+    <string name="discover_dl_importing">Importerer</string>
+    <string name="discover_dl_stalled">Står fast</string>
+    <string name="discover_dl_failed">Mislyktes</string>
+    <string name="discover_dl_of">%1$s av %2$s</string>
+    <string name="discover_dl_minutes">%1$d min igjen</string>
+    <string name="discover_dl_hours">%1$d t %2$s igjen</string>
+    <plurals name="discover_dl_days">
+        <item quantity="one">%1$d dag igjen</item>
+        <item quantity="other">%1$d dager igjen</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, rundt %2$s</string>
+    <string name="discover_dl_soon">nesten ferdig</string>
+    <string name="discover_season">Sesong %1$d</string>
+    <string name="discover_season_pair">Sesong %1$d og sesong %2$d</string>
+    <string name="discover_season_range">Sesonger %1$d til %2$d</string>
+    <string name="discover_season_list">Sesonger %1$s og %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="one">%1$d sesong</item>
+        <item quantity="other">%1$d sesonger</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episoder</item>
+    </plurals>
+    <string name="discover_runtime">%1$d min</string>
+    <string name="discover_rq_unreleased">Ikke utgitt ennå</string>
+    <string name="discover_rq_searching">Søker</string>
+    <string name="discover_rq_not_found">Ikke funnet ennå</string>
+    <string name="discover_rq_by">Forespurt av %1$s %2$s</string>
+    <string name="discover_rq_on">Forespurt %1$s</string>
+    <string name="discover_rq_not_found_hint">Ingen utgivelse funnet så langt: søket fortsetter, og nedlastingen starter så snart en dukker opp.</string>
+    <string name="discover_rq_unreleased_hint">Nedlastingen starter av seg selv når den er ute.</string>
+    <string name="discover_search_again">Søk igjen</string>
+    <string name="discover_searching_again">Søker igjen</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="one">Søker igjen etter %1$d sesong</item>
+        <item quantity="other">Søker igjen etter %1$d sesonger</item>
+    </plurals>
+    <string name="discover_close">Lukk</string>
+    <string name="discover_seasons_to_request">Sesonger å be om</string>
+    <string name="discover_request">Be om</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="one">Be om %1$d sesong</item>
+        <item quantity="other">Be om %1$d sesonger</item>
+    </plurals>
+    <string name="discover_requesting">Sender…</string>
+    <string name="discover_not_allowed">Be en administrator om å tillate forespørsler.</string>
+    <string name="discover_request_sent">Forespørsel sendt</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="one">Forespurt %1$d sesong</item>
+        <item quantity="other">Forespurt %1$d sesonger</item>
+    </plurals>
+    <string name="discover_request_forbidden">Du har ikke lov til å be om titler: spør en administrator.</string>
+    <string name="discover_request_unavailable">Forespørsler er ikke tilgjengelige akkurat nå. Prøv igjen senere.</string>
+    <string name="discover_request_failed">Forespørselen kunne ikke sendes. Prøv igjen senere.</string>
+    <string name="discover_rank">Nummer %1$d på Topp 10</string>
+    <string name="discover_more_options">Flere alternativer</string>
+</resources>

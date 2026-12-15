@@ -18,4 +18,5 @@
     <string name="home_quick_access_offline">Offline</string>
 
     <string name="home_error_unknown">Si è verificato un errore durante il caricamento della schermata Home.</string>
+    <string name="home_section_recommended">Consigliati per te</string>
 </resources>

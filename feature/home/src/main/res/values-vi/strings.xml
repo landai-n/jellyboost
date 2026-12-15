@@ -17,4 +17,5 @@
     <string name="home_quick_access_offline">Ngoại tuyến</string>
 
     <string name="home_error_unknown">Đã xảy ra lỗi khi tải trang chủ.</string>
+    <string name="home_section_recommended">Gợi ý cho bạn</string>
 </resources>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Khám phá</string>
+    <string name="discover_movies">Phim lẻ</string>
+    <string name="discover_series">Phim bộ</string>
+    <string name="discover_featured">Nổi bật</string>
+    <string name="discover_services_label">Dịch vụ</string>
+    <string name="discover_type_label">Phim lẻ hoặc phim bộ</string>
+    <string name="discover_downloading_now">Đang tải xuống</string>
+    <string name="discover_requested_row">Đã yêu cầu</string>
+    <string name="discover_for_you">Gợi ý cho bạn</string>
+    <string name="discover_row_top10">Top 10 trên %1$s</string>
+    <string name="discover_row_new">Mới trên %1$s</string>
+    <string name="discover_row_recent">Vừa thêm vào %1$s</string>
+    <string name="discover_row_popular">Phổ biến trên %1$s</string>
+    <string name="discover_week_of">Tuần của %1$s</string>
+    <string name="discover_catalogue">Toàn bộ danh mục</string>
+    <string name="discover_all_genres">Tất cả thể loại</string>
+    <string name="discover_genres_label">Thể loại</string>
+    <string name="discover_sort_popular">Phổ biến</string>
+    <string name="discover_sort_recent">Mới nhất</string>
+    <string name="discover_sort_rated">Đánh giá cao</string>
+    <string name="discover_sort_label">Sắp xếp: %1$s</string>
+    <string name="discover_empty">Chưa có gì ở đây.</string>
+    <string name="discover_row_error">Không tải được hàng này. Máy chủ không phản hồi.</string>
+    <string name="discover_back">Quay lại</string>
+    <string name="discover_not_in_library">Không có trong thư viện của bạn</string>
+    <string name="discover_other_seasons">Yêu cầu các mùa khác</string>
+    <string name="discover_movie">Phim lẻ</string>
+    <string name="discover_tv">Phim bộ</string>
+    <string name="discover_because">Giống %1$s</string>
+    <string name="discover_because_favorite">Đã thích: %1$s</string>
+    <string name="discover_play">Phát trên Jellyfin</string>
+    <string name="discover_details">Chi tiết</string>
+    <string name="discover_status_available">Có trong thư viện của bạn</string>
+    <string name="discover_status_partial">Có một phần trong thư viện của bạn</string>
+    <string name="discover_status_requested">Đã yêu cầu</string>
+    <string name="discover_status_missing">Không có trên Jellyfin</string>
+    <string name="discover_dl_downloading">Đang tải xuống</string>
+    <string name="discover_dl_paused">Đã tạm dừng</string>
+    <string name="discover_dl_queued">Đang chờ</string>
+    <string name="discover_dl_importing">Đang nhập</string>
+    <string name="discover_dl_stalled">Bị kẹt</string>
+    <string name="discover_dl_failed">Thất bại</string>
+    <string name="discover_dl_of">%1$s / %2$s</string>
+    <string name="discover_dl_minutes">Còn %1$d phút</string>
+    <string name="discover_dl_hours">Còn %1$d giờ %2$s</string>
+    <plurals name="discover_dl_days">
+        <item quantity="other">Còn %1$d ngày</item>
+    </plurals>
+    <string name="discover_dl_eta">%1$s, khoảng %2$s</string>
+    <string name="discover_dl_soon">sắp xong</string>
+    <string name="discover_season">Mùa %1$d</string>
+    <string name="discover_season_pair">Mùa %1$d và mùa %2$d</string>
+    <string name="discover_season_range">Mùa %1$d đến %2$d</string>
+    <string name="discover_season_list">Mùa %1$s và %2$d</string>
+    <plurals name="discover_seasons_count">
+        <item quantity="other">%1$d mùa</item>
+    </plurals>
+    <plurals name="discover_episodes_count">
+        <item quantity="other">%1$d tập</item>
+    </plurals>
+    <string name="discover_runtime">%1$d phút</string>
+    <string name="discover_rq_unreleased">Chưa phát hành</string>
+    <string name="discover_rq_searching">Đang tìm</string>
+    <string name="discover_rq_not_found">Chưa tìm thấy</string>
+    <string name="discover_rq_by">%1$s yêu cầu vào %2$s</string>
+    <string name="discover_rq_on">Yêu cầu vào %1$s</string>
+    <string name="discover_rq_not_found_hint">Chưa tìm thấy bản phát hành nào: việc tìm kiếm vẫn tiếp tục và quá trình tải xuống sẽ bắt đầu ngay khi có.</string>
+    <string name="discover_rq_unreleased_hint">Quá trình tải xuống sẽ tự bắt đầu khi phim được phát hành.</string>
+    <string name="discover_search_again">Tìm lại</string>
+    <string name="discover_searching_again">Đang tìm lại</string>
+    <plurals name="discover_searching_again_seasons">
+        <item quantity="other">Đang tìm lại %1$d mùa</item>
+    </plurals>
+    <string name="discover_close">Đóng</string>
+    <string name="discover_seasons_to_request">Các mùa cần yêu cầu</string>
+    <string name="discover_request">Yêu cầu</string>
+    <plurals name="discover_request_seasons">
+        <item quantity="other">Yêu cầu %1$d mùa</item>
+    </plurals>
+    <string name="discover_requesting">Đang gửi…</string>
+    <string name="discover_not_allowed">Hãy nhờ quản trị viên cho phép yêu cầu.</string>
+    <string name="discover_request_sent">Đã gửi yêu cầu</string>
+    <plurals name="discover_requested_seasons">
+        <item quantity="other">Đã yêu cầu %1$d mùa</item>
+    </plurals>
+    <string name="discover_request_forbidden">Bạn không được phép yêu cầu phim: hãy hỏi quản trị viên.</string>
+    <string name="discover_request_unavailable">Hiện chưa thể yêu cầu. Vui lòng thử lại sau.</string>
+    <string name="discover_request_failed">Không gửi được yêu cầu. Vui lòng thử lại sau.</string>
+    <string name="discover_rank">Số %1$d trong Top 10</string>
+    <string name="discover_more_options">Tùy chọn khác</string>
+</resources>

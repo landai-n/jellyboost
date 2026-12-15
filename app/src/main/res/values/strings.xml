@@ -16,6 +16,7 @@
     <string name="nav_libraries">Libraries</string>
     <string name="nav_search">Search</string>
     <string name="nav_downloads">Downloads</string>
+    <string name="nav_discover">Discover</string>
 
     <!-- Offline banner -->
     <string name="offline_no_network">No network — showing downloaded media</string>

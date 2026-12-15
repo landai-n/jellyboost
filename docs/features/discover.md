@@ -18,8 +18,9 @@ decisions: DECISIONS.md 2026-12-15, *M15 wave 5*.
 - **The title sheet** (full screen on a phone, a centred dialog on a tablet): facts, genres, where it stands and where it
   streams, a download to the server with progress, size and time left, a request's state with Search again, the
   season checklist (missing seasons ticked, partial ones opt-in, available and requested ones locked), Request /
-  Request N seasons, Play on Jellyfin, and the overview. A request shows "Requested" at once and keeps it for a
-  minute while the server catches up.
+  Request N seasons, Play on Jellyfin, a **Trailer** button (when the server knows the title's YouTube trailer; it
+  opens YouTube's app or the browser, nothing plays inside the app), and the overview. A request shows "Requested"
+  at once and keeps it for a minute while the server catches up.
 - **Home:** "Recommended for you" (library titles, normal cards) and the Discover service tiles, after the slot the
   admin chose (`home.position`), each only when the server turned it on.
 - **Search:** after the library's results, "Not in your library" and "Request other seasons".
@@ -33,6 +34,9 @@ decisions: DECISIONS.md 2026-12-15, *M15 wave 5*.
   `FlavorDiscover` registers nothing and provides `NoDiscoverSlots`.
 - Live status: `DiscoverLiveFeed` reads `/Live` every 30 s while the screen is resumed and lays its statuses over every
   row, the sheet and the grids.
+- The trailer id comes from `GET Discover/Trailer/{movie|tv}/{tmdbId}`, asked alongside the details when a sheet
+  opens; `{}`, a failure or an id not shaped like a YouTube id leaves the button out (wave 6,
+  `docs/features/trailer-previews.md`).
 - TMDB artwork loads from `image.tmdb.org` with no Jellyfin header (`JellyboostAuthInterceptorTest`).
 
 ## Tests

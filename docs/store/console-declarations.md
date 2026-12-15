@@ -1,9 +1,9 @@
-# Play Console declarations (proposed answers)
+# Play Console declarations (submitted 2026-12-15)
 
 Answers for Play Console's "App content" and store-settings forms, derived from the app as
 built (manifests, dependencies) and from `privacy-policy.md`, `app-access.md` and
-`fgs-declarations.md`. Each one is a statement made in the developer account's name: it is
-submitted only after the owner approves it.
+`fgs-declarations.md`. Each one is a statement made in the developer account's name: the owner
+approved this set, and it was entered in Play Console on 2026-12-15 as written here.
 
 ## Store settings
 
@@ -12,7 +12,7 @@ submitted only after the owner approves it.
 | App or game | App |
 | Category | Video Players & Editors |
 | Tags | Media player, Video player, Music player (pick from Play's list) |
-| Contact email | *the owner's choice* (shown publicly on the listing) |
+| Contact email | the project's own contact address, chosen by the owner (shown publicly) |
 | Website | `https://github.com/landai-n/jellyboost` |
 | Privacy policy | `https://landai-n.github.io/jellyboost/privacy-policy.html` |
 
@@ -40,8 +40,15 @@ No, the app does not contain ads. (No ad SDK in any flavor; `play` adds only Cas
 - Digital purchases: **No**.
 - Unrestricted internet / web browser: **No**. The app only talks to the Jellyfin server the
   user enters.
+- Contains or promotes content outside the download (the "Netflix films" question): **No**.
+  The app provides and promotes no catalogue of its own; it plays what is on the user's server.
 
-Expected result: Everyone / PEGI 3 or equivalent.
+Result (2026-12-15): Everyone / PEGI 3 / USK 0.
+
+## Store listing: AI-generated elements
+
+"Don't flag elements" (owner's decision). The screenshots are real captures of the app; the
+declaration covers listing assets only, never the app's code.
 
 ## Target audience and content
 
@@ -71,6 +78,17 @@ Expected result: Everyone / PEGI 3 or equivalent.
 
 ## Foreground services
 
-The app declares three types: `mediaPlayback` (playback), `dataSync` (downloads) and
-`specialUse` (SyncPlay presence). Text and the demo-video shot lists are in
-`fgs-declarations.md`; Play asks for a video link per type.
+The app declares three types, and Play asks for a demo-video link per declared task:
+
+| Permission | Task ticked | Video shows |
+|---|---|---|
+| `FOREGROUND_SERVICE_DATA_SYNC` | Network processing → Other | a download's progress notification, Pause, Cancel |
+| `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Media playback | album playing in the background, notification pause/play/skip |
+| `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Picture-in-picture | Home sends the player to PiP; pause, play, expand |
+| `FOREGROUND_SERVICE_SPECIAL_USE` | Other (+ justification) | SyncPlay group created, app backgrounded, presence notification with Leave persists, group still joined on return |
+
+The justification text is the "Play Console specialUse justification" in
+`fgs-declarations.md`, condensed. The videos were recorded on the test tablet in a throwaway
+Android user against the `scripts/store-screenshots/` server (release build, downloads throttled
+so progress stays visible) and are unlisted on the account's YouTube channel; their links live in
+Play Console only.

@@ -21,7 +21,21 @@ same applicationId, sideload/personal only, never the Play Store.
   `FlavorDiscoverFullTest`); `:app:checkFull{Debug,Release}DistributionClasspath` fail unless both GMS and
   `:feature:discover` are present; gate gains `assembleFullDebug`, releases `assembleFullRelease`; guardrail
   scripts, detekt, `/verify`, CI, CLAUDE.md, README and docs updated.
-- **Next:** a tablet smoke of `installFullDebug` (Cast button and Discover tab together) is owed.
+- **Walked 2026-12-16:** `installFullDebug` on the test tablet shows the Cast button and the Discover tab
+  together on Home, and Discover loads its Top 10 and request rows.
+
+## Play Console: first closed test prepared (2026-12-15)
+
+The Play Console app (package `dev.jellyboost`, DECISIONS 2026-12-15) has its default listing,
+every App content declaration (`docs/store/console-declarations.md`; rating Everyone / PEGI 3),
+store settings, and a closed-test track ("Alpha", 178 countries) whose draft release 1 (1.0.0)
+holds the signed `bundlePlayRelease` AAB, opted into Play App Signing. The upload keystore and its
+passwords live beside `env.sh`, outside the repo (`local.properties` points at them; build the
+release with `JB_LOCAL_ONLY=1`, as the build host has no keystore). The privacy policy is served
+from the `gh-pages` branch via GitHub Pages, which had been switched off and was re-enabled.
+**Owed by the owner:** add ≥12 testers to the closed test and send the release for review (Play
+requires 14 days of a 12-tester closed test before a personal account can request production),
+and the trader-status declaration (due February 2027). Optional: upload native debug symbols.
 
 ## Play listing screenshots (2026-12-14)
 

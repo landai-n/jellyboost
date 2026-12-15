@@ -1,8 +1,9 @@
 # Play Store Listing Copy
 
 Draft for review. Facts are grounded in `README.md`, `STATUS.md`, and the app/player/downloads
-manifests — see each section for what backs it. Nothing here has been submitted to Play Console
-yet.
+manifests — see each section for what backs it. Submitted to Play Console on 2026-12-15 (default
+listing, en-US: the title, short description and full description below, the icon, the feature
+graphic and the phone/7-inch/10-inch screenshot sets); see `console-declarations.md` for the forms.
 
 ## App title
 

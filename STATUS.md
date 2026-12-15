@@ -373,14 +373,29 @@ server-side roots: unfiltered `replacements`, "already kept" answered like "kept
 - **Next:** walk the row, panel and Keep/Undo once the server announces a notice. The server-side roots
   are being fixed in the server fork (separate change).
 
-**Wave 5 — Discover (2026-12-15; worktree branch, reviewed (10 confirmed findings fixed), not walked).** `oss` only: a Discover tab
+**Wave 5 — Discover (2026-12-15; merged to `main` `3ed72d51`; reviewed, walked).** `oss` only: a Discover tab
 (Movies | Series, Featured and per-service rows, See all, a paged catalogue with sort and genre), the title sheet
 (status, server download progress, request state with Search again, season checklist, Request, Play on Jellyfin),
 "Recommended for you" and the service tiles on Home at the admin's position, and Discover rows after Search's own
 results. Live status polled every 30 s while visible. `play` and stock servers: nothing drawn, nothing asked.
 Feature page [`docs/features/discover.md`](docs/features/discover.md); DECISIONS.md 2026-12-15, *M15 wave 5*.
-- **Known gaps:** `DiscoverA11yTest` compiled, not run; no device walk; translations
-  of the ~80 new strings generated for every locale without native review; service chips show names, not logos.
+- **Review:** `/adversarial-review`, 5 lenses: 10 confirmed (card sentence missing status and rank; side-sheet
+  scrim a TalkBack stop; long-press announced as Play; Search sheet hosted in a lazy item; stale catalogue after a
+  failed switch; rows past the second left as skeletons after a type switch; a Home-tile launch replayed on
+  reconnect; a request snackbar shown later on another title; two badge mismatches with the web), all fixed with
+  tests where testable; 4 refuted.
+- **Device walk (test tablet, portrait, 2026-12-15, dev server on Jellyboost 12.4, owner account; no Request or
+  Search again pressed):** `oss` — Discover tab after Search; Featured with Requested (clock badges, "Not found
+  yet"/"Not released yet"), Recommended for you ("Liked: …"/"Like …"), Top 10 with ranks and "Week of December 6";
+  requested title opens the side sheet with the request panel and Search again; Home ends with Recommended for you
+  and the service tiles (position −1); Netflix tile opens its tab (New on, Just added to, Popular on, Full
+  catalogue); Search shows "Not in your library" and "Request other seasons" (no badge); series sheet preselects
+  missing seasons, leaves the partial one unticked, disables the owned one ("Request 3 seasons"). `play` — no tab,
+  no Home rows, no Search rows. Walk fix: catalogue posters ragged on 4 columns (`868cd1e2`), re-walked even; a
+  "See all" alignment nit fixed.
+- **Known gaps:** `DiscoverA11yTest` compiled, not run (the ROM refuses instrumented test APKs); landscape and
+  fontScale 2.0 not walked; Request / Search again not pressed on the live server; translations of the ~80 new
+  strings generated for every locale without native review; service chips show names, not logos.
 
 **Wave 4 — Better version, missing seasons/episodes, Out of sync (2026-12-14/15; merged to `main`
 `b3a58980` + walk fixes `6b3bc71a`; reviewed, walked).** Built from the approved Claude Design canvas. Movie, episode, season and series

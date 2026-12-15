@@ -398,17 +398,26 @@ Feature page [`docs/features/discover.md`](docs/features/discover.md); DECISIONS
   fontScale 2.0 not walked; Request / Search again not pressed on the live server; translations of the ~80 new
   strings generated for every locale without native review; service chips show names, not logos.
 
-**Wave 6 — trailer previews (2026-12-15; on branch, gate green; not reviewed, not walked).** Both flavors: a movie's or
+**Wave 6 — trailer previews (2026-12-15; merged to `main` `4c17534b`; reviewed, walked).** Both flavors: a movie's or
 series' stored trailer (`HEAD /Jellyboost/Trailers/{id}`) plays muted, once, in the detail hero after a second, with
 a TRAILER chip and a round sound button with a progress ring; Trailer / Replay trailer pills when it may not start
 on its own (metered, Remove animations, battery saver) or has ended; nothing while another playback runs. Settings ›
 Playback › Trailer previews (on; "Also on mobile data" off). Discover's title sheet (`oss`) gains a Trailer button
 that opens YouTube. Stock servers: nothing drawn, nothing asked but the gate's probe. Feature page
 [`docs/features/trailer-previews.md`](docs/features/trailer-previews.md); DECISIONS.md 2026-12-15, *M15 wave 6*.
-- **Next:** `/adversarial-review`, then the two-server device walk (autoplay, sound/focus with music paused, pause on
-  scroll, replay, pill on mobile data and with Remove animations, wide layout, stock server).
-- **Known gaps:** the ExoPlayer wiring (first frame while paused, crop, fade, focus) is device-only; the
-  instrumented `TrailerControlsA11yTest` / `TrailerSettingsA11yTest` compile but cannot run on the tablet; 17 new
+- **Review:** `/adversarial-review` (5 lenses): 5 confirmed, 6 refuted; all fixed with tests — audio focus
+  never abandoned after a transient loss, no announcement when the control swaps (now a polite live region and a
+  loading pill that keeps TalkBack's place), fade recomposing per frame, ATF coverage, a ViewModel-clear test.
+- **Device walk (test tablet, play + oss debug):** autoplay muted with no audio focus; sound on takes transient
+  focus, pause gives it back, resume asks again; leaving releases focus and both decoders; Replay after the end;
+  rotation while playing; previews off ⇒ nothing; battery saver and Remove animations ⇒ the Trailer pill, which
+  plays muted; Settings section; Discover Trailer opens YouTube. Walk fixes: focus kept while paused with sound on
+  (`098a2325`); wide stage too dark over the video, lightened on the owner's request (`0715dba9`); the screen dimmed
+  and slept under a long trailer, now kept on while it plays (`eca1e7b0`). "Replay needs two taps" was the OEM ROM
+  spending the first touch on a dimmed display (42 s after the last touch), reproduced on Home with no trailer.
+- **Known gaps:** no title without a stored trailer was found to walk state 7 (unit-tested); the
+  instrumented `TrailerControlsA11yTest` / `TrailerSettingsA11yTest` compile but cannot run on the tablet; no stock
+  Jellyfin instance walked (unit-tested; the same gap as waves 0–5); 21 new
   strings translated for every locale without native review.
 
 **Wave 4 — Better version, missing seasons/episodes, Out of sync (2026-12-14/15; merged to `main`

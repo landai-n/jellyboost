@@ -3,27 +3,321 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jellyboost</title>
+<title>Jellyboost — a native Jellyfin client for Android</title>
+<meta name="description" content="Jellyboost is a native Android client for Jellyfin: streaming and offline downloads in one interface, SyncPlay, Chromecast, music and styled subtitles. Free and open source.">
+<meta property="og:title" content="Jellyboost — a native Jellyfin client for Android">
+<meta property="og:description" content="Streaming and offline downloads in one interface, SyncPlay, Chromecast, music. Free and open source.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://landai-n.github.io/jellyboost/">
+<meta property="og:image" content="https://landai-n.github.io/jellyboost/assets/t-01-home.jpg">
+<meta name="theme-color" content="#0b0d1c">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
 <style>
-  :root { --bg: #ffffff; --ink: #1c2229; --muted: #5b6873; --accent: #0a6e9e; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #10151a; --ink: #e4eaf0; --muted: #93a1ad; --accent: #4fb3e0; }
+  :root {
+    --bg: #0b0d1c; --bg-2: #11142a; --card: rgba(255,255,255,.045); --line: rgba(255,255,255,.10);
+    --ink: #f3f4fb; --muted: #a9aec6; --purple: #aa5cc3; --blue: #00a4dc;
+    --grad: linear-gradient(100deg, #b86fd0 0%, #3db8e8 100%);
+    --wrap: 72rem;
   }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--bg); color: var(--ink);
-         font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 44rem; margin: 0 auto; padding: 4rem 1.25rem; }
-  h1 { letter-spacing: -.015em; margin: 0 0 .5rem; }
-  p { color: var(--muted); }
-  a { color: var(--accent); }
+         font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+         -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: #6fcbf0; }
+  a:focus-visible, .btn:focus-visible { outline: 3px solid #6fcbf0; outline-offset: 3px; border-radius: 8px; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 1.5rem; }
+  .grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* backdrop */
+  .glow { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .glow::before, .glow::after { content: ""; position: absolute; border-radius: 50%; filter: blur(110px); opacity: .55; }
+  .glow::before { width: 46rem; height: 46rem; left: -16rem; top: -22rem; background: #6a2f8f; }
+  .glow::after { width: 40rem; height: 40rem; right: -14rem; top: 8rem; background: #05567c; }
+
+  header.nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+               background: rgba(11,13,28,.72); border-bottom: 1px solid var(--line); }
+  .nav .wrap { display: flex; align-items: center; gap: 1.5rem; height: 4rem; }
+  .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.15rem; color: var(--ink); text-decoration: none; letter-spacing: -.01em; }
+  .brand img { width: 1.9rem; }
+  .nav nav { margin-left: auto; display: flex; gap: 1.5rem; align-items: center; }
+  .nav nav a { color: var(--muted); text-decoration: none; font-size: .95rem; }
+  .nav nav a:hover { color: var(--ink); }
+  .nav nav a.pill { color: var(--ink); border: 1px solid var(--line); padding: .35rem .9rem; border-radius: 999px; }
+
+  .hero { position: relative; padding: 5.5rem 0 2rem; text-align: center; }
+  .eyebrow { font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; color: #6fcbf0; font-weight: 600; }
+  h1 { font-size: clamp(2.5rem, 6.2vw, 4.6rem); line-height: 1.04; letter-spacing: -.035em; margin: 1rem auto 1.25rem; max-width: 15ch; }
+  .lede { color: var(--muted); font-size: clamp(1.05rem, 1.6vw, 1.25rem); max-width: 40rem; margin: 0 auto 2rem; }
+  .cta { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: .55rem; padding: .85rem 1.5rem; border-radius: 999px; font-weight: 600;
+         text-decoration: none; font-size: 1rem; transition: transform .15s ease, box-shadow .15s ease; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.primary { background: var(--grad); color: #0b0d1c; box-shadow: 0 10px 30px -10px rgba(61,184,232,.6); }
+  .btn.ghost { color: var(--ink); border: 1px solid var(--line); background: var(--card); }
+  .btn svg { width: 1.15rem; height: 1.15rem; }
+  .fine { color: var(--muted); font-size: .88rem; margin-top: 1rem; }
+
+  .stage { position: relative; margin: 4rem auto 0; max-width: 62rem; padding: 0 1.5rem 3rem; }
+  .tablet { border-radius: 1.4rem; padding: .7rem; background: #05060d; border: 1px solid #2a2d45;
+            box-shadow: 0 50px 120px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.04) inset; }
+  .tablet img { border-radius: .8rem; width: 100%; }
+  .phone { border-radius: 1.6rem; padding: .45rem; background: #05060d; border: 1px solid #2a2d45;
+           box-shadow: 0 40px 90px -25px rgba(0,0,0,.95); }
+  .phone img { border-radius: 1.2rem; }
+  .stage .phone { position: absolute; right: -.5rem; bottom: 0; width: 21%; min-width: 7.5rem; }
+
+  section { padding: 5.5rem 0; position: relative; }
+  h2 { font-size: clamp(1.9rem, 3.6vw, 2.9rem); line-height: 1.1; letter-spacing: -.03em; margin: .6rem 0 1rem; }
+  .sub { color: var(--muted); max-width: 36rem; }
+  .row { display: grid; grid-template-columns: 1fr 1.25fr; gap: 4rem; align-items: center; }
+  .row.flip { grid-template-columns: 1.25fr 1fr; }
+  .row.flip > .copy { order: 2; }
+  .row ul { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: .7rem; }
+  .row li { padding-left: 1.7rem; position: relative; color: #d5d8ea; }
+  .row li::before { content: ""; position: absolute; left: 0; top: .55em; width: .9rem; height: .32rem; border-radius: 4px; background: var(--grad); }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; max-width: 30rem; margin: 0 auto; }
+  .duo .phone:nth-child(2) { margin-top: 3rem; }
+
+  .sync { background: linear-gradient(180deg, transparent, var(--bg-2) 20%, var(--bg-2) 80%, transparent); }
+  .sync .head { text-align: center; max-width: 44rem; margin: 0 auto 3rem; }
+  .sync .head .sub { margin: 0 auto; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 1.1rem; padding: 1.5rem; }
+  .card h3 { margin: 0 0 .4rem; font-size: 1.08rem; letter-spacing: -.01em; }
+  .card p { margin: 0; color: var(--muted); font-size: .96rem; }
+  .card .ic { width: 2.4rem; height: 2.4rem; border-radius: .7rem; display: grid; place-items: center; margin-bottom: 1rem;
+              background: linear-gradient(135deg, rgba(170,92,195,.28), rgba(0,164,220,.28)); }
+  .card .ic svg { width: 1.25rem; height: 1.25rem; stroke: #cfeaf7; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .cards.four { grid-template-columns: repeat(4, 1fr); }
+
+  .editions { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; margin-top: 2.5rem; }
+  .edition { border-radius: 1.3rem; padding: 2rem; border: 1px solid var(--line); background: var(--card); position: relative; overflow: hidden; }
+  .edition::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--grad); }
+  .tag { display: inline-block; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: #6fcbf0; }
+  .edition h3 { font-size: 1.5rem; margin: .5rem 0 .6rem; letter-spacing: -.02em; }
+  .edition p { color: var(--muted); margin: 0 0 1rem; }
+  .edition ul { margin: 0 0 1.4rem; padding-left: 1.1rem; color: #d5d8ea; }
+  .edition li { margin: .3rem 0; }
+  .status { font-size: .88rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 1rem; }
+
+  .privacy { text-align: center; }
+  .privacy h2 { max-width: 22ch; margin-left: auto; margin-right: auto; }
+  .privacy .sub { margin: 0 auto 2rem; }
+
+  footer { border-top: 1px solid var(--line); padding: 2.5rem 0 3.5rem; color: var(--muted); font-size: .9rem; }
+  footer .wrap { display: grid; gap: 1rem; }
+  footer .links { display: flex; gap: 1.4rem; flex-wrap: wrap; }
+  footer a { color: #c7cbe0; }
+
+  @media (max-width: 60rem) {
+    .row, .row.flip { grid-template-columns: 1fr; gap: 2.5rem; }
+    .row.flip > .copy { order: 0; }
+    .cards, .cards.four { grid-template-columns: 1fr 1fr; }
+    .editions { grid-template-columns: 1fr; }
+    section { padding: 4rem 0; }
+  }
+  @media (max-width: 36rem) {
+    .cards, .cards.four { grid-template-columns: 1fr; }
+    .nav nav a:not(.pill) { display: none; }
+    .hero { padding-top: 3.5rem; }
+    .stage .phone { width: 26%; right: .5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } .btn:hover { transform: none; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>Jellyboost</h1>
-  <p>A 100% native Android client for <a href="https://jellyfin.org">Jellyfin</a>.
-  Unofficial — not affiliated with the Jellyfin project.</p>
-  <p><a href="https://github.com/landai-n/jellyboost">Source code</a> ·
-  <a href="privacy-policy.html">Privacy policy</a></p>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="30" height="26">Jellyboost</a>
+    <nav aria-label="Sections">
+      <a href="#offline">Offline</a>
+      <a href="#syncplay">SyncPlay</a>
+      <a href="#more">Features</a>
+      <a href="#editions">Editions</a>
+      <a class="pill" href="https://github.com/landai-n/jellyboost">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<div class="hero">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="eyebrow">Unofficial Jellyfin client for Android</div>
+    <h1>Your Jellyfin library, <span class="grad">online or off</span>.</h1>
+    <p class="lede">Jellyboost is a native Android app for phones and tablets. Stream from your own Jellyfin server, download what you want to keep, and watch together, all in one interface.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://play.google.com/apps/testing/dev.jellyboost">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3.5v17a1 1 0 0 0 1.5.86l14.5-8.5a1 1 0 0 0 0-1.72L5.5 2.64A1 1 0 0 0 4 3.5z"/></svg>
+        Join the test on Google Play</a>
+      <a class="btn ghost" href="https://github.com/landai-n/jellyboost">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+        Source on GitHub</a>
+    </div>
+    <p class="fine">Free and open source (GPL-3.0). Currently in closed testing on Google Play.</p>
+  </div>
+  <div class="stage">
+    <div class="tablet"><img src="assets/t-01-home.jpg" width="1600" height="956" alt="Jellyboost Home on a tablet: a featured film, Continue Watching and the user's libraries."></div>
+    <div class="phone"><img src="assets/p-01-home.jpg" width="618" height="1100" alt="Jellyboost Home on a phone."></div>
+  </div>
+</div>
+
+<section id="offline">
+  <div class="wrap row">
+    <div class="copy">
+      <div class="eyebrow">Offline, built in</div>
+      <h2>Downloads live in the <span class="grad">same app</span>, not a separate one.</h2>
+      <p class="sub">Most clients treat downloads as another screen. In Jellyboost a downloaded film sits next to a streamed one in the same Home, Library, Detail and Search. Lose the connection, or flip Offline mode, and those screens simply show what is on the device.</p>
+      <ul>
+        <li>Download a film, an episode, a season or an album in one tap</li>
+        <li>Original file, or a smaller re-encode from your server</li>
+        <li>A live queue: speed, time left, pause, resume and reorder</li>
+        <li>What you watch offline syncs back when you reconnect</li>
+      </ul>
+    </div>
+    <div class="tablet"><img loading="lazy" src="assets/t-05-downloads.jpg" width="1028" height="720" alt="The Downloads screen: storage used on the device and a queue with one film downloading."></div>
+  </div>
+</section>
+
+<section id="syncplay" class="sync">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">SyncPlay</div>
+      <h2>Watch <span class="grad">together</span>, even from a download.</h2>
+      <p class="sub">Start a Jellyfin SyncPlay group or join one, and play, pause and seek stay in lockstep with everyone, on any Jellyfin client.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16.5 14.6c2.6.2 4.5 2 4.5 4.6"/></svg></div>
+        <h3>Groups in two taps</h3>
+        <p>Create a group and name it, or join one that is already running on your server.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="m8 10 4 4 4-4"/><path d="M5 19h14"/></svg></div>
+        <h3>Local files take part</h3>
+        <p>A film or episode already on your device joins the group from local storage, so a weak connection does not hold the room back.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h12"/><path d="M4 12h12"/><path d="M4 17h8"/><path d="m17 15 4 2.5-4 2.5z"/></svg></div>
+        <h3>A shared queue</h3>
+        <p>Line up what comes next, shuffle or repeat, and see who is watching from the player.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="player">
+  <div class="wrap row flip">
+    <div class="copy">
+      <div class="eyebrow">The player</div>
+      <h2>The details, <span class="grad">done right</span>.</h2>
+      <p class="sub">Direct play when your device can handle the file, a transcode from your server when it cannot, chosen automatically from what your device and connection can do.</p>
+      <ul>
+        <li>Styled ASS/SSA subtitles, drawn as the subtitler made them</li>
+        <li>Skip intro and credits, Up Next, seek thumbnails</li>
+        <li>Picture-in-picture, playback speed, brightness and volume gestures</li>
+        <li>Chromecast, with handoff between device and TV in both directions</li>
+      </ul>
+    </div>
+    <div class="tablet"><img loading="lazy" src="assets/t-06-player.jpg" width="1600" height="1000" alt="The video player showing a film with subtitles on screen."></div>
+  </div>
+</section>
+
+<section id="music">
+  <div class="wrap row">
+    <div class="copy">
+      <div class="eyebrow">Music</div>
+      <h2>Your albums, with a <span class="grad">real queue</span>.</h2>
+      <p class="sub">Artists, albums and playlists from your server, and whole albums saved for offline listening.</p>
+      <ul>
+        <li>Shuffle, repeat and Instant Mix</li>
+        <li>Synced lyrics</li>
+        <li>Dark, light or Material You colours</li>
+      </ul>
+    </div>
+    <div class="duo">
+      <div class="phone"><img loading="lazy" src="assets/p-07-now-playing.jpg" width="618" height="1100" alt="Now Playing on a phone: album art, progress and playback controls."></div>
+      <div class="phone"><img loading="lazy" src="assets/p-08-light-theme.jpg" width="618" height="1100" alt="The music library in the light theme."></div>
+    </div>
+  </div>
+</section>
+
+<section id="more">
+  <div class="wrap">
+    <div class="eyebrow">And more</div>
+    <h2>Built as an Android app, <span class="grad">end to end</span>.</h2>
+    <div class="cards four" style="margin-top:2.5rem">
+      <div class="card"><h3>Phones and tablets</h3><p>Layouts made for both, in portrait and landscape.</p></div>
+      <div class="card"><h3>Several servers</h3><p>Save servers and accounts and switch in about a second. Downloads from each live side by side.</p></div>
+      <div class="card"><h3>69 languages</h3><p>Audio and subtitle menus list one row per language.</p></div>
+      <div class="card"><h3>Accessible</h3><p>Built and tested with TalkBack and large text.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="editions" class="sync">
+  <div class="wrap">
+    <div class="eyebrow">Two editions</div>
+    <h2>One app, <span class="grad">any Jellyfin server</span>.</h2>
+    <p class="sub">Both editions work unchanged with a stock Jellyfin server. They differ in where they come from and what they add.</p>
+    <div class="editions">
+      <div class="edition">
+        <span class="tag">Google Play edition</span>
+        <h3>A Jellyfin client</h3>
+        <p>Everything above, plus Chromecast.</p>
+        <ul>
+          <li>Streaming, downloads and Offline mode</li>
+          <li>SyncPlay, music, styled subtitles</li>
+          <li>Chromecast</li>
+        </ul>
+        <div class="status">Status: closed testing on Google Play. <a href="https://play.google.com/apps/testing/dev.jellyboost">Tester opt-in</a></div>
+      </div>
+      <div class="edition">
+        <span class="tag">Open-source edition</span>
+        <h3>The client for Jellyboost server</h3>
+        <p>No Google Play services. Connected to a Jellyboost server, it also shows what your library is missing.</p>
+        <ul>
+          <li>Discover: what streaming services carry, checked against your library</li>
+          <li>Request a title, a missing season or a better version</li>
+          <li>Search that continues past your own library</li>
+        </ul>
+        <div class="status">Status: build it from <a href="https://github.com/landai-n/jellyboost">source</a> (the <code>oss</code> flavor). Made for F-Droid; not published there yet.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="privacy">
+  <div class="wrap">
+    <div class="eyebrow">Privacy</div>
+    <h2>It talks to <span class="grad">your server</span>, and nothing else.</h2>
+    <p class="sub">No analytics, no ads, no tracking and no Jellyboost account. The app ships no content of its own: everything you see comes from the Jellyfin server you point it at.</p>
+    <div class="cta">
+      <a class="btn ghost" href="privacy-policy.html">Read the privacy policy</a>
+      <a class="btn ghost" href="https://github.com/landai-n/jellyboost/issues">Report an issue</a>
+    </div>
+  </div>
+</section>
+
 </main>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="https://github.com/landai-n/jellyboost">Source code</a>
+      <a href="privacy-policy.html">Privacy policy</a>
+      <a href="https://github.com/landai-n/jellyboost/blob/main/docs/store/assets/ATTRIBUTION.md">Screenshot credits</a>
+      <a href="https://jellyfin.org">Jellyfin</a>
+    </div>
+    <div>Jellyboost is an unofficial, community-built client. It is not affiliated with, endorsed by, or sponsored by the Jellyfin project. Licensed under GPL-3.0.</div>
+    <div>Screenshots show openly licensed works (CC-BY, CC-BY-SA, CC0), credited in the list linked above.</div>
+  </div>
+</footer>
+
 </body>
 </html>

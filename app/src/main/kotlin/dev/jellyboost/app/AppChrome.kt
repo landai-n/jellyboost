@@ -85,7 +85,7 @@ internal enum class TopLevelTab(
     LIBRARIES(Routes.Libraries, Icons.Filled.VideoLibrary, R.string.nav_libraries),
     SEARCH(Routes.Search, Icons.Filled.Search, R.string.nav_search),
 
-    /** `oss` only, and only while the session has Discover: see [DiscoverFlavor.rememberTabShown]. */
+    /** `oss` and `full` only, and only while the session has Discover: see [DiscoverFlavor.rememberTabShown]. */
     DISCOVER(Routes.Discover, Icons.Filled.Explore, R.string.nav_discover),
     DOWNLOADS(Routes.Downloads, Icons.Filled.Download, R.string.nav_downloads),
 }

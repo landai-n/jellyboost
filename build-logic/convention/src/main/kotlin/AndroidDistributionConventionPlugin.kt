@@ -63,6 +63,10 @@ class AndroidDistributionConventionPlugin : Plugin<Project> {
 
 private fun Project.reuseFullFlavorSources(sourceSets: NamedDomainObjectContainer<out AndroidSourceSet>) {
     val reused = FULL_FLAVOR_SOURCES[path] ?: return
+    // `manifest.srcFile` replaces `src/full/AndroidManifest.xml` rather than adding to it.
+    check(!file("src/full/AndroidManifest.xml").exists()) {
+        "$path: src/full/AndroidManifest.xml would be ignored; put it in src/${reused.main}/ instead."
+    }
     sourceSets.named("full") {
         kotlin.srcDir("src/${reused.main}/kotlin")
         res.srcDir("src/${reused.main}/res")

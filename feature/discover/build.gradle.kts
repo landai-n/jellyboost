@@ -7,8 +7,8 @@ android {
     namespace = "dev.jellyboost.feature.discover"
 }
 
-// An acquisition module (DECISIONS 2026-12-14): `:app` depends on it through `ossImplementation` only, and
-// `:app:checkDistributionClasspaths` fails a `play` runtime classpath that reaches it.
+// An acquisition module (DECISIONS 2026-12-14, 2026-12-16): `:app` depends on it through `ossImplementation` and
+// `fullImplementation` only; `:app:checkDistributionClasspaths` fails a `play` runtime classpath that reaches it.
 dependencies {
     implementation(libs.androidx.paging.compose)
     implementation(libs.kotlinx.serialization.json)

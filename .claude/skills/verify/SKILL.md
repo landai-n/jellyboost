@@ -67,7 +67,7 @@ declaring the task done.
    - Re-run the full command above (every task) after fixing — don't assume a fix
      for one task didn't affect another.
 
-3. Repeat until `ktlintCheck`, `detekt`, `testDebugUnitTest`, both `:app:lint*Debug`, both
+3. Repeat until `ktlintCheck`, `detekt`, `testDebugUnitTest`, both `:app:lint*Debug`, all three
    `assemble*Debug` and `:app:checkDistributionClasspaths` are all green in the same run.
 
 4. On success, mark the tree as verified:
@@ -77,7 +77,7 @@ declaring the task done.
    ```
 
 5. Report a one-line summary, e.g.:
-   `verify: green (ktlint 0, detekt 0 findings, tests 42/42 passed, lint 0 errors, assemble play+oss OK, oss GMS-free)`
+   `verify: green (ktlint 0, detekt 0 findings, tests 42/42 passed, lint 0 errors, assemble play+oss+full OK, oss GMS-free)`
    or, if you had to fix things along the way, a one-line summary of what failed and was
    fixed before going green.
 

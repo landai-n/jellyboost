@@ -6,9 +6,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 
 /**
- * Where Discover (an acquisition feature, `oss` only — DECISIONS 2026-12-14) draws inside screens both distributions
- * share. `:app` provides the `oss` implementation from `:feature:discover`; everywhere else, the `play` build
- * included, [NoDiscoverSlots] draws nothing and asks nothing. No shared module names Discover's own code.
+ * Where Discover (an acquisition feature, `oss` and `full` only — DECISIONS 2026-12-14, 2026-12-16) draws inside
+ * screens every distribution shares. `:app` provides the implementation from `:feature:discover` in those flavors;
+ * everywhere else, the `play` build included, [NoDiscoverSlots] draws nothing and asks nothing. No shared module
+ * names Discover's own code.
  */
 @Stable
 interface DiscoverSlots {

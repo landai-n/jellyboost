@@ -109,8 +109,9 @@ they were saved with — stated in the copy.
   Online-only; disabled with a reason when offline.
 
 ## Distribution rule for waves 4–5 (owner decision, 2026-12-14; DECISIONS.md)
-The app now builds two flavors: `oss` (no Google Play services, no Chromecast) and `play`
-(Play Store, Chromecast). **The acquisition features ship in `oss` only, never in `play`:**
+The app builds `oss` (no Google Play services, no Chromecast) and `play` (Play Store,
+Chromecast), plus since 2026-12-16 `full` (Chromecast and acquisition, never the Play Store;
+DECISIONS 2026-12-16). **The acquisition features ship in `oss` and `full`, never in `play`:**
 the Discover tab and its home/search rows (wave 5), the Request button on missing
 seasons/episodes, and the Better version panel's Find it / Stop (wave 4). The Play build may
 keep the read-only part of Better version and the greyed missing rows, without the buttons.

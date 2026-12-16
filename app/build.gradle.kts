@@ -200,8 +200,8 @@ dependencies {
     // Installs the packaged baseline profile into ART on first run. Arrives transitively via
     // Compose, but the profile is useless without it, so it is declared where the reason lives.
     implementation(libs.androidx.profileinstaller)
-    // Creates `:app:generateBaselineProfile` (both flavors' release variants) and copies the recording into the
-    // release variants; `mergeIntoMain` makes the one recording serve both flavors.
+    // Creates `:app:generateBaselineProfile` (every flavor's release variant) and copies the recording into the
+    // release variants; `mergeIntoMain` makes the one recording serve every flavor.
     baselineProfile(projects.baselineprofile)
 
     ksp(libs.androidx.hilt.compiler)

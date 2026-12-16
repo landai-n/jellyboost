@@ -8,7 +8,7 @@
 # ---------------------------------------------------------------------------------------------
 #
 # The job mirrors the local gate that `/verify` runs (ktlintCheck, detekt, testDebugUnitTest, lint,
-# both flavors' debug assembles, the distribution classpath gate) and adds both flavors' release
+# every flavor's debug assemble, the distribution classpath gate) and adds every flavor's release
 # assembles so R8 and the resource shrinker are exercised on every
 # change — a keep rule that goes missing is a runtime failure with no compile-time signal, so the
 # minified build has to be built somewhere other than a developer's machine.

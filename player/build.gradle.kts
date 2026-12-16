@@ -1,7 +1,8 @@
 plugins {
     alias(libs.plugins.jellyboost.android.library.compose)
     alias(libs.plugins.jellyboost.android.hilt)
-    // `oss` / `play`: every Google Cast type lives in `src/play/`, `src/oss/` holds the no-op seam.
+    // `oss` / `play` / `full`: every Google Cast type lives in `src/play/` (which `full` also compiles),
+    // `src/oss/` holds the no-op seam.
     alias(libs.plugins.jellyboost.android.distribution)
 }
 
@@ -36,14 +37,16 @@ dependencies {
     implementation(libs.libass.kt)
     implementation(libs.androidx.media3.effect)
 
-    // Chromecast, `play` only: the `oss` runtime classpath must hold no `com.google.android.gms`
-    // artifact (`:app:checkDistributionClasspaths`). `media3-cast` brings the last three
-    // transitively; they are declared because `src/play/` names their types directly
+    // Chromecast, `play` and `full` only: the `oss` runtime classpath must hold no
+    // `com.google.android.gms` artifact (`:app:checkDistributionClasspaths`). `media3-cast` brings the
+    // last three transitively; they are declared because `src/play/` names their types directly
     // (CastContext/CastOptions, MediaRouteButton, and the AppCompat theme of the cast button).
-    playImplementation(libs.androidx.media3.cast)
-    playImplementation(libs.play.services.cast.framework)
-    playImplementation(libs.androidx.mediarouter)
-    playImplementation(libs.androidx.appcompat)
+    listOf("play", "full").forEach { flavor ->
+        "${flavor}Implementation"(libs.androidx.media3.cast)
+        "${flavor}Implementation"(libs.play.services.cast.framework)
+        "${flavor}Implementation"(libs.androidx.mediarouter)
+        "${flavor}Implementation"(libs.androidx.appcompat)
+    }
 
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.core.ktx)

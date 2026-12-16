@@ -3,8 +3,9 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.jellyboost.android.application)
     alias(libs.plugins.jellyboost.android.hilt)
-    // `oss` / `play` (DECISIONS.md 2026-12-14): same applicationId, Chromecast in `play` only,
-    // acquisition features in `oss` only. Also registers `checkDistributionClasspaths`.
+    // `oss` / `play` / `full` (DECISIONS.md 2026-12-14, 2026-12-16): same applicationId, Chromecast in
+    // `play` and `full`, acquisition features in `oss` and `full`; `full` compiles `src/oss/`. Also
+    // registers `checkDistributionClasspaths`.
     alias(libs.plugins.jellyboost.android.distribution)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
@@ -157,9 +158,10 @@ dependencies {
     implementation(projects.feature.search)
     implementation(projects.feature.downloads)
     implementation(projects.feature.settings)
-    // Acquisition (DECISIONS 2026-12-14): the `oss` flavor only; `checkDistributionClasspaths` fails a `play` that
-    // reaches it.
+    // Acquisition (DECISIONS 2026-12-14, 2026-12-16): `oss` and `full` only; `checkDistributionClasspaths` fails a
+    // `play` that reaches it, and a `full` that does not.
     "ossImplementation"(projects.feature.discover)
+    "fullImplementation"(projects.feature.discover)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.bundles.compose)

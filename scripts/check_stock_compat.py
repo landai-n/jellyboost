@@ -5,7 +5,7 @@ The app must keep working against an unmodified Jellyfin server. Anything that
 only a Jellyboost server answers is reachable through one seam, hidden from the
 UI layers, and proven absent-not-broken on a stock server by a test.
 
-Three rules over production Kotlin (`*/src/{main,oss,play}/**/*.kt`):
+Three rules over production Kotlin (`*/src/{main,oss,play,full}/**/*.kt`):
 
 1. Containment — a `Jellyboost/` route or a `JellyboostDiscoverLive*` socket
    message name may appear only inside the seam package
@@ -36,8 +36,8 @@ SEAM_IMPORT = re.compile(rf"^\s*import\s+{re.escape(SEAM_PACKAGE)}\b", re.MULTIL
 
 
 # The distribution flavors' source sets (DECISIONS.md 2026-12-14) are production and test code too.
-PRODUCTION_MARKERS = ("/src/main/", "/src/oss/", "/src/play/")
-TEST_MARKERS = ("/src/test/", "/src/testOss/", "/src/testPlay/")
+PRODUCTION_MARKERS = ("/src/main/", "/src/oss/", "/src/play/", "/src/full/")
+TEST_MARKERS = ("/src/test/", "/src/testOss/", "/src/testPlay/", "/src/testFull/")
 
 
 def kotlin_files(markers: tuple[str, ...]):

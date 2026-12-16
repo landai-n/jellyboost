@@ -1,9 +1,12 @@
+import com.android.build.api.dsl.AndroidSourceSet
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.dsl.LibraryExtension
 import com.android.build.api.dsl.TestExtension
 import dev.jellyboost.buildlogic.CheckDistributionClasspathTask
 import dev.jellyboost.buildlogic.DISTRIBUTION_DIMENSION
 import dev.jellyboost.buildlogic.DISTRIBUTION_FLAVORS
+import dev.jellyboost.buildlogic.FULL_FLAVOR_SOURCES
+import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
@@ -14,8 +17,9 @@ import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.register
 
 /**
- * The `distribution` flavor dimension: `oss` (no Google Play services, the only flavor that may
- * carry acquisition features) and `play` (the Play Store build, with Chromecast, never acquisition).
+ * The `distribution` flavor dimension: `oss` (no Google Play services, acquisition features), `play`
+ * (the Play Store build, with Chromecast, never acquisition) and `full` (Chromecast and acquisition,
+ * never the Play Store; compiled from the other two flavors' directories, see [FULL_FLAVOR_SOURCES]).
  * Applied only to the modules whose code differs per flavor, and to `:baselineprofile`, which must
  * mirror the flavors of the app it profiles. Unflavored modules are resolved per consumer variant.
  *
@@ -30,6 +34,7 @@ class AndroidDistributionConventionPlugin : Plugin<Project> {
                     DISTRIBUTION_FLAVORS.forEach { name ->
                         productFlavors.create(name) { dimension = DISTRIBUTION_DIMENSION }
                     }
+                    reuseFullFlavorSources(sourceSets)
                 }
                 registerUnitTestAlias()
                 registerClasspathGates()
@@ -40,6 +45,7 @@ class AndroidDistributionConventionPlugin : Plugin<Project> {
                     DISTRIBUTION_FLAVORS.forEach { name ->
                         productFlavors.create(name) { dimension = DISTRIBUTION_DIMENSION }
                     }
+                    reuseFullFlavorSources(sourceSets)
                 }
                 registerUnitTestAlias()
             }
@@ -52,6 +58,20 @@ class AndroidDistributionConventionPlugin : Plugin<Project> {
                 }
             }
         }
+    }
+}
+
+private fun Project.reuseFullFlavorSources(sourceSets: NamedDomainObjectContainer<out AndroidSourceSet>) {
+    val reused = FULL_FLAVOR_SOURCES[path] ?: return
+    sourceSets.named("full") {
+        kotlin.srcDir("src/${reused.main}/kotlin")
+        res.srcDir("src/${reused.main}/res")
+        assets.srcDir("src/${reused.main}/assets")
+        resources.srcDir("src/${reused.main}/resources")
+        manifest.srcFile("src/${reused.main}/AndroidManifest.xml")
+    }
+    reused.tests?.let { tests ->
+        sourceSets.named("testFull") { kotlin.srcDir("src/$tests/kotlin") }
     }
 }
 
@@ -70,18 +90,20 @@ private fun Project.registerUnitTestAlias() {
 
 /**
  * `oss` must resolve no Google Play services or Firebase artifact at all; `play` must resolve none
- * of the acquisition modules, which are reachable only through `ossImplementation`.
+ * of the acquisition modules, which are reachable only through `ossImplementation` and
+ * `fullImplementation`; `full` must resolve both, so it cannot silently lose either feature set.
  */
 private fun Project.registerClasspathGates() {
     val gates =
-        listOf("oss", "play").flatMap { flavor ->
+        DISTRIBUTION_FLAVORS.flatMap { flavor ->
             listOf("Debug", "Release").map { buildType ->
                 val variant = flavor + buildType
                 val configurationName = "${variant}RuntimeClasspath"
                 tasks.register<CheckDistributionClasspathTask>(
                     "check${variant.replaceFirstChar(Char::uppercaseChar)}DistributionClasspath",
                 ) {
-                    description = "Fails if $configurationName holds an artifact the $flavor flavor must not ship."
+                    description =
+                        "Fails if $configurationName holds what $flavor must not ship, or lacks what it must."
                     group = "verification"
                     variantName.set(variant)
                     components.set(
@@ -90,19 +112,17 @@ private fun Project.registerClasspathGates() {
                             .flatMap { it.incoming.resolutionResult.rootComponent }
                             .map(::componentCoordinates),
                     )
-                    if (flavor == "oss") {
-                        forbiddenGroupPrefixes.set(OSS_FORBIDDEN_GROUP_PREFIXES)
-                        forbiddenProjects.set(emptyList())
-                    } else {
-                        forbiddenGroupPrefixes.set(emptyList())
-                        forbiddenProjects.set(ACQUISITION_PROJECTS)
-                    }
+                    forbiddenGroupPrefixes.set(if (flavor == "oss") OSS_FORBIDDEN_GROUP_PREFIXES else emptyList())
+                    forbiddenProjects.set(if (flavor == "play") ACQUISITION_PROJECTS else emptyList())
+                    requiredGroupPrefixes.set(if (flavor == "full") FULL_REQUIRED_GROUP_PREFIXES else emptyList())
+                    requiredProjects.set(if (flavor == "full") ACQUISITION_PROJECTS else emptyList())
                     report.set(layout.buildDirectory.file("reports/distribution/$variant.txt"))
                 }
             }
         }
     tasks.register("checkDistributionClasspaths") {
-        description = "Every distribution classpath gate: no GMS/Firebase in oss, no acquisition module in play."
+        description =
+            "Every distribution classpath gate: no GMS/Firebase in oss, no acquisition module in play, both in full."
         group = "verification"
         dependsOn(gates)
     }
@@ -134,5 +154,7 @@ private fun componentCoordinates(root: ResolvedComponentResult): List<String> {
 
 private val OSS_FORBIDDEN_GROUP_PREFIXES = listOf("com.google.android.gms", "com.google.firebase")
 
-/** The acquisition modules (M15 waves 4–5); an entry may name a module that does not exist yet. */
+private val FULL_REQUIRED_GROUP_PREFIXES = listOf("com.google.android.gms")
+
+/** The acquisition modules (M15 waves 4–5); each must exist, since `full` requires it. */
 private val ACQUISITION_PROJECTS = listOf(":feature:discover")

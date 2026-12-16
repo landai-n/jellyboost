@@ -34,8 +34,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 BASELINE = REPO / "scripts" / "pattern-baseline.json"
 # `main` plus the distribution flavors (DECISIONS.md 2026-12-14): flavor code ships too, so a
-# `main_only` pattern must not be escapable by moving a file into `src/oss/` or `src/play/`.
-PRODUCTION_SOURCE_SETS = ("main", "oss", "play")
+# `main_only` pattern must not be escapable by moving a file into a flavor directory.
+PRODUCTION_SOURCE_SETS = ("main", "oss", "play", "full")
 
 PATTERNS = {
     "runBlocking": {

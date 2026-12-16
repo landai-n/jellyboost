@@ -38,7 +38,7 @@ allprojects {
         // Detekt's defaults are `src/{main,test}/{java,kotlin}` only; the distribution flavors'
         // source sets would otherwise go unanalysed.
         source.from(
-            listOf("oss", "play", "testOss", "testPlay")
+            listOf("oss", "play", "full", "testOss", "testPlay", "testFull")
                 .map { file("src/$it/kotlin") }
                 .filter { it.isDirectory },
         )

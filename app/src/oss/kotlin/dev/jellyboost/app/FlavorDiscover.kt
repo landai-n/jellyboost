@@ -10,7 +10,7 @@ import dev.jellyboost.feature.discover.discoverDestination
 import dev.jellyboost.feature.discover.rememberDiscoverAvailable
 import dev.jellyboost.feature.discover.rememberDiscoverSlots
 
-/** `oss`: Discover, from `:feature:discover`. */
+/** `oss` and `full`: Discover, from `:feature:discover`. */
 internal object FlavorDiscover : DiscoverFlavor {
     override val available: Boolean = true
 

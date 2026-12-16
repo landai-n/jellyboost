@@ -14,7 +14,7 @@ comments:
 
 # Test sources. Every active rule whose default `excludes` lists the test source sets repeats that
 # list here (an override replaces it) plus the distribution flavors' unit-test sets,
-# `testOss`/`testPlay` (DECISIONS.md 2026-12-14) — which detekt would otherwise judge as production
+# `testOss`/`testPlay`/`testFull` (DECISIONS.md 2026-12-14, 2026-12-16) — which detekt would otherwise judge as production
 # code. Nothing is excluded that the defaults did not already exclude for `src/test/`.
 complexity:
   # Two deliberate, measured relaxations — see DECISIONS.md 2026-08-07 for the counts that
@@ -25,6 +25,7 @@ complexity:
       - '**/test/**'
       - '**/testOss/**'
       - '**/testPlay/**'
+      - '**/testFull/**'
       - '**/androidTest/**'
       - '**/commonTest/**'
       - '**/jvmTest/**'
@@ -93,13 +94,16 @@ style:
       - '**/app/src/main/**'
       - '**/app/src/oss/**'
       - '**/app/src/play/**'
+      - '**/app/src/full/**'
       - '**/core/ui/src/main/**'
       - '**/feature/*/src/main/**'
       - '**/feature/*/src/oss/**'
       - '**/feature/*/src/play/**'
+      - '**/feature/*/src/full/**'
       - '**/player/src/main/**/ui/**'
       - '**/player/src/oss/**/ui/**'
       - '**/player/src/play/**/ui/**'
+      - '**/player/src/full/**/ui/**'
     excludes:
       # The two pre-existing violations the ARCH-3 extension uncovered, each with its fix:
       #  - `TrickplayPreview.kt` reads `ApiClient.QUERY_ACCESS_TOKEN` to strip the access token out
@@ -125,6 +129,7 @@ style:
       - '**/test/**'
       - '**/testOss/**'
       - '**/testPlay/**'
+      - '**/testFull/**'
       - '**/androidTest/**'
       - '**/commonTest/**'
       - '**/jvmTest/**'

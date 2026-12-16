@@ -6,7 +6,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dev.jellyboost.core.common.distribution.DistributionFeatures
 
-/** `oss`: the only distribution that may carry the acquisition features. */
+/** `oss`, and `full`, which compiles this directory: the distributions that carry the acquisition features. */
 internal object FlavorDistributionFeatures : DistributionFeatures {
     override val acquisition: Boolean = true
 }

@@ -128,17 +128,18 @@ jobs:
       # One invocation so Gradle can schedule the whole graph in parallel and reuse configuration,
       # and so a failure anywhere fails the job with a single, readable report set.
       #
-      # Two distribution flavors (DECISIONS.md 2026-12-14): `oss` (no Google Play services) and
-      # `play` (Chromecast). `testDebugUnitTest` is aliased on the flavored modules to both
-      # flavors; both release variants are built so R8 runs over each flavor's own classes; and
-      # `:app:checkDistributionClasspaths` fails if an `oss` runtime classpath holds any
-      # `com.google.android.gms` / `com.google.firebase` artifact, or a `play` one reaches an
-      # acquisition module.
+      # Three distribution flavors (DECISIONS.md 2026-12-14, 2026-12-16): `oss` (no Google Play
+      # services), `play` (Chromecast) and `full` (both feature sets). `testDebugUnitTest` is
+      # aliased on the flavored modules to every flavor; every release variant is built so R8 runs
+      # over each flavor's own classes; and `:app:checkDistributionClasspaths` fails if an `oss`
+      # runtime classpath holds any `com.google.android.gms` / `com.google.firebase` artifact, a
+      # `play` one reaches an acquisition module, or a `full` one lacks either.
       - name: Gate
         run: >
           ./gradlew --no-daemon --stacktrace
           ktlintCheck detekt testDebugUnitTest :app:lintPlayDebug :app:lintOssDebug
-          assemblePlayDebug assembleOssDebug assemblePlayRelease assembleOssRelease
+          assemblePlayDebug assembleOssDebug assembleFullDebug
+          assemblePlayRelease assembleOssRelease assembleFullRelease
           :app:checkDistributionClasspaths
 
       # Release signing. Absent here on purpose: no keystore is committed and none is generated.

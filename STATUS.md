@@ -111,7 +111,7 @@ Plan: `docs/notes/jellyboost-m15-plan.md`; PLAN.md M15; DECISIONS 2026-12-11.
 - **Next:** Phase 0 — close the backlog in order: M11 SyncPlay device DoD → `m11`; M12
   Chromecast walks → `m12`; M13 Music DoD → `m13`; M14 open tracks 1/2/3/5 (designs in
   `design/`) + track 6's owed checks → `m14`. Device walks are run by the agent over adb.
-- **Known prerequisites:** a stock Jellyfin 12.x server for the two-server walks (10.11 until the `port/12.4` merge); M15
+- **Known prerequisites:** a stock Jellyfin 12.x server for the two-server walks (12.x since the `port/12.4` merge); M15
   Claude Design canvases (Discover, Leaving soon / Keep forever, Better version, missing
   episodes, Languages settings, trailer preview).
 
@@ -158,7 +158,27 @@ Known issues / owed:
 - Flaky: `MusicPlaybackViewModelTest` ("play forwards the track list …") failed once in a
   local gate run on this tree and passed on every other run the same day; not investigated.
 
-## Jellyfin 12.x port — branch `port/12.4` (2026-12-13/14; pushed, NOT merged)
+## Jellyfin 12.x port — branch `port/12.4` (2026-12-13/14; merged into main 2026-12-14, before M15 waves 4–6)
+
+**Re-walk on main (test tablet, play debug of `c32b0fc3`, 2026-12-16)**, upgraded in place over the
+previous debug build:
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Upgrade in place: saved session restores onto the Jellyboost 12.4 server; Home and libraries load; no Discover tab in `play` | PASS |
+| 2 | Movie streamed: direct play 1080p, 0 dropped frames steady; trailer preview autoplays on its detail page | PASS |
+| 3 | Audio English → Japanese and subtitles Off → English while playing: stays direct play | PASS |
+| 4 | Quality Low 3 Mbps → transcode; the server lists the transcoding session, and it is gone once the player closes | PASS |
+| 5 | Wi-Fi off: Home shows downloads only; a downloaded film resumes offline, direct play, 0 dropped frames | PASS |
+| 6 | Episode download (873.6 MB) completes on 12.4; removed afterwards | PASS |
+| 7 | SyncPlay: create a group, leave it; the server's group list is empty after | PASS (one client) |
+| 8 | Settings and Languages load | PASS |
+| 9 | Stock Jellyfin 12.4 (public demo server) added as a second server: Home, detail page without trailer or Keep forever, direct play 480p | PASS |
+| 10 | Switch account back to the Jellyboost server | PASS |
+
+Still not walked: trickplay (no title on the dev server has it), a second SyncPlay client, the
+10.11 refusal path, the intro on a fresh play.
+
 
 SDK 1.8.12 → 1.9.4, 12.x servers only (DECISIONS 2026-12-13 and 2026-12-14). **Merge precondition:**
 the dev server runs Jellyboost 12.4, and the owner says so — this build refuses 10.11 servers.

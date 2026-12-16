@@ -13,17 +13,20 @@ declaring the task done.
 1. From the repo root, run:
 
    ```bash
-   gradlew-remote ktlintCheck detekt testDebugUnitTest :app:lintPlayDebug :app:lintOssDebug assemblePlayDebug assembleOssDebug :app:checkDistributionClasspaths
+   gradlew-remote ktlintCheck detekt testDebugUnitTest :app:lintPlayDebug :app:lintOssDebug assemblePlayDebug assembleOssDebug assembleFullDebug :app:checkDistributionClasspaths
    ```
 
-   Two distribution flavors (DECISIONS 2026-12-14): `play` gets the full quality set (it is
-   the flavor device walks use, and the one with Cast), `oss` is compiled, unit-tested, linted
-   and classpath-gated. `testDebugUnitTest` is an alias on the flavored modules (`:app`,
-   `:player`) for both flavors' debug unit tests — never replace it with a per-flavor name
-   alone, or the unflavored modules drop out. `:app:checkDistributionClasspaths` fails if an
-   `oss` runtime classpath holds any `com.google.android.gms` / `com.google.firebase` artifact,
-   or a `play` one reaches an acquisition module (`:feature:discover`); fix the dependency
-   (`playImplementation` / `ossImplementation`), never the check.
+   Three distribution flavors (DECISIONS 2026-12-14, 2026-12-16): `play` gets the full quality
+   set (it is the flavor device walks use, and the one with Cast), `oss` is compiled,
+   unit-tested, linted and classpath-gated, `full` is compiled, unit-tested and classpath-gated
+   (not linted: it compiles only directories `play` and `oss` already lint). `testDebugUnitTest`
+   is an alias on the flavored modules (`:app`, `:player`) for every flavor's debug unit tests —
+   never replace it with a per-flavor name alone, or the unflavored modules drop out.
+   `:app:checkDistributionClasspaths` fails if an `oss` runtime classpath holds any
+   `com.google.android.gms` / `com.google.firebase` artifact, if a `play` one reaches an
+   acquisition module (`:feature:discover`), or if a `full` one lacks either; fix the
+   dependency (`playImplementation` / `ossImplementation` / `fullImplementation`), never the
+   check.
 
    Judge the result ONLY by the explicit `BUILD SUCCESSFUL` / `BUILD FAILED` line in the
    command's own output — never by a wrapper's exit code or a task notification (both have

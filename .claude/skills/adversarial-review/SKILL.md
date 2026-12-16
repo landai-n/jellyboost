@@ -26,8 +26,8 @@ noise unless it is a *semantic instance the owning tool cannot see*:
 |---|---|
 | Formatting, style, import order | `ktlintCheck` (in `/verify`) |
 | Complexity/size thresholds, forbidden imports | `detekt` (in `/verify`) |
-| Unit-test regressions | `testDebugUnitTest` (in `/verify`; both flavors) |
-| GMS in the `oss` build, acquisition modules in the `play` build | `:app:checkDistributionClasspaths` (in `/verify`) |
+| Unit-test regressions | `testDebugUnitTest` (in `/verify`; every flavor) |
+| GMS in the `oss` build, acquisition modules in the `play` build, either missing from the `full` build | `:app:checkDistributionClasspaths` (in `/verify`) |
 | Static accessibility (contentDescription, touch targets lint can see) | `:app:lintPlayDebug` + `:app:lintOssDebug` (in `/verify`) |
 | Audit-hazard patterns (`runCatching`, `!!`, `runBlocking`, hardcoded dispatchers, no-locale case ops, `composed {}`) | `scripts/check_patterns.py` |
 | Personal/infrastructure identifiers | `scripts/check_identifiers.py` |

@@ -12,6 +12,17 @@ device walk, and expect its downloads and database not to carry over. Full gate 
 the rename: ktlint + detekt + unit tests + `assembleDebug` + `assembleRelease` all green,
 baseline profile still compiles into the release APK (`assets/dexopt/baseline.prof`).
 
+## Third distribution flavor `full` (2026-12-16)
+
+Owner decision, DECISIONS.md 2026-12-16: `full` = Chromecast (as `play`) + acquisition features (as `oss`),
+same applicationId, sideload/personal only, never the Play Store.
+- **Done:** `full` compiles `app/src/oss/` and `player/src/play/` through `FULL_FLAVOR_SOURCES` (no copied
+  sources), runs `player/src/testPlay/` too, and has `app/src/testFull/` (`DistributionFeaturesFullTest`,
+  `FlavorDiscoverFullTest`); `:app:checkFull{Debug,Release}DistributionClasspath` fail unless both GMS and
+  `:feature:discover` are present; gate gains `assembleFullDebug`, releases `assembleFullRelease`; guardrail
+  scripts, detekt, `/verify`, CI, CLAUDE.md, README and docs updated.
+- **Next:** a tablet smoke of `installFullDebug` (Cast button and Discover tab together) is owed.
+
 ## Play listing screenshots (2026-12-14)
 
 New phone (1080×1920) and tablet (2560×1530) sets in `docs/store/assets/`, captured from the
@@ -34,7 +45,7 @@ features; `play` keeps Chromecast exactly as before and must never carry them. S
   `:feature:discover` in `play`) wired into `/verify`, CI and CLAUDE.md; flavor source sets
   covered by detekt, the pattern ratchet, the redaction and stock-compat scripts; task names
   updated in CLAUDE.md, skills, CI, README, PLAN, the M15 plan note, ARCHITECTURE.
-- **Gate now:** `gradlew-remote ktlintCheck detekt testDebugUnitTest :app:lintPlayDebug :app:lintOssDebug assemblePlayDebug assembleOssDebug :app:checkDistributionClasspaths`;
+- **Gate now:** `gradlew-remote ktlintCheck detekt testDebugUnitTest :app:lintPlayDebug :app:lintOssDebug assemblePlayDebug assembleOssDebug assembleFullDebug :app:checkDistributionClasspaths`;
   device walks install `installPlayDebug`.
 - **Evidence:** `oss` debug APK: `apkanalyzer dex packages` lists 0 `com.google.android.gms`,
   0 `com.google.firebase`, 0 `androidx.mediarouter`, 0 `androidx.media3.cast` entries; its merged

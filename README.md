@@ -73,14 +73,16 @@ source ../env.sh
 
 ./gradlew assembleOssDebug       # build the open-source debug APK (no Google Play services)
 ./gradlew assemblePlayDebug      # build the Play Store flavor's debug APK (with Chromecast)
+./gradlew assembleFullDebug      # build every feature (Chromecast + acquisition); never the Play Store
 ./gradlew installOssDebug        # install onto a connected device/emulator
 ./gradlew ktlintCheck detekt     # formatting + static analysis
-./gradlew testDebugUnitTest      # unit tests (JUnit 5), both flavors
+./gradlew testDebugUnitTest      # unit tests (JUnit 5), every flavor
 ```
 
-There are two distribution flavors. `oss` contains no Google Play services code at all, so it
-has no Chromecast support; `play` is the Play Store build and adds Chromecast. Both share one
-application id, so installing one replaces the other.
+There are three distribution flavors. `oss` contains no Google Play services code at all, so it
+has no Chromecast support; `play` is the Play Store build and adds Chromecast; `full` has
+Chromecast plus everything `oss` has, and is for sideloading, never the Play Store. All three share
+one application id, so installing one replaces another.
 
 This repository builds with plain `./gradlew` as above. Project tooling instead invokes
 `gradlew-remote`, a thin local wrapper (kept outside the repo) that adds the environment

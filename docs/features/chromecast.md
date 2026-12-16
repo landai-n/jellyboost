@@ -7,7 +7,7 @@ part-watched film from the phone to the receiver and back. Full scope per
 
 Movies and episodes only, which is the app's scope everywhere else.
 
-**`play` flavor only (2026-12-14).** The `oss` distribution flavor carries no Google Play services,
+**`play` and `full` flavors only (2026-12-14, 2026-12-16; `full` compiles `player/src/play/`).** The `oss` distribution flavor carries no Google Play services,
 so it has no casting at all: every GMS type below lives in `player/src/play/`, and `oss` binds
 no-op twins (`NoCastAvailability`, `NoCastSessionMonitor`, `NoCastPlayerHandle`) that keep the
 state `Unavailable` for good, so no cast button, casting bar or receiver route ever appears. See

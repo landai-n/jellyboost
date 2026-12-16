@@ -6,8 +6,8 @@
   leaving panel). Two labelled rows, *Audio* and *Subtitles*, each a list of language tags taken from the item's
   first media source (forced subtitles left out; "None" when there are no subtitles). A season shows its
   episodes' languages together; a series has no tracks of its own and shows only the offer. This part is stock
-  data: any server, both flavors, offline from the cached item.
-- **Better version** (Jellyboost server, `oss` build, an account the server allows): dashed **+ French** tags for
+  data: any server, every flavor, offline from the cached item.
+- **Better version** (Jellyboost server, `oss` or `full` build, an account the server allows): dashed **+ French** tags for
   what a better copy would add *for this person* (their understood languages, else their audio/subtitle
   preferences, else the metadata language), and a tonal pill in the heading — "Find French", "Find French and
   Spanish", "Find the original" or "Find a better version". A season or series adds "3 of 10 episodes" after the
@@ -27,16 +27,16 @@
   "Season 3 requested", the server's own sentence on refusal, else "The request could not be sent." The page
   reads the states again every 15 s while something is requested or downloading and it is in front. Specials are
   never shown as missing.
-- **Out of sync** (player, Jellyboost server, both flavors): a chip after the others in the bottom bar, for a
+- **Out of sync** (player, Jellyboost server, every flavor): a chip after the others in the bottom bar, for a
   movie or episode streamed from the server — not for a downloaded file, while casting, in a SyncPlay group or
   during an intro. A confirmation ("Remove it") asks the server to take back the subtitles or dub it added; the
   snackbar says what happened ("Removed. Thanks for telling us.", "The previous file is being put back. It
   takes a few minutes.", "Jellyboost added nothing to this file.", "Could not undo it right now. Try again
   later.").
 
-## The two builds
+## The builds
 
-- `oss`: everything above.
+- `oss` and `full`: everything above.
 - `play`: no Releases request is ever sent; no dashed tags, no pill, no Stop. The missing placeholders and badges
   stay, without Request / Request all / "Tap to request"; requested and downloading read "Missing". Out of sync
   stays (it acquires nothing). The repositories refuse the search and request routes without sending when

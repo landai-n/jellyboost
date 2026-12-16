@@ -779,16 +779,20 @@ pre-auth calls. Room schema is **v16** (`users.lastUsedAt`).
 <!-- END: Account switching (M14 track 1) -->
 
 <!-- BEGIN: Distribution flavors (2026-12-14) -->
-## Distribution flavors: `oss` and `play` (2026-12-14)
+## Distribution flavors: `oss`, `play` and `full` (2026-12-14, 2026-12-16)
 
-Decision: DECISIONS.md 2026-12-14 (supersedes M12's "no product flavors").
+Decisions: DECISIONS.md 2026-12-14 (supersedes M12's "no product flavors"), 2026-12-16 (`full`).
 
-**One flavor dimension, three flavored modules.** `distribution` has two flavors: `oss` (no Google
-Play services anywhere in the runtime classpath, so no Chromecast; the only flavor that may carry the
-M15 acquisition features) and `play` (the Play Store build: Chromecast, never acquisition). The
+**One flavor dimension, three flavored modules.** `distribution` has three flavors: `oss` (no Google
+Play services anywhere in the runtime classpath, so no Chromecast; carries the M15 acquisition
+features), `play` (the Play Store build: Chromecast, never acquisition) and `full` (added 2026-12-16:
+Chromecast and acquisition, never the Play Store). `full` has no production directory of its own: the
+convention plugin points its source set at `app/src/oss/` and `player/src/play/`
+(`FULL_FLAVOR_SOURCES`), and `player/src/testPlay/` runs for it too; its own directory is
+`app/src/testFull/`. The
 `jellyboost.android.distribution` convention plugin declares them on `:app`, `:player` (where every
 GMS type lives) and `:baselineprofile` (which must mirror the app it profiles). Every other module is
-unflavored and is resolved per consumer variant. Both flavors share `applicationId`
+unflavored and is resolved per consumer variant. All three flavors share `applicationId`
 `dev.jellyboost.app`.
 
 ```
@@ -803,7 +807,7 @@ unflavored and is resolved per consumer variant. Both flavors share `application
 :player/src/oss    NoCastAvailability (Unavailable for good), NoCastSessionMonitor (never a session),
                    NoCastPlayerHandle (unreachable; refuses a load), MediaRouteButtonHost (draws
                    nothing), di/CastFlavorModule
-:app/src/{oss,play} FlavorDistributionFeatures → DistributionFeatures (:core:common)
+:app/src/{oss,play} FlavorDistributionFeatures → DistributionFeatures (:core:common); full compiles src/oss
 ```
 
 **The cast seam is the GMS boundary, not the feature boundary.** `src/main/` may name no GMS,
@@ -814,23 +818,26 @@ with no session ever starting in `oss`, `RoutingPlayerHandle` never switches, `C
 never says casting, and `CastRouteButton` returns before drawing anything.
 
 **The acquisition gate.** `DistributionFeatures.acquisition` (`:core:common`) is `true` in `oss` and
-`false` in `play`, bound in `:app`'s flavor source sets. Nothing reads it yet: M15 waves 4–5 plug into
-it. The preferred shape is a module reached only through `ossImplementation` (`:feature:discover`),
-so its code is absent from the Play APK; a button on a shared screen reads the flag instead.
+`full`, `false` in `play`, bound in `:app`'s flavor source sets. The preferred shape is a module
+reached only through `ossImplementation` + `fullImplementation` (`:feature:discover`), so its code is
+absent from the Play APK; a button on a shared screen reads the flag instead.
 
-**Gates.** `:app:checkDistributionClasspaths` resolves the four runtime classpaths
-(`{oss,play}{Debug,Release}RuntimeClasspath`) and fails on any `com.google.android.gms` /
-`com.google.firebase` artifact in `oss`, or any acquisition module in `play`; it runs in `/verify`
-and CI. Flavored modules carry a `testDebugUnitTest` alias over both flavors, so the gate's
-unqualified task name cannot skip them. The guardrail scripts treat `src/oss/` and `src/play/` as
-production code and `src/testOss/` / `src/testPlay/` as tests, and detekt analyses them.
+**Gates.** `:app:checkDistributionClasspaths` resolves the six runtime classpaths
+(`{oss,play,full}{Debug,Release}RuntimeClasspath`) and fails on any `com.google.android.gms` /
+`com.google.firebase` artifact in `oss`, any acquisition module in `play`, or a `full` classpath
+missing either a `com.google.android.gms` artifact or an acquisition module; it runs in `/verify`
+and CI. Flavored modules carry a `testDebugUnitTest` alias over every flavor, so the gate's
+unqualified task name cannot skip them. The guardrail scripts treat `src/{oss,play,full}/` as
+production code and `src/test{Oss,Play,Full}/` as tests, and detekt analyses them. `full` is not
+linted: it compiles only directories the `play` and `oss` lint runs already cover.
 <!-- END: Distribution flavors (2026-12-14) -->
 
 <!-- BEGIN: Discover (2026-12-15) -->
-## Discover (M15 wave 5, `oss` only)
+## Discover (M15 wave 5, `oss` and `full` only)
 
 **`:feature:discover` joins the graph** as the first acquisition module: `:app` reaches it through
-`ossImplementation` only, and `:app:checkDistributionClasspaths` fails if a `play` classpath does. It depends on
+`ossImplementation` and `fullImplementation` only (`full` compiles `oss`'s flavor sources, so the
+`oss` column below holds for it too), and `:app:checkDistributionClasspaths` fails if a `play` classpath does. It depends on
 `:core:common` and `:core:ui` like every feature; its repository, `DiscoverRepository`, is a `:core:common`
 contract bound in `:core:network` (`discover/DefaultDiscoverRepository`, over the `jellyboost/` seam).
 

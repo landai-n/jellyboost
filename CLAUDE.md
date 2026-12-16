@@ -80,25 +80,31 @@ Distilled from the 2026-07…2026-08 audits; the recidivist classes:
   transparently when it is not. Tasks that need the attached tablet (`install*`,
   `connected*`, baseline profile) always run locally. Setup for a new machine lives outside
   the repo, next to `env.sh`.
-- **Two distribution flavors** (DECISIONS 2026-12-14): `oss` (no Google Play services, no
-  Chromecast; the only flavor that may carry acquisition features — Discover, Request, Find it)
-  and `play` (Play Store, Chromecast, never acquisition). Only `:app`, `:player` and
-  `:baselineprofile` are flavored, so variant tasks carry the flavor: `assemblePlayDebug`, not
-  `assembleDebug`. Device walks use `play`. Acquisition code goes in a module reached only
-  through `ossImplementation` or behind `DistributionFeatures.acquisition` — never in `play`.
-- Build: `gradlew-remote assemblePlayDebug assembleOssDebug`
+- **Three distribution flavors** (DECISIONS 2026-12-14, 2026-12-16): `oss` (no Google Play
+  services, no Chromecast; carries the acquisition features — Discover, Request, Find it),
+  `play` (Play Store, Chromecast, never acquisition) and `full` (Google Play services +
+  Chromecast + acquisition; never the Play Store — a sideload/personal build). `full` has no
+  production sources of its own: it compiles `app/src/oss/` and `player/src/play/` (mapping in
+  `buildlogic/Distribution.kt`); its only own directory is `src/testFull/`. Only `:app`,
+  `:player` and `:baselineprofile` are flavored, so variant tasks carry the flavor:
+  `assemblePlayDebug`, not `assembleDebug`. Device walks use `play`. Acquisition code goes in a
+  module reached only through `ossImplementation` + `fullImplementation` or behind
+  `DistributionFeatures.acquisition` — never in `play`.
+- Build: `gradlew-remote assemblePlayDebug assembleOssDebug assembleFullDebug`
 - Quality (what `/verify` runs; full set on `play`, compile + unit tests + lint + classpath gate
-  on `oss`): `gradlew-remote ktlintCheck detekt testDebugUnitTest :app:lintPlayDebug :app:lintOssDebug assemblePlayDebug assembleOssDebug :app:checkDistributionClasspaths`
-  (`testDebugUnitTest` is aliased on the flavored modules to both flavors' debug unit tests;
+  on `oss`, compile + unit tests + classpath gate on `full`, whose sources are already linted
+  through the other two): `gradlew-remote ktlintCheck detekt testDebugUnitTest :app:lintPlayDebug :app:lintOssDebug assemblePlayDebug assembleOssDebug assembleFullDebug :app:checkDistributionClasspaths`
+  (`testDebugUnitTest` is aliased on the flavored modules to every flavor's debug unit tests;
   `:app:lintPlayDebug` is the accessibility gate — severities in `config/lint/lint.xml`;
   `:app:checkDistributionClasspaths` fails on any GMS/Firebase artifact in an `oss` runtime
-  classpath and on an acquisition module in a `play` one.)
-- Release (both must pass R8): `gradlew-remote assemblePlayRelease assembleOssRelease`.
+  classpath, on an acquisition module in a `play` one, and on a `full` one missing either.)
+- Release (all three must pass R8): `gradlew-remote assemblePlayRelease assembleOssRelease assembleFullRelease`.
 - Instrumented a11y suite (device only, milestone DoD — not part of `/verify`):
   `gradlew-remote connectedDebugAndroidTest connectedPlayDebugAndroidTest` (the first name
   matches the unflavored modules, the second `:app` and `:player`).
 - Install: `gradlew-remote installPlayDebug` (device/emulator via adb; always local);
-  `installOssDebug` for the open-source build — same applicationId, so one replaces the other.
+  `installOssDebug` for the open-source build, `installFullDebug` for every feature — same
+  applicationId, so one replaces another.
 - If `gradlew-remote` is not installed on this machine, `source "../env.sh" && ./gradlew …`
   from the repo root is the equivalent — but never use it to route around a wrapper failure.
 

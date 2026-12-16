@@ -1,7 +1,7 @@
-# Discover (Jellyboost, `oss` only)
+# Discover (Jellyboost, `oss` and `full` only)
 
 Browse what the streaming services carry, see what the Jellyfin library already has, and ask for the rest.
-Present only in the `oss` build, on a Jellyboost server, online. Contract: `docs/notes/jellyboost-m15-wave5-spec.md`;
+Present only in the `oss` and `full` builds, on a Jellyboost server, online. Contract: `docs/notes/jellyboost-m15-wave5-spec.md`;
 decisions: DECISIONS.md 2026-12-15, *M15 wave 5*.
 
 ## What the user sees
@@ -29,7 +29,7 @@ decisions: DECISIONS.md 2026-12-15, *M15 wave 5*.
 - `DiscoverRepository` (`:core:common`) is implemented in `:core:network` (`discover/DefaultDiscoverRepository`) over
   the seam (`jellyboost/JellyboostApi`). `meta` is the Rows answer, read once per session; it stays `null` in `play`,
   on a stock server and offline, and every call is refused unsent there.
-- `:feature:discover` holds the screen, the sheet, the cards and the view models; `:app`'s `FlavorDiscover` (`oss`)
+- `:feature:discover` holds the screen, the sheet, the cards and the view models; `:app`'s `FlavorDiscover` (`oss`, also compiled by `full`)
   registers `Routes.Discover`, shows the tab, and provides `LocalDiscoverSlots` for Home and Search. `play`'s
   `FlavorDiscover` registers nothing and provides `NoDiscoverSlots`.
 - Live status: `DiscoverLiveFeed` reads `/Live` every 30 s while the screen is resumed and lays its statuses over every
